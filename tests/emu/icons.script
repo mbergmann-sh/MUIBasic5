@@ -1,0 +1,8 @@
+; M0: show the drawer and program icons on the Workbench (check by eye).
+Wait 3
+SYS:Rexxc/rx "address workbench; 'WINDOW MB5TEST:icons OPEN'; say 'drawer rc' rc; 'SIZEWINDOW WINDOW MB5TEST:icons 300 150'; say 'size rc' rc"
+Wait 3
+Execute MB5TEST:shot drawer
+SYS:Rexxc/rx "address workbench; 'WINDOW MB5TEST:icons/MUIBasic5 OPEN'; say 'program rc' rc"
+Wait 3
+Execute MB5TEST:shot program
