@@ -4,8 +4,8 @@ Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) läuft auf
 
 ## M5: Amiga-Befehle
 - Fertig: `PEEK`, `PEEKW`, `PEEKL`, `POKE`, `POKEW`, `POKEL`, `VARPTR`, `SADD`. `tests/run/memory.py`: Interpreter und 4 Compilerziele in vamos richtig.
-- Nächster Schritt: Fenster, Bildschirme und Zeichenbefehle. Vorher am Original messen, was nur im Handbuch steht.
-- Am Original zu messen: Fehlernummer bei ungerader Adresse, zu große Werte bei `POKE` und `POKEW`.
+- Gemessen: 62 Zeichnungen im Original (`tests/amigabasic/original/draw.out`), Regeln in `DECISIONS.md`.
+- Nächster Schritt: Fenster und Zeichenbefehle in `runtime/amiga` bauen und `draw.bas` damit Punkt für Punkt vergleichen.
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.

@@ -1906,6 +1906,10 @@ static void poke(struct mb5_vm *vm, int keyword)
     }
     n = pop_long(vm);
     at = pop_address(vm, keyword == MB5_K_POKE);
+    if (keyword == MB5_K_POKE && (n < 0 || n > 255))
+        fail(vm, 5);                             /* measured, see pokes.bas */
+    if (keyword == MB5_K_POKEW && (n < -65536 || n > 65535))
+        fail(vm, 6);
     if (vm->hot.error)
         return;
     if (keyword == MB5_K_POKE)

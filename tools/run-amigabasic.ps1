@@ -102,6 +102,7 @@ try {
         if (-not $uae.WaitForExit(5000)) { Stop-Process -Id $uae.Id -Force }
     }
 }
+"Window put into the background: $([Mb5Shot]::Moves) times"
 Get-ChildItem $share -File | Where-Object Name -notin 'done', 'running' |
     Copy-Item -Destination $result -Force
 if (-not $ok) {

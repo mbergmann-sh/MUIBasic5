@@ -152,7 +152,16 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 - **Laufzeit für 68020 mit FPU:** wird ohne `fmovecr` und `fintrz` übersetzt (`-m68020-60`), weil 68040 und 68060 diese Befehle nur emulieren. Anlass: Auf dem emulierten 68040 lieferten `SQR(0#)` und Unterläufe -0 statt 0; auf dem 68030 nicht. Mit der neuen Fassung stimmen dort alle Vergleiche.
 
 ## 2027-01-01 – M5: Amiga-Befehle
-- **`PEEK`, `POKE`, `VARPTR`, `SADD`:** `W` und `L` verlangen gerade Adressen, sonst Fehler 5. Das Handbuch nennt nur einen Fehler, die Nummer ist ungeprüft. `POKE` und `POKEW` nehmen die unteren 8 oder 16 Bit; was das Original bei zu großen Werten tut, ist ungeprüft.
+- **`PEEK`, `POKE`, `VARPTR`, `SADD`:** `W` und `L` verlangen gerade Adressen, sonst Fehler 5. `POKE` nimmt 0 bis 255, sonst Fehler 5. `POKEW` nimmt -65536 bis 65535, darüber Fehler 6. Gemessen mit `tests/amigabasic/pokes.bas`; die untere Grenze von `POKEW` steht nur im Handbuch.
 - **`SADD` auf einen Ausdruck** (`SADD(a$+CHR$(0))`): Die letzten 16 solchen Texte bleiben im Speicher. Das reicht für alle Argumente eines Systemaufrufs. Hinter jedem Text steht bei uns zusätzlich ein Nullbyte.
 - **`VARPTR(x$)`** liefert die Adresse eines Zeigers auf unsere eigene Struktur, nicht den Deskriptor des Originals. Das Handbuch legt dessen Aufbau nicht fest.
 - **Auf dem PC** gibt es diese Befehle nicht, weil Adressen dort nicht in LONG passen. `tests/run/memory.py` prüft deshalb auch den Interpreter in vamos.
+- **Grafik am Original gemessen** (`tests/amigabasic/mkdraw.py` erzeugt `draw.bas`, Ergebnis `original/draw.out`, AmigaBASIC unter Kickstart 1.3): 62 Zeichnungen, mit `POINT` Punkt für Punkt ausgelesen. Das ist die Vorlage für den Bildvergleich. Was im Handbuch fehlt oder anders steht:
+  - Kommazahlen als Koordinaten werden gerundet, nicht abgeschnitten, eine Hälfte zur geraden Zahl (`PSET (6.6,1.6)` setzt 7,2, `PSET (8.5,2.5)` setzt 8,2).
+  - Ungeklärt: `PSET` mit den Farben 0 bis 5 und -1 nacheinander ergab Fehler 5 und gar keinen Punkt, auch nicht für 1 bis 3. Einzeln nachmessen.
+  - Winkel laufen gegen den Uhrzeigersinn, 0 liegt rechts. Ein Winkel über 2π ist Fehler 5, auch 6.283186. Negativer Radius und negatives Verhältnis: Fehler 5.
+  - Bei einem Verhältnis über 1 gilt der Radius senkrecht, darunter waagerecht. Radius 0 setzt einen Punkt.
+  - `PAINT` und `PSET STEP` danach: der letzte Punkt ist der Startpunkt von `PAINT`, bei `CIRCLE` der Mittelpunkt. `PAINT` außerhalb des Fensters tut nichts.
+  - Das Flächenmuster gilt für `PAINT`, `AREAFILL` und `LINE …,bf`; die Lücken bekommen die Hintergrundfarbe. `CLS` und der frei werdende Bereich bei `SCROLL` bekommen die Hintergrundfarbe ohne Muster.
+  - `GET` und `PUT` über den Rand des Fensters hinaus sind kein Fehler. Ein zu kleines Feld ist Fehler 5.
+  - Ein zu großes `WINDOW` und `WINDOW OUTPUT` auf ein geschlossenes Fenster: Fehler 5.

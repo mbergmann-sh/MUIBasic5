@@ -34,6 +34,12 @@ x=PEEKL(VARPTR(l&)+1)
 POKEW VARPTR(i%)+1,1
 POKEL VARPTR(l&)+1,1
 x=PEEK(3E9)
+' limits, measured with the original
+POKE VARPTR(i%),256
+POKE VARPTR(i%),-1
+POKEW VARPTR(i%),65536&
+POKEW VARPTR(i%),-65537&
+PRINT #1,i%
 PRINT #1,"end"
 CLOSE #1
 SYSTEM
