@@ -104,6 +104,10 @@ struct mb5_vm {
     struct frame             *frame;
     int                       frames, frame_room;
     struct file              *file[CHANNELS];
+    int                       fields;     /* FIELD was used */
+    struct mb5_string       **constant;   /* texts of the program, made when
+                                             they are needed */
+    int                       constants;
     int                       keyword;
     long                      cont;       /* for CONT, or -1 */
     struct mb5_chain          chain;
@@ -156,6 +160,42 @@ static void fail(struct mb5_vm *vm, int number)
 
 /* ----------------------------------------------------------- strings --- */
 
+#ifdef __amigaos__
+/* Short texts come and go all the time: their memory is kept for the next
+ * ones. The C library gives all of it back at the end. */
+#define BLOCKS 9                                 /* up to 72 bytes */
+static void *block[BLOCKS];
+
+static void *new_block(size_t size)
+{
+    size_t k = (size - 1) >> 3;
+    void *p;
+
+    if (k >= BLOCKS)
+        return malloc(size);
+    p = block[k];
+    if (!p)
+        return malloc((k + 1) << 3);
+    block[k] = *(void **)p;
+    return p;
+}
+
+static void free_block(void *p, size_t size)
+{
+    size_t k = (size - 1) >> 3;
+
+    if (k >= BLOCKS) {
+        free(p);
+        return;
+    }
+    *(void **)p = block[k];
+    block[k] = p;
+}
+#else
+static void *new_block(size_t size) { return malloc(size); }
+static void free_block(void *p, size_t size) { (void)size; free(p); }
+#endif
+
 static struct mb5_string *new_text(struct mb5_vm *vm, const char *s, long length)
 {
     struct mb5_string *t;
@@ -164,7 +204,7 @@ static struct mb5_string *new_text(struct mb5_vm *vm, const char *s, long length
         fail(vm, 15);
         length = 0;
     }
-    t = malloc(sizeof *t + (size_t)length + 1);
+    t = new_block(sizeof *t + (size_t)length + 1);
     if (!t) {
         fail(vm, 14);
         return NULL;
@@ -181,7 +221,7 @@ static struct mb5_string *new_text(struct mb5_vm *vm, const char *s, long length
 static void drop_text(struct mb5_string *t)
 {
     if (t && !--t->refs)
-        free(t);
+        free_block(t, sizeof *t + (size_t)t->length + 1);
 }
 
 /* NULL is the empty text. */
@@ -207,8 +247,8 @@ static struct value *push(struct mb5_vm *vm, int type)
     } else {
         v = &vm->stack[vm->top++];
     }
-    memset(v, 0, sizeof *v);
     v->type = (char)type;
+    v->u.p = NULL;
     return v;
 }
 
@@ -374,6 +414,8 @@ static void unfield(struct mb5_vm *vm, struct mb5_string **variable)
     struct field **q, *f;
     int i;
 
+    if (!vm->fields)
+        return;
     for (i = 1; i < CHANNELS; i++) {
         if (!vm->file[i])
             continue;
@@ -936,6 +978,7 @@ static void field(struct mb5_vm *vm, int first)
         return;
     }
     store(vm, '$', variable, &v);
+    vm->fields = 1;
     e->variable = variable;
     e->offset = f->used;
     e->width = width;
@@ -1324,7 +1367,7 @@ static int read_number(const char *s, long length, int all, double *d)
     if (used)
         memcpy(d, &bits, sizeof *d);
     if (negative)
-        *d = -*d;
+        *d = 0 - *d;
     for (; all && used < length; used++)
         if (!is_blank(s[used]))
             return 0;
@@ -2257,16 +2300,26 @@ static void forget_chain(struct mb5_vm *vm)
     vm->chained = 0;
 }
 
+static void free_constants(struct mb5_vm *vm)
+{
+    while (vm->constants)
+        drop_text(vm->constant[--vm->constants]);
+    free(vm->constant);
+    vm->constant = NULL;
+}
+
 int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
 {
     struct slot *slot = calloc((size_t)p->vars + 1, sizeof *slot);
     char *active = calloc((size_t)p->subs + 1, 1);
+    struct mb5_string **constant = calloc((size_t)p->texts + 1, sizeof *constant);
     struct field *e;
     int i, chained = vm->chained && !vm->chain.run, error = 0;
 
-    if (!slot || !active) {
+    if (!slot || !active || !constant) {
         free(slot);
         free(active);
+        free(constant);
         return 7;
     }
     if (chained)
@@ -2288,6 +2341,9 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
     vm->hot.slot = slot;
     vm->active = active;
     vm->p = p;
+    free_constants(vm);
+    vm->constant = constant;
+    vm->constants = p->texts;
     vm->hot.pc = vm->hot.stmt = 0;
     vm->hot.code = p->code;
     vm->cont = -1;
@@ -2323,12 +2379,14 @@ int mb5_vm_direct(struct mb5_vm *vm, const struct mb5_program *p)
 {
     struct slot *slot = calloc((size_t)p->vars + 1, sizeof *slot);
     char *active = calloc((size_t)p->subs + 1, 1);
+    struct mb5_string **constant = calloc((size_t)p->texts + 1, sizeof *constant);
     int i, vars = vm->p->vars;
     struct field *e;
 
-    if (!slot || !active) {
+    if (!slot || !active || !constant) {
         free(slot);
         free(active);
+        free(constant);
         return 7;
     }
     memcpy(slot, vm->hot.slot, (size_t)vars * sizeof *slot);
@@ -2343,6 +2401,9 @@ int mb5_vm_direct(struct mb5_vm *vm, const struct mb5_program *p)
     vm->hot.slot = slot;
     vm->active = active;
     vm->p = p;
+    free_constants(vm);
+    vm->constant = constant;
+    vm->constants = p->texts;
     vm->hot.code = p->code;
     vm->hot.pc = p->entry;
     return 0;
@@ -2373,6 +2434,7 @@ void mb5_vm_free(struct mb5_vm *vm)
     free(vm->active);
     free(vm->frame);
     forget_chain(vm);
+    free_constants(vm);
     free(vm);
 }
 
@@ -2682,7 +2744,13 @@ void mb5_vm_step(struct mb5_vm *vm)
     }
     case MB5_C_TEXT:
         vm->hot.pc++;
-        push_text(vm, vm->p->text[c[0]].s, vm->p->text[c[0]].length);
+        s = vm->constant[c[0]];
+        if (!s)
+            s = vm->constant[c[0]] = new_text(vm, vm->p->text[c[0]].s,
+                                              vm->p->text[c[0]].length);
+        if (s)
+            s->refs++;
+        push(vm, '$')->u.s = s;
         break;
     case MB5_C_NONE:
         push(vm, T_NONE);
