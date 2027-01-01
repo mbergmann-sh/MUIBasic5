@@ -1,46 +1,23 @@
 /*
  * MUIBasic5 - lexer for one source line. See mb5_lex.h.
- *
- * The keyword list is the part "AmigaBASIC reserved words" of ACE 3.0.1
- * (src/ace/c/lexvar.c, Copyright (C) 1998 David Benn, GPL v2 or later), taken
- * over on 2027-01-01. It has not been compared with the original yet; that is
- * part of M2 (compat/matrix.csv).
  */
 #include <stddef.h>
 #include "mb5_lex.h"
 
-/* Sorted by character code. */
+#define WORD(id, text, dialects) text,
 static const char *const keywords[] = {
-    "ABS", "ALL", "AND", "APPEND", "AREA", "AREAFILL", "AS", "ASC", "ATN",
-    "BASE", "BEEP", "BREAK", "CALL", "CDBL", "CHAIN", "CHDIR", "CHR$", "CINT",
-    "CIRCLE", "CLEAR", "CLNG", "CLOSE", "CLS", "COLLISION", "COLOR", "COMMON",
-    "CONT", "COS", "CSNG", "CSRLIN", "CVD", "CVI", "CVL", "CVS", "DATA",
-    "DATE$", "DECLARE", "DEF", "DEFDBL", "DEFINT", "DEFLNG", "DEFSNG",
-    "DEFSTR", "DELETE", "DIM", "ELSE", "ELSEIF", "END", "EOF", "EQV", "ERASE",
-    "ERL", "ERR", "ERROR", "EXIT", "EXP", "FIELD", "FILES", "FIX", "FN", "FOR",
-    "FRE", "FREE", "FUNCTION", "GET", "GOSUB", "GOTO", "HEX$", "IF", "IMP",
-    "INKEY$", "INPUT", "INPUT$", "INSTR", "INT", "KILL", "LBOUND", "LCASE$",
-    "LEFT$", "LEN", "LET", "LIBRARY", "LINE", "LIST", "LLIST", "LOAD", "LOC",
-    "LOCATE", "LOF", "LOG", "LPOS", "LPRINT", "LSET", "MENU", "MERGE", "MID$",
-    "MKD$", "MKI$", "MKL$", "MKS$", "MOD", "MOUSE", "NAME", "NEW", "NEXT",
-    "NOT", "OBJECT.AX", "OBJECT.AY", "OBJECT.CLIP", "OBJECT.CLOSE",
-    "OBJECT.HIT", "OBJECT.OFF", "OBJECT.ON", "OBJECT.PLANES",
-    "OBJECT.PRIORITY", "OBJECT.SHAPE", "OBJECT.START", "OBJECT.STOP",
-    "OBJECT.VX", "OBJECT.VY", "OBJECT.X", "OBJECT.Y", "OCT$", "OFF", "ON",
-    "OPEN", "OPTION", "OR", "OUTPUT", "PAINT", "PALETTE", "PATTERN", "PEEK",
-    "PEEKL", "PEEKW", "POINT", "POKE", "POKEL", "POKEW", "POS", "PRESET",
-    "PRINT", "PSET", "PTAB", "PUT", "RANDOMIZE", "READ", "REM", "RESTORE",
-    "RESUME", "RETURN", "RIGHT$", "RND", "RSET", "RUN", "SADD", "SAVE", "SAY",
-    "SCREEN", "SCROLL", "SGN", "SHARED", "SIN", "SLEEP", "SOUND", "SPACE$",
-    "SPC", "SQR", "STATIC", "STEP", "STICK", "STOP", "STR$", "STRIG",
-    "STRING$", "SUB", "SWAP", "SYSTEM", "TAB", "TAN", "THEN", "TIME$", "TIMER",
-    "TO", "TRANSLATE$", "TROFF", "TRON", "UBOUND", "UCASE$", "USING", "VAL",
-    "VARPTR", "WAIT", "WAVE", "WEND", "WHILE", "WIDTH", "WINDOW", "WRITE",
-    "XOR"
+#include "mb5_words.def"
 };
+#undef WORD
+
+#define WORD(id, text, dialects) dialects,
+static const unsigned char in_dialect[] = {
+#include "mb5_words.def"
+};
+#undef WORD
 
 #define KEYWORDS    ((int)(sizeof keywords / sizeof keywords[0]))
-#define MAX_KEYWORD 15   /* OBJECT.PRIORITY */
+#define MAX_KEYWORD 15   /* OBJECT.PRIORITY, the longest */
 
 /* Not <ctype.h>: the result must not depend on the locale. */
 static int is_digit(int c) { return c >= '0' && c <= '9'; }
@@ -89,6 +66,8 @@ void mb5_lex_init(struct mb5_lexer *lx, const char *text, long length)
     lx->length = length;
     lx->pos = 0;
     lx->in_data = 0;
+    lx->in_comment = 0;
+    lx->dialect = MB5_AMIGABASIC;
 }
 
 /* Character at pos, 0 behind the end. */
@@ -139,7 +118,7 @@ static long scan_number(const struct mb5_lexer *lx, long p)
 enum mb5_class mb5_lex_next(struct mb5_lexer *lx, struct mb5_token *tok)
 {
     long p = lx->pos, end;
-    int c, d;
+    int c, d, ace = lx->dialect != MB5_AMIGABASIC;
 
     while (p < lx->length && is_blank(at(lx, p)))
         p++;
@@ -153,7 +132,26 @@ enum mb5_class mb5_lex_next(struct mb5_lexer *lx, struct mb5_token *tok)
     d = at(lx, p + 1);
     if (p >= end) {
         tok->cls = MB5_T_END;
-    } else if (c == '\'') {
+    } else if (ace && lx->in_comment == 2) {
+        tok->cls = MB5_T_COMMENT;
+    c_comment:
+        while (p < end && !(at(lx, p) == '*' && at(lx, p + 1) == '/'))
+            p++;
+        lx->in_comment = p < end ? 0 : 2;
+        if (p < end)
+            p += 2;
+    } else if (ace && (c == '{' || lx->in_comment)) {
+        tok->cls = MB5_T_COMMENT;            /* {...}, also over several lines */
+        while (p < end && at(lx, p) != '}')
+            p++;
+        lx->in_comment = p >= end;
+        if (p < end)
+            p++;
+    } else if (ace && c == '/' && d == '*') {
+        tok->cls = MB5_T_COMMENT;            /* the same for the preprocessor */
+        p += 2;
+        goto c_comment;
+    } else if (c == '\'' && (ace || !lx->in_data)) {
         tok->cls = MB5_T_COMMENT;
         p = end;
     } else if (c == '"') {
@@ -161,15 +159,27 @@ enum mb5_class mb5_lex_next(struct mb5_lexer *lx, struct mb5_token *tok)
         do p++; while (p < end && at(lx, p) != '"');
         if (p < end)
             p++;
-    } else if (is_alpha(c)) {
+    } else if (is_alpha(c) || (ace && c == '_')) {
         tok->cls = MB5_T_NAME;
         do {
             c = at(lx, ++p);
-        } while (is_alpha(c) || is_digit(c) || c == '.');
+        } while (is_alpha(c) || is_digit(c) || c == '.' || (ace && c == '_'));
         if (c == '$' || c == '%' || c == '&' || c == '!' || c == '#')
             p++;
         if (!lx->in_data) {
             tok->keyword = find_keyword(lx->text + tok->start, p - tok->start);
+            if (c == '#') {                  /* PRINT#1 */
+                int k = find_keyword(lx->text + tok->start, p - tok->start - 1);
+                if (k == MB5_K_PRINT || k == MB5_K_INPUT || k == MB5_K_WRITE ||
+                    k == MB5_K_CLOSE || k == MB5_K_GET || k == MB5_K_PUT ||
+                    k == MB5_K_FIELD || k == MB5_K_WIDTH || k == MB5_K_AS) {
+                    tok->keyword = k;
+                    p--;
+                }
+            }
+            if (tok->keyword >= 0 && lx->dialect != MB5_MB5 &&
+                !(in_dialect[tok->keyword] & lx->dialect))
+                tok->keyword = -1;
             if (tok->keyword >= 0) {
                 const char *k = keywords[tok->keyword];
                 tok->cls = MB5_T_KEYWORD;
@@ -187,8 +197,16 @@ enum mb5_class mb5_lex_next(struct mb5_lexer *lx, struct mb5_token *tok)
                              (d >= '0' && d <= '7')))) {
         tok->cls = MB5_T_NUMBER;
         p = scan_number(lx, p);
+    } else if (ace && c == '#' && d == ':') {
+        tok->cls = MB5_T_ATOM;
+        p += 2;
+        while (is_alpha(at(lx, p)) || is_digit(at(lx, p)) || at(lx, p) == '_')
+            p++;
+    } else if (ace && c == '-' && d == '>') {
+        tok->cls = MB5_T_OPERATOR;
+        p += 2;
     } else {
-        const char *o = "+-*/\\^()=<>,;:?#@.";
+        const char *o = ace ? "+-*/\\^()=<>,;:?#@.~" : "+-*/\\^()=<>,;:?#@.";
         while (*o && *o != c)
             o++;
         tok->cls = *o ? MB5_T_OPERATOR : MB5_T_OTHER;

@@ -4,7 +4,8 @@ Jede aus fremden Quellen übernommene Datei wird hier eingetragen.
 
 | Datei | Quelle | Version/Commit | Lizenz | Geändert |
 |---|---|---|---|---|
-| `core/src/mb5_lex.c`, nur die Schlüsselwortliste | ACE, `src/ace/c/lexvar.c`, Abschnitt „AmigaBASIC reserved words“, Copyright (C) 1998 David Benn | 3.0.1 | GPL v2 oder später | 1.1.2027: Liste neu formatiert, Lexer selbst geschrieben |
+| `core/include/mb5_words.def`, Liste der Schlüsselwörter (bis 1.1.2027 in `mb5_lex.c`) | ACE, `src/ace/c/lexvar.c`, AmigaBASIC- und ACE-Wörter, Copyright (C) 1998 David Benn | 3.0.1 | GPL v2 oder später | 1.1.2027: Liste neu formatiert, Dialekte und eigene Wörter ergänzt |
+| `core/src/mb5_check.c`, nur die Namen der GadTools-Tags | ACE, `src/ace/c/gadget.c` (dort aus `libraries/gadtools.h`) | 3.0.1 | GPL v2 oder später | 1.1.2027: nur die Namen übernommen |
 
 `tests/amigabasic/original/`: eigene Testprogramme, vom originalen AmigaBASIC ausgeführt und gespeichert. Enthält keinen Code von AmigaBASIC und keine Programme der Extras-Diskette.
 

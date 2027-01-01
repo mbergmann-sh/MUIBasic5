@@ -9,6 +9,20 @@
 #ifndef MB5_LEX_H
 #define MB5_LEX_H
 
+enum mb5_dialect {
+    MB5_AMIGABASIC = 1,
+    MB5_ACE        = 2,
+    MB5_MB5        = 4     /* both, and our own words */
+};
+
+/* MB5_K_PRINT and so on; $ is written _S, a period _ */
+#define WORD(id, text, dialects) MB5_K_##id,
+enum mb5_keyword_index {
+#include "mb5_words.def"
+    MB5_KEYWORDS
+};
+#undef WORD
+
 enum mb5_class {
     MB5_T_END,       /* end of the line; the token is empty */
     MB5_T_KEYWORD,
@@ -16,7 +30,8 @@ enum mb5_class {
     MB5_T_NUMBER,
     MB5_T_STRING,    /* with its quotes; the closing one may be missing */
     MB5_T_COMMENT,   /* REM or ' up to the end of the line */
-    MB5_T_OPERATOR,
+    MB5_T_OPERATOR,  /* one character, or -> */
+    MB5_T_ATOM,      /* #:name (ACE) */
     MB5_T_OTHER      /* a character BASIC does not know */
 };
 
@@ -25,6 +40,9 @@ struct mb5_lexer {
     long        length;
     long        pos;
     int         in_data;   /* inside a DATA statement: words are no keywords */
+    int         in_comment;   /* inside {...} 1, inside C comment 2; goes over
+                                 to the next line */
+    enum mb5_dialect dialect; /* set after mb5_lex_init() if not AmigaBASIC */
 };
 
 struct mb5_token {
