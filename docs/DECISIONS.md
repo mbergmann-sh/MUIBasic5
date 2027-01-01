@@ -158,10 +158,22 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 - **Auf dem PC** gibt es diese Befehle nicht, weil Adressen dort nicht in LONG passen. `tests/run/memory.py` prüft deshalb auch den Interpreter in vamos.
 - **Grafik am Original gemessen** (`tests/amigabasic/mkdraw.py` erzeugt `draw.bas`, Ergebnis `original/draw.out`, AmigaBASIC unter Kickstart 1.3): 62 Zeichnungen, mit `POINT` Punkt für Punkt ausgelesen. Das ist die Vorlage für den Bildvergleich. Was im Handbuch fehlt oder anders steht:
   - Kommazahlen als Koordinaten werden gerundet, nicht abgeschnitten, eine Hälfte zur geraden Zahl (`PSET (6.6,1.6)` setzt 7,2, `PSET (8.5,2.5)` setzt 8,2).
-  - Ungeklärt: `PSET` mit den Farben 0 bis 5 und -1 nacheinander ergab Fehler 5 und gar keinen Punkt, auch nicht für 1 bis 3. Einzeln nachmessen.
+  - Eine Farbe über der höchsten oder -1 ist Fehler 5, und nichts wird gezeichnet. Danach ist Fenster 1 Ausgabefenster (siehe unten); deshalb war das Bild „PSET colours“ leer.
   - Winkel laufen gegen den Uhrzeigersinn, 0 liegt rechts. Ein Winkel über 2π ist Fehler 5, auch 6.283186. Negativer Radius und negatives Verhältnis: Fehler 5.
   - Bei einem Verhältnis über 1 gilt der Radius senkrecht, darunter waagerecht. Radius 0 setzt einen Punkt.
   - `PAINT` und `PSET STEP` danach: der letzte Punkt ist der Startpunkt von `PAINT`, bei `CIRCLE` der Mittelpunkt. `PAINT` außerhalb des Fensters tut nichts.
   - Das Flächenmuster gilt für `PAINT`, `AREAFILL` und `LINE …,bf`; die Lücken bekommen die Hintergrundfarbe. `CLS` und der frei werdende Bereich bei `SCROLL` bekommen die Hintergrundfarbe ohne Muster.
   - `GET` und `PUT` über den Rand des Fensters hinaus sind kein Fehler. Ein zu kleines Feld ist Fehler 5.
   - Ein zu großes `WINDOW` und `WINDOW OUTPUT` auf ein geschlossenes Fenster: Fehler 5.
+- **Fenster, Bildschirme und Text am Original gemessen** (`tests/amigabasic/mkprobe.py` erzeugt die Programme, Ergebnisse `original/windows.out`, `text.out`, `objects.out`, `sound.out`; `events.out` ist unvollständig, das Programm blieb stehen):
+  - Nach einem abgefangenen Fehler ist Fenster 1 das Ausgabefenster, auch wenn ein anderes aktiv ist.
+  - Die Koordinaten von `WINDOW` nennen die Lage des äußeren Fensters und die Größe des inneren. Passt das äußere Fenster nicht auf den Bildschirm: Fehler 5. Ohne Angabe gilt die letzte Lage, auf einem anderen Bildschirm dessen ganze Fläche.
+  - `SCREEN` mit Breite oder Höhe 0: Fehler 14. `PALETTE` über 1.0: Fehler 5.
+  - `CHR$(13)` und `CHR$(10)` beginnen beide eine neue Zeile. `WIDTH 10` bricht auch mitten in einem Text um. Für Dateien ist das nicht gemessen, dort gilt es bei uns nicht.
+  - `GET` lässt die Bits rechts vom Bild im Feld unverändert. `PUT` verknüpft ohne Angabe mit XOR.
+- **Workbench mit mehr als 256 Farben:** Dort gibt es keine Farbnummern, `POINT`, `GET` und `PUT` können nicht arbeiten. Das Programm bekommt dann einen eigenen Bildschirm mit 640 x 256 (NTSC 200) Punkten und den 4 Farben der Workbench 1.3. Sonst öffnen sich die Fenster auf der Workbench und benutzen deren erste 4 Farben, weil Felder für `GET` in alten Programmen nicht für mehr Farben reichen.
+- **Füllmuster:** graphics.library 47.10 mit Picasso96 2.300 zeichnet `AreaEnd` und `Flood` mit Muster in einem Fenster nicht, auf einem Bildschirm schon (gemessen 1.1.2027 auf dem Testsystem). Gemusterte Flächen entstehen deshalb in einer Kopie im Speicher.
+- **Fenster vom Typ 16** bekommen kein `SUPER_BITMAP`, weil `GET` dort auf demselben System nur Nullen liefert. Abweichung: Was beim Verkleinern verschwindet, kommt beim Vergrößern nicht wieder.
+- **Programmende:** Nach `END` bleibt das Bild stehen, bis eine Taste oder das Schließsymbol gedrückt wird. `SYSTEM` schließt sofort. Wer das letzte Fenster schließt, bricht das Programm ab. Ausgaben ohne Fenster gehen in die Shell (nicht gemessen).
+- **Programme ohne Grafikbefehle** schreiben weiter in die Shell. Das Fenster öffnet sich nur, wenn im Programm ein Grafikbefehl steht.
+- **Bekannte Abweichungen:** Rechteck mit Linienmuster (Reihenfolge und Anfang der vier Seiten, mit einer Messung nicht zu klären); `WINDOW 2,,(0,20)-(617,206)` ist im Original Fehler 5, bei uns nicht, Grund unbekannt; `WINDOW(0)` nennt ein neues Fenster bei uns sofort, im Original manchmal erst später.

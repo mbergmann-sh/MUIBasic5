@@ -16,6 +16,7 @@
 #include "mb5_68k.h"
 #include "mb5_host.h"
 #include "mb5_native.h"
+#include "mb5_screen.h"
 
 unsigned long __stack = 65536;
 
@@ -170,6 +171,7 @@ int main(int argc, char **argv)
 
     host.save = cannot_save;
     host_init();
+    scr_title = argc && *argv[0] ? argv[0] : NULL;
     vm = mb5_vm_new(&host);
     now = calloc(1, sizeof *now);
     if (!vm || !now || start(vm, now, last_hunk())) {

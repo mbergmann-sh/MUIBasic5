@@ -69,6 +69,7 @@ struct comp {
     int                       changed;   /* a variable: no way back */
     int                       random;    /* RND was there */
     int                       bad;       /* not possible as fast code */
+    int                       windows;   /* the program uses windows */
 };
 
 int mb5_operands(const int32_t *code)
@@ -1461,6 +1462,11 @@ static long fast_statement(struct comp *c, long pc)
         word(c, 0x0816);                         /* btst #4,(a6) */
         word(c, 4);
         branch_to(c, NE, c->slow[pc]);
+        if (c->windows) {                        /* see runtime/amiga/screen.c */
+            word(c, 0x0816);                     /* btst #5,(a6) */
+            word(c, 5);
+            branch_to(c, NE, c->slow[pc]);
+        }
         add_detour(c, pc, next, -1, 1);
     }
     while (next < c->p->size && MB5_OPERATION(c->p->code[next]) != MB5_C_STMT &&
@@ -1544,6 +1550,9 @@ static void look(struct comp *c)
             break;
         case MB5_C_GOSUB: case MB5_C_RETURN: case MB5_C_ONERROR: case MB5_C_RESUME:
             mark(c, pc, code[1], 1);
+            break;
+        case MB5_C_GRAPHIC:
+            c->windows = 1;
             break;
         case MB5_C_ONGOTO: case MB5_C_ONGOSUB:
             for (i = 0; i < code[1]; i++)

@@ -21,6 +21,12 @@ enum mb5_op {
 };
 #undef OP
 
+/* Form of a graphics command: MB5_FORM() of the word that belongs to it (CLOSE,
+ * OUTPUT, PSET, XOR ..., MB5_BOX or MB5_BOXFILL), and STEP. */
+enum { MB5_STEP1 = 1, MB5_STEP2 = 2, MB5_BOX = 1000, MB5_BOXFILL };
+#define MB5_FORM(word)  (((word) + 1) << 8)
+#define MB5_WORD(form)  (((form) >> 8) - 1)
+
 /* A variable, array or hidden value. Every SUB has its own ones, and they
  * keep their values between two calls (STATIC). */
 struct mb5_var {

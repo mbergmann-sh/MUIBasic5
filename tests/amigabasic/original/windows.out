@@ -1,0 +1,99 @@
+  place 0  0  640  200  flags 349F idcmp 76E limits 100  40  640  200 
+  border 4  11  18  2  inner 618  187  WINDOW 1  1  618  187  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+  screen 0  0  640  512  mode C004 depth 2  bar 10  colours 5A FFF 2 F80 F F0F FF FFF
+WINDOW 2,'a',(20,40)-(220,120),15 => 0 
+  place 20  40  223  94  flags 345F idcmp 76E limits 100  40  1000  400 
+  border 4  11  18  2  inner 201  81  WINDOW 2  2  201  81  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+WINDOW 3,'b',(20,40)-(220,120),31 => 0 
+  place 20  40  223  94  flags 149F idcmp 76E limits 100  40  640  200 
+  border 4  11  18  2  inner 201  81  WINDOW 2  3  201  81  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+WINDOW 4,'c',(20,40)-(220,120),0 => 0 
+  place 20  40  209  94  flags 3450 idcmp 76E limits 100  40  1000  400 
+  border 4  11  4  2  inner 201  81  WINDOW 4  4  201  81  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+WINDOW 5,,(20,40)-(220,120) => 0 
+  place 20  40  223  94  flags 149F idcmp 76E limits 100  40  640  200 
+  border 4  11  18  2  inner 201  81  WINDOW 4  5  201  81  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+WINDOW 6,'d' => 0 
+  place 0  0  640  200  flags 349F idcmp 76E limits 100  40  640  200 
+  border 4  11  18  2  inner 618  187  WINDOW 6  6  618  187  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+WINDOW 4,'new',(30,50)-(130,90),15 => 0 
+  place 30  50  123  54  flags 345F idcmp 76E limits 100  40  1000  400 
+  border 4  11  18  2  inner 101  41  WINDOW 4  4  101  41  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+WINDOW 4 => 0 
+  place 30  50  123  54  flags 345F idcmp 76E limits 100  40  1000  400 
+  border 4  11  18  2  inner 101  41  WINDOW 4  4  101  41  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+WINDOW 4,'other' => 0 
+  place 30  50  123  54  flags 349F idcmp 76E limits 100  40  640  200 
+  border 4  11  18  2  inner 101  41  WINDOW 4  4  101  41  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+WINDOW OUTPUT 2 => 0 
+  place 20  40  223  94  flags 145F idcmp 76E limits 100  40  1000  400 
+  border 4  11  18  2  inner 201  81  WINDOW 4  2  201  81  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+WINDOW CLOSE 2 => 0  4  4 
+again => 0  4 
+WINDOW 2 once more => 0  2 
+  place 20  40  223  94  flags 149F idcmp 76E limits 100  40  640  200 
+  border 4  11  18  2  inner 201  81  WINDOW 4  2  201  81  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+all closed 0  1 
+WINDOW 0,'a',(0,20)-(50,50) => 5  1  618  187 
+WINDOW -1,'a',(0,20)-(50,50) => 5  1  618  187 
+WINDOW 200,'a',(0,20)-(50,50) => 0  200  51  31 
+WINDOW 2,'a',(50,50)-(0,20) => 5  1  618  187 
+WINDOW 2,'a',(0,20)-(2,22) => 0  2  3  3 
+WINDOW 2,'a',(-5,20)-(50,50) => 5  1  618  187 
+WINDOW 2,'a',(0,20)-(617,206) => 5  1  618  187 
+WINDOW 2,'a',(0,20)-(631,50),0 => 0  2  632  31 
+WINDOW 2,'a',(0,20)-(50,50),32 => 5  1  618  187 
+WINDOW 2,'a',(0,20)-(50,50),-1 => 5  1  618  187 
+WINDOW 2,'a',(0,20)-(50,50),15,3 => 5  1  618  187 
+SCREEN 0,320,200,1,1 => 5 
+SCREEN 5,320,200,1,1 => 5 
+SCREEN 1,0,200,1,1 => 14 
+SCREEN 1,641,200,1,1 => 0 
+SCREEN 1,320,0,1,1 => 14 
+SCREEN 1,320,200,0,1 => 5 
+SCREEN 1,320,200,6,1 => 5 
+SCREEN 1,320,200,1,0 => 5 
+SCREEN 1,320,200,1,5 => 5 
+SCREEN CLOSE 1 => 0 
+SCREEN 1,320,200,3,1 => 0 
+WINDOW 2,'s',,15,1 => 0 
+  place 0  0  320  200  flags 145F idcmp 76E limits 100  40  1000  400 
+  border 4  11  13  2  inner 303  187  WINDOW 1  2  303  187  7 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+  screen 0  0  320  200  mode 4000 depth 3  bar 10  colours 5A FFF 2 F80 F F0F FF FFF
+PALETTE 1,1,.5,.25 => 0 
+PALETTE 2,.03,.04,.99 => 0 
+PALETTE 3,1.1,0,0 => 5 
+PALETTE 8,1,1,1 => 0 
+PALETTE 32,1,1,1 => 5 
+PALETTE -1,1,1,1 => 5 
+  screen 0  0  640  512  mode C004 depth 2  bar 10  colours 5A FFF 2 F80 F F0F FF FFF
+PSET (1,1),7 => 5  0 
+PSET (1,1),8 => 5  0 
+close with window => 0 
+then 0  1  618 
+close again => 0 
+SCREEN 2,640,400,2,4 => 0 
+WINDOW 2,,,0,2 => 0 
+  place 0  0  640  400  flags 1450 idcmp 76E limits 100  40  1000  400 
+  border 4  11  4  2  inner 632  387  WINDOW 1  2  632  387  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+  screen 0  0  640  400  mode C004 depth 2  bar 10  colours 5A FFF 2 F80 F F0F FF FFF
+SCREEN 3,640,256,2,2 => 0 
+WINDOW 2,'s',(0,0)-(631,240),15,3 => 5 
+WINDOW 2,'s',,31,3 => 5 
+  place 0  0  640  200  flags 349F idcmp 76E limits 100  40  640  200 
+  border 4  11  18  2  inner 618  187  WINDOW 1  1  618  187  3 
+  pens 1  0  255  mode 1  ptsz 0  flags 1 line FFFF at 0  6  font 8  8  6  area 0  0  0 
+  screen 0  0  640  512  mode C004 depth 2  bar 10  colours 5A FFF 2 F80 F F0F FF FFF

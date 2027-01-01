@@ -5,8 +5,8 @@ ALL,yes,yes,observed,unverified,compared,compared,tests/run/chain2.bas,token onl
 ALLOC,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 AND,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 APPEND,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-AREA,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-AREAFILL,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+AREA,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
+AREAFILL,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 ARG$,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 ARGCOUNT,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 AS,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
@@ -36,7 +36,7 @@ CHECKBOX_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify
 CHIPSET,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 CHR$,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 CINT,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
-CIRCLE,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+CIRCLE,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 CLASS,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 CLEAR,yes,yes,observed,unverified,compared,compared,tests/run/misc.bas,token only
 CLNG,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
@@ -123,7 +123,7 @@ LEFT$,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original
 LEN,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LET,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
 LIBRARY,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-LINE,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
+LINE,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 LIST,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 LISTVIEW_KIND,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 LLIST,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
@@ -179,24 +179,24 @@ OPEN,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original r
 OPTION,yes,yes,observed,measured,compared,compared,tests/run/link1.bas,original ran it
 OR,yes,yes,observed,measured,compared,compared,tests/amigabasic/arith.bas,original ran it
 OUTPUT,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
-PAINT,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-PALETTE,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+PAINT,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
+PALETTE,yes,yes,observed,measured,tested,compared,tests/emu/picture.bas,original ran it
 PALETTE_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-PATTERN,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+PATTERN,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 PEEK,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
 PEEKL,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
 PEEKW,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
-POINT,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+POINT,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 POKE,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 POKEL,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 POKEW,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 POS,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 POTX,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 POTY,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-PRESET,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+PRESET,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 PRINT,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
 PRINTS,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
-PSET,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+PSET,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 PTAB,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
 PUT,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 RANDOMIZE,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
@@ -220,8 +220,8 @@ RUN,yes,yes,observed,unverified,compared,compared,tests/run/link4.bas,token only
 SADD,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 SAVE,yes,yes,observed,measured,compared,no text,tests/amigabasic/blocks.bas,original ran it
 SAY,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs of the Extras disk
-SCREEN,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-SCROLL,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+SCREEN,yes,yes,observed,measured,tested,compared,tests/emu/picture.bas,original ran it
+SCROLL,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 SCROLLER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SERIAL,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 SETATTR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
@@ -279,6 +279,6 @@ WAVE,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran
 WEND,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 WHILE,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 WIDTH,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
-WINDOW,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+WINDOW,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 WRITE,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 XOR,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran it

@@ -4,8 +4,13 @@ Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) läuft auf
 
 ## M5: Amiga-Befehle
 - Fertig: `PEEK`, `PEEKW`, `PEEKL`, `POKE`, `POKEW`, `POKEL`, `VARPTR`, `SADD`. `tests/run/memory.py`: Interpreter und 4 Compilerziele in vamos richtig.
-- Gemessen: 62 Zeichnungen im Original (`tests/amigabasic/original/draw.out`), Regeln in `DECISIONS.md`.
-- Nächster Schritt: Fenster und Zeichenbefehle in `runtime/amiga` bauen und `draw.bas` damit Punkt für Punkt vergleichen.
+- Fertig: `WINDOW`, `SCREEN`, `PALETTE`, `PSET`, `PRESET`, `POINT`, `LINE`, `CIRCLE`, `PAINT`, `AREA`, `AREAFILL`, `PATTERN`, `GET`, `PUT`, `SCROLL` und Text im Fenster, in Interpreter und Compiler (`runtime/amiga/screen.c`).
+- Bildvergleich auf dem emulierten 68040 mit OS 3.2: 61 von 62 Zeichnungen Punkt für Punkt wie im Original. Interpreter, 68000, 68020 und 68040 mit FPU liefern dasselbe. Die eine Abweichung ist ein Rechteck mit Linienmuster.
+  Wiederholen: `wsl sh tools/run-graphics-tests.sh`, `tools/run-uae.ps1 tests/emu/graphics.script -Files build/emu-run/graph`, `python tests/run/pictures.py ...`.
+- Nicht getestet: Eingaben im Fenster (`INPUT`, `INKEY$`, Schließsymbol, Warten nach `END`), Workbench mit höchstens 256 Farben, Rollen des Textes gegen das Original, OS 2.0 und 3.1.
+- Nachzumessen: Rollen, Rechteck mit Linienmuster, Grenze der Fensterhöhe, Rest von `events.bas`, `nowindow.bas`, Codes von `INKEY$`.
+- Offen: Die Meldung „could not open commodities…“ im Testsystem. Sie kommt nicht von mb5, vermutlich von `AsyncWB`.
+- Nächster Schritt: `ON TIMER`, `ON BREAK`, `ON MOUSE`, `ON MENU`, `MENU`, `MOUSE`.
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.

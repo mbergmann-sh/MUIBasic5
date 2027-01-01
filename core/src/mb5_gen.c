@@ -943,6 +943,126 @@ static void jump(struct gen *g, int op, const struct mb5_node *t)
         emit(g, op == MB5_C_RESTORE ? 0 : -1);
 }
 
+/* ---------------------------------------------------------- graphics --- */
+
+/* Arguments of graphics commands: p x and y, r two points, n a value, s text,
+ * m an array or an element of it. */
+static const struct { short keyword; const char *form; } graphics[] = {
+    {MB5_K_PSET, "pn"}, {MB5_K_PRESET, "pn"}, {MB5_K_CIRCLE, "pnnnnn"},
+    {MB5_K_PAINT, "pnn"}, {MB5_K_AREA, "p"}, {MB5_K_AREAFILL, "n"},
+    {MB5_K_PATTERN, "nm"}, {MB5_K_PALETTE, "nnnn"}, {MB5_K_GET, "ppm"},
+    {MB5_K_PUT, "pm"}, {MB5_K_SCROLL, "rnn"}, {MB5_K_WINDOW, "nsrnn"},
+    {MB5_K_SCREEN, "nnnnn"}, {MB5_K_LINE, "ppn"}
+};
+
+/* NULL if the statement has nothing to do with graphics. */
+static const char *graphic_form(const struct mb5_node *n)
+{
+    const struct mb5_node *v = n->child;
+    unsigned i;
+
+    if (n->kind != MB5_N_COMMAND ||
+        ((n->op == MB5_K_GET || n->op == MB5_K_PUT) && v->kind != MB5_N_POINT) ||
+        (n->op == MB5_K_LINE && v->kind != MB5_N_POINT))
+        return NULL;
+    for (i = 0; i < sizeof graphics / sizeof *graphics; i++)
+        if (graphics[i].keyword == n->op)
+            return graphics[i].form;
+    return NULL;
+}
+
+static int uses_window(const struct mb5_node *n)
+{
+    for (; n; n = n->next)
+        if (graphic_form(n) || (n->kind == MB5_N_FUNCTION &&
+            (n->op == MB5_K_POINT || n->op == MB5_K_WINDOW)) ||
+            uses_window(n->child))
+            return 1;
+    return 0;
+}
+
+static void point(struct gen *g, const struct mb5_node *p)
+{
+    if (p) {
+        expression(g, p->child);
+        expression(g, p->child->next);
+    } else {
+        emit(g, MB5_C_NONE);
+        emit(g, MB5_C_NONE);
+    }
+}
+
+static void graphic(struct gen *g, const struct mb5_node *n, const char *form)
+{
+    const struct mb5_node *v = n->child;
+    int count = 0, word = -1, step = 0, points = 0;
+
+    if (v && v->kind == MB5_N_WORD) {
+        word = v->op;
+        v = v->next;
+    }
+    if (n->op == MB5_K_LINE && (!v->next || v->next->kind != MB5_N_POINT)) {
+        point(g, NULL);                          /* LINE -(x,y) */
+        count = 2;
+        points = 1;
+        form++;
+    }
+    for (; *form; form++) {
+        if (v && v->kind == MB5_N_WORD) {
+            word = v->op >= 0 ? v->op : v->length == 2 ? MB5_BOXFILL : MB5_BOX;
+            v = v->next;
+        }
+        switch (*form) {
+        case 'p':
+            if (v && v->op == MB5_K_STEP)
+                step |= 1 << points;
+            points++;
+            point(g, v);
+            count += 2;
+            break;
+        case 'r':
+            if (v && v->kind == MB5_N_RECT) {
+                if (v->child->next->op == MB5_K_STEP)
+                    step |= MB5_STEP2;
+                point(g, v->child);
+                point(g, v->child->next);
+            } else {
+                point(g, NULL);
+                point(g, NULL);
+            }
+            count += 4;
+            break;
+        case 'm':
+            if (!v) {
+                emit(g, MB5_C_NONE);
+                emit(g, MB5_C_NONE);
+            } else if (v->kind != MB5_N_NAME && v->kind != MB5_N_INDEX) {
+                unsupported(g, n->op);
+                return;
+            } else {
+                emit1(g, MB5_C_REFARRAY, variable(g, v, 1));
+                if (v->child)
+                    reference(g, v);
+                else
+                    emit(g, MB5_C_NONE);
+            }
+            count += 2;
+            break;
+        default:
+            if (v)
+                expression(g, v);
+            else
+                emit(g, MB5_C_NONE);
+            count++;
+        }
+        v = v ? v->next : NULL;
+    }
+    if (v && v->kind == MB5_N_WORD)
+        word = v->op >= 0 ? v->op : v->length == 2 ? MB5_BOXFILL : MB5_BOX;
+    emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(word) | step);
+    emit(g, count);
+}
+
 /* LIST and others that work with the text of the program. */
 static void program_command(struct gen *g, const struct mb5_node *n)
 {
@@ -976,7 +1096,12 @@ static void command(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v = n->child;
     int count, flags;
+    const char *form = graphic_form(n);
 
+    if (form) {
+        graphic(g, n, form);
+        return;
+    }
     switch (n->op) {
     case MB5_K_PRINT: case MB5_K_LPRINT:
         print_statement(g, n);
@@ -1267,6 +1392,14 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
     for (n = tree->root->child; n && n != direct; n = n->next)
         collect(&g, n->child);
     memset(g.letter, MB5_TY_SINGLE, sizeof g.letter);
+    /* ACE has no window until the program opens one */
+    if (tree->dialect != MB5_ACE)
+        for (n = tree->root->child; n && n != direct; n = n->next)
+            if (uses_window(n->child)) {
+                emit2(&g, MB5_C_GRAPHIC, 0, 0);
+                emit(&g, 0);
+                break;
+            }
     for (n = tree->root->child; n && n != direct; n = n->next)
         block(&g, n->child);
     emit(&g, MB5_C_END);

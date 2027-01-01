@@ -106,5 +106,8 @@ OP(PROGRAM, 5)     /* keyword that works with the text of the program, 1 with
                       a name, 1 with a dash, lines from and to as text or -1;
                       [name] -> */
 OP(POKE, 1)        /* keyword POKE, POKEW or POKEL; address, value -> */
+OP(GRAPHIC, 3)     /* keyword, form, arguments; arguments (NONE for those left
+                      out) -> ; see mb5_vm.h. Keyword 0 at the beginning: the
+                      program needs a window */
 OP(SAVE, 2)        /* letter A B P, or 0; 1 with a name; [name] -> */
 

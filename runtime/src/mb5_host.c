@@ -10,11 +10,13 @@
 #include <unistd.h>
 #include "mb5_host.h"
 #include "mb5_pre.h"
+#include "mb5_screen.h"
 #include "mb5_sys.h"
 
 const char *host_printer;
 
 static FILE *printer;
+static int picture;                     /* stays until somebody presses a key */
 static int row = 1;                     /* as far as we know, for CSRLIN */
 
 static volatile sig_atomic_t pressed;
@@ -33,6 +35,7 @@ void host_init(void)
 
 void host_done(void)
 {
+    scr_close(picture);
     sys_cooked();
     if (printer)
         fclose(printer);
@@ -41,7 +44,7 @@ void host_done(void)
 
 int host_break(void)
 {
-    int was = pressed | sys_break();
+    int was = pressed | scr_poll() | sys_break();
 
     pressed = 0;
     return was;
@@ -65,6 +68,10 @@ static int write_text(void *ctx, int to_printer, const char *s, long length)
         return printer && fwrite(s, 1, (size_t)length, printer) == (size_t)length &&
                !fflush(printer);
     }
+    if (scr_active()) {
+        scr_write(s, length);
+        return 1;
+    }
     for (i = 0; i < length; i++)
         row = s[i] == '\f' ? 1 : row + (s[i] == '\n');
     return fwrite(s, 1, (size_t)length, stdout) == (size_t)length;
@@ -76,6 +83,8 @@ static long read_line(void *ctx, char *buffer, long size)
     int c;
 
     (void)ctx;
+    if (scr_active())
+        return scr_read_line(buffer, size);
     fflush(stdout);
     sys_cooked();
     row++;
@@ -90,6 +99,8 @@ static int key(void *ctx, int wait)
     int c;
 
     (void)ctx;
+    if (scr_active())
+        return scr_key(wait);
     fflush(stdout);
     c = sys_key(wait);
     if (c == 3)                         /* Ctrl-C in raw mode */
@@ -109,6 +120,8 @@ static void number(long n, FILE *to)
 static int console(void *ctx, int keyword, const long *arg, int count)
 {
     (void)ctx;
+    if (scr_active())
+        return scr_console(keyword, arg, count);
     switch (keyword) {
     case MB5_K_CLS:
         fputs("\f", stdout);
@@ -129,6 +142,13 @@ static int console(void *ctx, int keyword, const long *arg, int count)
         break;
     }
     return 0;
+}
+
+static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int count)
+{
+    (void)ctx;
+    fflush(stdout);
+    return scr_graphic(keyword, form, arg, count);
 }
 
 static int error_number(int missing)
@@ -196,9 +216,10 @@ static int close_file(void *ctx, void *file)
 
 static void show(const char *name, int directory)
 {
-    fputs(name, stdout);
-    fputs(directory ? " (dir)\n" : "\n", stdout);
-    row++;
+    const char *end = directory ? " (dir)\n" : "\n";
+
+    write_text(NULL, 0, name, (long)strlen(name));
+    write_text(NULL, 0, end, (long)strlen(end));
 }
 
 static int command(void *ctx, int keyword, const char *a, const char *b)
@@ -248,6 +269,7 @@ int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
         name = mb5_vm_file(vm);
 
     fflush(stdout);
+    picture = status == MB5_VM_END;
     if (status == MB5_VM_END || status == MB5_VM_SYSTEM)
         return 0;
     if (line) {
@@ -276,6 +298,6 @@ int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
 }
 
 const struct mb5_host host_stdio = {
-    NULL, write_text, read_line, key, console, open_file, read_file, put_file,
+    NULL, write_text, read_line, key, console, graphic, open_file, read_file, put_file,
     seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break
 };

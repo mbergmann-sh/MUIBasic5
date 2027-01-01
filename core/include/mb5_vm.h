@@ -8,6 +8,18 @@
 
 #include "mb5_code.h"
 
+/* An argument of a graphics command. */
+struct mb5_arg {
+    char        type;       /* 0 left out, 'n' number, '$' text, 'm' memory */
+    char        element;    /* memory: type of the array, % & ! # */
+    long        n;          /* whole number; length of text; bytes of memory */
+    double      d;
+    const char *s;          /* text, ends with 0 */
+    void       *p;          /* memory */
+};
+
+#define MB5_ARGS 12
+
 /* Error numbers are those of AmigaBASIC; 0 means that all went well. */
 struct mb5_host {
     void *ctx;
@@ -21,6 +33,11 @@ struct mb5_host {
     /* CLS, LOCATE and so on; an argument left out is -1. Returns an error
      * number, for CSRLIN the line of the cursor. */
     int   (*console)(void *ctx, int keyword, const long *arg, int count);
+    /* PSET, WINDOW and so on. Points come as x and y, and every place has its
+     * argument, even if it was left out. A function puts its value into
+     * arg[0].n. Returns an error number, or -1 if there is no screen. */
+    int   (*graphic)(void *ctx, int keyword, int form, struct mb5_arg *arg,
+                     int count);
     /* files; mode I, O, A or R. NULL and an error number on failure. */
     void *(*open)(void *ctx, const char *name, int mode, int *error);
     long  (*read)(void *ctx, void *file, char *buffer, long size);

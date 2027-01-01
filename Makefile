@@ -108,8 +108,8 @@ $(BUILD):
 .PHONY: mb5
 mb5: check-toolchain $(BUILD)/mb5
 CLISOURCES := $(wildcard cli/src/*.c)
-SYSSOURCES := runtime/amiga/sys.c
-HOSTSOURCE := runtime/src/mb5_host.c
+SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c
+HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c
 CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o) $(HOSTSOURCE:.c=.o)))
 $(BUILD)/mb5: $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
@@ -117,7 +117,7 @@ $(foreach s,$(CLISOURCES) $(SYSSOURCES) $(HOSTSOURCE),$(eval $(call COMPILE,$(s)
 
 # Runtime of compiled programs, one file for every kind of processor. First
 # comes the code that looks at the processor, then that of the C library.
-RTSOURCES := runtime/amiga/main.c runtime/amiga/sys.c $(HOSTSOURCE) \
+RTSOURCES := runtime/amiga/main.c $(SYSSOURCES) $(HOSTSOURCE) \
              core/src/mb5_vm.c core/src/mb5_image.c core/src/mb5_num.c \
              core/src/mb5_using.c core/src/mb5_lex.c core/src/mb5_math.c
 RTFLAGS   := -mcrt=nix20 -std=gnu99 $(OPT) -Wall -Wno-pointer-sign -MMD -MP \
@@ -173,7 +173,7 @@ $(eval $(call COMPILE,tests/ide/editbench.c))
 # What the system does to the FPU, for tests/emu/interpreter.script.
 .PHONY: fpcr
 fpcr: check-toolchain $(BUILD)/fpcr
-$(BUILD)/fpcr: $(BUILD)/tests_emu_fpcr.o $(SYSSOURCES:runtime/amiga/%.c=$(BUILD)/runtime_amiga_%.o)
+$(BUILD)/fpcr: $(BUILD)/tests_emu_fpcr.o $(BUILD)/runtime_amiga_sys.o
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 $(eval $(call COMPILE,tests/emu/fpcr.c))
 
@@ -188,6 +188,8 @@ test-host: | $(BUILD)
 	$(BUILD)/test_lex.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_math.host core/src/mb5_math.c tests/core/test_math.c -lm
 	$(BUILD)/test_math.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_circle.host runtime/src/mb5_circle.c tests/core/test_circle.c -lm
+	$(BUILD)/test_circle.host tests/amigabasic/original/draw.out
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
 	$(BUILD)/test_tok.host $(TOKPAIRS)
 	$(BUILD)/test_tok.host -t tests/amigabasic $(notdir $(basename $(wildcard tests/amigabasic/original/*.tok)))

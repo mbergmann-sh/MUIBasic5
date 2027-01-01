@@ -1,0 +1,54 @@
+' Made by tests/amigabasic/mkprobe.py.
+ON ERROR GOTO fail
+OPEN "sound.out" FOR OUTPUT AS #1
+DIM w%(255),v%(100),x!(255)
+e%=0:SOUND 440,1
+PRINT #1,"SOUND 440,1 =>";e%
+e%=0:SOUND 19,1
+PRINT #1,"SOUND 19,1 =>";e%
+e%=0:SOUND 20,1
+PRINT #1,"SOUND 20,1 =>";e%
+e%=0:SOUND 15000,1
+PRINT #1,"SOUND 15000,1 =>";e%
+e%=0:SOUND 15001,1
+PRINT #1,"SOUND 15001,1 =>";e%
+e%=0:SOUND 440,-1
+PRINT #1,"SOUND 440,-1 =>";e%
+e%=0:SOUND 440,0
+PRINT #1,"SOUND 440,0 =>";e%
+e%=0:SOUND 440,77
+PRINT #1,"SOUND 440,77 =>";e%
+e%=0:SOUND 440,78
+PRINT #1,"SOUND 440,78 =>";e%
+e%=0:SOUND 440,1,-1
+PRINT #1,"SOUND 440,1,-1 =>";e%
+CLOSE #1:OPEN "sound.out" FOR APPEND AS #1
+e%=0:SOUND 440,1,255
+PRINT #1,"SOUND 440,1,255 =>";e%
+e%=0:SOUND 440,1,256
+PRINT #1,"SOUND 440,1,256 =>";e%
+e%=0:SOUND 440,1,100,4
+PRINT #1,"SOUND 440,1,100,4 =>";e%
+e%=0:SOUND 440,1,100,-1
+PRINT #1,"SOUND 440,1,100,-1 =>";e%
+e%=0:SOUND 440,1,,3
+PRINT #1,"SOUND 440,1,,3 =>";e%
+e%=0:SOUND WAIT
+PRINT #1,"SOUND WAIT =>";e%
+e%=0:SOUND RESUME
+PRINT #1,"SOUND RESUME =>";e%
+e%=0:WAVE 0,SIN
+PRINT #1,"WAVE 0,SIN =>";e%
+e%=0:WAVE 4,SIN
+PRINT #1,"WAVE 4,SIN =>";e%
+e%=0:WAVE 0,w%
+PRINT #1,"WAVE 0,w% =>";e%
+e%=0:WAVE 0,v%
+PRINT #1,"WAVE 0,v% =>";e%
+e%=0:WAVE 0,x!
+PRINT #1,"WAVE 0,x! =>";e%
+CLOSE #1:OPEN "sound.out" FOR APPEND AS #1
+z=TIMER:FOR i%=1 TO 5:SOUND 440,1:NEXT:SOUND 440,0:PRINT #1,"does not wait";INT(TIMER-z+.5)
+CLOSE #1
+SYSTEM
+fail:e%=ERR:RESUME NEXT

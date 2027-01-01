@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "mb5_host.h"
+#include "mb5_screen.h"
 #include "mb5_tok.h"
 #include "exe.h"
 #include "pre.h"
@@ -570,6 +571,7 @@ int run_program(const char *name, int dialect)
     struct session s;
     int leave, result = 20;
 
+    scr_title = name;
     if (open_session(&s, dialect) && set_name(&s, name)) {
         free(s.now->text.s);
         result = source_load(&s.now->text, name);

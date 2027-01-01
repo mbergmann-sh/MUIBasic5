@@ -1135,10 +1135,26 @@ static int out(void *ctx, const char *s, long length)
 {
     struct mb5_vm *vm = ctx;
     struct file *f;
-    long *col = &device(vm)->column, i;
+    long *col = &device(vm)->column, i, room;
 
     if (vm->hot.error || length <= 0)
         return !vm->hot.error;
+    /* On the screen a long text goes on in the next line. Not measured: files. */
+    while (!vm->hot.channel && device(vm)->width) {
+        room = device(vm)->width - *col;
+        for (i = 0; i < length && i <= room && (unsigned char)s[i] >= 32; i++)
+            ;
+        if (i <= room)
+            break;
+        if (room > 0) {                          /* fits: no deeper than this */
+            if (!out(vm, s, room))
+                return 0;
+            s += room;
+            length -= room;
+        }
+        if (!out(vm, "\n", 1))
+            return 0;
+    }
     if (vm->hot.channel <= 0) {
         if (!vm->host.write(vm->host.ctx, vm->hot.channel < 0, s, length))
             fail(vm, 57);
@@ -1164,7 +1180,9 @@ static int out(void *ctx, const char *s, long length)
     }
     for (i = 0; i < length; i++)                 /* others do not count */
         *col = s[i] == '\n' || s[i] == '\r' ? 0
-             : *col + ((unsigned char)s[i] >= 32);
+             : (unsigned char)s[i] >= 32 ? *col + 1
+             : vm->hot.channel || (s[i] != '\t' && s[i] != '\b') ? *col
+             : s[i] == '\t' ? (*col | 7) + 1 : *col - (*col > 0);
     return !vm->hot.error;
 }
 
@@ -1949,6 +1967,97 @@ static void address_of(struct mb5_vm *vm, int keyword)
     push_long(vm, (int32_t)(uintptr_t)at);
 }
 
+/* ---------------------------------------------------------- graphics --- */
+
+/* An array and perhaps an element of it, from there on. */
+static void pop_memory(struct mb5_vm *vm, struct mb5_arg *a)
+{
+    struct value *e = pop(vm), *v = pop(vm);
+    struct array *array = v->type == T_ARRAY && v->u.p
+                        ? *(struct array **)v->u.p : NULL;
+
+    if (v->type == T_NONE)
+        return;
+    if (!array || array->type == '$') {
+        fail(vm, array ? 13 : 5);
+        return;
+    }
+    a->type = 'm';
+    a->element = array->type;
+    a->p = array->data;
+    a->n = array->count * (long)size_of(array->type);
+    if (e->type == T_REF && e->u.p) {
+        a->n -= (char *)e->u.p - array->data;
+        a->p = e->u.p;
+    }
+}
+
+static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
+{
+    struct mb5_arg arg[MB5_ARGS];
+    struct mb5_string *text = NULL;
+    struct value *v;
+    double d, max = keyword == MB5_K_PATTERN ? 65535 : 32767;
+    int i, error;
+
+    memset(arg, 0, sizeof arg);
+    for (i = count - 1; i >= 0; i--) {
+        v = &vm->stack[vm->top - 1];
+        if (i && (vm->stack[vm->top - 2].type == T_ARRAY ||
+                  (keyword == MB5_K_PATTERN && i == 2))) {
+            pop_memory(vm, &arg[--i]);
+        } else if (v->type == '$') {
+            drop_text(text);
+            text = pop_text(vm);
+            arg[i].type = '$';
+            arg[i].s = chars(text);
+            arg[i].n = length_of(text);
+        } else if (pop(vm)->type != T_NONE) {
+            d = real(vm, v);
+            arg[i].type = 'n';
+            arg[i].d = d;
+            if (fabs(d) > max + 1)               /* rounding comes below */
+                fail(vm, 6);
+            else
+                arg[i].n = whole(vm, v, max);
+        }
+    }
+    if (!vm->hot.error) {
+        error = vm->host.graphic(vm->host.ctx, keyword, form, arg, count);
+        if (error < 0 && keyword) {
+            vm->hot.status = MB5_VM_UNSUPPORTED;
+            vm->keyword = keyword;
+        } else if (error > 0) {
+            fail(vm, error);
+        }
+    }
+    drop_text(text);
+}
+
+static void graphic_function(struct mb5_vm *vm, int keyword, int count)
+{
+    struct mb5_arg arg[MB5_ARGS];
+    int i, error = 0;
+
+    memset(arg, 0, sizeof arg);
+    for (i = count - 1; i >= 0; i--) {
+        arg[i].type = 'n';
+        arg[i].n = pop_integer(vm);
+    }
+    if (!vm->hot.error)
+        error = vm->host.graphic(vm->host.ctx, keyword, 0, arg, count);
+    if (error < 0) {
+        vm->hot.status = MB5_VM_UNSUPPORTED;
+        vm->keyword = keyword;
+    } else if (error) {
+        fail(vm, error);
+    }
+    if (keyword == MB5_K_WINDOW)
+        push_long(vm, vm->hot.error ? 0 : arg[0].n);
+    else
+        push_integer(vm, vm->hot.error ? 0 : arg[0].n);
+}
+
 static void function(struct mb5_vm *vm, int keyword, int count)
 {
     struct mb5_string *s;
@@ -2119,6 +2228,9 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         break;
     case MB5_K_PEEK: case MB5_K_PEEKW: case MB5_K_PEEKL:
         peek(vm, keyword);
+        break;
+    case MB5_K_POINT: case MB5_K_WINDOW:
+        graphic_function(vm, keyword, count);
         break;
     case MB5_K_VARPTR: case MB5_K_SADD:
         address_of(vm, keyword);
@@ -2308,6 +2420,8 @@ static long line_number(const struct mb5_vm *vm, long pc)
 /* Returns 0 if the program has to end. */
 static int handle_error(struct mb5_vm *vm)
 {
+    struct mb5_arg no_args[MB5_ARGS] = {{0}};
+
     /* out of the functions that were being calculated */
     while (vm->frames && vm->frame[vm->frames - 1].kind == F_FN) {
         back(vm, &vm->frame[vm->frames - 1]);
@@ -2323,6 +2437,8 @@ static int handle_error(struct mb5_vm *vm)
     vm->hot.error = 0;
     vm->err_stmt = vm->hot.stmt;
     vm->handling = 1;
+    if (vm->host.graphic)                        /* the output window changes */
+        vm->host.graphic(vm->host.ctx, MB5_K_ERROR, 0, no_args, 0);
     vm->hot.pc = vm->handler;
     return 1;
 }
@@ -2648,6 +2764,8 @@ static void console(struct mb5_vm *vm, int keyword, int count)
         struct value *v = pop(vm);
         long n = v->type == T_NONE || v->type == '$' ? -1
                : whole(vm, v, 2147483647.0);
+        if (n < 0 && v->type != T_NONE)
+            n = -2;                              /* -1 is for one left out */
         drop(v);
         if (i < 8)
             arg[i] = n;
@@ -2659,7 +2777,7 @@ static void console(struct mb5_vm *vm, int keyword, int count)
         fail(vm, error);
     if (keyword == MB5_K_CLS)
         vm->device[0].column = 0;
-    else if (keyword == MB5_K_LOCATE && count > 1 && arg[1] > 0)
+    else if (keyword == MB5_K_LOCATE && !error && count > 1 && arg[1] > 0)
         vm->device[0].column = arg[1] - 1;
 }
 
@@ -3148,6 +3266,10 @@ void mb5_vm_step(struct mb5_vm *vm)
     case MB5_C_POKE:
         vm->hot.pc++;
         poke(vm, c[0]);
+        break;
+    case MB5_C_GRAPHIC:
+        vm->hot.pc += 3;
+        graphic(vm, c[0], c[1], c[2]);
         break;
     case MB5_C_CONSOLE:
         vm->hot.pc += 2;
