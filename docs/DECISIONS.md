@@ -77,7 +77,7 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 ## 2027-01-01 – M1, Punkt 2: AmigaBASIC als Referenz
 - **Weg:** `tools/run-amigabasic.ps1` startet WinUAE mit Kickstart 1.3 und emuliertem 68000. Die Startdatei ruft `AmigaBASIC <Programm>` auf. Das Programm schreibt seine Ausgabe in eine Datei und endet mit `SYSTEM`. Mehrere Programme je Lauf sind möglich.
 - **Grund:** Braucht keine Tastatureingaben und keine Bilderkennung.
-- **Grenzen:** Bei einem Fehler wartet AmigaBASIC auf einen Klick. Der Lauf endet dann mit Zeitüberschreitung und Screenshot, die folgenden Programme laufen nicht mehr. Blöcke (`IF`, `WHILE`, `FOR`, `SUB`) prüft AmigaBASIC schon vor dem Start. Grafik und Ton lassen sich so nicht vergleichen.
+- **Grenzen:** Bei einem Fehler wartet AmigaBASIC auf einen Klick. Der Lauf endet dann mit Zeitüberschreitung und Screenshot, die folgenden Programme laufen nicht mehr. Blöcke (`IF`, `WHILE`, `FOR`, `SUB`) prüft AmigaBASIC schon vor dem Start (am 1.1.2027 nachgemessen, siehe M2). Grafik und Ton lassen sich so nicht vergleichen.
 
 ## 2027-01-01 – M1, Punkt 3: Tokenformat
 - **Ergebnis:** Format vollständig genug bestimmt, um Programme zu lesen, siehe `TOKENFORMAT.md`.
@@ -97,3 +97,15 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 ## 2027-01-01 – Zahlen selbst in Text umwandeln
 - **Entscheidung:** `core/src/mb5_num.c` wandelt Gleitkommazahlen mit Ganzzahlrechnung um, nicht mit `printf`.
 - **Grund:** Das Ergebnis ist exakt und auf jedem System und mit jeder C-Bibliothek gleich.
+
+## 2027-01-01 – Lizenz Apache 2.0
+- **Entscheidung (Michael):** MUIBasic5 erscheint unter Apache 2.0. ACE-Code kommt nur aus dem Apache-Stand (ab 3.1.0), nichts aus `ab2ascii`. Vergleichscompiler bleibt 3.0.1, bis 3.1.0 erschienen ist; dann läuft die Testreihe neu.
+- **Grund:** ACE-Compiler und -Laufzeit stehen mit David Benns Erlaubnis jetzt unter Apache 2.0. Eine Laufzeit-Ausnahme ist nach unserem Verständnis nicht mehr nötig.
+- **Hinweis von Manfred:** Der MUI-Code in ACE ist noch wenig erprobt. Fehler sammeln und Michael als Meldung für Manfred vorlegen.
+
+## 2027-01-01 – M2: Parser und Prüfung
+- **Messung:** 421 Schreibweisen im Original ausprobiert (`tests/amigabasic/syntax.py`, Ergebnisse in `original/syntax.out`). Der Parser nimmt an und lehnt ab wie das Original, bis auf 8 begründete Fälle (`KNOWN` in `syntax.py`).
+- **Zeitpunkt der Fehler:** AmigaBASIC meldet vor dem Start nur unvollständige Blöcke, verschachtelte SUBs und `SHARED` außerhalb eines SUB. Syntaxfehler, fehlende Sprungziele (8) und SUBs (35) meldet es erst beim Ausführen der Zeile. Wir melden alles vorab. Ein Programm mit einem Fehler in einer nie erreichten Zeile wird deshalb abgelehnt, zum Beispiel `SaveILBM` von der Extras-Diskette (Zeile 159, `POKEW(a&)=b`, auch im Original Fehler 2). Offen für M3: im Interpreter wahlweise nur warnen.
+- **Argumente von SUBs:** AmigaBASIC wandelt Zahlentypen nicht um. `s 1` für `SUB s(x)` ist „Type mismatch“, `s 1!` nicht. Gemeldet wird das im Dialekt `AMIGABASIC`, wenn der Typ sicher bekannt ist.
+- **Präprozessor von ACE** (`#include`, `#define`, `\` am Zeilenende, `//`): nicht umgesetzt. `#`-Zeilen werden gelesen und übersprungen; unbekannte Namen gelten dann nicht als Fehler. Entscheidung vor M4.
+- **Matrix:** `compat/matrix.csv`, ein Wort je Zeile. `syntax`: `measured` (das Original hat es ausgeführt), `demos` (nur in Programmen der Extras-Diskette gesehen), `ACE tests`, `unverified`. `run` ist bis M3 überall `open`. `make test-host` prüft, dass kein Wort fehlt.

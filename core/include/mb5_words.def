@@ -4,8 +4,9 @@
  * AmigaBASIC: every word was saved by the original as a token of its own
  * (tests/amigabasic/original/words.tok and others). FREE and LCASE$, which ACE
  * counts as AmigaBASIC words, were not: for the original they are names.
- * ACE: from src/ace/c/lexvar.c of ACE 3.0.1, Copyright (C) 1998 David Benn and
- * others, GPL v2 or later; taken over on 2027-01-01.
+ * ACE: from src/ace/c/lexvar.c of ACE, Copyright (C) 1998 David Benn, Apache
+ * License 2.0 (commit 281a136, where the list is the same as in 3.0.1).
+ * Changed on 2027-01-01: new format, dialects and our own words added.
  */
 WORD(ABS, "ABS", MB5_AMIGABASIC | MB5_ACE)
 WORD(ADDRESS, "ADDRESS", MB5_ACE)

@@ -164,9 +164,10 @@ Im Quellcode geprüft:
 - Vorschau im echten MUI-Fenster. Import von `.MUIB` (MUIBuilder) ist ein möglicher Ausbau.
 
 ## 8. Lizenz
-- Compiler und Laufzeit von ACE tragen David Benns Copyright, „GPL Version 2 oder später“. MUIBasic5 steht damit unter der GPL, solange ACE-Code enthalten ist. Manfred Bergmanns Erlaubnis gilt für seine Anteile, nicht für die von David Benn.
-- **Vor der ersten Veröffentlichung klären:** Die Laufzeitbibliothek wird in jedes kompilierte Programm gelinkt. Ohne Ausnahmeregelung könnten auch Programme der Anwender unter die GPL fallen. Lösung: schriftliche Laufzeit-Ausnahme von David Benn und Manfred Bergmann, oder eine selbst geschriebene Laufzeit.
-- In ACE nennt die README GPL v2, die Datei `LICENSE` enthält v3. Mit Manfred klären.
+- MUIBasic5 erscheint unter der **Apache-Lizenz 2.0** (`LICENSE`, `NOTICE`).
+- Compiler und Laufzeit von ACE stehen seit dem 1.1.2027 mit David Benns Erlaubnis ebenfalls unter Apache 2.0 (Manfred Bergmanns Repo, ab Release 3.1.0). Übernommen wird nur dieser Stand, nicht 3.0.1 (GPL).
+- Die Laufzeitbibliothek wird in jedes kompilierte Programm gelinkt. Nach unserem Verständnis macht Apache 2.0 den Programmen der Anwender keine Vorgaben zur Lizenz; eine Ausnahmeregelung ist nicht mehr nötig. Keine Rechtsberatung.
+- Nicht übernommen werden ACE-Teile unter anderen Bedingungen: `utils/ab2ascii-1.3` und `examples/reqed` (GPL), `ilbm.library` (Freeware). Submodule mit eigener Lizenzdatei einzeln prüfen.
 - Vor dem Mitliefern prüfen: vasm, vlink, MCCs, MUI.
 
 ## 9. Erweiterungen
