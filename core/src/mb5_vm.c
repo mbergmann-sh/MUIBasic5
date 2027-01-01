@@ -2047,6 +2047,77 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
     drop_text(text);
 }
 
+static void outside(struct mb5_vm *vm, const int32_t *c)
+{
+    const struct mb5_string *name = vm->p->text + c[0];
+    int ace = c[2] & MB5_OUT_ACE, type = c[2] >> 8, i, error;
+    long arg[MB5_OUTSIDE] = {0}, result[2] = {0, 0}, n, code = 0;
+    struct mb5_string *text[MB5_OUTSIDE] = {0}, *t;
+    int32_t bits[2];
+    struct value *v;
+
+    for (i = c[3] - 1; i >= 0; i--) {
+        if (vm->stack[vm->top - 1].type == '$') {
+            t = pop_text(vm);
+            if (!ace)
+                fail(vm, 13);
+            if (i < MB5_OUTSIDE) {
+                text[i] = t;
+                arg[i] = (long)(intptr_t)chars(t);
+            } else {
+                drop_text(t);
+            }
+            continue;
+        }
+        v = pop(vm);
+        n = v->type == '%' || v->type == '&' ? v->u.i : 0;
+        if (ace && v->type == '!') {
+            memcpy(bits, &v->u.f, 4);            /* ACE does not look at types */
+            n = bits[0];
+        } else if (ace && v->type == '#') {
+            n = whole(vm, v, 2147483647.0);
+        } else if (v->type != '%' && v->type != '&') {
+            fail(vm, 13);
+        }
+        if (i < MB5_OUTSIDE)
+            arg[i] = n;
+    }
+    if (c[1] >= 0) {
+        type = vm->p->var[c[1]].type;
+        if (!ace && (type == '%' || type == '$')) {
+            fail(vm, 13);
+        } else if (type != '$') {
+            load(vm, type, address(vm, c[1]));
+            code = whole(vm, pop(vm), 2147483647.0);
+        }
+    }
+    if (!vm->hot.error) {
+        error = vm->host.outside(vm->host.ctx, name->s, c[2] & 255, code, arg,
+                                 c[3] < MB5_OUTSIDE ? c[3] : MB5_OUTSIDE, result);
+        if (error)
+            fail(vm, error);
+    }
+    for (i = 0; i < MB5_OUTSIDE; i++)
+        drop_text(text[i]);
+    if (!(c[2] & MB5_OUT_FUNCTION))
+        return;
+    bits[0] = (int32_t)result[0];
+    bits[1] = (int32_t)result[1];
+    if (type == '%') {
+        push_integer(vm, (int16_t)bits[0]);
+    } else if (type == '!') {
+        memcpy(&push(vm, '!')->u.f, bits, 4);
+    } else if (type == '#') {
+        uint64_t both = (uint64_t)(uint32_t)bits[0] << 32 | (uint32_t)bits[1];
+        memcpy(&push(vm, '#')->u.d, &both, 8);
+    } else if (type == '$') {
+        push_text(vm, result[0] ? (const char *)(intptr_t)result[0] : "",
+                  result[0] ? (long)strlen((const char *)(intptr_t)result[0]) : 0);
+    } else {
+        push_long(vm, bits[0]);
+    }
+}
+
 static void graphic_function(struct mb5_vm *vm, int keyword, int count)
 {
     struct mb5_arg arg[MB5_ARGS];
@@ -3425,6 +3496,10 @@ void mb5_vm_step(struct mb5_vm *vm)
     case MB5_C_GRAPHIC:
         vm->hot.pc += 3;
         graphic(vm, c[0], c[1], c[2]);
+        break;
+    case MB5_C_OUTSIDE:
+        vm->hot.pc += 4;
+        outside(vm, c);
         break;
     case MB5_C_CONSOLE:
         vm->hot.pc += 2;

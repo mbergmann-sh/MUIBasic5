@@ -198,3 +198,6 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
   - Argumente müssen INTEGER oder LONG sein, sonst 13. Der Name darf kein INTEGER sein (`CALL Move%`: 13), `Move`, `Move#` und `Move&` gehen. Groß und klein ist gleich. Zu viele Argumente werden übergangen, zu wenige bringen das Original zum Stehen.
   - Ergebnis je nach Typ: `&` ganzes D0, `%` die unteren 16 Bit, ohne Zeichen und `!` die Bits von D0 als SINGLE, `#` D0 und D1 als DOUBLE. `$`: 13. Eine mit `DECLARE` genannte Funktion als Anweisung aufzurufen: 5.
   - Maschinencode: Adresse in einer Variablen `&`, `!` oder `#`, nicht `%` (13). Adresse 0: 35. Alle Argumente liegen als LONG auf dem Stack.
+  - Umsetzung (`runtime/src/mb5_library.c`, `runtime/amiga/library.c`): Übersetzte Programme suchen die `.bmap` erst beim Lauf, wie das Original, im aktuellen Verzeichnis und in `LIBS:`, dazu in `ACEbmaps:` und `PROGDIR:bmaps/`. Abweichung: Zu wenige Argumente ergeben Fehler 5 statt eines Stillstands.
+  - Dialekt ACE: Der Typ der Argumente wird wie dort nicht geprüft, Texte werden als Adresse übergeben, und die Funktionen der Standardbibliotheken gehen ohne `LIBRARY`. Nach `LIBRARY CLOSE` gibt es einen Fehler, ACE springt dann trotzdem in die Bibliothek.
+  - Nach jedem Aufruf gilt der Inhalt aller Fenster als geändert, weil die Routine hineingezeichnet haben kann.

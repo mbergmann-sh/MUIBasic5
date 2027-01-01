@@ -398,6 +398,15 @@ static void all_drawn(struct win *w)
     drawn(w, 0, 0, 32767, 32767);
 }
 
+void scr_changed(void)
+{
+    struct win *w;
+
+    for (w = wins; w; w = w->next)
+        if (w->w)
+            all_drawn(w);
+}
+
 static void show_drawn(void)
 {
     struct win *w;

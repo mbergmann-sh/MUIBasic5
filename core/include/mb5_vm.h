@@ -19,6 +19,7 @@ struct mb5_arg {
 };
 
 #define MB5_ARGS 12
+#define MB5_OUTSIDE 32                  /* arguments for outside() */
 
 enum {
     MB5_ON_BREAK = 1, MB5_ON_TIMER = 2, MB5_ON_MENU = 4, MB5_ON_MOUSE = 8,
@@ -44,6 +45,10 @@ struct mb5_host {
      * arg[0].n. Returns an error number, or -1 if there is no screen. */
     int   (*graphic)(void *ctx, int keyword, int form, struct mb5_arg *arg,
                      int count);
+    /* CALL of a routine in a library, or else of the code at address if that is
+     * not 0. flags: MB5_OUT_... Returns an error number; result has two values. */
+    int   (*outside)(void *ctx, const char *name, int flags, long address,
+                     const long *arg, int count, long *result);
     /* files; mode I, O, A or R. NULL and an error number on failure. */
     void *(*open)(void *ctx, const char *name, int mode, int *error);
     long  (*read)(void *ctx, void *file, char *buffer, long size);

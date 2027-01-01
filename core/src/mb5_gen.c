@@ -27,7 +27,12 @@ struct alias {                     /* SHARED in a SUB */
     int scope, var;
 };
 
+#define MB5_DECLARED 200
+
 struct gen {
+    const struct mb5_node *declared[MB5_DECLARED];   /* functions of libraries */
+    char                   declared_type[MB5_DECLARED];
+    int                    declares;
     struct mb5_program    *p;
     const struct mb5_tree *tree;
     mb5_report             report;
@@ -299,6 +304,22 @@ static void collect(struct gen *g, const struct mb5_node *n)
             new_sub(g, n, 0);
             collect(g, n->child->next);
             break;
+        case MB5_N_DECLARE:
+            for (v = n->child; v && n->op == MB5_K_FUNCTION; v = v->next) {
+                const struct mb5_node *w = v->child;
+
+                while (w && (w->kind != MB5_N_WORD || w->op != MB5_K_LIBRARY))
+                    w = w->next;
+                if (!w)
+                    continue;
+                if (g->declares == MB5_DECLARED) {
+                    error(g, MB5_E_SYNTAX, v, v->text, v->length);
+                    return;
+                }
+                g->declared[g->declares] = v;
+                g->declared_type[g->declares++] = (char)type_of(g, v);
+            }
+            break;
         case MB5_N_DEFFN:
             if (!g->direct)
                 new_sub(g, n, 1);
@@ -470,6 +491,40 @@ static int arguments(struct gen *g, const struct mb5_node *n)
     return count;
 }
 
+/* A function of a library: DECLARE FUNCTION name LIBRARY. In ACE the type need not
+ * be written again. */
+static int declared(const struct gen *g, const struct mb5_node *n)
+{
+    int i;
+    long k;
+
+    for (i = 0; i < g->declares; i++) {
+        if (g->declared[i]->length != n->length ||
+            (type_of(g, n) != g->declared_type[i] &&
+             (g->tree->dialect == MB5_AMIGABASIC || n->suffix)))
+            continue;
+        for (k = 0; k < n->length &&
+                    upper((unsigned char)n->text[k]) ==
+                    upper((unsigned char)g->declared[i]->text[k]); k++)
+            ;
+        if (k == n->length)
+            return g->declared_type[i];
+    }
+    return 0;
+}
+
+static void outside(struct gen *g, const struct mb5_node *n, int type)
+{
+    int count = arguments(g, n->child), variables = -1;
+
+    if (!type)                                   /* a& may be an address */
+        variables = variable(g, n, 0);
+    emit2(g, MB5_C_OUTSIDE, text_constant(g, n->text, n->length), variables);
+    emit(g, (type ? MB5_OUT_FUNCTION | type << 8 : 0) |
+            (g->tree->dialect == MB5_AMIGABASIC ? 0 : MB5_OUT_ACE));
+    emit(g, count);
+}
+
 static void unsupported(struct gen *g, int keyword)
 {
     emit1(g, MB5_C_UNSUPPORTED, keyword);
@@ -556,11 +611,17 @@ static void expression(struct gen *g, const struct mb5_node *n)
         if (n->flags & MB5_F_FN) {
             sub = find_sub(g, n, 1);
             emit2(g, MB5_C_FN, sub, 0);
+        } else if ((sub = declared(g, n)) != 0) {
+            outside(g, n, sub);
         } else {
             emit1(g, MB5_C_LOAD, variable(g, n, 0));
         }
         break;
     case MB5_N_INDEX:
+        if (!(n->flags & MB5_F_FN) && (sub = declared(g, n)) != 0) {
+            outside(g, n, sub);
+            break;
+        }
         count = arguments(g, n->child);
         if (n->flags & MB5_F_FN)
             emit2(g, MB5_C_FN, find_sub(g, n, 1), count);
@@ -739,6 +800,15 @@ static int is_event(int keyword)
            keyword == MB5_K_MOUSE || keyword == MB5_K_COLLISION;
 }
 
+/* ACE: also without quotes. */
+static void library_name(struct gen *g, const struct mb5_node *n)
+{
+    if (n->kind == MB5_N_NAME && g->tree->dialect != MB5_AMIGABASIC && type_of(g, n) != '$')
+        emit1(g, MB5_C_TEXT, text_constant(g, n->text, n->length));
+    else
+        expression(g, n);
+}
+
 static void on_statement(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v = n->child, *t;
@@ -788,6 +858,15 @@ static void call_statement(struct gen *g, const struct mb5_node *n)
         return;
     }
     sub = find_sub(g, name, 0);
+    if (sub < 0) {
+        if (declared(g, name) && g->tree->dialect == MB5_AMIGABASIC) {
+            emit1(g, MB5_C_INTEGER, 5);          /* measured */
+            emit(g, MB5_C_ERROR);
+        } else {
+            outside(g, name, 0);
+        }
+        return;
+    }
     for (v = name->child; v; v = v->next, count++)
         if ((v->kind == MB5_N_NAME || v->kind == MB5_N_INDEX) &&
             !(v->flags & (MB5_F_PAREN | MB5_F_FN)))
@@ -795,6 +874,31 @@ static void call_statement(struct gen *g, const struct mb5_node *n)
         else
             expression(g, v);
     emit2(g, MB5_C_CALL, sub, count);
+}
+
+/* Only the names count, and collect() has them. */
+static void declare_statement(struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *v, *w;
+
+    for (v = n->child; v; v = v->next) {
+        for (w = v->child; w && (w->kind != MB5_N_WORD || w->op == -1); w = w->next)
+            ;
+        if (w && w->op != MB5_K_LIBRARY) {
+            unsupported(g, w->op);
+        } else if (w && g->tree->dialect == MB5_AMIGABASIC) {
+            if (type_of(g, v) == '$') {          /* measured */
+                emit1(g, MB5_C_INTEGER, 13);
+                emit(g, MB5_C_ERROR);
+            }
+        } else if (w && w->child) {
+            library_name(g, w->child);
+            emit2(g, MB5_C_GRAPHIC, MB5_K_LIBRARY, MB5_FORM(-1) | MB5_STEP1 | MB5_STEP2);
+            emit(g, 1);
+        } else if (!w && n->op != MB5_K_SUB && n->op != MB5_K_FUNCTION) {
+            unsupported(g, MB5_K_DECLARE);
+        }
+    }
 }
 
 static void dim_statement(struct gen *g, const struct mb5_node *n)
@@ -1149,6 +1253,17 @@ static void command(struct gen *g, const struct mb5_node *n)
         return;
     }
     switch (n->op) {
+    case MB5_K_LIBRARY:
+        flags = is_word(v, MB5_K_CLOSE);
+        if (flags)
+            v = v->next;
+        count = v && v->kind != MB5_N_EMPTY;
+        if (count)
+            library_name(g, v);
+        emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(flags ? MB5_K_CLOSE : -1) |
+              (g->tree->dialect == MB5_AMIGABASIC ? 0 : MB5_STEP1));
+        emit(g, count);
+        break;
     case MB5_K_PRINT: case MB5_K_LPRINT:
         print_statement(g, n);
         break;
@@ -1398,6 +1513,9 @@ static void block(struct gen *g, const struct mb5_node *n)
             continue;
         case MB5_N_ON:
             on_statement(g, n);
+            break;
+        case MB5_N_DECLARE:
+            declare_statement(g, n);
             break;
         case MB5_N_DIM:
             dim_statement(g, n);

@@ -67,3 +67,4 @@ int scr_console(int keyword, const long *arg, int count)
     (void)count;
     return 0;
 }
+void scr_changed(void) {}

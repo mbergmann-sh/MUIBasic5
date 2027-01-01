@@ -12,6 +12,7 @@
 #include "mb5_pre.h"
 #include "mb5_screen.h"
 #include "mb5_sound.h"
+#include "mb5_library.h"
 #include "mb5_sys.h"
 
 const char *host_printer;
@@ -45,6 +46,7 @@ void host_done(void)
     snd_close(shell);                   /* after END the tones are heard */
     if (shell)
         scr_close(0);
+    lib_done();
     sys_cooked();
     if (printer)
         fclose(printer);
@@ -162,8 +164,18 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
     (void)ctx;
     if (keyword == MB5_K_SOUND || keyword == MB5_K_WAVE)
         return snd_play(keyword, form, arg, count);
+    if (keyword == MB5_K_LIBRARY)
+        return lib_statement(form, arg, count);
     fflush(stdout);
     return scr_graphic(keyword, form, arg, count);
+}
+
+static int outside(void *ctx, const char *name, int flags, long address, const long *arg,
+                   int count, long *result)
+{
+    (void)ctx;
+    fflush(stdout);
+    return lib_call(name, flags, address, arg, count, result);
 }
 
 static void event(void *ctx, int keyword, double seconds)
@@ -319,7 +331,7 @@ int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
 }
 
 const struct mb5_host host_stdio = {
-    NULL, write_text, read_line, key, console, graphic, open_file, read_file, put_file,
+    NULL, write_text, read_line, key, console, graphic, outside, open_file, read_file, put_file,
     seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break,
     event
 };

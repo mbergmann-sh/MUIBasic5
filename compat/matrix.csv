@@ -59,7 +59,7 @@ CYCLE_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/te
 DATA,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 DATE$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 DAY,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
-DECLARE,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs of the Extras disk
+DECLARE,yes,yes,observed,measured,tested,tested,tests/run/library.py,original ran it
 DEF,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 DEFDBL,yes,yes,observed,unverified,compared,compared,tests/run/misc.bas,token only
 DEFINT,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
@@ -94,7 +94,7 @@ FOR,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ra
 FORWARD,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 FRE,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 FREE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-FUNCTION,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs of the Extras disk
+FUNCTION,yes,yes,observed,measured,tested,tested,tests/run/library.py,original ran it
 GADGET,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 GENERIC,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 GET,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
@@ -122,7 +122,7 @@ LCASE$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/
 LEFT$,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 LEN,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LET,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
-LIBRARY,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+LIBRARY,yes,yes,observed,measured,tested,tested,tests/run/library.py,original ran it
 LINE,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 LIST,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 LISTVIEW_KIND,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt

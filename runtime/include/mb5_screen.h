@@ -19,6 +19,8 @@ int  scr_active(void);
 void scr_write(const char *s, long length);
 int  scr_key(int wait);
 long scr_read_line(char *buffer, long size);
+/* Somebody else has drawn into the windows. */
+void scr_changed(void);
 /* CLS, LOCATE, COLOR, BEEP, CSRLIN, POS */
 int  scr_console(int keyword, const long *arg, int count);
 
