@@ -80,3 +80,26 @@ long sys_memory(long which)
     }
     return (long)AvailMem(which == -1 ? MEMF_ANY : MEMF_ANY | MEMF_LARGEST);
 }
+
+/* Not with localtime() of the C library: that one needs locale.library, which
+ * is on disk and came with AmigaOS 2.1. */
+double sys_clock(int *year, int *month, int *day)
+{
+    static const UBYTE days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    struct DateStamp now;
+    LONG left;
+    int y = 1978, m = 0, length;
+
+    DateStamp(&now);
+    if (year) {
+        left = now.ds_Days;
+        while (left >= (length = 365 + !(y & 3)))        /* until 2099 */
+            left -= length, y++;
+        while (left >= (length = days[m] + (m == 1 && !(y & 3))))
+            left -= length, m++;
+        *year = y;
+        *month = m + 1;
+        *day = (int)left + 1;
+    }
+    return now.ds_Minute * 60.0 + now.ds_Tick / TICKS_PER_SECOND;
+}

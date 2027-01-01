@@ -1179,19 +1179,14 @@ static long number_text(struct mb5_vm *vm, const struct value *v, char *text)
         memcpy(&bits, &v->u.d, sizeof bits);
         mb5_num_double(bits, text);
     } else if (v->type == '%' || v->type == '&') {
-        char digit[12];
-        int64_t i = v->u.i;
-        int n = 0, k = 0;
-        if (i < 0) {
+        uint32_t i = (uint32_t)v->u.i;
+        int n, k = 0;
+        if (v->u.i < 0) {
             text[k++] = '-';
-            i = -i;
+            i = 0 - i;
         }
-        do {
-            digit[n++] = (char)('0' + i % 10);
-            i /= 10;
-        } while (i);
-        while (n)
-            text[k++] = digit[--n];
+        for (n = k + mb5_num_whole_digits(i, text + k); k < n; k++)
+            text[k] += '0';
         text[k] = '\0';
     } else {
         fail(vm, 13);
@@ -1586,6 +1581,19 @@ static int math_function(int keyword, int is_double, double *d)
 
         if (fabs(*d) >= (keyword == MB5_K_TAN ? limit / 2 : limit))
             return 5;
+    }
+    if (!is_double) {
+        enum mb5_quick quick =
+            keyword == MB5_K_SIN ? MB5_QUICK_SIN : keyword == MB5_K_COS ? MB5_QUICK_COS
+          : keyword == MB5_K_TAN ? MB5_QUICK_TAN : keyword == MB5_K_ATN ? MB5_QUICK_ATN
+          : keyword == MB5_K_EXP ? MB5_QUICK_EXP : keyword == MB5_K_LOG ? MB5_QUICK_LOG
+                                                 : MB5_QUICK_SQRT;
+        double r;
+
+        if ((*d > 0 || quick < MB5_QUICK_LOG) && mb5_quick(quick, *d, &r)) {
+            *d = r;
+            return 0;
+        }
     }
     switch (keyword) {
     case MB5_K_SIN: *d = mb5_sin(*d); break;

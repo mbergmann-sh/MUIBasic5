@@ -385,3 +385,174 @@ double mb5_pow(double a, double b)
     }
     return odd ? -y : y;
 }
+
+/* ---------------------------------------------- results for SINGLE --- */
+
+/* The same series with fewer steps: errors below 2^-38. If the result is so
+ * near to the middle between two SINGLE numbers that this matters, the caller
+ * has to take the long way. So the results are the same. */
+static int certain(double d)
+{
+    int32_t rest = (int32_t)(bits_of(d) & 0x1FFFFFFF) - 0x10000000;
+
+    return rest > 0x8000 || rest < -0x8000;
+}
+
+static double quick_reduce(double d, int32_t *n)
+{
+    *n = nearest(d * .6366197723675814);
+    return (d - *n * 1.5707963109016418) - *n * 1.5893254773528196e-08;
+}
+
+static double quick_sine(double x, int32_t n)
+{
+    double z = x * x, p;
+
+    if (n & 1) {
+        p = 1.0 / 479001600.0 - z * (1.0 / 87178291200.0);
+        p = -1.0 / 3628800.0 + z * p;
+        p = 1.0 / 40320.0 + z * p;
+        p = -1.0 / 720.0 + z * p;
+        p = 1.0 / 24.0 + z * p;
+        p = 1 + z * (-.5 + z * p);
+    } else {
+        p = -1.0 / 39916800.0 + z * (1.0 / 6227020800.0);
+        p = 1.0 / 362880.0 + z * p;
+        p = -1.0 / 5040.0 + z * p;
+        p = 1.0 / 120.0 + z * p;
+        p = x + x * z * (-1.0 / 6.0 + z * p);
+    }
+    return n & 2 ? -p : p;
+}
+
+static double quick_atn(double d)
+{
+    static const double known[] = {
+        0, 0.12435499454676144, 0.24497866312686414, 0.35877067027057225,
+        0.4636476090008061, 0.5585993153435624, 0.6435011087932844,
+        0.7188299996216245, 0.7853981633974483
+    };
+    double x = d < 0 ? -d : d, t, z, p;
+    int large = x > 1, i;
+
+    if (large)
+        x = 1 / x;
+    i = (int)nearest(x * 8);
+    t = i ? (x - i * .125) / (1 + x * (i * .125)) : x;
+    z = t * t;
+    p = 1.0 / 9 - z * (1.0 / 11);
+    p = -1.0 / 7 + z * p;
+    p = 1.0 / 5 + z * p;
+    p = -1.0 / 3 + z * p;
+    x = known[i] + (t + t * z * p);
+    if (large)
+        x = 1.5707963267948966 - x;
+    return d < 0 ? -x : x;
+}
+
+static double quick_exp(double x)
+{
+    int32_t n = nearest(x * 1.4426950408889634);
+    double r = x - n * 0.6931471806019545 + n * 4.2009150726810846e-11, p;
+
+    p = 1.0 / 39916800.0 + r * (1.0 / 479001600.0);
+    p = 1.0 / 3628800.0 + r * p;
+    p = 1.0 / 362880.0 + r * p;
+    p = 1.0 / 40320.0 + r * p;
+    p = 1.0 / 5040.0 + r * p;
+    p = 1.0 / 720.0 + r * p;
+    p = 1.0 / 120.0 + r * p;
+    p = 1.0 / 24.0 + r * p;
+    p = 1.0 / 6.0 + r * p;
+    return (1 + r * (1 + r * (.5 + r * p))) * power_of_2(n);
+}
+
+static double quick_log(double d)
+{
+    double m, s, z, p;
+    int n;
+
+    m = take_apart(d, &n);
+    if (m > 1.4142135623730951) {
+        m *= .5;
+        n++;
+    }
+    s = (m - 1) / (m + 1);
+    z = s * s;
+    p = 1.0 / 15 + z * (1.0 / 17);
+    p = 1.0 / 13 + z * p;
+    p = 1.0 / 11 + z * p;
+    p = 1.0 / 9 + z * p;
+    p = 1.0 / 7 + z * p;
+    p = 1.0 / 5 + z * p;
+    p = 1.0 / 3 + z * p;
+    s = 2 * (s + s * z * p);
+    return n ? n * 0.6931471805599453 + s : s;
+}
+
+/* Square root of a SINGLE, bit by bit: 25 of them and whether there is a
+ * rest. Its bits behind that are not those of the true root. */
+static double quick_sqrt(double d)
+{
+    uint64_t b = bits_of(d);
+    int n = (int)(b >> 52) - 1023, i;
+    uint32_t m = (uint32_t)(b >> 29 & 0x7FFFFF) | 0x800000, root = 0, rest = 0;
+
+    if (n & 1) {
+        m <<= 1;
+        n--;
+    }
+    m <<= 7;                                     /* first two bits: 1 to 3 */
+    for (i = 0; i < 25; i++) {
+        rest = rest << 2 | m >> 30;
+        m <<= 2;
+        root <<= 1;
+        if (rest > root << 1) {
+            rest -= root << 1 | 1;
+            root |= 1;
+        }
+    }
+    b = (uint64_t)((n >> 1) + 1023) << 52;
+    b |= (uint64_t)(root & 0xFFFFFF) << 28;
+    if (rest)
+        b |= 1;
+    return from_bits(b);
+}
+
+int mb5_quick(enum mb5_quick function, double d, double *result)
+{
+    int32_t n;
+    double x;
+
+    if (!(fabs(d) >= 1e-18 && fabs(d) < 1e18))
+        return 0;
+    switch (function) {
+    case MB5_QUICK_SIN: case MB5_QUICK_COS: case MB5_QUICK_TAN:
+        x = quick_reduce(d, &n);
+        if (fabs(x) < 1e-7 && n)
+            return 0;
+        if (function == MB5_QUICK_TAN)
+            x = quick_sine(x, n) / quick_sine(x, n + 1);
+        else
+            x = quick_sine(x, function == MB5_QUICK_COS ? n + 1 : n);
+        break;
+    case MB5_QUICK_ATN:
+        x = quick_atn(d);
+        break;
+    case MB5_QUICK_EXP:
+        if (fabs(d) > 80)
+            return 0;
+        x = quick_exp(d);
+        break;
+    case MB5_QUICK_LOG:
+        x = quick_log(d);
+        break;
+    default:
+        if (bits_of(d) & 0x1FFFFFFF)
+            return 0;                            /* not a SINGLE */
+        *result = quick_sqrt(d);
+        return 1;
+    }
+    *result = x;
+    return certain(x);
+}

@@ -14,7 +14,7 @@ make_target() {
     mkdir -p "$to"
     cd "$to"
     : >all.script
-    for t in control text subs files maths limits logic using misc val more first arith format functions whole; do
+    for t in control text subs files maths limits logic using misc val more first arith format functions whole real; do
         from=$root/tests/run/$t.bas
         [ -f "$from" ] || from=$root/tests/amigabasic/$t.bas
         [ -f "$from" ] || from=$root/tests/emu/$t.bas
@@ -35,6 +35,7 @@ cp tests/emu/bench.b build/emu-run/bench/one.b
 sed 's/^n%=1$/n%=20/' tests/emu/bench.b >build/emu-run/bench/many.b
 cd build/emu-run/bench
 "$tool" --dialect amigabasic -O0 --compile one.b b000slow
+"$tool" --dialect amigabasic --compile one.b b000one
 "$tool" --dialect amigabasic --compile many.b b000
 "$tool" --dialect amigabasic --cpu 68020 --compile many.b b020
 "$tool" --dialect amigabasic --cpu 68020 --fpu --compile many.b b020f

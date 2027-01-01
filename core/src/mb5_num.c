@@ -3,6 +3,7 @@
  * The rules were measured with the original, see docs/NUMBERS.md.
  */
 #include <stddef.h>
+#include <string.h>
 #include "mb5_num.h"
 
 #define BASE  1000000000UL
@@ -36,6 +37,55 @@ static void power(struct big *b, uint32_t factor, uint32_t step, int steps, int 
         multiply(b, factor);
 }
 
+int mb5_num_whole_digits(uint32_t v, char *digit)
+{
+    char back[10];
+    int n = 0, k = 0;
+    uint16_t small;
+
+    for (; v > 0xFFFF; v /= 10)
+        back[n++] = (char)(v % 10);
+    small = (uint16_t)v;                         /* much faster on a 68000 */
+    do {
+        back[n++] = (char)(small % 10);
+        small = (uint16_t)(small / 10);
+    } while (small);
+    while (n)
+        digit[k++] = back[--n];
+    return k;
+}
+
+/* All digits of a number that is not too large and not too small, as many
+ * behind the point as are needed for rounding; then a 1 if more follow.
+ * Returns their count, or 0 if the long way has to be taken. */
+static int quick_digits(uint64_t mant, int exp2, int n, int places, char *all,
+                        int *exp10)
+{
+    uint64_t left;
+    int count, first, k = -exp2, behind = 0;
+
+    if (k < 0 || k > 60 || places > 40 || mant >> k > 0xFFFFFFFFUL)
+        return 0;
+    count = mb5_num_whole_digits((uint32_t)(mant >> k), all);
+    first = all[0] ? 0 : count;                  /* digit that is not 0 */
+    left = (mant - (mant >> k << k)) << (60 - k);
+    while (left && (places >= 0 ? behind <= places : count - first <= n)) {
+        left = (left << 3) + (left << 1);
+        all[count] = (char)(left >> 60);
+        left &= ((uint64_t)1 << 60) - 1;
+        if (!all[count] && first == count)
+            first++;
+        count++;
+        behind++;
+    }
+    if (left) {
+        all[count++] = 1;
+        behind++;
+    }
+    *exp10 = -behind;
+    return count;
+}
+
 /* value = mant * 2^exp2, mant > 0. Writes n digits, returns the exponent.
  * With places >= 0 that many digits behind the point are written instead,
  * their number goes to *digits, and a tie is rounded up. */
@@ -46,9 +96,12 @@ static int decimal(uint64_t mant, int exp2, int n, char *digit, int places,
     struct big b;
     int i, j, count = 0, first, exp10 = 0, half_up = digits != NULL;
 
-    for (b.used = 0; mant; mant /= BASE)
+    count = quick_digits(mant, exp2, n, places, all, &exp10);
+    for (b.used = 0; mant && !count; mant /= BASE)
         b.limb[b.used++] = (uint32_t)(mant % BASE);
-    if (exp2 >= 0) {
+    if (count) {
+        b.used = 0;
+    } else if (exp2 >= 0) {
         power(&b, 2, 1UL << 24, 24, exp2);
     } else {                             /* m / 2^k = m * 5^k / 10^k */
         power(&b, 5, 244140625UL, 12, -exp2);
@@ -308,6 +361,39 @@ static int nearest(const char *digit, int n, int exp10, int mbits, int emin,
 
 static int is_digit(int c) { return c >= '0' && c <= '9'; }
 
+/* Few digits and a small power of ten: one division or multiplication of two
+ * exact numbers rounds as it should. Returns 0 if that is not so. */
+static int quick_real(struct mb5_constant *c, const char *digit, int n, int exp10)
+{
+    static const float power[] = {1, 1e1F, 1e2F, 1e3F, 1e4F, 1e5F, 1e6F, 1e7F,
+                                  1e8F, 1e9F, 1e10F};
+    uint32_t m = 0, bits;
+    float f;
+    double d;
+
+    if (n > (c->type == '#' ? 9 : 7) || exp10 < -10 || exp10 > 10)
+        return 0;
+    while (n--)
+        m = m * 10 + (uint32_t)*digit++;
+    if (c->type == '#') {
+        d = (double)m;
+        if (exp10 < 0)
+            d /= power[-exp10];
+        else if (exp10)
+            d *= power[exp10];
+        memcpy(&c->bits, &d, sizeof d);
+    } else {
+        f = (float)m;
+        if (exp10 < 0)
+            f /= power[-exp10];
+        else if (exp10)
+            f *= power[exp10];
+        memcpy(&bits, &f, sizeof bits);
+        c->bits = bits;
+    }
+    return 1;
+}
+
 static int make_real(struct mb5_constant *c, const char *digit, int n, int exp10)
 {
     int is_double = c->type == '#', mbits = is_double ? 53 : 24, exp2 = 0;
@@ -318,6 +404,8 @@ static int make_real(struct mb5_constant *c, const char *digit, int n, int exp10
         digit++, n--;
     c->bits = 0;
     if (!n || n + exp10 < -340)
+        return 1;
+    if (quick_real(c, digit, n, exp10))
         return 1;
     if (n + exp10 > 310 || !nearest(digit, n, exp10, mbits, emin, emax, &m, &exp2))
         return 0;

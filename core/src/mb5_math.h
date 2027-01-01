@@ -19,4 +19,12 @@ double mb5_log(double d);               /* d > 0 */
 double mb5_pow(double a, double b);     /* a < 0 only with a whole b, a = 0 only
                                            with b >= 0 */
 
+/* The quick way to a result that will be rounded to SINGLE; d as for the
+ * functions above. Returns 0 if that one is needed after all. */
+enum mb5_quick {
+    MB5_QUICK_SIN, MB5_QUICK_COS, MB5_QUICK_TAN, MB5_QUICK_ATN, MB5_QUICK_EXP,
+    MB5_QUICK_LOG, MB5_QUICK_SQRT
+};
+int mb5_quick(enum mb5_quick function, double d, double *result);
+
 #endif

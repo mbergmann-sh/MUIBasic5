@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include <unistd.h>
 #include "mb5_host.h"
 #include "mb5_sys.h"
@@ -227,18 +226,8 @@ static int command(void *ctx, int keyword, const char *a, const char *b)
 
 static double clock_now(void *ctx, int *year, int *month, int *day)
 {
-    time_t now = time(NULL);
-    const struct tm *t = localtime(&now);
-
     (void)ctx;
-    if (!t)
-        return 0;
-    if (year) {
-        *year = t->tm_year + 1900;
-        *month = t->tm_mon + 1;
-        *day = t->tm_mday;
-    }
-    return t->tm_hour * 3600.0 + t->tm_min * 60.0 + t->tm_sec;
+    return sys_clock(year, month, day);
 }
 
 static long memory(void *ctx, long which)

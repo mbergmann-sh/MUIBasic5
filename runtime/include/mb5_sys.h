@@ -23,6 +23,9 @@ int  sys_files(const char *path, void (*show)(const char *name, int directory));
 /* Free memory as FRE wants it: which -1 all, -2 stack, otherwise for data. */
 long sys_memory(long which);
 
+/* Seconds since midnight; the date if year is not NULL. */
+double sys_clock(int *year, int *month, int *day);
+
 /* File name of the printer, or NULL. */
 extern const char *const sys_printer;
 

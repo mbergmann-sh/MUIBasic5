@@ -100,6 +100,48 @@ static void same(const char *name, double got, double want)
     }
 }
 
+/* The quick way may give up, but not give another SINGLE. */
+static void quick(void)
+{
+    static const struct {
+        const char *name;
+        enum mb5_quick function;
+        double (*full)(double);
+        int from, to, negative;
+    } test[] = {
+        {"quick sin", MB5_QUICK_SIN, mb5_sin, -20, 14, 1},
+        {"quick cos", MB5_QUICK_COS, mb5_cos, -20, 14, 1},
+        {"quick tan", MB5_QUICK_TAN, mb5_tan, -20, 13, 1},
+        {"quick atn", MB5_QUICK_ATN, mb5_atn, -30, 50, 1},
+        {"quick exp", MB5_QUICK_EXP, mb5_exp, -30, 6, 1},
+        {"quick log", MB5_QUICK_LOG, mb5_log, -50, 50, 0},
+        {"quick sqrt", MB5_QUICK_SQRT, mb5_sqrt, -55, 55, 0}
+    };
+    unsigned i;
+    long n, gave_up, wrong;
+    float x;
+    double r;
+
+    for (i = 0; i < sizeof test / sizeof *test; i++) {
+        gave_up = wrong = 0;
+        for (n = 0; n < 1000000; n++) {
+            x = (float)any(test[i].from, test[i].to);
+            if (test[i].negative && n & 1)
+                x = -x;
+            if (!test[i].negative)
+                x = fabsf(x);
+            if (test[i].function == MB5_QUICK_LOG && n & 1)
+                x = (float)between(.9, 1.1);
+            if (!mb5_quick(test[i].function, x, &r))
+                gave_up++;
+            else if ((float)r != (float)test[i].full(x))
+                wrong++;
+        }
+        printf("%-22s %ld of %ld gave up, %ld wrong\n", test[i].name, gave_up, n, wrong);
+        failed += wrong != 0 || gave_up > n / 20;
+    }
+}
+
 int main(void)
 {
     double p;
@@ -123,6 +165,8 @@ int main(void)
     powers("power", 0, 100, 150, 0);
     powers("power, near 1", .9, 1.1, 5000, 0);
     powers("power, whole numbers", -50, 50, 40, 1);
+
+    quick();
 
     /* whole powers of whole numbers are exact as long as they fit */
     for (i = 2; i <= 30; i++)
