@@ -143,7 +143,12 @@ try {
         elseif (-not [Mb5Shot]::Save($uae.MainWindowHandle, "$result\timeout.png")) { "Timeout, and no WinUAE window to capture" }
     }
 } finally {
-    if (-not $uae.HasExited) { Stop-Process -Id $uae.Id -Force }
+    # Close the window like a user would; kill only if that does not work.
+    if (-not $uae.HasExited) {
+        $uae.Refresh()
+        [void]$uae.CloseMainWindow()
+        if (-not $uae.WaitForExit(5000)) { Stop-Process -Id $uae.Id -Force }
+    }
 }
 if (Test-Path "$share\output.txt") {
     Copy-Item "$share\output.txt" $result
