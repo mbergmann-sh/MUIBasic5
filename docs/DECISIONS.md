@@ -9,7 +9,7 @@
 **Grund:** Michaels Workbench und seine WinUAE-Konfigurationen sollen unverändert bleiben.
 
 ## 2027-01-01 – Emulatortests nur nach Ankündigung
-**Entscheidung:** WinUAE wird auf Michaels Rechner nur mit seiner Zustimmung gestartet, ein Start je Aufruf, keine automatische Wiederholung.
+**Entscheidung:** WinUAE wird auf Michaels Rechner nur nach Vorankündigung gestartet (von Michael so erlaubt), ein Start je Aufruf, keine automatische Wiederholung.
 **Grund:** Die Testfenster haben ihn bei der Arbeit gestört.
 
 ## 2027-01-01 – Repo bleibt öffentlich
