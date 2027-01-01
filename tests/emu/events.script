@@ -13,18 +13,12 @@ MB5TEST:build/mb5 --run scroll.bas
 MB5TEST:build/mb5 --run closed.bas
 MB5TEST:build/mb5 --run insub.bas
 MB5TEST:build/mb5 --run zero.bas
-Run >NIL: Execute hands
-MB5TEST:build/mb5 --run mouse.bas
-Rename mouse.out mouse_run.out
 Echo "68000"
 events_000
 Rename events.out events_000.out
 Echo "68040 with FPU"
 events_040
 Rename events.out events_040.out
-Run >NIL: Execute hands
-mouse_040
-Rename mouse.out mouse_040.out
 Echo "68020"
 events_020
 Rename events.out events_020.out

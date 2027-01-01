@@ -85,6 +85,7 @@ static ULONG            changed;        /* colours of the public screen */
 static int              ready, ever;    /* was there ever a window */
 static int              stopped;
 static int              noticed;        /* something SLEEP wakes up for */
+static int              again;          /* an event waits: no SLEEP now */
 static int              happened;       /* MB5_ON_..., for the next scr_poll() */
 static UBYTE            keys[KEYS];
 static int              key_in, key_out;
@@ -369,6 +370,7 @@ void scr_event(int keyword, double seconds)
 {
     me = FindTask(NULL);
     if (!keyword) {
+        again = 1;
         SetSignal(WAKE, WAKE);
     } else if (seconds > 0) {
         start_alarm(&clock, seconds);
@@ -404,11 +406,24 @@ static struct win *active_win(void)
     return output;
 }
 
+#ifdef CLICKLOG
+#include <stdio.h>
+#endif
 static void button(const struct IntuiMessage *m)
 {
     WORD x = m->MouseX - m->IDCMPWindow->BorderLeft;
     WORD y = m->MouseY - m->IDCMPWindow->BorderTop;
 
+#ifdef CLICKLOG
+    {
+        FILE *f = fopen("click.log", "a");
+
+        fprintf(f, "code %x at %lu.%06lu before %lu.%06lu clicks %d double %d\n", m->Code,
+                m->Seconds, m->Micros, click_secs, click_micros, clicks,
+                DoubleClick(click_secs, click_micros, m->Seconds, m->Micros));
+        fclose(f);
+    }
+#endif
     if (m->Code == SELECTDOWN) {
         clicks = clicks && clicks < 3 &&
                  DoubleClick(click_secs, click_micros, m->Seconds, m->Micros)
@@ -1071,6 +1086,7 @@ int scr_poll(void)
 {
     int was;
 
+    again = 0;
     if (me && (me->tc_SigRecvd & WAKE))
         look_after();
     was = happened | (stopped ? MB5_ON_BREAK : 0);
@@ -2090,7 +2106,7 @@ int scr_console(int keyword, const long *arg, int count)
         break;
     case MB5_K_SLEEP:
         /* not for every move of an object */
-        for (noticed = 0; !noticed && !stopped; )
+        for (noticed = again || happened; !noticed && !stopped; )
             if (!(me->tc_SigRecvd & WAKE) &&
                 (Wait(WAKE | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C))
                 stopped = 1;
