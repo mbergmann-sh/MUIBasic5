@@ -1,0 +1,27 @@
+; M4: compiled programs on the emulated Amiga. Needs the directories c000, c020,
+; f020, f040 and extra: tools/run-compiled-tests.sh makes them.
+FailAt 30
+CD MB5TEST:c000
+Execute all.script
+CD MB5TEST:c020
+Execute all.script
+CD MB5TEST:f020
+Execute all.script
+CD MB5TEST:f040
+Execute all.script
+CD MB5TEST:extra
+Echo "a program for the 68060:"
+p060 >cpu.out
+Type cpu.out
+Echo "the compiler on the Amiga:"
+MB5TEST:build/mb5 --cpu 68040 --fpu --compile own.bas own
+own
+MB5TEST:build/mb5 --run functions.bas
+Echo "times, interpreter:"
+MB5TEST:build/mb5 --run speed.bas
+Echo "times, 68000:"
+s000
+Echo "times, 68020:"
+s020
+Echo "times, 68040 with FPU:"
+s040

@@ -12,8 +12,9 @@
  *   mb5 --direct FILE  load a program and go to direct mode
  *
  * --printer FILE in front takes what LPRINT and LLIST print.
- * --cpu 68000|68020|68030|68040|68060 (default 68000), -O0 to -O2 and
- * --runtime DIRECTORY in front are for --compile. The files mb5rt.* of the
+ * --cpu 68000|68020|68030|68040|68060 (default 68000), --fpu (the program
+ * calculates with the FPU, not for the 68000), -O0 to -O2 and --runtime
+ * DIRECTORY in front are for --compile. The files mb5rt.* of the
  * runtime are expected where this tool is.
  * --dialect amigabasic|ace|mb5 may stand in front. Without it, files that end
  * with .b are ACE and all others AmigaBASIC.
@@ -280,6 +281,10 @@ static int target_option(struct mb5_target *target, const char **directory,
         target->level = argv[1][2] - '0';
         return target->level >= 0 && target->level <= 2 && !argv[1][3] ? 1 : -1;
     }
+    if (!strcmp(argv[1], "--fpu")) {
+        target->fpu = 1;
+        return 1;
+    }
     if (argc >= 3 && !strcmp(argv[1], "--runtime")) {
         *directory = argv[2];
         return 2;
@@ -321,7 +326,8 @@ int main(int argc, char **argv)
         argv += words;
         argc -= words;
     }
-    if (argc == 4 && dialect >= 0 && !strcmp(argv[1], "--compile"))
+    if (argc == 4 && dialect >= 0 && !strcmp(argv[1], "--compile") &&
+        exe_runtime(&target))
         return run_compile(argv[2], dialect, &target, directory, argv[3]);
     if (argc == 4 && !strcmp(argv[1], "--tok"))
         return tokenise(argv[2], argv[3]);
@@ -341,7 +347,7 @@ int main(int argc, char **argv)
         return run_direct(NULL, dialect);
     fprintf(stderr, "usage: mb5 [--printer FILE] [--dialect amigabasic|ace|mb5] "
                     "--list|--check|--tree|--code|--run|--direct FILE\n"
-                    "       mb5 [--cpu 68000|68020|68030|68040|68060] [-O0|-O1|-O2] "
+                    "       mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] [-O0|-O1|-O2] "
                     "[--runtime DIRECTORY] --compile FILE TO\n"
                     "       mb5 --tok FILE TO\n");
     return 20;

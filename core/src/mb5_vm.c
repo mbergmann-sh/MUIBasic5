@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "mb5_vm.h"
+#include "mb5_math.h"
 #include "mb5_native.h"
 #include "mb5_num.h"
 #include "mb5_using.h"
@@ -615,7 +616,7 @@ static double power(struct mb5_vm *vm, double a, double b)
         fail(vm, 5);
         return 0;
     }
-    return pow(a, b);
+    return mb5_pow(a, b);
 }
 
 static void calculate(struct mb5_vm *vm, int op)
@@ -1522,24 +1523,24 @@ static void mathematics(struct mb5_vm *vm, int keyword)
         }
     }
     switch (keyword) {
-    case MB5_K_SIN: d = sin(d); break;
-    case MB5_K_COS: d = cos(d); break;
-    case MB5_K_TAN: d = tan(d); break;
-    case MB5_K_ATN: d = atan(d); break;
-    case MB5_K_EXP: d = d > 710 ? HUGE_VAL : exp(d); break;
+    case MB5_K_SIN: d = mb5_sin(d); break;
+    case MB5_K_COS: d = mb5_cos(d); break;
+    case MB5_K_TAN: d = mb5_tan(d); break;
+    case MB5_K_ATN: d = mb5_atn(d); break;
+    case MB5_K_EXP: d = mb5_exp(d); break;
     case MB5_K_LOG:
         if (d <= 0) {
             fail(vm, 5);
             d = 1;
         }
-        d = log(d);
+        d = mb5_log(d);
         break;
     default:
         if (d < 0) {
             fail(vm, 5);
             d = 0;
         }
-        d = sqrt(d);
+        d = mb5_sqrt(d);
     }
     if (type == '#')
         push_double(vm, d);

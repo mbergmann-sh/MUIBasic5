@@ -112,7 +112,7 @@ $(foreach s,$(CLISOURCES) $(SYSSOURCES) $(HOSTSOURCE),$(eval $(call COMPILE,$(s)
 # comes the code that looks at the processor, then that of the C library.
 RTSOURCES := runtime/amiga/main.c runtime/amiga/sys.c $(HOSTSOURCE) \
              core/src/mb5_vm.c core/src/mb5_image.c core/src/mb5_num.c \
-             core/src/mb5_using.c core/src/mb5_lex.c
+             core/src/mb5_using.c core/src/mb5_lex.c core/src/mb5_math.c
 RTFLAGS   := -mcrt=nix20 -std=gnu99 $(OPT) -Wall -Wno-pointer-sign -MMD -MP \
              -Icore/include -Iruntime/include -DMB5_COMPILED
 NCRT0      = $(shell $(CC) -mcrt=nix20 -print-file-name=ncrt0.o)
@@ -140,6 +140,9 @@ $(foreach s,$(RTSOURCES),$(eval $(call RTCOMPILE,rt$(1)_$(subst /,_,$(s:.c=.o)),
 endef
 $(call RTALL,000,68000,0,-m68000 -msoft-float)
 $(call RTALL,020,68020,0,-m68020 -msoft-float)
+$(call RTALL,020fpu,68020,1,-m68020 -m68881)
+$(call RTALL,040fpu,68040,1,-m68040 -m68881)
+$(call RTALL,060fpu,68060,1,-m68060 -m68881)
 
 # Test program for the editor; uses everything of the IDE but its main().
 .PHONY: editbench
@@ -164,6 +167,8 @@ TOKPAIRS := $(basename $(wildcard tests/amigabasic/original/*.tok local/test/tok
 test-host: | $(BUILD)
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_lex.host core/src/mb5_lex.c tests/core/test_lex.c
 	$(BUILD)/test_lex.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_math.host core/src/mb5_math.c tests/core/test_math.c -lm
+	$(BUILD)/test_math.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
 	$(BUILD)/test_tok.host $(TOKPAIRS)
 	$(BUILD)/test_tok.host -t tests/amigabasic $(notdir $(basename $(wildcard tests/amigabasic/original/*.tok)))

@@ -11,12 +11,12 @@ function Read-Lines([string]$Path) {
 $bad = 0
 foreach ($e in Get-ChildItem $Directory -Recurse -Depth 1 -Filter *.expected) {
     $out = [IO.Path]::ChangeExtension($e.FullName, '.out')
-    if (-not (Test-Path $out)) { "FAIL: $($e.BaseName) - no output"; $bad++; continue }
+    if (-not (Test-Path $out)) { "FAIL: $($e.Directory.Name) $($e.BaseName) - no output"; $bad++; continue }
     $want = Read-Lines $e.FullName; $got = Read-Lines $out
     $diff = $null
     for ($i = 0; $i -lt [Math]::Max($want.Count, $got.Count); $i++) {
         if ($want[$i] -cne $got[$i]) { $diff = "line $($i + 1): got '$($got[$i])' expected '$($want[$i])'"; break }
     }
-    if ($diff) { "FAIL: $($e.BaseName) - $diff"; $bad++ } else { "OK: $($e.BaseName)" }
+    if ($diff) { "FAIL: $($e.Directory.Name) $($e.BaseName) - $diff"; $bad++ } else { "OK: $($e.Directory.Name) $($e.BaseName)" }
 }
 exit [int]($bad -gt 0)

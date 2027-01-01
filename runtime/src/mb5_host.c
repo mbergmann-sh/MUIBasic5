@@ -97,6 +97,15 @@ static int key(void *ctx, int wait)
     return c > -2 ? c : wait ? getchar() : -1;
 }
 
+/* Not printf(): in the C library it brings FPU instructions along that the
+ * 68040 and the 68060 do not have. n is not negative. */
+static void number(long n, FILE *to)
+{
+    if (n > 9)
+        number(n / 10, to);
+    putc((int)('0' + n % 10), to);
+}
+
 static int console(void *ctx, int keyword, const long *arg, int count)
 {
     (void)ctx;
@@ -109,8 +118,11 @@ static int console(void *ctx, int keyword, const long *arg, int count)
         return row < 32767 ? row : 32767;
     case MB5_K_LOCATE:
         row = count > 0 && arg[0] > 0 ? (int)arg[0] : row;
-        printf("\033[%ld;%ldH", (long)row,
-               count > 1 && arg[1] > 0 ? arg[1] : 1);
+        fputs("\033[", stdout);
+        number(row, stdout);
+        putchar(';');
+        number(count > 1 && arg[1] > 0 ? arg[1] : 1, stdout);
+        putchar('H');
         break;
     case MB5_K_BEEP:
         putchar('\a');
@@ -184,7 +196,8 @@ static int close_file(void *ctx, void *file)
 
 static void show(const char *name, int directory)
 {
-    printf(directory ? "%s (dir)\n" : "%s\n", name);
+    fputs(name, stdout);
+    fputs(directory ? " (dir)\n" : "\n", stdout);
     row++;
 }
 
@@ -244,16 +257,24 @@ int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
     fflush(stdout);
     if (status == MB5_VM_END || status == MB5_VM_SYSTEM)
         return 0;
-    if (line)
-        fprintf(stderr, "%s:%ld: ", *name ? name : "program", line);
+    if (line) {
+        fputs(*name ? name : "program", stderr);
+        putc(':', stderr);
+        number(line, stderr);
+        fputs(": ", stderr);
+    }
     switch (status) {
     case MB5_VM_ERROR:
-        fprintf(stderr, "error %d: %s\n", mb5_vm_error(vm),
-                mb5_runtime_text(mb5_vm_error(vm)));
+        fputs("error ", stderr);
+        number(mb5_vm_error(vm), stderr);
+        fputs(": ", stderr);
+        fputs(mb5_runtime_text(mb5_vm_error(vm)), stderr);
+        putc('\n', stderr);
         return 10;
     case MB5_VM_UNSUPPORTED:
-        fprintf(stderr, "not available in the interpreter yet: %s\n",
-                keyword < 0 ? "this statement" : mb5_keyword(keyword));
+        fputs("not available yet: ", stderr);
+        fputs(keyword < 0 ? "this statement" : mb5_keyword(keyword), stderr);
+        putc('\n', stderr);
         return 10;
     default:
         fputs(status == MB5_VM_STOP ? "STOP\n" : "Break\n", stderr);

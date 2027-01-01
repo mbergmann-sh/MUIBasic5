@@ -6,7 +6,7 @@
 
 #include "mb5_68k.h"
 
-/* Runtime for this target, like "mb5rt.020". */
+/* Runtime for this target, like "mb5rt.020"; NULL for a 68000 with FPU. */
 const char *exe_runtime(const struct mb5_target *target);
 
 /* The program is the runtime with the image as one more hunk. Returns an exit
