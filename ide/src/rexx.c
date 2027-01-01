@@ -172,7 +172,9 @@ COMMAND(rx_menu)
 {
     static const struct { const char *name; ULONG id; } items[] = {
         {"FIND", ID_FIND}, {"PREFERENCES", ID_PREFS}, {"COMMANDS", ID_COMMANDS},
-        {"SHOWCOMMAND", ID_COMMANDS_SHOW}, {"DIRECT", ID_DIRECT}, {"ABOUT", ID_ABOUT}
+        {"SHOWCOMMAND", ID_COMMANDS_SHOW}, {"DIRECT", ID_DIRECT}, {"ABOUT", ID_ABOUT},
+        {"OPEN", ID_OPEN}, {"SAVEAS", ID_SAVEAS}, {"FDCONVERT", ID_FDCONVERT},
+        {"SAVEPREFS", ID_PREFS_SAVE}, {"MUIPREFS", ID_PREFS_MUI}, {"ABOUTMUI", ID_ABOUTMUI}
     };
     ULONG i;
 

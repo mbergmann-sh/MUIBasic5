@@ -23,7 +23,7 @@ Apart from `MENU` none of them opens a requester. Return code 0 is good, 5 means
 | `MESSAGES`, `MESSAGE NUMBER/A/N` | number of messages; one as `file\|line:column\|text` |
 | `JUMP NUMBER/A/N` | goes to the place of a message and marks the line |
 | `CONVERT FILE/A` | makes a `.bmap` from an FD file |
-| `MENU ITEM/A` | `FIND`, `PREFERENCES`, `COMMANDS`, `SHOWCOMMAND`, `DIRECT`, `ABOUT` |
+| `MENU ITEM/A` | `FIND`, `PREFERENCES`, `COMMANDS`, `SHOWCOMMAND`, `DIRECT`, `ABOUT`, `OPEN`, `SAVEAS`, `FDCONVERT`, `SAVEPREFS`, `MUIPREFS`, `ABOUTMUI`: as if chosen from the menu |
 | `QUIT FORCE/S` | ends the IDE; without `FORCE` it asks |
 
 `COMPILE` and `RUN` come back at once. Wait until `BUSY` answers 0, then ask for

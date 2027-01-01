@@ -362,22 +362,38 @@ void gui_position(void)
 
 /* ---------------------------------------------------- file requester --- */
 
+static BOOL is_drawer(const char *path)
+{
+    BPTR lock = Lock((CONST_STRPTR)path, ACCESS_READ);
+    struct FileInfoBlock *info = AllocDosObject(DOS_FIB, NULL);
+    BOOL drawer = lock && info && Examine(lock, info) && info->fib_DirEntryType > 0;
+
+    if (info)
+        FreeDosObject(DOS_FIB, info);
+    UnLock(lock);
+    return drawer;
+}
+
 /* With more, several files can be chosen: it is called for each of them. */
 BOOL gui_file(char *path, LONG title, BOOL save, const char *pattern,
               void (*more)(const char *path))
 {
     struct FileRequester *r;
     char drawer[PATH_SIZE];
+    const char *file = "";
     BOOL good = FALSE;
     LONG i;
 
     strcpy(drawer, path);
-    *PathPart((STRPTR)drawer) = '\0';
+    if (!is_drawer(path)) {
+        *PathPart((STRPTR)drawer) = '\0';
+        file = (const char *)FilePart((STRPTR)path);
+    }
     r = MUI_AllocAslRequestTags(ASL_FileRequest,
         ASLFR_Window, value(win, MUIA_Window_Window),
         ASLFR_TitleText, (Tag)txt(title),
         ASLFR_InitialDrawer, (Tag)drawer,
-        ASLFR_InitialFile, (Tag)FilePart((STRPTR)path),
+        ASLFR_InitialFile, (Tag)file,
         ASLFR_InitialPattern, (Tag)pattern,
         ASLFR_DoPatterns, TRUE,
         ASLFR_DoSaveMode, save,

@@ -7,9 +7,10 @@ Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) ist fertig
 - `tests/emu/ide.script`: Ein Programm wird über ARexx geschrieben, übersetzt, berichtigt und gestartet; dazu 50 Start/Ende-Zyklen. Bestanden. `tests/emu/idehand.script`: dasselbe mit Maus und Tastatur, mit Bildern. Bestanden.
 - Auf dem PC in `make test-host`: `test_messages` 10, `check_texts.py` (Katalog, Hilfe, Fehlertexte) 0 falsch.
 - Speicher: MUI 5 selbst verliert je Anwendung rund 200, je Fenster und je Bild rund 310 Bytes (`make leak`, `tests/ide/leak.c`, ohne unseren Code). Die Oberfläche verliert je Start 5546 Bytes, ein gleich aufgebautes reines MUI-Programm 5617.
-- Nicht getestet: Dateiauswahl, Direktmodus, FDConvert, Voreinstellungen speichern und laden, MUI-Einstellungen, Programme auf einem Workbench mit 256 oder weniger Farben, OS 3.1, Start über das Icon.
+- `tests/emu/iderest.script`: Start über das Icon, Voreinstellungen speichern und beim nächsten Start laden, Dateiauswahl, FDConvert, Direktmodus, „Über MUI“. Bestanden.
+- Nicht getestet: Voreinstellungen unter eigenem Namen, MUI-Einstellungen, mehrere FD-Dateien auf einmal, Workbench mit 256 oder weniger Farben, OS 3.1, 68060.
 - Fehlt noch: Handbuch, Projektdatei (Format mit Michael klären), Debugger (M7), GUI-Builder (M8). Einzelheiten hinter Meldungen wie „text expected“ sind nur englisch.
-- Nächster Schritt: die nicht getesteten Punkte prüfen, offene Fragen mit Michael klären.
+- Nächster Schritt: offene Fragen mit Michael klären, danach M7 (Debugger).
 
 Offene Fragen an Michael: Format der Projektdatei; Dialekt für neue Texte (zurzeit AmigaBASIC); ob die Wahl eines Prozessors sofort übersetzen soll (zurzeit ja, das Programm landet neben dem Quelltext); die zusätzlichen Menüpunkte Wiederherstellen, Weitersuchen und Direktmodus.
 

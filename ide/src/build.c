@@ -240,7 +240,12 @@ static BOOL convert_next(void)
         return FALSE;
     own_path(tool, "mb5");
     job.kind = CONVERT;
-    *job.directory = '\0';
+    /* The .bmap belongs beside the program that uses it. */
+    doc_directory(doc_current(), job.directory);
+    if (!*job.directory) {
+        strcpy(job.directory, f->path);
+        *PathPart((STRPTR)job.directory) = '\0';
+    }
     snprintf(job.source, sizeof job.source, "%s", f->path);
     snprintf(job.name, sizeof job.name, "%s", (char *)FilePart((CONST_STRPTR)f->path));
     snprintf(job.command, sizeof job.command, "\"%s\" --errors \"%s\" --bmap \"%s\"",
