@@ -1,8 +1,14 @@
 # Status
 
-Stand: 1. Januar 2027 · Meilenstein M0 (Umgebung), Zweig `m0-environment`
+Stand: 1. Januar 2027 · Meilenstein M1 (Risiken klären), Zweig `m1-editor`. M0 ist abgeschlossen und in `main`.
 
-## Erledigt
+## M1, Punkt 1: Editor
+- `core/`: Lexer für eine Zeile mit Test (`make test-host`, unter Windows `wsl make test-host`): 423 bestanden, 0 fehlgeschlagen.
+- `ide/src/mb5editor.c`: `MB5Editor` (Syntaxfarben) und `MB5LineNumbers`. Noch nicht ins Hauptprogramm eingebaut.
+- `make editbench` baut das Testprogramm, `tests/emu/editbench.script` prüft Anzeige, Öffnen und Schließen, Tippen, Scrollen und Einfügen. 68040 und emulierter 68030/50: durchgelaufen, 0 Fehler.
+- Auf dem 68030/50 zu langsam, Ursachen und Weg in `DECISIONS.md`.
+
+## Erledigt in M0
 - `make` baut `build/MUIBasic5` unter Windows (`cmd.exe`, `C:\amiga-gcc`, gcc 16.2.0b) ohne Warnungen.
 - `tools/run-uae.ps1` startet WinUAE mit eigener Konfiguration und einer Kopie des Testsystems, führt ein AmigaDOS-Skript aus und holt Ausgabe und Screenshots nach `build/emu/<Name>/`.
 - MUI-Fenster erscheint auf dem Screenshot und endet mit Ctrl-C (`tests/emu/muiwindow.script`).
@@ -11,6 +17,10 @@ Stand: 1. Januar 2027 · Meilenstein M0 (Umgebung), Zweig `m0-environment`
 - ACE-Compiler und 68020-Laufzeit aus dem Quellcode gebaut (`tools/build-ace.sh`). Ohne Bildschirm- und Gadget-Tests 202 von 202 bestanden, Ergebnisliste gleich wie beim Original (`tests/emu/ace-suite-built.script`).
 
 ## Beobachtungen
+- MUI 5: `MinMaxInfo` in `MUIM_AskMinMax` ist vor dem Aufruf der Superklasse 0. Erst danach lesen, sonst wird Adresse 4 (ExecBase) überschrieben.
+- TextEditor.mcc meldet `MUIM_HandleEvent` nur an sich selbst (`ehn_Class`). Eine Unterklasse erfährt Änderungen über `OM_SET` mit `MUIA_TextEditor_ContentsChanged`. Die Zeilenzahl ist vor `MUIM_Show` 0.
+- `Run >datei programm` fängt nur die Ausgabe von `Run`. Richtig: `Run >NIL: programm >datei`.
+- `editbench` verliert je Öffnen und Schließen rund 1200 Bytes, auch mit reinem TextEditor.mcc ohne unsere Klassen. Ursache offen, vor M6 klären.
 - Aussagekraft der ACE-Testreihe: 28 Fehlertests gelten auch dann als bestanden, wenn der Compiler gar nicht arbeitet. 12 Oberflächentests werden nur übersetzt. Nur 4 Tests vergleichen die Ausgabe mit einer Datei, die übrigen prüfen mit `ASSERT`.
 - `C:/amiga-gcc/.../ndk-include/devices/timer.h` enthält anonyme Unions, die vbcc verwirft; Strukturen mit `timeval` werden dadurch falsch. Für vbcc die Header aus `NDK3.2/Include_H` nehmen.
 - ACE läuft nicht unter vamos: `AllocRemember` (intuition.library) fehlt dort. ACE-Tests brauchen den Emulator.
@@ -25,9 +35,11 @@ Stand: 1. Januar 2027 · Meilenstein M0 (Umgebung), Zweig `m0-environment`
 | ACE-„Hallo“ gibt den erwarteten Text aus | erfüllt (ACE 3.0.1, 68020- und 68000-Code, beide auf dem 68040 ausgeführt) |
 
 ## Nächster Schritt
-M0 nach Michaels Zustimmung nach `main` mergen. Danach M1, Punkt 1: Editor-Prototyp mit TextEditor.mcc.
+Färben in die Tipppause verlegen und neu messen. Danach M1, Punkt 2: AmigaBASIC unter 1.3 automatisch starten.
 
 ## Nicht getestet
+- `MUIBasic5` nach der geänderten Linkzeile: übersetzt ohne Warnung, `tests/emu/muiwindow.script` noch nicht wiederholt
+- Editor auf echter Hardware, mit proportionaler Schrift, mit Zeilen über 1024 Zeichen und mit ESC-Zeichen im Text; Farben nach Rückgängig und nach Einfügen aus der Zwischenablage
 - 68000-Laufzeit von ACE aus dem Quellcode (nicht gebaut); Bildschirm- und Gadget-Tests mit dem eigenen Bau
 - `run-uae.ps1` mit eingebautem Ausgabevergleich als Ganzes. Der Vergleich (`tools/compare-output.ps1`) wurde mit den Ausgaben des ACE-Laufs geprüft, auch der Fehlerfall.
 - 68000-Code auf einem emulierten 68000
@@ -37,4 +49,5 @@ M0 nach Michaels Zustimmung nach `main` mergen. Danach M1, Punkt 1: Editor-Proto
 ## Offene Fragen
 - WinUAE-Fenster am 1.1.2027: 12 von 15 hat das Testskript selbst hart beendet, 3 endeten früh mit Exitcode 0 (Michael hat einige Fenster geschlossen). Kein Absturz in Ereignisanzeige, WER oder WinUAE-Ordner nachweisbar. Ein weiterer Lauf mit normalem Schließen verlief ohne Auffälligkeit.
 - Im Testsystem ist TextEditor.mcc 15.55 installiert. `MUIM_TextEditor_TestPos` gibt es laut Projektbeschreibung erst ab 15.56.
-- Laufzeit-Ausnahme von David Benn und Manfred Bergmann (vor der ersten Veröffentlichung).
+- Lizenz der ACE-Laufzeit: Stand in `PROVENANCE.md`. Davids Antwort und Manfreds Termin für die neue Lizenz stehen aus (nötig vor der ersten Veröffentlichung).
+- Gewünschte Oberfläche der IDE: Beschreibung von Michael folgt.

@@ -1,0 +1,48 @@
+/*
+ * MUIBasic5 - source editor: MB5Editor (subclass of TextEditor.mcc) and
+ * MB5LineNumbers (the column left of it).
+ *
+ *   slider = ScrollbarObject, End;
+ *   editor = MB5EditorObject, MUIA_TextEditor_Slider, slider, End;
+ *   column = MB5LineNumbersObject, MUIA_MB5LineNumbers_Editor, editor,
+ *                                  MUIA_MB5LineNumbers_Slider, slider, End;
+ */
+#ifndef MB5EDITOR_H
+#define MB5EDITOR_H
+
+#include <exec/types.h>
+#include <intuition/classusr.h>
+#include <libraries/mui.h>
+#include <mui/TextEditor_mcc.h>
+
+#ifndef IPTR
+#define IPTR ULONG
+#endif
+
+#define MB5_TAG(n) (TAG_USER | 0x4D420000 | (n))
+
+/* MB5Editor */
+#define MUIA_MB5Editor_Highlight     MB5_TAG(0x01) /* ISG BOOL, default TRUE */
+#define MUIA_MB5Editor_Edits         MB5_TAG(0x02) /* ..G ULONG, text changes */
+#define MUIA_MB5Editor_Blocks        MB5_TAG(0x03) /* ..G ULONG, SetBlock calls */
+#define MUIA_MB5Editor_Lines         MB5_TAG(0x04) /* ..G LONG */
+#define MUIM_MB5Editor_SetText       MB5_TAG(0x10) /* load a whole program */
+#define MUIM_MB5Editor_ColourLines   MB5_TAG(0x11) /* returns wrong columns found */
+
+struct MUIP_MB5Editor_SetText     { ULONG MethodID; CONST_STRPTR text; };
+struct MUIP_MB5Editor_ColourLines { ULONG MethodID; LONG first; LONG last; };
+
+/* MB5LineNumbers */
+#define MUIA_MB5LineNumbers_Editor   MB5_TAG(0x20) /* I.. Object * */
+#define MUIA_MB5LineNumbers_Slider   MB5_TAG(0x21) /* I.. Object * */
+#define MUIM_MB5LineNumbers_Update   MB5_TAG(0x30)
+
+extern struct MUI_CustomClass *MB5EditorClass, *MB5LineNumbersClass;
+
+#define MB5EditorObject      (Object *)NewObject(MB5EditorClass->mcc_Class, NULL
+#define MB5LineNumbersObject (Object *)NewObject(MB5LineNumbersClass->mcc_Class, NULL
+
+BOOL mb5editor_init(void);   /* FALSE if TextEditor.mcc is missing */
+void mb5editor_exit(void);   /* after the application object is gone */
+
+#endif

@@ -71,6 +71,7 @@ Vier kleine Prototypen, jeder mit Ergebnis in `DECISIONS.md`:
 **Abnahme:** Grafikausgaben stimmen im Bildvergleich mit dem Original überein. Die Beispielprogramme der Extras-Diskette laufen oder ihre Abweichung ist begründet.
 
 ## M6 – IDE
+- Tokenisierte AmigaBASIC-Dateien im Editor öffnen und als ASCII speichern (Leser aus M2)
 - MUI-Anwendung mit `MB5Editor` aus M1, Syntaxfarben, Projekten, Fehlerliste mit Sprung, Direktmodus, ARexx-Port, deutschem Katalog
 
 **Abnahme:** Ein Programm lässt sich ohne Shell schreiben, übersetzen, korrigieren und starten. Automatischer Test über ARexx. Nach 50 Start/Ende-Zyklen kein Speicherverlust.

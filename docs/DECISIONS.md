@@ -19,3 +19,38 @@
 ## 2027-01-01 – ACE wird auf dem PC gebaut, nicht im Emulator
 **Entscheidung:** `tools/build-ace.sh` baut ACE mit vbcc unter Windows. Getestet wird im Emulator.
 **Grund:** Das Testsystem hat keinen C-Compiler, die Original-Makefiles brauchen eine Unix-Shell auf dem Amiga. vbcc ist auch der Compiler des ACE-Projekts. Für vbcc 0.9i pre erhält `ieee_math.s` beim Bau zusätzliche Namen; der Quellcode bleibt unverändert.
+
+## 2027-01-01 – `amiga.lib` nie mit `-lamiga` angeben
+**Entscheidung:** Gelinkt wird ohne `-lamiga`: `m68k-amigaos-gcc -mcrt=nix20 -m68020 -msoft-float -s -Wl,-u,___stkinit -o programm *.o`. Die `amiga.lib` bleibt benutzbar (`DoMethod`, `HookEntry`, später ReAction), der Compiler hängt sie selbst hinter die C-Bibliothek.
+**Grund:** Mit `-lamiga` kommt `sprintf()` aus der `amiga.lib`. Es liefert keine Länge zurück und hat den Editor-Prototyp in fremden Speicher schreiben lassen.
+
+## 2027-01-01 – 65536 Bytes Stack für alle MUI-Programme
+**Entscheidung:** `__stack = 65536` zusammen mit `-Wl,-u,___stkinit`, derselbe Wert im Programm-Icon.
+**Grund:** MUI 5 braucht viel Stack (Michael: mindestens 36000, üblich 65000). Im laufenden Prototyp nachgemessen: 65536 Bytes, beim Öffnen des Fensters über 62000 frei.
+
+## 2027-01-01 – M1, Punkt 1: Editor als Unterklasse von TextEditor.mcc
+**Frage:** Ist `MB5Editor` mit 3000 Zeilen, Syntaxfarben und Zeilennummern auf einem 68030/50 flüssig? Grenze, vor der Messung festgelegt: 50 ms je Taste.
+
+**Ergebnis:** Die Funktion stimmt (keine falsche Farbe in allen Prüfungen). Auf dem 68040 des Testsystems mit JIT ist alles schnell. Auf dem emulierten 68030/50 ist das Tippen **zu langsam**. Mittel je Taste:
+
+| Betriebsart | Farben | Anfang | Mitte | Ende |
+|---|---|---|---|---|
+| NoWrap | an | 204 ms | 120 ms | 140 ms |
+| NoWrap | aus | 90 ms | 102 ms | 114 ms |
+| SoftWrap | an | 19 ms | 42 ms | 62 ms |
+| SoftWrap | aus | 8 ms | 17 ms | 33 ms |
+
+Scrollen um eine Zeile 25 ms, um 20 Zeilen 64 ms. Laden mit Farben 2,8 s. 100 Zeilen einfügen 5,6 s.
+
+**Ursachen:**
+- NoWrap: TextEditor.mcc misst nach jeder Textänderung alle Zeilen neu (`LongestLine()`), auch ohne Farben. Das kann die Unterklasse nicht verhindern.
+- Farben: Jeder `SetBlock` kostet rund 15 ms. Lesen, Zerlegen und Vergleichen einer Zeile kosten zusammen nur 4 ms.
+- SoftWrap ist kein Ausweg: Die Klasse bricht dann am Fensterrand um. Lange Zeilen belegen mehrere Bildschirmzeilen, die Zeilennummern passen nicht mehr, und waagerechtes Scrollen gibt es nur mit NoWrap.
+
+**Entscheidung:** TextEditor.mcc bleibt die Grundlage, kein Fork. Wie im Projektplan vorgesehen:
+1. Gefärbt wird erst in einer kurzen Tipppause, sichtbare Zeilen zuerst, der Rest in Portionen.
+2. Bei amiga-mui vorschlagen, dass NoWrap nach einer Änderung nur die geänderte Zeile misst. Alle Zeilen nur dann, wenn die bisher längste kürzer wird.
+
+Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kann. Das ist eine Schätzung, nicht gemessen.
+
+**Genauigkeit:** WinUAE, 68030 zyklengenau mit 50 MHz, Workbench auf der emulierten Grafikkarte. Eine Testschleife lief mit 84 ns statt der aus den Taktangaben erwarteten 160 ns. Echte Hardware kann also bis etwa doppelt so lange brauchen. Wiederholen mit `tools/run-uae.ps1 tests/emu/editbench.script -Cpu 68030-50 -Timeout 900`, auf echter Hardware mit `editbench BENCH`.

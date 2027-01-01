@@ -1,6 +1,8 @@
 # MUIBasic5 - cross build with m68k-amigaos-gcc 16.x (AmigaPorts)
 #
 #   make                 build the IDE
+#   make editbench       build the editor test program build/editbench
+#   make test-host       unit tests of core/ with the compiler of the host
 #   make check           show which toolchain is used
 #   make clean           remove the build directory
 #
@@ -34,7 +36,9 @@ CFLAGS  := $(ARCH) -std=gnu99 $(OPT) -Wall -Wno-pointer-sign -MMD -MP
 CFLAGS  += -Icore/include -Iruntime/include -Iide/include
 CFLAGS  += $(if $(MUISDK),-I$(MUISDK))
 LDFLAGS := $(ARCH) -s -Wl,-u,___stkinit
-LDLIBS  := -lamiga
+# The compiler links amiga.lib by itself, behind the C library. Never add
+# -lamiga here: its sprintf() would win, and that one returns no length.
+LDLIBS  :=
 
 BUILD   := build
 TARGET  := $(BUILD)/MUIBasic5
@@ -92,7 +96,21 @@ $(foreach s,$(SOURCES),$(eval $(call COMPILE,$(s))))
 $(BUILD):
 	$(MKBUILD)
 
+# Test program for the editor; uses everything of the IDE but its main().
+.PHONY: editbench
+editbench: check-toolchain $(BUILD)/editbench
+$(BUILD)/editbench: $(BUILD)/tests_ide_editbench.o $(filter-out $(BUILD)/ide_src_main.o,$(OBJECTS))
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+$(eval $(call COMPILE,tests/ide/editbench.c))
+
+# Needs a native compiler, so Linux, WSL or MSYS2 (Windows: wsl make test-host).
+HOSTCC ?= cc
+.PHONY: test-host
+test-host: | $(BUILD)
+	$(HOSTCC) -std=c99 -pedantic -Wall -Wextra -Icore/include -o $(BUILD)/test_lex.host core/src/mb5_lex.c tests/core/test_lex.c
+	$(BUILD)/test_lex.host
+
 clean:
 	-$(RMBUILD)
 
--include $(OBJECTS:.o=.d)
+-include $(OBJECTS:.o=.d) $(BUILD)/tests_ide_editbench.d

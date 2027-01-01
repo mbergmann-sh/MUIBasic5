@@ -1,0 +1,45 @@
+; M1: the editor shows colours and line numbers; then its speed is measured.
+; The output goes behind the command: "Run >file" only catches Run itself.
+Run >NIL: MB5TEST:build/editbench >MB5TEST:view.txt GOTO 1500 VERBOSE
+Wait 15
+Execute MB5TEST:shot editor
+Status >ENV:mb5cli COMMAND=MB5TEST:build/editbench
+If "$mb5cli" EQ ""
+  Echo "FAIL: editbench is not running"
+Else
+  Break $mb5cli C
+  Lab closing
+  Wait 1
+  Status >NIL: COMMAND=MB5TEST:build/editbench
+  If NOT WARN
+    Skip closing BACK
+  EndIf
+EndIf
+Type MB5TEST:view.txt
+; Opening and closing again must not leave anything behind: free memory after
+; 2, 4 and 6 times, then after 2 and 4 times with the plain TextEditor.mcc.
+MB5TEST:build/editbench >NIL: CLOSE
+MB5TEST:build/editbench >NIL: CLOSE
+Avail FLUSH >NIL:
+Avail TOTAL
+MB5TEST:build/editbench >NIL: CLOSE
+MB5TEST:build/editbench >NIL: CLOSE
+Avail FLUSH >NIL:
+Avail TOTAL
+MB5TEST:build/editbench >NIL: CLOSE
+MB5TEST:build/editbench >NIL: CLOSE
+Avail FLUSH >NIL:
+Avail TOTAL
+Echo "plain"
+MB5TEST:build/editbench >NIL: CLOSE PLAIN
+MB5TEST:build/editbench >NIL: CLOSE PLAIN
+Avail FLUSH >NIL:
+Avail TOTAL
+MB5TEST:build/editbench >NIL: CLOSE PLAIN
+MB5TEST:build/editbench >NIL: CLOSE PLAIN
+Avail FLUSH >NIL:
+Avail TOTAL
+MB5TEST:build/editbench BENCH
+If WARN
+  Echo "FAIL: editbench returned an error"
+EndIf
