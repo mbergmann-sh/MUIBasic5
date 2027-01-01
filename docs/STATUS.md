@@ -15,7 +15,8 @@ Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) läuft auf
 - Nachzumessen: Codes von `INKEY$` für Sondertasten.
 - Offen: Die Meldung „could not open commodities…“ im Testsystem. Sie kommt nicht von mb5, vermutlich von `AsyncWB`.
 - Fertig: `LIBRARY`, `DECLARE FUNCTION … LIBRARY`, `CALL` von Bibliotheken und Maschinencode. `tests/run/library.py`: PC 24, übersetzt für 68000 und 68020 in vamos 40, alle richtig; der Interpreter auf dem Amiga gibt dasselbe aus. Aufrufe, die in ein Fenster zeichnen, sind noch nicht getestet.
-- Nächster Schritt: FD-Werkzeug, dann die Programme der Extras-Diskette.
+- Fertig: FD-Werkzeug `mb5 --bmap`. Die 18 Dateien von 1.3 und 75 der 76 von NDK 3.2 werden umgewandelt; `cia_lib.fd` hat nur Routinen mit A6. Nicht getestet: FD-Dateien des NDK 3.1, sie liegen nicht vor.
+- Nächster Schritt: Programme der Extras-Diskette.
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.

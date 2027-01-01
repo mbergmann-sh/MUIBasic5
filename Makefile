@@ -228,6 +228,7 @@ test-host: | $(BUILD)
 	python3 tests/core/pre.py $(BUILD)/mb5.host
 	python3 tests/core/events.py $(BUILD)/mb5.host
 	python3 tests/run/library.py $(BUILD)/mb5.host $(BUILD)
+	python3 tests/core/fd.py $(BUILD)/mb5.host
 	python3 tests/core/check_matrix.py
 
 clean:

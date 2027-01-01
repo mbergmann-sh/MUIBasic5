@@ -28,6 +28,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "bmap.h"
 #include "mb5_parse.h"
 #include "mb5_tok.h"
 #include "mb5_host.h"
@@ -437,6 +438,8 @@ int main(int argc, char **argv)
     if (argc == 2 && dialect >= 0 &&
         (!strcmp(argv[1], "--run") || !strcmp(argv[1], "--check")))
         return missing(argv[1], NULL);
+    if ((argc == 3 || argc == 4) && !strcmp(argv[1], "--bmap"))
+        return make_bmap(argv[2], argc == 4 ? argv[3] : NULL);
     if (argc == 4 && !strcmp(argv[1], "--tok"))
         return tokenise(argv[2], argv[3]);
     if (argc == 3 && dialect >= 0) {
@@ -460,6 +463,7 @@ int main(int argc, char **argv)
                     "--list|--pre|--check|--tree|--code|--run|--direct FILE\n"
                     "       mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] [-O0|-O1|-O2] "
                     "[--runtime DIRECTORY] --compile FILE TO\n"
-                    "       mb5 --tok FILE TO\n");
+                    "       mb5 --tok FILE TO\n"
+                    "       mb5 --bmap FILE.fd [FILE.bmap]\n");
     return 20;
 }
