@@ -1,0 +1,109 @@
+open SCRN: 54
+  loc 52-9
+  lof 52-9
+  close 0
+open SCRN: FOR INPUT 54
+  loc 52-9
+  lof 52-9
+  close 0
+open SCRN: FOR OUTPUT 0
+  loc 54-9
+  lof 0 0
+  close 0
+open SCRN: FOR APPEND 54
+  loc 52-9
+  lof 52-9
+  close 0
+open scrn: 54
+  loc 52-9
+  lof 52-9
+  close 0
+open scrn: FOR INPUT 54
+  loc 52-9
+  lof 52-9
+  close 0
+open scrn: FOR OUTPUT 0
+  loc 54-9
+  lof 0 0
+  close 0
+open scrn: FOR APPEND 54
+  loc 52-9
+  lof 52-9
+  close 0
+open KYBD: 54
+  loc 52-9
+  lof 52-9
+  close 0
+open KYBD: FOR INPUT 0
+  loc 0 0
+  lof 0 0
+  close 0
+open KYBD: FOR OUTPUT 54
+  loc 52-9
+  lof 52-9
+  close 0
+open KYBD: FOR APPEND 54
+  loc 52-9
+  lof 52-9
+  close 0
+open COM1: 0
+  loc 0 0
+  lof 0 0
+  close 0
+open COM1: FOR INPUT 0
+  loc 0 0
+  lof 0 0
+  close 0
+open COM1: FOR OUTPUT 0
+  loc 0 0
+  lof 0 0
+  close 0
+open COM1: FOR APPEND 54
+  loc 52-9
+  lof 52-9
+  close 0
+open COM1:9600,n,8,1 0
+  loc 0 0
+  lof 0 0
+  close 0
+open COM1:9600,n,8,1 FOR INPUT 0
+  loc 0 0
+  lof 0 0
+  close 0
+open COM1:9600,n,8,1 FOR OUTPUT 0
+  loc 0 0
+  lof 0 0
+  close 0
+open COM1:9600,n,8,1 FOR APPEND 54
+  loc 52-9
+  lof 52-9
+  close 0
+com1 300 0
+com1 110 64
+com1 19200 0
+com1 123 64
+com1 0 64
+com1 9600,e 0
+com1 9600,o 0
+com1 9600,x 64
+com1 9600,n,7 0
+com1 9600,n,5 0
+com1 9600,n,9 64
+com1 9600,n,8,2 0
+com1 9600,n,8,3 64
+com1 9600,,, 64
+com1 ,n,8,1 64
+com1 9600,N,8,1 0
+com1 abc 64
+com1 9600,n,8,1,1 64
+com1 1200,e,7,1 0
+open 0
+print 0
+pos 4
+print 0
+open 0
+send 0
+loc 0 0
+field 50
+get 54
+two 0

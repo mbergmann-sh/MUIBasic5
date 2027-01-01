@@ -206,6 +206,11 @@ static void statement(struct comp *c, long pc)
         step_and_jump(c, pc);
         return;
     }
+    if (c->windows) {                            /* a closed window, SLEEP, INPUT */
+        word(c, 0x0816);                         /* btst #WAKE,(a6) */
+        word(c, MB5_WAKE_BIT);
+        word(c, 0x6606);                         /* bne step() */
+    }
     word(c, 0x0816);                             /* btst #BREAK,(a6) */
     word(c, MB5_BREAK_BIT);
     word(c, 0x6700 | (pc >= -128 && pc <= 127 ? 4 : 8));   /* beq over step() */

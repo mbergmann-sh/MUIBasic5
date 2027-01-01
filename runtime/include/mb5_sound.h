@@ -31,6 +31,8 @@ int  mb5_wave_error(const struct mb5_arg *a, int form, int count);
 
 /* Like graphic() in struct mb5_host, for both words. */
 int  snd_play(int keyword, int form, struct mb5_arg *a, int count);
+/* Gives the voices back, waves stay. */
+void snd_quiet(int wait);
 /* Silence; with wait after the last tone or Ctrl-C. */
 void snd_close(int wait);
 

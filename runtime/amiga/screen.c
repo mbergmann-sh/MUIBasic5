@@ -1517,6 +1517,16 @@ static int screen(int word, const struct mb5_arg *a)
     return screens[id] ? 0 : 7;
 }
 
+/* Sixteenths, halves to the even number (measured with pal1.bas). */
+static int part_of(double d)
+{
+    int n = (int)(d * 32), part = n >> 1;        /* n: halves of a sixteenth */
+
+    if ((n & 1) && ((part & 1) || d * 32 > n))
+        part++;
+    return part < 15 ? part : 15;
+}
+
 static int palette(const struct mb5_arg *a)
 {
     struct Screen *s = output->w->WScreen;
@@ -1528,7 +1538,7 @@ static int palette(const struct mb5_arg *a)
     for (i = 0; i < 3; i++) {
         if (a[i + 1].d < 0 || a[i + 1].d > 1)
             return 5;
-        part[i] = (int)(a[i + 1].d * 15 + 0.5);
+        part[i] = part_of(a[i + 1].d);
     }
     if (s == shared) {                           /* not those of other programs */
         if (n >= SHADOW_COLOURS)

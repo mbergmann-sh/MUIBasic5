@@ -13,6 +13,8 @@
 #include "mb5_screen.h"
 #include "mb5_sound.h"
 #include "mb5_library.h"
+#include "mb5_say.h"
+#include "mb5_com.h"
 #include "mb5_sys.h"
 
 const char *host_printer;
@@ -43,6 +45,7 @@ void host_done(void)
         fflush(stdout);
     else
         scr_close(picture);
+    say_close(shell);
     snd_close(shell);                   /* after END the tones are heard */
     if (shell)
         scr_close(0);
@@ -164,6 +167,8 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
     (void)ctx;
     if (keyword == MB5_K_SOUND || keyword == MB5_K_WAVE)
         return snd_play(keyword, form, arg, count);
+    if (keyword == MB5_K_SAY || keyword == MB5_K_TRANSLATE_S)
+        return say_command(keyword, arg, count);
     if (keyword == MB5_K_LIBRARY)
         return lib_statement(form, arg, count);
     fflush(stdout);
@@ -196,11 +201,42 @@ static int error_number(int missing)
     return 57;
 }
 
+#define COMS 4                          /* so many times COM1: may be open */
+static void *coms[COMS];
+
+static int is_com(const void *file)
+{
+    int i;
+
+    for (i = 0; i < COMS; i++)
+        if (coms[i] && coms[i] == file)
+            return 1;
+    return 0;
+}
+
+static void *open_com(const char *name, int *error)
+{
+    struct mb5_com c;
+    int i;
+
+    for (i = 0; i < COMS && coms[i]; i++)
+        ;
+    *error = i == COMS ? 67 : mb5_com_name(&c, name);
+    if (*error)
+        return NULL;
+    coms[i] = com_open(&c);
+    if (!coms[i])
+        *error = 64;
+    return coms[i];
+}
+
 static void *open_file(void *ctx, const char *name, int mode, int *error)
 {
     FILE *f;
 
     (void)ctx;
+    if (mode == 'C')
+        return open_com(name + 5, error);
     errno = 0;
     f = fopen(name, mode == 'I' ? "rb" : mode == 'O' ? "wb"
                   : mode == 'A' ? "ab" : "r+b");
@@ -214,12 +250,16 @@ static void *open_file(void *ctx, const char *name, int mode, int *error)
 static long read_file(void *ctx, void *file, char *buffer, long size)
 {
     (void)ctx;
+    if (is_com(file))
+        return com_read(file, buffer, size);
     return (long)fread(buffer, 1, (size_t)size, file);
 }
 
 static int put_file(void *ctx, void *file, const char *s, long length)
 {
     (void)ctx;
+    if (is_com(file))
+        return com_write(file, s, length);
     return fwrite(s, 1, (size_t)length, file) == (size_t)length;
 }
 
@@ -231,9 +271,12 @@ static int seek_file(void *ctx, void *file, long position)
 
 static long size_file(void *ctx, void *file)
 {
-    long at = ftell(file), size;
+    long at, size;
 
     (void)ctx;
+    if (is_com(file))
+        return com_waiting(file);
+    at = ftell(file);
     if (fseek(file, 0, SEEK_END))
         return 0;
     size = ftell(file);
@@ -243,7 +286,15 @@ static long size_file(void *ctx, void *file)
 
 static int close_file(void *ctx, void *file)
 {
+    int i;
+
     (void)ctx;
+    for (i = 0; i < COMS; i++)
+        if (coms[i] && coms[i] == file) {
+            com_close(file);
+            coms[i] = NULL;
+            return 0;
+        }
     return fclose(file) ? 57 : 0;
 }
 
@@ -317,6 +368,8 @@ int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
         number(mb5_vm_error(vm), stderr);
         fputs(": ", stderr);
         fputs(mb5_runtime_text(mb5_vm_error(vm)), stderr);
+        if (mb5_vm_error(vm) == 5)
+            fputs(say_hint(), stderr);
         putc('\n', stderr);
         return 10;
     case MB5_VM_UNSUPPORTED:

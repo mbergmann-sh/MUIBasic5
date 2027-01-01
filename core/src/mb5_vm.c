@@ -93,7 +93,8 @@ struct device {
 
 struct file {
     void         *handle;
-    int           mode;          /* I O A R */
+    int           mode;          /* I O A R, C: COM1: in both directions */
+    int           kind;          /* S K L C: SCRN: KYBD: LPT1: COM1:, or 0 */
     struct device device;
     long          pos, size, start;
     int           back;          /* character put back, or -1 */
@@ -119,6 +120,7 @@ struct mb5_vm {
     int                       frames, frame_room;
     struct file              *file[CHANNELS];
     int                       fields;     /* FIELD was used */
+    long                      room;       /* for data, of CLEAR; 0: 25000 */
     struct array            **spare;      /* see hand_over() */
     struct mb5_string       **constant;   /* texts of the program, made when
                                              they are needed */
@@ -880,7 +882,7 @@ static int close_file(struct mb5_vm *vm, int channel)
         *e->variable = NULL;
         free(e);
     }
-    error = vm->host.close(vm->host.ctx, f->handle);
+    error = f->handle ? vm->host.close(vm->host.ctx, f->handle) : 0;
     free(f->buffer);
     free(f);
     return error;
@@ -894,11 +896,27 @@ static void close_all(struct mb5_vm *vm)
         close_file(vm, i);
 }
 
+/* SCRN:, KYBD:, LPT1:, COM1: as S, K, L, C; 0 for a file. */
+static int device_kind(const char *name)
+{
+    static const char *const known[] = {"SCRN:", "KYBD:", "LPT1:", "COM1:"};
+    int i, k;
+
+    for (i = 0; i < 4; i++) {
+        for (k = 0; k < 5 && (name[k] >= 'a' && name[k] <= 'z' ? name[k] - 32 : name[k]) ==
+                    known[i][k]; k++)
+            ;
+        if (k == 5)
+            return known[i][0];
+    }
+    return 0;
+}
+
 static void open_file(struct mb5_vm *vm, const struct mb5_string *name,
                       int mode, long channel, long record)
 {
     struct file *f;
-    int error = 0;
+    int error = 0, kind = device_kind(chars(name));
 
     if (vm->hot.error)
         return;
@@ -912,6 +930,11 @@ static void open_file(struct mb5_vm *vm, const struct mb5_string *name,
         fail(vm, 53);
     else if (record < 1 || record > MAX_TEXT)
         fail(vm, 5);
+    else if (kind == 'S' ? mode != 'O' : kind == 'K' ? mode != 'I'
+             : kind == 'C' ? mode == 'A' : kind == 'L' && mode == 'I')
+        fail(vm, 54);                            /* measured, but not LPT1: */
+    if (kind)
+        mode = kind == 'K' ? 'I' : kind == 'C' ? 'C' : 'O';
     if (vm->hot.error)
         return;
     f = calloc(1, sizeof *f);
@@ -922,18 +945,20 @@ static void open_file(struct mb5_vm *vm, const struct mb5_string *name,
         fail(vm, 7);
         return;
     }
-    f->handle = vm->host.open(vm->host.ctx, name->s, mode, &error);
-    if (!f->handle) {
+    f->handle = kind && kind != 'C' ? NULL
+              : vm->host.open(vm->host.ctx, name->s, mode, &error);
+    if (!f->handle && (!kind || kind == 'C')) {
         free(f->buffer);
         free(f);
         fail(vm, error ? error : 53);
         return;
     }
     f->mode = mode;
+    f->kind = kind;
     f->device.zone = ZONE;
     f->record = record;
     f->back = -1;
-    f->size = vm->host.size(vm->host.ctx, f->handle);
+    f->size = kind ? 0 : vm->host.size(vm->host.ctx, f->handle);
     f->pos = f->start = mode == 'A' ? f->size : 0;
     vm->file[channel] = f;
 }
@@ -949,6 +974,8 @@ static int get_char(struct mb5_vm *vm, struct file *f)
         f->pos++;
         return back;
     }
+    if (f->kind == 'K')
+        return vm->host.key(vm->host.ctx, 1);
     if (vm->host.read(vm->host.ctx, f->handle, &c, 1) != 1)
         return -1;
     f->pos++;
@@ -961,6 +988,14 @@ static void unget_char(struct file *f, int c)
         f->back = c;
         f->pos--;
     }
+}
+
+/* KYBD: and COM1: is there something to read? */
+static int ready(struct mb5_vm *vm, struct file *f)
+{
+    if (f->kind == 'K' && f->back < 0)
+        unget_char(f, vm->host.key(vm->host.ctx, 0));
+    return f->back >= 0 || (f->kind == 'C' && vm->host.size(vm->host.ctx, f->handle) > 0);
 }
 
 static int at_eof(const struct file *f)
@@ -980,7 +1015,7 @@ static void field(struct mb5_vm *vm, int first)
     if (vm->hot.error)
         return;
     if (f->mode != 'R') {
-        fail(vm, 54);
+        fail(vm, f->kind == 'C' ? 50 : 54);      /* measured */
         return;
     }
     if (first)
@@ -1139,8 +1174,10 @@ static void mid_assign(struct mb5_vm *vm, int count)
 
 static struct device *device(struct mb5_vm *vm)
 {
-    return vm->hot.channel > 0 && vm->file[vm->hot.channel]
-         ? &vm->file[vm->hot.channel]->device : &vm->device[vm->hot.channel < 0];
+    struct file *f = vm->hot.channel > 0 ? vm->file[vm->hot.channel] : NULL;
+
+    return f && f->kind != 'S' && f->kind != 'L' ? &f->device
+         : &vm->device[f ? f->kind == 'L' : vm->hot.channel < 0];
 }
 
 static int out(void *ctx, const char *s, long length)
@@ -1166,6 +1203,15 @@ static int out(void *ctx, const char *s, long length)
         }
         if (!out(vm, "\n", 1))
             return 0;
+    }
+    if (vm->hot.channel > 0 && (f = vm->file[vm->hot.channel]) != NULL &&
+        (f->kind == 'S' || f->kind == 'L')) {    /* like PRINT and LPRINT */
+        long channel = vm->hot.channel;
+
+        vm->hot.channel = f->kind == 'S' ? 0 : -1;
+        out(vm, s, length);
+        vm->hot.channel = channel;
+        return !vm->hot.error;
     }
     if (vm->hot.channel <= 0) {
         if (!vm->host.write(vm->host.ctx, vm->hot.channel < 0, s, length))
@@ -1521,7 +1567,7 @@ static void file_item(struct mb5_vm *vm, int whole_line)
 
     if (vm->hot.error)
         return;
-    if (f->mode != 'I') {
+    if (f->mode != 'I' && f->kind != 'C') {
         fail(vm, 54);
         return;
     }
@@ -1547,6 +1593,8 @@ static void file_item(struct mb5_vm *vm, int whole_line)
         }
     }
     while (c >= 0) {
+        if (f->kind && c == '\r')                /* the key Return */
+            c = '\n';
         if (quoted ? c == '"'
                    : c == '\n' || (!whole_line && c == ',') ||
                      (type != '$' && is_blank(c)))
@@ -1866,7 +1914,7 @@ static void input_text(struct mb5_vm *vm, int count)
 
     if (n < 1)
         fail(vm, 5);
-    if (f && f->mode != 'I')
+    if (f && f->mode != 'I' && f->kind != 'C')
         fail(vm, 54);
     t = vm->hot.error ? NULL : new_text(vm, NULL, n);
     for (i = 0; t && i < n; i++) {
@@ -2142,6 +2190,41 @@ static void graphic_function(struct mb5_vm *vm, int keyword, int count)
         push_integer(vm, vm->hot.error ? 0 : arg[0].n);
 }
 
+static void translate(struct mb5_vm *vm)
+{
+    struct mb5_string *s = pop_text(vm);
+    struct mb5_arg arg[2];
+    int error;
+
+    memset(arg, 0, sizeof arg);
+    arg[0].type = '$';
+    arg[0].s = chars(s);
+    arg[0].n = length_of(s);
+    error = vm->host.graphic(vm->host.ctx, MB5_K_TRANSLATE_S, 0, arg, 2);
+    if (error > 0)
+        fail(vm, error);
+    push_text(vm, error ? "" : arg[1].s, error ? 0 : arg[1].n);
+    drop_text(s);
+}
+
+/* Programs for AmigaBASIC put FRE(0) into integers. The original has 25000 bytes
+ * for data and 1344 of them in use when a program starts (measured). Unlike there
+ * it does not become less here. */
+static void fre(struct mb5_vm *vm, int original)
+{
+    long n = 0, most = (vm->room ? vm->room : 25000) - 1344;
+
+    if (original)
+        pop_integer(vm);
+    if (vm->stack[vm->top - 1].type == '$')
+        drop(pop(vm));
+    else
+        n = pop_long(vm);
+    original = original && n != -1 && n != -2;
+    n = vm->host.memory(vm->host.ctx, n);
+    push_long(vm, (int32_t)(original && n > most ? most : n));
+}
+
 static void function(struct mb5_vm *vm, int keyword, int count)
 {
     struct mb5_string *s;
@@ -2269,10 +2352,15 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         break;
     case MB5_K_EOF: case MB5_K_LOC: case MB5_K_LOF:
         f = file_at(vm, pop_integer(vm));
-        if (f && keyword == MB5_K_EOF && f->mode != 'I' && f->mode != 'R')
+        if (f && (f->kind == 'S' || f->kind == 'L') && keyword != MB5_K_LOF)
+            fail(vm, 54);
+        else if (f && keyword == MB5_K_EOF && (f->mode == 'O' || f->mode == 'A'))
             fail(vm, 54);
         if (vm->hot.error)
             push_integer(vm, 0);
+        else if (f->kind)                        /* LOF is always 0 */
+            push_integer(vm, keyword == MB5_K_LOF ? 0
+                           : keyword == MB5_K_LOC ? ready(vm, f) : f->kind == 'C' ? -!ready(vm, f) : 0);
         else if (keyword == MB5_K_EOF)
             push_integer(vm, -at_eof(f));
         else
@@ -2305,14 +2393,15 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         push_integer(vm, vm->host.console(vm->host.ctx, keyword, NULL, 0));
         break;
     case MB5_K_FRE:
-        n = vm->stack[vm->top - 1].type == '$' ? 0 : pop_long(vm);
-        if (vm->stack[vm->top].type == '$')
-            drop(pop(vm));
-        push_long(vm, (int32_t)vm->host.memory(vm->host.ctx, n));
+        fre(vm, count == 2);
         break;
     case MB5_K_PEEK: case MB5_K_PEEKW: case MB5_K_PEEKL:
         peek(vm, keyword);
         break;
+    case MB5_K_TRANSLATE_S:
+        translate(vm);
+        break;
+    case MB5_K_SAY:
     case MB5_K_POINT: case MB5_K_WINDOW: case MB5_K_MENU: case MB5_K_MOUSE:
     case MB5_K_STICK: case MB5_K_STRIG: case MB5_K_COLLISION:
     case MB5_K_OBJECT_X: case MB5_K_OBJECT_Y: case MB5_K_OBJECT_VX:
@@ -3357,6 +3446,12 @@ void mb5_vm_step(struct mb5_vm *vm)
         break;
     case MB5_C_CLEAR:
         vm->hot.pc++;
+        if (c[0] && vm->top >= c[0] && vm->stack[vm->top - c[0]].type != '$') {
+            clear_stack(vm, vm->top - c[0] + 1);
+            a = pop_long(vm);
+            if (a >= 1024)
+                vm->room = a;
+        }
         clear_stack(vm, 0);
         clear(vm);
         break;

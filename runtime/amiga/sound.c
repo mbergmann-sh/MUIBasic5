@@ -13,6 +13,7 @@
 #include "mb5_sound.h"
 
 #define LIMIT 14                        /* tones of a voice, measured */
+#define HELD  12                        /* the same after SOUND WAIT (held1.bas) */
 
 struct wave {
     int   users;                        /* tones, and WAVE itself */
@@ -34,6 +35,7 @@ static int             ready;           /* -1: no sound here */
 static unsigned        ours;            /* the voices we have got */
 static struct wave    *wave[4];
 static int             queued[4];
+static int             waiting[4];      /* in held */
 static int             holds;           /* after SOUND WAIT */
 static struct note    *held, **last = &held;
 
@@ -151,14 +153,17 @@ static void send_held(void)
         command(CMD_START, together);
     held = NULL;
     last = &held;
+    memset(waiting, 0, sizeof waiting);
 }
 
-/* Until there is room in the queue. Ctrl-C ends that; the program sees it, too. */
+/* Until there is room in the queue. After SOUND WAIT, too, as long as older tones
+ * are heard: the original waits there as well, measured with wait1.bas. Ctrl-C ends
+ * that; the program sees it, too. */
 static int room(int voice)
 {
     ULONG mine = 1UL << port->mp_SigBit;
 
-    for (sweep(); !holds && queued[voice] >= LIMIT; sweep())
+    for (sweep(); queued[voice] && queued[voice] + waiting[voice] >= LIMIT; sweep())
         if (Wait(mine | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) {
             SetSignal(SIGBREAKF_CTRL_C, SIGBREAKF_CTRL_C);
             return 0;
@@ -175,6 +180,8 @@ static int play(const struct mb5_tone *t)
         part = cycles > 65535 ? 65535 : cycles;
         if (!room(t->voice))
             return 0;
+        if (holds && waiting[t->voice] >= HELD)
+            return 14;
         n = AllocMem(sizeof *n, MEMF_PUBLIC | MEMF_CLEAR);
         if (!n)
             return holds ? 14 : 7;               /* measured */
@@ -193,6 +200,7 @@ static int play(const struct mb5_tone *t)
         if (holds) {
             *last = n;
             last = &n->next;
+            waiting[n->voice]++;
         } else {
             send(n);
         }
@@ -246,16 +254,16 @@ int snd_play(int keyword, int form, struct mb5_arg *a, int count)
     return prepare() && get_voice(voice) ? play(&t) : 0;
 }
 
-void snd_close(int wait)
+void snd_quiet(int wait)
 {
     struct note *n;
-    int i;
 
     for (; held; held = n) {                     /* nobody said SOUND RESUME */
         n = held->next;
         free_note(held);
     }
     last = &held;
+    memset(waiting, 0, sizeof waiting);
     holds = 0;
     if (ready > 0) {
         for (sweep(); wait && queued[0] + queued[1] + queued[2] + queued[3]; sweep())
@@ -276,6 +284,13 @@ void snd_close(int wait)
     port = NULL;
     ready = 0;
     ours = 0;
+}
+
+void snd_close(int wait)
+{
+    int i;
+
+    snd_quiet(wait);
     for (i = 0; i < 4; i++) {
         release(wave[i]);
         wave[i] = NULL;

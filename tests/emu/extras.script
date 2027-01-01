@@ -1,0 +1,49 @@
+; M5: programs of the Extras disk; files from tools/run-extras-tests.sh. Pictures
+; are looked at, files are compared with those of the original (tools/ilbm.py).
+; Speech comes last: narrator.device of 1.3 may not like a newer processor.
+FailAt 30
+Stack 65536
+CD MB5TEST:extras
+Echo "files"
+Execute files
+Echo "measured"
+dev1
+pal1
+held1
+Echo "demo: closing all windows ends it"
+Run >NIL: demo
+Wait 4
+Execute MB5TEST:shot demo
+Execute close
+Execute ended demo
+Run >NIL: MB5TEST:build/mb5 --dialect amigabasic --run demo.bas
+Wait 4
+Execute close
+Execute ended MB5TEST:build/mb5
+Echo "pictures"
+Execute show Library 3
+Execute show BitPlanes 4
+Execute show Screen 4
+Execute show Music 6
+Execute show ScreenPrint 3
+Execute show Terminal 2
+Run >NIL: Picture2
+Wait 3
+MB5TEST:build/hand m300,150 l m420,120 L w20
+Execute MB5TEST:shot Picture2
+Execute stop Picture2
+Run >NIL: ObjEdit
+Wait 3
+MB5TEST:build/hand k10 w10 k68 w50
+Execute MB5TEST:shot ObjEdit1
+MB5TEST:build/hand m30,60 l m50,70 w5 m60,62 L w20 m100,80 w20
+Execute MB5TEST:shot ObjEdit2
+MB5TEST:build/hand m20,5 r m20,64 R w20 w50
+Execute MB5TEST:shot ObjEdit3
+Status
+Avail
+Echo "speech"
+Assign DEVS: MB5TEST:extras/devs ADD
+Assign LIBS: MB5TEST:extras/libs ADD
+say1
+Execute show Speech 12

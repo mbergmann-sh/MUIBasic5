@@ -16,7 +16,22 @@ Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) läuft auf
 - Offen: Die Meldung „could not open commodities…“ im Testsystem. Sie kommt nicht von mb5, vermutlich von `AsyncWB`.
 - Fertig: `LIBRARY`, `DECLARE FUNCTION … LIBRARY`, `CALL` von Bibliotheken und Maschinencode. `tests/run/library.py`: PC 24, übersetzt für 68000 und 68020 in vamos 40, alle richtig; der Interpreter auf dem Amiga gibt dasselbe aus. Aufrufe, die in ein Fenster zeichnen, sind noch nicht getestet.
 - Fertig: FD-Werkzeug `mb5 --bmap`. Die 18 Dateien von 1.3 und 75 der 76 von NDK 3.2 werden umgewandelt; `cia_lib.fd` hat nur Routinen mit A6. Nicht getestet: FD-Dateien des NDK 3.1, sie liegen nicht vor.
-- Nächster Schritt: Programme der Extras-Diskette.
+- Fertig: `SAY`, `TRANSLATE$` und die Geräte `SCRN:`, `KYBD:`, `LPT1:`, `COM1:`. `say.py` 15, `devices.py` 114 richtig. Nicht getestet: serielle Verbindung mit einem Gegenüber, Drucker, der Text der Meldung bei fehlendem `narrator.device`.
+
+### Programme der Extras-Diskette
+Emulierter 68040 mit OS 3.2, 1.1.2027, `wsl sh tools/run-extras-tests.sh`, dann `tests/emu/extras.script`; 4 von 4 Messprogrammen wie im Original.
+
+| Programm | Stand |
+|---|---|
+| `SaveILBM`, `LoadILBM-SaveACBM`, `LoadACBM` | laufen (Interpreter, 68000, 68040). Farben und Fensterinhalt der Dateien wie im Original, nur Titel und Rahmen des Fensters sehen unter 3.2 anders aus. |
+| `ConvertFD` | läuft, `dos.bmap` Byte für Byte gleich |
+| `Demo` | läuft; endet nur berichtigt von selbst (siehe `DECISIONS.md`) |
+| `Library`, `BitPlanes`, `Screen`, `Picture`, `Picture2`, `Music`, `Speech` | laufen, Bild angesehen, Ctrl-C beendet sie. Den Klang von `Music` und `Speech` hat niemand gehört. |
+| `ScreenPrint` | zeichnet; Drucken nicht getestet |
+| `Terminal` | startet und endet mit Ctrl-C; Übertragung nicht getestet |
+| `ObjEdit` | startet und zeigt den Editor; Zeichnen, Laden und Speichern nicht getestet |
+
+- Nächster Schritt: Abnahme von M5 durch Michael.
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.

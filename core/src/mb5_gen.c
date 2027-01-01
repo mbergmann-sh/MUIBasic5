@@ -563,6 +563,10 @@ static void function(struct gen *g, const struct mb5_node *n)
         return;
     default:
         count = arguments(g, n->child);
+        if (n->op == MB5_K_FRE && g->tree->dialect == MB5_AMIGABASIC) {
+            emit1(g, MB5_C_INTEGER, 0);          /* no more than the original has */
+            count++;
+        }
         emit2(g, MB5_C_FUNCTION, n->op, count);
     }
 }
@@ -1080,7 +1084,8 @@ static const struct { short keyword; const char *form; } graphics[] = {
     {MB5_K_OBJECT_AY, "nn"}, {MB5_K_OBJECT_HIT, "nnn"}, {MB5_K_OBJECT_PLANES, "nnn"},
     {MB5_K_OBJECT_PRIORITY, "nn"}, {MB5_K_OBJECT_CLIP, "r"}, {MB5_K_OBJECT_ON, "i"},
     {MB5_K_OBJECT_OFF, "i"}, {MB5_K_OBJECT_START, "i"}, {MB5_K_OBJECT_STOP, "i"},
-    {MB5_K_OBJECT_CLOSE, "i"}, {MB5_K_SOUND, "nnnn"}, {MB5_K_WAVE, "nm"}
+    {MB5_K_OBJECT_CLOSE, "i"}, {MB5_K_SOUND, "nnnn"}, {MB5_K_WAVE, "nm"},
+    {MB5_K_SAY, "sm"}
 };
 
 /* NULL if the statement has nothing to do with graphics. */
@@ -1104,7 +1109,8 @@ static const char *graphic_form(const struct mb5_node *n)
 static int uses_window(const struct mb5_node *n)
 {
     for (; n; n = n->next)
-        if ((graphic_form(n) && n->op != MB5_K_SOUND && n->op != MB5_K_WAVE) ||
+        if ((graphic_form(n) && n->op != MB5_K_SOUND && n->op != MB5_K_WAVE &&
+             n->op != MB5_K_SAY) ||
             (n->kind == MB5_N_FUNCTION &&
             (n->op == MB5_K_POINT || n->op == MB5_K_WINDOW ||
              n->op == MB5_K_MENU || n->op == MB5_K_MOUSE)) ||

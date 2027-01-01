@@ -15,4 +15,5 @@ int snd_play(int keyword, int form, struct mb5_arg *a, int count)
     return mb5_tone(&t, a, form, 3546895, 0);
 }
 
+void snd_quiet(int wait) { (void)wait; }
 void snd_close(int wait) { (void)wait; }

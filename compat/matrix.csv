@@ -219,7 +219,7 @@ RTRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/
 RUN,yes,yes,observed,unverified,compared,compared,tests/run/link4.bas,token only
 SADD,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 SAVE,yes,yes,observed,measured,compared,no text,tests/amigabasic/blocks.bas,original ran it
-SAY,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs of the Extras disk
+SAY,yes,yes,observed,measured,tested,compared,tests/amigabasic/say1.bas,original ran it
 SCREEN,yes,yes,observed,measured,tested,compared,tests/emu/picture.bas,original ran it
 SCROLL,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 SCROLLER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
@@ -263,7 +263,7 @@ THEN,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original 
 TIME$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 TIMER,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 TO,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
-TRANSLATE$,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs of the Extras disk
+TRANSLATE$,yes,yes,observed,measured,tested,compared,tests/amigabasic/say1.bas,original ran it
 TRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 TROFF,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,token only
 TRON,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,token only
