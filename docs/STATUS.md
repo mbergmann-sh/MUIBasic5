@@ -1,6 +1,13 @@
 # Status
 
-Stand: 1. Januar 2027 · Meilenstein M2 (Frontend) fertig auf Zweig `m2-frontend`, Merge nach `main` wartet auf Michael. M0 und M1 sind in `main`.
+Stand: 1. Januar 2027 · M0, M1 und M2 sind in `main`. M3 (Interpreter) läuft auf Zweig `m3-vm`.
+
+## M3: Interpreter
+- `mb5 --run DATEI` führt ein Programm aus, `mb5` allein startet den Direktmodus, `mb5 --code` zeigt den Zwischencode.
+- `wsl make test-host`: Vergleich mit dem Original: 15 Programme, 632 Ausgabezeilen, 13 absichtlich anders, 0 falsch; Direktmodus 9 Abläufe, 0 falsch. Die Tests aus M2 bestehen weiter.
+- Auf dem Amiga (68020-Programm unter vamos): dieselben Ausgaben wie auf dem PC in allen Testprogrammen. Direktmodus einmal durchgespielt.
+- Nicht dabei, kommt in M5: Grafik, Ton, Menüs, `PEEK`/`POKE`, `LIBRARY`, Ereignisse. Solche Befehle beenden das Programm mit „not available in the interpreter yet“. Ebenso noch offen: `FILES`, `CSRLIN`, `LPRINT`, `MERGE` im Programm.
+- `INKEY$` liefert in der Shell immer eine leere Zeichenkette, `FRE` einen festen Wert. Beides braucht Amiga-Aufrufe in `runtime/`.
 
 ## M2: Frontend
 - `core/`: Lexer, Parser, Prüfung (Typen, Namen, Sprungmarken), Leser und Schreiber für tokenisierte Dateien, Zahlen. Drei Dialekte: `AMIGABASIC`, `ACE`, `MB5`.
@@ -66,9 +73,10 @@ Für alle vier Punkte ist der Weg entschieden (`DECISIONS.md`). Der Editor errei
 | ACE-„Hallo“ gibt den erwarteten Text aus | erfüllt (ACE 3.0.1, 68020- und 68000-Code, beide auf dem 68040 ausgeführt) |
 
 ## Nächster Schritt
-Michael: Merge von `m2-frontend` nach `main`. Danach M3 (Zwischencode und Interpreter), Zweig `m3-vm`.
+M3 abschließen: Programme mit Textausgabe aus `local/` und ACE-Beispiele im Interpreter laufen lassen, offene Punkte oben. Danach Merge nach Michaels Zustimmung, dann M4.
 
 ## Nicht getestet
+- Interpreter auf einem emulierten oder echten Amiga (nur vamos), auf dem 68000 und mit FPU; Geschwindigkeit
 - `MUIBasic5` nach der geänderten Linkzeile: übersetzt ohne Warnung, `tests/emu/muiwindow.script` noch nicht wiederholt
 - `run-uae.ps1`, seit die Fensterfunktionen in `tools/uae-window.ps1` liegen (`run-amigabasic.ps1` benutzt sie erfolgreich)
 - Editor auf echter Hardware, mit proportionaler Schrift, mit Zeilen über 1024 Zeichen und mit ESC-Zeichen im Text; Farben nach Rückgängig und nach Einfügen aus der Zwischenablage

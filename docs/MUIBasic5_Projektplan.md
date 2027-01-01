@@ -92,7 +92,7 @@ Vier kleine Prototypen, jeder mit Ergebnis in `DECISIONS.md`:
 - Handbuch (AmigaGuide, deutsch und englisch), Beispiele, Installer, Aminet-Paket
 - Betatest auf echter Hardware: 68000, 68030, 68060 und Pi 400
 
-**Abnahme:** Installation und erstes Programm gelingen auf einem frischen AmigaOS 3.2 nach Anleitung.
+**Abnahme:** Installation und erstes Programm gelingen auf einem frischen AmigaOS 3.2 nach Anleitung. **Alle Befehle von AmigaBASIC und alle Befehle von ACE laufen, im Interpreter und im Compiler** (Vorgabe von Michael, 1.1.2027). Nachweis ist `compat/matrix.csv`: kein Wort steht mehr auf `open` oder `untested`. Michael prüft zusätzlich mit den Programmen aus zwei AmigaBASIC-Büchern.
 
 ## Danach
 ReAction-Ausgabe und GadTools-Ausgabe des GUI-Builders, Debugger für kompilierte Programme, weitere Punkte aus Abschnitt 9 der Projektbeschreibung.

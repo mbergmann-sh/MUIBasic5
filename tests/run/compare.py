@@ -44,7 +44,7 @@ KNOWN = {
     },
 }
 # program, file it writes, others it needs
-TESTS = [(OLD, 'first'), (OLD, 'arith'), (OLD, 'format')] + [
+TESTS = [(OLD, 'first'), (OLD, 'arith'), (OLD, 'format'), (OLD, 'blocks')] + [
     (HERE, t) for t in ('text', 'control', 'subs', 'files', 'maths', 'limits',
                         'logic', 'using', 'misc', 'val', 'chain')]
 

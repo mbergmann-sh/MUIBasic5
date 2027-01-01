@@ -13,6 +13,7 @@ Version 0.1 · 1. Januar 2027 · Michael Bergmann
 | Z4 | Der Compiler erzeugt eigenständige Programme für 68000, 68020, 68030, 68040 und 68060, mit und ohne FPU |
 | Z5 | Alles ist aus einer MUI-Oberfläche bedienbar: schreiben, starten, Fehler finden, Oberfläche entwerfen |
 | Z6 | Der GUI-Builder ist so gebaut, dass später ReAction als zweites Ziel dazukommen kann |
+| Z7 | Version 1.0 unterstützt alle Befehle von AmigaBASIC und alle Befehle von ACE, im Interpreter und im Compiler (Vorgabe von Michael, 1.1.2027) |
 
 **Vorerst nicht geplant:** AmigaOS 4, MorphOS, AROS, PowerPC, IDE unter AmigaOS 1.3/2.x.
 

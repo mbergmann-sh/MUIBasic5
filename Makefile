@@ -39,7 +39,7 @@ CFLAGS  += $(if $(MUISDK),-I$(MUISDK))
 LDFLAGS := $(ARCH) -s -Wl,-u,___stkinit
 # The compiler links amiga.lib by itself, behind the C library. Never add
 # -lamiga here: its sprintf() would win, and that one returns no length.
-LDLIBS  :=
+LDLIBS  := -lm
 
 BUILD   := build
 TARGET  := $(BUILD)/MUIBasic5

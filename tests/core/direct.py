@@ -80,6 +80,12 @@ GOTO 10
 s 2!
 a=4:s a
 ''', 'ten\n 2  1 \n 4  2 \n'),
+    ('LET, REM, DEF FN with a blank', r'''
+10 DEF FN twice(x)=2*x:REM PRINT "not this"
+20 LET a=FN twice(4)
+30 PRINT a;FNtwice(1):' nor this
+RUN
+''', ' 8  2 \n'),
     ('INPUT', r'''
 INPUT "name";a$,b
 Joe,x
