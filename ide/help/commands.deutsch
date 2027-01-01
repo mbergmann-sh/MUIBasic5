@@ -45,6 +45,11 @@ Ruft eine Routine auf, wenn der Benutzer das Programm abbrechen will. ON schalte
 >name a, b$
 >CALL address&(a%, b&)
 Ruft ein SUB, eine Funktion einer Library oder Maschinencode auf. Ohne CALL stehen keine Klammern.
+@CASE
+>CASE
+>condition : statements
+>END CASE
+Führt die Anweisungen hinter der ersten wahren Bedingung aus. Nur ACE.
 @CDBL
 >CDBL(number)
 Wandelt die Zahl in DOUBLE um, mit 16 Stellen.
@@ -90,6 +95,9 @@ Farben für Text und Zeichnung. PALETTE mischt sie.
 @COMMON
 >COMMON a, b$, field()
 Variablen, die das nächste Programm bei CHAIN bekommt. Beide Programme brauchen die Zeile.
+@CONST
+>CONST name = number, name = number
+Gibt einer Zahl einen festen Namen. Er gilt auch in jeder SUB. Nur ACE.
 @CONT
 >CONT
 Direktmodus: Macht nach STOP oder einem Abbruch weiter.
@@ -212,7 +220,10 @@ Die Nummer des letzten Fehlers.
 ON ERROR leitet Fehler zu einer Routine, die mit RESUME endet. GOTO 0 schaltet das ab. ERROR löst einen Fehler aus.
 @EXIT
 >EXIT SUB
-Verlässt ein SUB vor seinem Ende.
+>EXIT FOR
+>EXIT WHILE
+>EXIT REPEAT
+Verlässt eine SUB oder eine Schleife vor dem Ende. Schleifen: nur ACE.
 @EXP
 >EXP(number)
 e hoch diese Zahl. Umgekehrt arbeitet LOG.
@@ -325,6 +336,9 @@ Die Größe der Datei in Bytes.
 @LOG
 >LOG(number)
 Der natürliche Logarithmus. LOG(x)/LOG(10) ist der Zehnerlogarithmus.
+@LONGINT
+>LONGINT name, name = number
+Ganze Zahlen bis 2147483647; der Name braucht dann kein &. Nur ACE.
 @LPOS
 >LPOS(0)
 Die Spalte des Druckers.
@@ -570,6 +584,11 @@ Holt die nächsten Werte aus DATA.
 >REM text
 >' text
 Eine Bemerkung für den Leser.
+@REPEAT
+>REPEAT
+>statements
+>UNTIL condition
+Wiederholt die Anweisungen, bis die Bedingung wahr ist, mindestens einmal. Nur ACE.
 @RESET
 >RESET
 >MENU RESET
@@ -623,9 +642,15 @@ Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
 >SHARED a, b$, array()
 >DIM SHARED a(10)
 In einem SUB: Diese Variablen des Hauptprogramms sind benutzbar.
+@SHORTINT
+>SHORTINT name, name = number
+Ganze Zahlen von -32768 bis 32767; der Name braucht dann kein %. Nur ACE.
 @SIN
 >SIN(angle)
 Sinus eines Winkels im Bogenmaß. Grad mal 3.14159/180 ergibt das Bogenmaß.
+@SINGLE
+>SINGLE name, name = number
+Zahlen mit Nachkommastellen, sieben Stellen; der Name braucht dann kein !. Nur ACE.
 @SLEEP
 >SLEEP
 Wartet auf Taste, Maus oder ein Ereignis und braucht dabei keine Rechenzeit.
@@ -662,6 +687,9 @@ Die Zahl als Text. Positive Zahlen beginnen mit einem Leerzeichen.
 @STRIG
 >STRIG(n)
 Feuerknopf: 0 und 2 sagen, ob er seit dem letzten Aufruf gedrückt wurde, 1 und 3, ob er jetzt gedrückt ist.
+@STRING
+>STRING name, name = text$
+Texte; der Name braucht dann kein $. Nur ACE.
 @STRING$
 >STRING$(count, code)
 >STRING$(count, text$)
@@ -716,6 +744,11 @@ Kleinster und größter Index eines Feldes.
 @UCASE$
 >UCASE$(text$)
 Der Text in Großbuchstaben.
+@UNTIL
+>REPEAT
+>statements
+>UNTIL condition
+Ende einer REPEAT-Schleife. Nur ACE.
 @USING
 >PRINT USING "###.##"; a
 >PRINT USING "\  \"; a$

@@ -1,0 +1,16 @@
+ 5 -2  .5  100000  3 
+ 1  2 left at 3 
+ 1  1  2  1  2  3 inner only
+while 4  1 
+repeat 1 
+once 2 
+one/two!/three//
+case left at 2 
+ 5  5 
+ 7 
+ 3  70000 text
+ 4  5 more
+ 3  70003  .5 text
+ 8 
+ 100000  70004 
+ 3  70004  .5 

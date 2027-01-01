@@ -8,7 +8,12 @@ Stand: 2. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) ist fertig
 - Emulierter 68040, OS 3.2 (`tests/emu/idedebug.script`): bestanden. Ein Tippfehler in einer SUB wird nur mit dem Debugger gefunden und behoben; während ein Programm läuft, wird ein zweites geschrieben und übersetzt; dazu Anhalten, neuer Haltepunkt im laufenden Programm, Haltepunkt mit der Maus, Laufzeitfehler, Beenden bei laufendem Programm.
 - Nicht getestet: „Jede Zeile verfolgen“ und `TRON` in der Oberfläche, Doppelklick in der Aufrufliste, `#include`-Dateien, Programme mit Fenstern und Ereignissen im Debugger.
 - Grenzen: Variablen lassen sich nur ansehen, nicht ändern. Wartet ein Programm auf eine Eingabe, wirkt „Anhalten“ erst danach. Übersetzte Programme kann der Debugger nicht verfolgen.
-- Nächster Schritt: M8 (GUI-Builder).
+- Nächster Schritt: Umwandler für QBasic, er hat nach Michaels Wunsch Vorrang vor den GUI-Buildern (M8).
+
+## QBasic-Umwandler (Zweig `qbasic-converter`)
+- Erledigt: Bestandsaufnahme von `SORTDEMO.BAS` und die Wörter aus ACE, die es dafür braucht (`DECISIONS.md`). `make test-host` ohne Fehler, `tests/run/compiled.py` 96 richtig, 0 falsch. Nicht im Emulator gelaufen.
+- Für `SORTDEMO.BAS` fehlen noch: `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, SUBs, die sich selbst aufrufen, Textbildschirm mit 16 Farben und 43 Zeilen, Rahmenzeichen von DOS, `INPUT$(1)` von der Tastatur prüfen.
+- Offene Frage an Michael: Soll der Dialekt MB5 `DO … LOOP`, `SELECT CASE` und `TYPE` bekommen, oder schreibt der Umwandler sie in vorhandene Befehle um?
 
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).

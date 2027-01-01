@@ -45,6 +45,11 @@ Calls a routine when the user wants to stop the program. ON switches it on, OFF 
 >name a, b$
 >CALL address&(a%, b&)
 Calls a SUB, a function of a library or machine code. Without CALL there are no parentheses.
+@CASE
+>CASE
+>condition : statements
+>END CASE
+Runs the statements behind the first condition that is true. ACE only.
 @CDBL
 >CDBL(number)
 Turns the number into DOUBLE, with 16 digits.
@@ -90,6 +95,9 @@ Colours for text and drawing. PALETTE mixes them.
 @COMMON
 >COMMON a, b$, field()
 Variables that the next program gets with CHAIN. Both programs need it.
+@CONST
+>CONST name = number, name = number
+Gives a number a name that cannot change. It is valid in every SUB. ACE only.
 @CONT
 >CONT
 Direct mode: goes on after STOP or a break.
@@ -212,7 +220,10 @@ The number of the last error.
 ON ERROR sends errors to a routine that ends with RESUME. GOTO 0 switches it off. ERROR causes an error.
 @EXIT
 >EXIT SUB
-Leaves a SUB before its end.
+>EXIT FOR
+>EXIT WHILE
+>EXIT REPEAT
+Leaves a SUB or a loop before its end. Loops: ACE only.
 @EXP
 >EXP(number)
 e raised to this power. LOG is the other way round.
@@ -325,6 +336,9 @@ The size of the file in bytes.
 @LOG
 >LOG(number)
 The natural logarithm. LOG(x)/LOG(10) is the common one.
+@LONGINT
+>LONGINT name, name = number
+Whole numbers up to 2147483647; the name needs no & then. ACE only.
 @LPOS
 >LPOS(0)
 The column of the printer.
@@ -570,6 +584,11 @@ Takes the next values from DATA.
 >REM text
 >' text
 A remark for the reader.
+@REPEAT
+>REPEAT
+>statements
+>UNTIL condition
+Repeats the statements until the condition is true, at least once. ACE only.
 @RESET
 >RESET
 >MENU RESET
@@ -623,9 +642,15 @@ Moves a part of the picture, right and down if positive.
 >SHARED a, b$, array()
 >DIM SHARED a(10)
 In a SUB: these variables of the main program can be used.
+@SHORTINT
+>SHORTINT name, name = number
+Whole numbers from -32768 to 32767; the name needs no % then. ACE only.
 @SIN
 >SIN(angle)
 Sine of an angle in radians. Degrees times 3.14159/180 are radians.
+@SINGLE
+>SINGLE name, name = number
+Numbers with decimals, seven digits; the name needs no ! then. ACE only.
 @SLEEP
 >SLEEP
 Waits for a key, the mouse or an event and needs no computing time.
@@ -662,6 +687,9 @@ The number as a text. Positive numbers begin with a space.
 @STRIG
 >STRIG(n)
 Fire button: 0 and 2 tell if it was pressed since the last call, 1 and 3 if it is pressed now.
+@STRING
+>STRING name, name = text$
+Texts; the name needs no $ then. ACE only.
 @STRING$
 >STRING$(count, code)
 >STRING$(count, text$)
@@ -716,6 +744,11 @@ Lowest and highest index of an array.
 @UCASE$
 >UCASE$(text$)
 The text in capital letters.
+@UNTIL
+>REPEAT
+>statements
+>UNTIL condition
+End of a REPEAT loop. ACE only.
 @USING
 >PRINT USING "###.##"; a
 >PRINT USING "\  \"; a$

@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Programs of ACE in the interpreter: PROGRAM.b has to print PROGRAM.b.expected.
+   python3 tests/run/expected.py build/mb5.host"""
+import glob, os, subprocess, sys
+
+tool, good, wrong = os.path.abspath(sys.argv[1]), 0, 0
+for path in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '*.b'))):
+    if os.path.basename(path) == 'library.b':    # tests/run/library.py
+        continue
+    got = subprocess.run([tool, '--dialect', 'ace', '--run', path], capture_output=True,
+                         text=True, timeout=60)
+    got = (got.stdout + got.stderr).splitlines()
+    with open(path + '.expected', encoding='latin-1') as f:
+        want = f.read().splitlines()
+    for n in range(max(len(got), len(want))):
+        a, b = (x[n].rstrip() if n < len(x) else None for x in (want, got))
+        if a == b:
+            good += 1
+        else:
+            wrong += 1
+            print('%s:%d: wanted %r, got %r' % (os.path.basename(path), n + 1, a, b))
+print('expected: %d good, %d wrong' % (good, wrong))
+sys.exit(wrong != 0)

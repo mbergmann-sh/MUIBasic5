@@ -28,7 +28,7 @@ BUTTON_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/t
 BYTE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 CALL,yes,yes,observed,measured,compared,compared,tests/run/subs.bas,original ran it
 CALLBACK,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-CASE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+CASE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 CDBL,yes,yes,observed,measured,compared,compared,tests/amigabasic/arith.bas,original ran it
 CHAIN,yes,yes,observed,unverified,compared,compared,tests/run/chain1.bas,token only
 CHDIR,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran it
@@ -45,7 +45,7 @@ CLS,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran 
 COLLISION,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
 COLOR,yes,yes,observed,measured,untested,compared,tests/amigabasic/syntax.py,original ran it
 COMMON,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
-CONST,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+CONST,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 CONT,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 COS,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 CSNG,yes,yes,observed,measured,compared,compared,tests/amigabasic/arith.bas,original ran it
@@ -132,7 +132,7 @@ LOC,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran
 LOCATE,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran it
 LOF,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LOG,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
-LONGINT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+LONGINT,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 LPAD$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 LPOS,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
 LPRINT,yes,yes,observed,unverified,tested,untested,tests/core/direct.py,token only
@@ -202,7 +202,7 @@ PUT,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran
 RANDOMIZE,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
 READ,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 REM,yes,yes,observed,measured,tested,tested,tests/run/subs.bas,original ran it
-REPEAT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+REPEAT,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 REPEAT$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 REPLACE$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 RESET,yes,yes,observed,measured,tested,tested,tests/amigabasic/events.bas,original ran it
@@ -228,10 +228,10 @@ SETATTR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests
 SGN,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 SHARED,yes,yes,observed,measured,compared,compared,tests/run/subs.bas,original ran it
 SHL,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-SHORTINT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+SHORTINT,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 SHR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SIN,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
-SINGLE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+SINGLE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 SIZE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SIZEOF,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SLEEP,yes,yes,observed,demos,tested,tested,tests/emu/mouse.bas,used by programs of the Extras disk
@@ -247,7 +247,7 @@ STICK,yes,yes,observed,measured,untested,untested,tests/amigabasic/syntax.py,ori
 STOP,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
 STR$,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 STRIG,yes,yes,observed,measured,untested,untested,tests/amigabasic/syntax.py,original ran it
-STRING,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+STRING,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 STRING$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 STRING_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 STRUCT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
@@ -270,7 +270,7 @@ TRON,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,shows the 
 TYPECASE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 UBOUND,yes,yes,observed,measured,compared,compared,tests/run/link2.bas,original ran it
 UCASE$,yes,yes,observed,measured,compared,compared,tests/run/text.bas,original ran it
-UNTIL,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+UNTIL,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 USING,yes,yes,observed,measured,compared,compared,tests/run/using.bas,original ran it
 VAL,yes,yes,observed,measured,compared,compared,tests/run/val.bas,original ran it
 VARPTR,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it

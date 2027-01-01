@@ -69,12 +69,14 @@ def main():
     programs = words[2:] or sorted(glob.glob(ROOT + '/tests/run/*.bas')) + [
         ROOT + '/tests/amigabasic/%s.bas' % n for n in ('first', 'arith', 'format')] + [
         ROOT + '/tests/emu/functions.bas', ROOT + '/tests/emu/whole.bas', ROOT + '/tests/emu/real.bas',
-        ROOT + '/tests/emu/rest.bas']
+        ROOT + '/tests/emu/rest.bas'] + [p for p in sorted(glob.glob(ROOT + '/tests/run/*.b'))
+                                         if not p.endswith('library.b')]
     good = wrong = 0
     for path in programs:
         name = os.path.basename(path)
         if name[:-4] in SKIP:
             continue
+        dialect = ['--dialect', 'ace'] if name.endswith('.b') else []
         with open(path, 'rb') as f:
             text = f.read()
         more = MORE.get(name[:-4], [])
@@ -84,14 +86,14 @@ def main():
                 f.write(text)
             for m in more:
                 shutil.copy(os.path.join(os.path.dirname(path), m + '.bas'), d)
-            code, said = run([tool, '--run', name], d)
+            code, said = run([tool] + dialect + ['--run', name], d)
             want = results(d, source)
             want['(screen)'], want['(exit code)'] = said, b'%d' % code
         for options, cpu in TARGETS:
             with tempfile.TemporaryDirectory() as d:
                 with open(os.path.join(d, name), 'wb') as f:
                     f.write(text)
-                code, said = run([tool, '--runtime', runtime] + options +
+                code, said = run([tool] + dialect + ['--runtime', runtime] + options +
                                  ['--compile', name, 'program'], d)
                 warnings = said          # the interpreter prints them, too
                 for m in more:

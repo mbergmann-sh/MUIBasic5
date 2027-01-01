@@ -230,3 +230,6 @@ Vorläufig, von Michael noch nicht bestätigt.
 - **Ohne Haltepunkt im gestarteten Text** hält das Programm vor der ersten Anweisung, sonst läuft es bis zum Haltepunkt.
 - **Zeilennummern:** `NEXT` und `END SUB` haben jetzt ihre eigene Zeile. Das gilt auch für Fehlermeldungen; vorher nannten sie bei `NEXT` die Zeile von `FOR`.
 - **`TRON`** zeigt im Debugger die laufende Zeile. Ohne Debugger hat es keine Wirkung.
+- **Wörter aus ACE als Grundlage für den QBasic-Umwandler:** `CONST`, `EXIT FOR/WHILE/REPEAT`, `REPEAT … UNTIL`, `CASE … END CASE` und Variablen mit vorangestelltem Typ (`SHORTINT`, `LONGINT`, `SINGLE`, `STRING`) laufen in Interpreter und Compiler (`tests/run/blocks.b`).
+- **SUB-Argumente:** Im Dialekt ACE werden sie in den Typ des Parameters umgewandelt und als Wert übergeben, wie es `ace.txt` beschreibt. Im Dialekt MB5 werden sie umgewandelt, passt der Typ, kann die SUB die Variable wie in AmigaBASIC ändern. Im Dialekt AMIGABASIC bleibt es beim gemessenen Fehler 13.
+- **Abweichung von ACE:** `SIZE` hinter `STRING` hat keine Wirkung, unsere Texte wachsen mit. `STRING … ADDRESS` fehlt noch.

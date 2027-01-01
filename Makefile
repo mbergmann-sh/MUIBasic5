@@ -243,6 +243,7 @@ test-host: | $(BUILD)
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/mb5.host $(CLISOURCES) $(HOSTSOURCE) $(wildcard runtime/posix/*.c core/src/*.c) -lm
 	python3 tests/amigabasic/syntax.py compare tests/amigabasic/original/syntax.out
 	python3 tests/run/compare.py $(BUILD)/mb5.host
+	python3 tests/run/expected.py $(BUILD)/mb5.host
 	python3 tests/core/direct.py $(BUILD)/mb5.host
 	python3 tests/core/pre.py $(BUILD)/mb5.host
 	python3 tests/core/events.py $(BUILD)/mb5.host
