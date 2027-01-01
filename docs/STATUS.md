@@ -7,8 +7,12 @@ Stand: 1. Januar 2027 · Meilenstein M0 (Umgebung), Zweig `m0-environment`
 - `tools/run-uae.ps1` startet WinUAE mit eigener Konfiguration und einer Kopie des Testsystems, führt ein AmigaDOS-Skript aus und holt Ausgabe und Screenshots nach `build/emu/<Name>/`.
 - MUI-Fenster erscheint auf dem Screenshot und endet mit Ctrl-C (`tests/emu/muiwindow.script`).
 - Beide Icons erscheinen auf OS 3.2.3 farbig und mit Schatten (`tests/emu/icons.script`, von Hand am Screenshot geprüft).
+- ACE 3.0.1, eigene Testreihe (`verify/tests`): Original 251 von 251 bestanden, Liste in `tests/ace/baseline-3.0.1.txt` (`tests/emu/ace-suite.script`).
+- ACE-Compiler und 68020-Laufzeit aus dem Quellcode gebaut (`tools/build-ace.sh`). Ohne Bildschirm- und Gadget-Tests 202 von 202 bestanden, Ergebnisliste gleich wie beim Original (`tests/emu/ace-suite-built.script`).
 
 ## Beobachtungen
+- Aussagekraft der ACE-Testreihe: 28 Fehlertests gelten auch dann als bestanden, wenn der Compiler gar nicht arbeitet. 12 Oberflächentests werden nur übersetzt. Nur 4 Tests vergleichen die Ausgabe mit einer Datei, die übrigen prüfen mit `ASSERT`.
+- `C:/amiga-gcc/.../ndk-include/devices/timer.h` enthält anonyme Unions, die vbcc verwirft; Strukturen mit `timeval` werden dadurch falsch. Für vbcc die Header aus `NDK3.2/Include_H` nehmen.
 - ACE läuft nicht unter vamos: `AllocRemember` (intuition.library) fehlt dort. ACE-Tests brauchen den Emulator.
 - ACE 3.0.1 gibt `PRINT 1/4` als ` 0.25 ` aus. Mit AmigaBASIC vergleichen (M1, Punkt 4).
 
@@ -21,9 +25,10 @@ Stand: 1. Januar 2027 · Meilenstein M0 (Umgebung), Zweig `m0-environment`
 | ACE-„Hallo“ gibt den erwarteten Text aus | erfüllt (ACE 3.0.1, 68020- und 68000-Code, beide auf dem 68040 ausgeführt) |
 
 ## Nächster Schritt
-ACE 3.0.1 aus dem Quellcode bauen und die ACE-Testreihe (`verify/tests`) als Ausgangswert festhalten. Makefiles, Testreihe und Submodule fehlen in `ace-basic.lha` und stehen nur im Git-Repo (Tag 3.0.1).
+M0 nach Michaels Zustimmung nach `main` mergen. Danach M1, Punkt 1: Editor-Prototyp mit TextEditor.mcc.
 
 ## Nicht getestet
+- 68000-Laufzeit von ACE aus dem Quellcode (nicht gebaut); Bildschirm- und Gadget-Tests mit dem eigenen Bau
 - `run-uae.ps1` mit eingebautem Ausgabevergleich als Ganzes. Der Vergleich (`tools/compare-output.ps1`) wurde mit den Ausgaben des ACE-Laufs geprüft, auch der Fehlerfall.
 - 68000-Code auf einem emulierten 68000
 - `Makefile` und `tools/setup-env.sh` unter Linux

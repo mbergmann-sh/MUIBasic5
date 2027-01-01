@@ -1,0 +1,253 @@
+# ACE 3.0.1 as released, own test suite (verify/tests), run on 2027-01-01
+# WinUAE 6.1.0, 68040, AmigaOS 3.2.3. Created from tests/emu/ace-suite.script.
+[PASS] arithmetic/add
+[PASS] arithmetic/compare
+[PASS] arithmetic/divide
+[PASS] arithmetic/long_arith
+[PASS] arithmetic/modulo
+[PASS] arithmetic/multiply
+[PASS] arithmetic/negative
+[PASS] arithmetic/opt020
+[PASS] arithmetic/parentheses
+[PASS] arithmetic/precedence
+[PASS] arithmetic/subtract
+[PASS] assert/fail_test (output verified)
+[PASS] assert/ok_test (output verified)
+[PASS] callback/callback-addressof
+[PASS] callback/callback-basic
+[PASS] callback/callback-param-test
+[PASS] callback/callback-register-test
+[PASS] closures/bind_in_sub
+[PASS] closures/bind_multi_arg
+[PASS] closures/bind_one_arg
+[PASS] closures/bind_zero_args
+[PASS] closures/closure_callback
+[PASS] closures/funcptr_basic
+[PASS] closures/funcptr_params
+[PASS] closures/funcptr_pass
+[PASS] closures/invoke_statement
+[PASS] control/case
+[PASS] control/elseif
+[PASS] control/exit_for
+[PASS] control/for_loop
+[PASS] control/for_step
+[PASS] control/gosub
+[PASS] control/goto
+[PASS] control/if_else
+[PASS] control/if_then
+[PASS] control/if_then_call
+[PASS] control/nested_loops
+[PASS] control/on_gosub
+[PASS] control/on_goto
+[PASS] control/repeat_edge
+[PASS] control/repeat_until
+[PASS] control/sleep_for
+[PASS] control/test_exit_repeat
+[PASS] control/test_exit_while
+[PASS] control/while_edge
+[PASS] control/while_loop
+[PASS] errors/callback-direct-call (expected failure)
+[PASS] errors/callback-expr-call (expected failure)
+[PASS] errors/callback-implicit-call (expected failure)
+[PASS] errors/circle_fill_arc (expected failure)
+[PASS] errors/class_dup (expected failure)
+[PASS] errors/class_extends_undef (expected failure)
+[PASS] errors/class_no_end (expected failure)
+[PASS] errors/class_unknown (expected failure)
+[PASS] errors/duplicate_const (expected failure)
+[PASS] errors/end_case_without_case (expected failure)
+[PASS] errors/generic_no_end (expected failure)
+[PASS] errors/generic_no_method (expected failure)
+[PASS] errors/generic_on_mismatch (expected failure)
+[PASS] errors/gt_bad_tag (expected failure)
+[PASS] errors/gt_mix_error (expected failure)
+[PASS] errors/method_no_class (expected failure)
+[PASS] errors/method_no_end (expected failure)
+[PASS] errors/missing_next (expected failure)
+[PASS] errors/missing_then (expected failure)
+[PASS] errors/next_without_for (expected failure)
+[PASS] errors/syntax_error (expected failure)
+[PASS] errors/task-direct-call (expected failure)
+[PASS] errors/task-expr-call (expected failure)
+[PASS] errors/task-with-params (expected failure)
+[PASS] errors/typecase_error (expected failure)
+[PASS] errors/unmatched_paren (expected failure)
+[PASS] errors/until_without_repeat (expected failure)
+[PASS] errors/wend_without_while (expected failure)
+[PASS] fileio/append
+[PASS] fileio/buffered_io
+[PASS] fileio/file_funcs
+[PASS] fileio/kill_name
+[PASS] fileio/line_input
+[PASS] fileio/sequential
+[PASS] fileio/write_read
+[PASS] floats/const_single
+[PASS] floats/double_assign
+[PASS] floats/float_add
+[PASS] floats/float_assign
+[PASS] floats/float_compare
+[PASS] floats/float_div
+[PASS] floats/float_expr
+[PASS] floats/float_mixed
+[PASS] floats/float_mul
+[PASS] floats/float_neg
+[PASS] floats/float_print (output verified)
+[PASS] floats/float_sub
+[PASS] gtgadgets/gt_button (compiled)
+[PASS] gtgadgets/gt_checkbox_run
+[PASS] gtgadgets/gt_close (compiled)
+[PASS] gtgadgets/gt_create_run
+[PASS] gtgadgets/gt_cycle (compiled)
+[PASS] gtgadgets/gt_cycle_run
+[PASS] gtgadgets/gt_events (compiled)
+[PASS] gtgadgets/gt_integer_run
+[PASS] gtgadgets/gt_mx_run
+[PASS] gtgadgets/gt_number_run
+[PASS] gtgadgets/gt_palette_run
+[PASS] gtgadgets/gt_scroller_run
+[PASS] gtgadgets/gt_setattr (compiled)
+[PASS] gtgadgets/gt_slider_run
+[PASS] gtgadgets/gt_slider_tags (compiled)
+[PASS] gtgadgets/gt_startup (compiled)
+[PASS] gtgadgets/gt_string_run
+[PASS] gtgadgets/gt_text_run
+[PASS] legacygadgets/button (compiled)
+[PASS] legacygadgets/button_run
+[PASS] legacygadgets/button_style (compiled)
+[PASS] legacygadgets/close (compiled)
+[PASS] legacygadgets/events (compiled)
+[PASS] legacygadgets/longint_run
+[PASS] legacygadgets/potx_run
+[PASS] legacygadgets/poty_run
+[PASS] legacygadgets/slider_mod (compiled)
+[PASS] legacygadgets/string_run
+[PASS] logic/and_or_not
+[PASS] logic/bitwise
+[PASS] logic/relational
+[PASS] logic/shl_shr
+[PASS] logic/xor_eqv_imp
+[PASS] math/abs_sgn
+[PASS] math/diag_cint_fix
+[PASS] math/exponent
+[PASS] math/int_divide
+[PASS] math/int_fix
+[PASS] math/log_exp
+[PASS] math/rnd
+[PASS] math/sqr
+[PASS] math/trig
+[PASS] math/type_convert
+[PASS] memory/alloc
+[PASS] memory/free
+[PASS] memory/peek_poke
+[PASS] memory/sizeof
+[PASS] memory/varptr
+[PASS] recursion/depth
+[PASS] recursion/factorial
+[PASS] recursion/fibonacci
+[PASS] recursion/gcd
+[PASS] recursion/mutual_recursion
+[PASS] recursion/power
+[PASS] recursion/sum_recursive
+[PASS] recursion/tco_countdown
+[PASS] recursion/tco_fact_acc
+[PASS] recursion/tco_gcd
+[PASS] recursion/tco_sum_acc
+[PASS] screens/screen_32colors_run
+[PASS] screens/screen_aga_ham8_hires_run
+[PASS] screens/screen_aga_ham8_lores_run
+[PASS] screens/screen_aga_ham8_superhi_run
+[PASS] screens/screen_aga_hires_run
+[PASS] screens/screen_aga_lores_run
+[PASS] screens/screen_aga_palette_run
+[PASS] screens/screen_aga_superhires_run
+[PASS] screens/screen_back_forward_run
+[PASS] screens/screen_chipset_run
+[PASS] screens/screen_ehb_run
+[PASS] screens/screen_ham_run
+[PASS] screens/screen_hires_lace_run
+[PASS] screens/screen_hires_run
+[PASS] screens/screen_lores_lace_run
+[PASS] screens/screen_lores_run
+[PASS] screens/screen_p96_8bit_run
+[PASS] screens/screen_p96_clonewb_run
+[PASS] screens/screen_p96_diag_run
+[PASS] screens/screen_p96_hicolor_run
+[PASS] screens/screen_p96_truecolor_run
+[PASS] strings/asc_chr
+[PASS] strings/case_convert
+[PASS] strings/compare
+[PASS] strings/concat
+[PASS] strings/fmt_func
+[PASS] strings/hex_oct_bin
+[PASS] strings/instr
+[PASS] strings/lcase
+[PASS] strings/left_right
+[PASS] strings/len
+[PASS] strings/mid
+[PASS] strings/mid_stmt
+[PASS] strings/pad_funcs
+[PASS] strings/search_funcs
+[PASS] strings/shared_arr
+[PASS] strings/str_val
+[PASS] strings/string_space
+[PASS] strings/strsafety (output verified)
+[PASS] strings/transform_funcs
+[PASS] strings/trim
+[PASS] strings/ucase
+[PASS] subs/def_fn
+[PASS] subs/exit_sub
+[PASS] subs/function_return
+[PASS] subs/sub_no_call
+[PASS] subs/sub_params
+[PASS] subs/sub_shared_array
+[PASS] subs/sub_shared_int
+[PASS] subs/sub_shared_long
+[PASS] subs/sub_shared_modify
+[PASS] subs/sub_shared_multi
+[PASS] subs/sub_shared_nested
+[PASS] subs/sub_shared_string
+[PASS] subs/sub_shared_with_params
+[PASS] syntax/atom
+[PASS] syntax/circle_fill
+[PASS] syntax/class_basic
+[PASS] syntax/class_class_member
+[PASS] syntax/class_extends
+[PASS] syntax/class_struct_member
+[PASS] syntax/colon_sep
+[PASS] syntax/comment
+[PASS] syntax/const
+[PASS] syntax/data_read_float
+[PASS] syntax/data_read_numeric
+[PASS] syntax/data_read_signed
+[PASS] syntax/deftype
+[PASS] syntax/dim_array
+[PASS] syntax/dim_varsize
+[PASS] syntax/generic_atom
+[PASS] syntax/generic_dispatch
+[PASS] syntax/generic_inherit
+[PASS] syntax/generic_multi
+[PASS] syntax/let
+[PASS] syntax/method_basic
+[PASS] syntax/print_number
+[PASS] syntax/print_string
+[PASS] syntax/restore
+[PASS] syntax/struct
+[PASS] syntax/struct_arr_idx
+[PASS] syntax/struct_array
+[PASS] syntax/struct_embedded
+[PASS] syntax/struct_ptr
+[PASS] syntax/struct_sarr
+[PASS] syntax/struct_selfref
+[PASS] syntax/struct_sub_param
+[PASS] syntax/swap
+[PASS] syntax/task_sub
+[PASS] syntax/test_method_trace
+[PASS] syntax/test_notrace
+[PASS] syntax/test_struct_sub_param
+[PASS] syntax/test_trace
+[PASS] syntax/test_tron
+[PASS] syntax/type_decl
+[PASS] syntax/typecase
+[PASS] syntax/typecase_narrow
+[PASS] syntax/variable_int
+[PASS] syntax/variable_str

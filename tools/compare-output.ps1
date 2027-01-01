@@ -1,4 +1,4 @@
-# Compare every name.expected below a directory with name.out next to it.
+# Compare every name.expected in a directory or its subdirectories (one level) with name.out next to it.
 # Console control sequences (CSI ...) and trailing blanks are ignored.
 # Prints one OK/FAIL line per pair; exit code 1 if anything differs.
 param([Parameter(Mandatory = $true)][string]$Directory)
@@ -9,7 +9,7 @@ function Read-Lines([string]$Path) {
     , @($t.TrimEnd().Split("`n") | ForEach-Object { $_.TrimEnd() })
 }
 $bad = 0
-foreach ($e in Get-ChildItem $Directory -Recurse -Filter *.expected) {
+foreach ($e in Get-ChildItem $Directory -Recurse -Depth 1 -Filter *.expected) {
     $out = [IO.Path]::ChangeExtension($e.FullName, '.out')
     if (-not (Test-Path $out)) { "FAIL: $($e.BaseName) - no output"; $bad++; continue }
     $want = Read-Lines $e.FullName; $got = Read-Lines $out

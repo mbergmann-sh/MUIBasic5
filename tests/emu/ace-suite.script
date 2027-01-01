@@ -1,0 +1,28 @@
+; M0: reference run of the ACE 3.0.1 test suite (verify/tests), ACE as released.
+; Needs: -Files local\ace301-build,tests\ace\suite.sub -Timeout 1200   (about 4 minutes)
+Assign ACE: MB5TEST:ace301-build
+Assign ACElib: ACE:lib
+Assign ACEbmaps: ACE:bmaps
+Assign ACEinclude: ACE:include
+Assign ACEsubmods: ACE:submods
+Path SYS:Rexxc ADD
+MakeDir MB5TEST:logs
+CD ACE:verify/tests
+Execute MB5TEST:suite.sub released syntax
+Execute MB5TEST:suite.sub released arithmetic
+Execute MB5TEST:suite.sub released floats
+Execute MB5TEST:suite.sub released control
+Execute MB5TEST:suite.sub released subs
+Execute MB5TEST:suite.sub released recursion
+Execute MB5TEST:suite.sub released errors
+Execute MB5TEST:suite.sub released assert
+Execute MB5TEST:suite.sub released callback
+Execute MB5TEST:suite.sub released closures
+Execute MB5TEST:suite.sub released strings
+Execute MB5TEST:suite.sub released math
+Execute MB5TEST:suite.sub released logic
+Execute MB5TEST:suite.sub released fileio
+Execute MB5TEST:suite.sub released memory
+Execute MB5TEST:suite.sub released screens
+Execute MB5TEST:suite.sub released gtgadgets
+Execute MB5TEST:suite.sub released legacygadgets

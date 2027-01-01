@@ -15,3 +15,7 @@
 ## 2027-01-01 – Repo bleibt öffentlich
 **Entscheidung (Michael):** Das GitHub-Repo bleibt zunächst öffentlich, abweichend vom Projektplan.
 **Grund:** Einfacher für Pull und Commit.
+
+## 2027-01-01 – ACE wird auf dem PC gebaut, nicht im Emulator
+**Entscheidung:** `tools/build-ace.sh` baut ACE mit vbcc unter Windows. Getestet wird im Emulator.
+**Grund:** Das Testsystem hat keinen C-Compiler, die Original-Makefiles brauchen eine Unix-Shell auf dem Amiga. vbcc ist auch der Compiler des ACE-Projekts. Für vbcc 0.9i pre erhält `ieee_math.s` beim Bau zusätzliche Namen; der Quellcode bleibt unverändert.
