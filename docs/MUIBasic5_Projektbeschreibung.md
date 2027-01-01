@@ -116,6 +116,7 @@ Optimierungen: Konstantenfaltung und -weitergabe, toter Code, gemeinsame Teilaus
 
 ## 6. IDE (MUI 5)
 - **Editor:** auf Basis von TextEditor.mcc, siehe 6.1. Mehrere Dateien als Register, Zeilennummern, Suchen/Ersetzen, Lesezeichen, SUB-/Label-Liste
+- **Tokenisierte Programme:** Der Editor öffnet tokenisierte AmigaBASIC-Dateien direkt, wandelt sie in lesbaren Text um und kann sie als ASCII-Datei speichern. Er nutzt dafür den Leser aus `core/`, denselben wie der Compiler.
 - **Eingabefelder:** BetterString.mcc
 - **Fehlerliste:** Doppelklick springt zu Datei, Zeile und Spalte
 - **Ausgabefenster** für Compiler und Direktmodus
@@ -178,4 +179,6 @@ Neue Ideen hier eintragen. Sie werden erst mit einem Meilenstein im Projektplan 
 | Eigener Assembler/Linker-Ausgang | schneller, keine Fremdwerkzeuge | Codegenerator | Idee |
 | `.MUIB`-Import | alte Oberflächen weiterverwenden | GUI-Builder | Idee |
 | CubicIDE-Anbindung | vorhandene ACE-Dateien nutzen | Sprache stabil | Idee |
+| Mitgeliefertes Werkzeug „FD-Creator“ (Wunsch von Michael, 1.1.2027): erzeugt wie `ConvertFD` aus FD-Dateien die `.bmap`-Dateien für `LIBRARY`, für AmigaOS 1.3, 3.1 und 3.2 | Systembibliotheken aus BASIC nutzen | `LIBRARY` (M5) | vorgesehen |
+| Der GUI-Builder legt Oberflächen für MUI und ReAction als MUIBasic5-Quelltext ab (Wunsch von Michael, 1.1.2027) | Oberflächen ohne Handarbeit | GUI-Builder (M8), ReAction-Ausgabe | vorgesehen |
 | | | | |

@@ -67,10 +67,12 @@ Vier kleine Prototypen, jeder mit Ergebnis in `DECISIONS.md`:
 - `MENU`, `MOUSE`, `TIMER`, `BREAK`, `ON … GOSUB`
 - `SOUND`, `WAVE`, `OBJECT.*`, `COLLISION`
 - `LIBRARY` mit `.bmap`, `CALL` von Maschinencode
+- Werkzeug „FD-Creator“: erzeugt wie `ConvertFD` aus FD-Dateien die `.bmap`-Dateien, für AmigaOS 1.3, 3.1 und 3.2
 
 **Abnahme:** Grafikausgaben stimmen im Bildvergleich mit dem Original überein. Die Beispielprogramme der Extras-Diskette laufen oder ihre Abweichung ist begründet.
 
 ## M6 – IDE
+- Tokenisierte AmigaBASIC-Dateien im Editor öffnen und als ASCII speichern (Leser aus M2)
 - MUI-Anwendung mit `MB5Editor` aus M1, Syntaxfarben, Projekten, Fehlerliste mit Sprung, Direktmodus, ARexx-Port, deutschem Katalog
 
 **Abnahme:** Ein Programm lässt sich ohne Shell schreiben, übersetzen, korrigieren und starten. Automatischer Test über ARexx. Nach 50 Start/Ende-Zyklen kein Speicherverlust.

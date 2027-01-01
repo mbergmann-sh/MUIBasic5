@@ -19,3 +19,72 @@
 ## 2027-01-01 – ACE wird auf dem PC gebaut, nicht im Emulator
 **Entscheidung:** `tools/build-ace.sh` baut ACE mit vbcc unter Windows. Getestet wird im Emulator.
 **Grund:** Das Testsystem hat keinen C-Compiler, die Original-Makefiles brauchen eine Unix-Shell auf dem Amiga. vbcc ist auch der Compiler des ACE-Projekts. Für vbcc 0.9i pre erhält `ieee_math.s` beim Bau zusätzliche Namen; der Quellcode bleibt unverändert.
+
+## 2027-01-01 – `amiga.lib` nie mit `-lamiga` angeben
+**Entscheidung:** Gelinkt wird ohne `-lamiga`: `m68k-amigaos-gcc -mcrt=nix20 -m68020 -msoft-float -s -Wl,-u,___stkinit -o programm *.o`. Die `amiga.lib` bleibt benutzbar (`DoMethod`, `HookEntry`, später ReAction), der Compiler hängt sie selbst hinter die C-Bibliothek.
+**Grund:** Mit `-lamiga` kommt `sprintf()` aus der `amiga.lib`. Es liefert keine Länge zurück und hat den Editor-Prototyp in fremden Speicher schreiben lassen.
+
+## 2027-01-01 – 65536 Bytes Stack für alle MUI-Programme
+**Entscheidung:** `__stack = 65536` zusammen mit `-Wl,-u,___stkinit`, derselbe Wert im Programm-Icon.
+**Grund:** MUI 5 braucht viel Stack (Michael: mindestens 36000, üblich 65000). Im laufenden Prototyp nachgemessen: 65536 Bytes, beim Öffnen des Fensters über 62000 frei.
+
+## 2027-01-01 – M1, Punkt 1: Editor als Unterklasse von TextEditor.mcc
+**Frage:** Ist `MB5Editor` mit 3000 Zeilen, Syntaxfarben und Zeilennummern auf einem 68030/50 flüssig? Grenze, vor der Messung festgelegt: 50 ms je Taste.
+
+**Ergebnis:** Die Funktion stimmt (keine falsche Farbe in allen Prüfungen). Auf dem 68040 des Testsystems mit JIT ist alles schnell. Auf dem emulierten 68030/50 ist das Tippen **zu langsam**. Mittel je Taste:
+
+| Betriebsart | Farben | Anfang | Mitte | Ende |
+|---|---|---|---|---|
+| NoWrap | an | 204 ms | 120 ms | 140 ms |
+| NoWrap | aus | 90 ms | 102 ms | 114 ms |
+| SoftWrap | an | 19 ms | 42 ms | 62 ms |
+| SoftWrap | aus | 8 ms | 17 ms | 33 ms |
+
+Scrollen um eine Zeile 25 ms, um 20 Zeilen 64 ms. Laden mit Farben 2,8 s. 100 Zeilen einfügen 5,6 s.
+
+**Ursachen:**
+- NoWrap: TextEditor.mcc misst nach jeder Textänderung alle Zeilen neu (`LongestLine()`), auch ohne Farben. Das kann die Unterklasse nicht verhindern.
+- Farben: Jeder `SetBlock` kostet rund 15 ms. Lesen, Zerlegen und Vergleichen einer Zeile kosten zusammen nur 4 ms.
+- SoftWrap ist kein Ausweg: Die Klasse bricht dann am Fensterrand um. Lange Zeilen belegen mehrere Bildschirmzeilen, die Zeilennummern passen nicht mehr, und waagerechtes Scrollen gibt es nur mit NoWrap.
+
+**Entscheidung:** TextEditor.mcc bleibt die Grundlage, kein Fork. Wie im Projektplan vorgesehen:
+1. Gefärbt wird erst in einer kurzen Tipppause, sichtbare Zeilen zuerst, der Rest in Portionen.
+2. Bei amiga-mui vorschlagen, dass NoWrap nach einer Änderung nur die geänderte Zeile misst. Alle Zeilen nur dann, wenn die bisher längste kürzer wird.
+
+Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kann. Das ist eine Schätzung, nicht gemessen.
+
+**Genauigkeit:** WinUAE, 68030 zyklengenau mit 50 MHz, Workbench auf der emulierten Grafikkarte. Eine Testschleife lief mit 84 ns statt der aus den Taktangaben erwarteten 160 ns. Echte Hardware kann also bis etwa doppelt so lange brauchen. Wiederholen mit `tools/run-uae.ps1 tests/emu/editbench.script -Cpu 68030-50 -Timeout 900`, auf echter Hardware mit `editbench BENCH`.
+
+## 2027-01-01 – Editor: Färben in der Tipppause, Änderung an TextEditor.mcc
+**Entscheidung:** `MB5Editor` merkt sich beim Tippen nur, welche Zeilen neue Farben brauchen. Gefärbt wird nach rund 120 ms ohne Änderung, sichtbare Zeilen zuerst, in Stücken von höchstens etwa 50 ms.
+
+**Zwei kleine Änderungen an TextEditor.mcc** sind lokal gebaut und gemessen (`local/texteditor-src/*.patch`, Stand `master` nach 15.56, LGPL). An amiga-mui gehen sie nur mit Michaels Zustimmung:
+1. Jede Zeile merkt sich ihre Breite. Nach einer Änderung wird nur die geänderte Zeile neu gemessen, nicht der ganze Text.
+2. Wird die getippte Zeile zur längsten, zeichnet die Klasse nicht mehr alle sichtbaren Zeilen neu.
+
+**Messung** (emulierter 68030/50, 3000 Zeilen, Mittel je Taste, Farben an; Grenze 50 ms):
+
+| TextEditor.mcc | Anfang | Mitte | Ende |
+|---|---|---|---|
+| 15.55, installiert | 191 ms | 98 ms | 109 ms |
+| 15.56, selbst gebaut | 174 ms | 83 ms | 94 ms |
+| mit beiden Änderungen | 14 ms | 27 ms | 40 ms |
+
+**Grenzen:** Return ganz oben braucht weiter 154 ms, weil alles darunter verschoben wird. Nach dem Einfügen von 100 Zeilen dauert es 16 s, bis alle gefärbt sind; tippen kann man währenddessen. Die Genauigkeit ist wie im vorigen Eintrag.
+
+**Folge:** Mit der heute veröffentlichten Klasse ist der Editor auf einem 68030/50 mit 3000 Zeilen nicht flüssig, auf schnelleren Rechnern schon.
+
+## 2027-01-01 – M1, Punkt 2: AmigaBASIC als Referenz
+- **Weg:** `tools/run-amigabasic.ps1` startet WinUAE mit Kickstart 1.3 und emuliertem 68000. Die Startdatei ruft `AmigaBASIC <Programm>` auf. Das Programm schreibt seine Ausgabe in eine Datei und endet mit `SYSTEM`. Mehrere Programme je Lauf sind möglich.
+- **Grund:** Braucht keine Tastatureingaben und keine Bilderkennung.
+- **Grenzen:** Bei einem Fehler wartet AmigaBASIC auf einen Klick. Der Lauf endet dann mit Zeitüberschreitung und Screenshot, die folgenden Programme laufen nicht mehr. Blöcke (`IF`, `WHILE`, `FOR`, `SUB`) prüft AmigaBASIC schon vor dem Start. Grafik und Ton lassen sich so nicht vergleichen.
+
+## 2027-01-01 – M1, Punkt 3: Tokenformat
+- **Ergebnis:** Format vollständig genug bestimmt, um Programme zu lesen, siehe `TOKENFORMAT.md`.
+- **Entscheidung:** Der Leser kommt in M2 nach `core/`. Die Dateipaare in `tests/amigabasic/original/` sind seine Tests.
+- **Abweichung vom Original:** Beim Umwandeln nach ASCII bleiben alle Zeichen erhalten, auch das `ü` in Kommentaren.
+
+## 2027-01-01 – M1, Punkt 4: Zahlen
+- **Gemessen:** siehe `NUMBERS.md`. AmigaBASIC rechnet mit IEEE-Zahlen, 32 und 64 Bit.
+- **Entscheidung:** SINGLE und DOUBLE werden IEEE 32 und 64 Bit, auf allen Zielen. Im Dialekt `AMIGABASIC` gelten Ausgabeformat, Rundung zur geraden Zahl, Vergrößern statt Überlauf bei Ganzzahlen und Fehlernummern wie gemessen.
+- **Tests:** `tests/amigabasic/original/arith.out` und `format.out` sind die Vergleichswerte für VM und Laufzeit (M3).

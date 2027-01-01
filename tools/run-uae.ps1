@@ -13,6 +13,9 @@
 #   build\*, icons\   copied from the repository
 #   extra files       given with -Files
 #   shot              "Execute MB5TEST:shot name" takes a screenshot
+# -Cpu 68030-50 emulates a 68030 with 50 MHz cycle by cycle (slow to boot; give a
+# longer -Timeout). The default is the 68040 at full speed from the base file.
+# Memory and graphics card stay faster than on a real machine.
 # Every name.expected in the extra files is compared with the name.out that the
 # script has written next to it.
 # Results go to build\emu\<script name>\: output.txt and *.png
@@ -23,6 +26,7 @@ param(
     [string[]]$Files = @(),
     [int]$Timeout = 180,
     [string]$WinUAE = $(if ($env:WINUAE) { $env:WINUAE } else { 'D:\winUAE\winuae64.exe' }),
+    [ValidateSet('68040', '68030-50')][string]$Cpu = '68040',
     [switch]$Refresh
 )
 $ErrorActionPreference = 'Stop'
@@ -32,7 +36,7 @@ $test   = Join-Path $local 'test'
 $wb     = Join-Path $test 'Workbench'
 $share  = Join-Path $test 'share'
 $name   = [IO.Path]::GetFileNameWithoutExtension($Script)
-$result = Join-Path $root "build\emu\$name"
+$result = Join-Path $root "build\emu\$name$(if ($Cpu -ne '68040') { "-$Cpu" })"
 
 function Write-Amiga([string]$Path, [string]$Text) {
     $latin1 = [Text.Encoding]::GetEncoding(28591)
@@ -64,6 +68,18 @@ Write-Amiga "$share\boot" @'
 FailAt 30
 Wait 5
 CD MB5TEST:
+If EXISTS MB5TEST:resume
+  ; A diagnostic script wants to go on after a crash; it has to keep count.
+Else
+If EXISTS MB5TEST:started
+  ; The machine has crashed and rebooted: do not start over.
+  ; ExecBase->LastAlert: error number and task address
+  Rx >MB5TEST:alert.txt "say 'last alert' c2x(import(d2c(c2d(import('00000004'x,4))+514,4),8))"
+  Echo "crash" >MB5TEST:crashed
+  Quit
+EndIf
+EndIf
+Echo "yes" >MB5TEST:started
 Stack 65536
 Execute MB5TEST:test.script >MB5TEST:output.txt
 Echo "done" >MB5TEST:done
@@ -95,30 +111,19 @@ $cfg += "kickstart_rom_file=$($rom.FullName)"
 $cfg += "filesystem2=rw,DH0:Workbench:$wb,0"
 $cfg += "filesystem2=ro,DH1:Work:$local\Work,-128"
 $cfg += "filesystem2=rw,DH2:MB5TEST:$share,-128"
+if ($Cpu -eq '68030-50') {
+    $cfg = $cfg | Where-Object {
+        $_ -notmatch '^(cpu_\w+|fpu_model|mmu_model|cachesize|blitter_cycle_exact|cycle_exact)='
+    }
+    $cfg += 'cpu_model=68030', 'fpu_model=68882', 'cachesize=0', 'cpu_speed=real'
+    $cfg += 'cpu_24bit_addressing=false', 'cpu_compatible=true', 'cpu_data_cache=true'
+    $cfg += 'cpu_cycle_exact=true', 'cpu_memory_cycle_exact=true', 'blitter_cycle_exact=true'
+    $cfg += 'cpu_frequency=50000000'
+}
 $cfgFile = Join-Path $test 'mb5-test.uae'
 Write-Amiga $cfgFile (($cfg -join "`n") + "`n")
 
-Add-Type -ReferencedAssemblies System.Drawing @'
-using System; using System.Drawing; using System.Runtime.InteropServices;
-public static class Mb5Shot {
-    [StructLayout(LayoutKind.Sequential)] struct R { public int l, t, r, b; }
-    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);
-    [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
-    public static bool Save(IntPtr h, string file) {
-        R r; if (!GetWindowRect(h, out r) || r.r <= r.l || r.b <= r.t) return false;
-        using (Bitmap b = new Bitmap(r.r - r.l, r.b - r.t)) {
-            bool ok;
-            using (Graphics g = Graphics.FromImage(b)) {
-                IntPtr dc = g.GetHdc();
-                ok = PrintWindow(h, dc, 2);          /* PW_RENDERFULLCONTENT */
-                g.ReleaseHdc(dc);
-            }
-            b.Save(file, System.Drawing.Imaging.ImageFormat.Png);
-            return ok;
-        }
-    }
-}
-'@
+. "$PSScriptRoot\uae-window.ps1"
 
 # --- run; only the process started here is ever stopped
 # One start per call. If the user closes the window, the run ends: never retry.
@@ -127,6 +132,8 @@ $uae = Start-Process $WinUAE -PassThru -ArgumentList '-f', "`"$cfgFile`"", '-s',
 try {
     $end = (Get-Date).AddSeconds($Timeout)
     while ((Get-Date) -lt $end -and -not $uae.HasExited) {
+        $uae.Refresh()
+        [Mb5Shot]::Shield($uae.MainWindowHandle)
         if (Test-Path "$share\shot.req") {
             Start-Sleep -Milliseconds 300
             $shot = (Get-Content "$share\shot.req" -TotalCount 1).Trim()
@@ -137,6 +144,11 @@ try {
             Remove-Item "$share\shot.req" -Force
         }
         if (Test-Path "$share\done") { $ok = $true; break }
+        if (Test-Path "$share\crashed") {
+            'The Amiga crashed and rebooted'
+            Get-Content "$share\alert.txt" -ErrorAction SilentlyContinue
+            break
+        }
         Start-Sleep -Milliseconds 300
     }
     if (-not $ok) {
@@ -148,6 +160,7 @@ try {
     # Close the window like a user would; kill only if that does not work.
     if (-not $uae.HasExited) {
         $uae.Refresh()
+        [Mb5Shot]::Unshield($uae.MainWindowHandle)
         [void]$uae.CloseMainWindow()
         if (-not $uae.WaitForExit(5000)) { Stop-Process -Id $uae.Id -Force }
     }
