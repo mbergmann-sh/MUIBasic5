@@ -2242,7 +2242,9 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         peek(vm, keyword);
         break;
     case MB5_K_POINT: case MB5_K_WINDOW: case MB5_K_MENU: case MB5_K_MOUSE:
-    case MB5_K_STICK: case MB5_K_STRIG:
+    case MB5_K_STICK: case MB5_K_STRIG: case MB5_K_COLLISION:
+    case MB5_K_OBJECT_X: case MB5_K_OBJECT_Y: case MB5_K_OBJECT_VX:
+    case MB5_K_OBJECT_VY:
         graphic_function(vm, keyword, count);
         break;
     case MB5_K_VARPTR: case MB5_K_SADD:

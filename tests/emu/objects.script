@@ -1,0 +1,24 @@
+; M5: objects on the emulated Amiga; files from tools/run-event-tests.sh. The
+; results are compared by hand with tests/amigabasic/original/obj?.out.
+FailAt 30
+Stack 65536
+CD MB5TEST:events
+Echo "objects"
+MB5TEST:build/mb5 --run obj1.bas
+MB5TEST:build/mb5 --run obj3.bas
+MB5TEST:build/mb5 --run obj4.bas
+MB5TEST:build/mb5 --run obj2.bas
+Rename obj2.out obj2_run.out
+obj2_040
+If EXISTS demo
+  Echo "demo"
+  Run >NIL: demo
+  Wait 6
+  Execute MB5TEST:shot demo1
+  Wait 2
+  Execute MB5TEST:shot demo2
+  Status >demo.number COMMAND=demo
+  Break <demo.number >NIL: ?
+  Wait 2
+  Status
+EndIf

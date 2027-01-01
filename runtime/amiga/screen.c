@@ -23,6 +23,7 @@
 #include <string.h>
 #include "mb5_circle.h"
 #include "mb5_native.h"
+#include "mb5_object.h"
 #include "mb5_screen.h"
 
 #define POINTS  20                      /* of AREA */
@@ -56,6 +57,9 @@ struct win {
     UBYTE            front, back;
     int              points;
     WORD             point[POINTS][2];
+    struct mb5_objects objects;
+    int              drawn;             /* so many objects are to be seen */
+    int              dirty;             /* something was drawn over them */
 };
 
 const char *scr_title;
@@ -80,6 +84,7 @@ static UWORD            old_colour[32];
 static ULONG            changed;        /* colours of the public screen */
 static int              ready, ever;    /* was there ever a window */
 static int              stopped;
+static int              noticed;        /* something SLEEP wakes up for */
 static int              happened;       /* MB5_ON_..., for the next scr_poll() */
 static UBYTE            keys[KEYS];
 static int              key_in, key_out;
@@ -128,6 +133,8 @@ static struct win *find(int id)
     return w;
 }
 
+static void no_objects(struct win *w);
+
 static void shut(struct win *w)
 {
     struct IntuiMessage *m;
@@ -137,6 +144,7 @@ static void shut(struct win *w)
 
     if (!w->w)
         return;
+    no_objects(w);
     active = w->w == IntuitionBase->ActiveWindow;
     ClearMenuStrip(w->w);
     w->x = w->w->LeftEdge;
@@ -192,6 +200,9 @@ static void shut_screen(int i)
 }
 
 static void free_menus(void);
+static void no_motion(void);
+static int planes(const struct win *w);
+static int colours(const struct win *w);
 
 void scr_close(int wait)
 {
@@ -199,6 +210,7 @@ void scr_close(int wait)
     int i;
 
     scr_event(MB5_K_TIMER, 0);
+    no_motion();
     if (wait && output) {
         key_in = key_out;
         stopped = 0;
@@ -228,6 +240,7 @@ void scr_close(int wait)
     if (font)
         CloseFont(font);
     font = NULL;
+    mb5_no_collisions();
     if (KeymapBase)
         CloseLibrary(KeymapBase);
     if (GfxBase)
@@ -286,23 +299,69 @@ static void raw_key(const struct IntuiMessage *m)
 
 /* ------------------------------------------------------------- timer --- */
 
-static struct MsgPort     clock;
-static struct timerequest tick;
-static int                clock_open, clock_runs;
-static struct timeval     every, next;
+/* One for ON TIMER, one for the objects. */
+struct alarm {
+    struct MsgPort     port;
+    struct timerequest request;
+    int                open, runs;
+    struct timeval     every, next;
+};
+static struct alarm clock, motion;
 
-static void send_tick(void)
+static void send_tick(struct alarm *a)
 {
     struct timeval now;
 
     GetSysTime(&now);
-    AddTime(&next, &every);
-    if (CmpTime(&next, &now) > 0)                /* late: leave some out */
-        next = now;
-    tick.tr_node.io_Command = TR_ADDREQUEST;
-    tick.tr_time = next;
-    SendIO(&tick.tr_node);
-    clock_runs = 1;
+    AddTime(&a->next, &a->every);
+    if (CmpTime(&a->next, &now) > 0)             /* late: leave some out */
+        a->next = now;
+    a->request.tr_node.io_Command = TR_ADDREQUEST;
+    a->request.tr_time = a->next;
+    SendIO(&a->request.tr_node);
+    a->runs = 1;
+}
+
+static int ticked(struct alarm *a)
+{
+    if (!a->runs || !GetMsg(&a->port))
+        return 0;
+    send_tick(a);
+    return 1;
+}
+
+static void stop_alarm(struct alarm *a)
+{
+    if (!a->open)
+        return;
+    if (a->runs) {
+        AbortIO(&a->request.tr_node);
+        WaitIO(&a->request.tr_node);
+        SetSignal(WAKE, WAKE);                   /* WaitIO() may have taken it */
+    }
+    CloseDevice(&a->request.tr_node);
+    a->open = a->runs = 0;
+}
+
+static void start_alarm(struct alarm *a, double seconds)
+{
+    stop_alarm(a);
+    start_port(&a->port);
+    a->request.tr_node.io_Message.mn_ReplyPort = &a->port;
+    a->request.tr_node.io_Message.mn_Length = sizeof a->request;
+    if (OpenDevice((CONST_STRPTR)TIMERNAME, UNIT_WAITUNTIL, &a->request.tr_node, 0))
+        return;
+    TimerBase = a->request.tr_node.io_Device;
+    a->open = 1;
+    a->every.tv_secs = (ULONG)seconds;
+    a->every.tv_micro = (ULONG)((seconds - a->every.tv_secs) * 1000000);
+    GetSysTime(&a->next);
+    send_tick(a);
+}
+
+static void no_motion(void)
+{
+    stop_alarm(&motion);
 }
 
 /* Keyword 0: call scr_poll() soon. */
@@ -311,39 +370,17 @@ void scr_event(int keyword, double seconds)
     me = FindTask(NULL);
     if (!keyword) {
         SetSignal(WAKE, WAKE);
-        return;
-    }
-    if (clock_runs) {
-        AbortIO(&tick.tr_node);
-        WaitIO(&tick.tr_node);
-        clock_runs = 0;
-        SetSignal(WAKE, WAKE);                   /* WaitIO() may have taken it */
-    }
-    if (seconds <= 0) {
-        if (clock_open)
-            CloseDevice(&tick.tr_node);
-        clock_open = 0;
+    } else if (seconds > 0) {
+        start_alarm(&clock, seconds);
+    } else {
+        stop_alarm(&clock);
         happened &= ~MB5_ON_TIMER;
-        return;
     }
-    if (!clock_open) {
-        start_port(&clock);
-        tick.tr_node.io_Message.mn_ReplyPort = &clock;
-        tick.tr_node.io_Message.mn_Length = sizeof tick;
-        if (OpenDevice((CONST_STRPTR)TIMERNAME, UNIT_WAITUNTIL, &tick.tr_node, 0))
-            return;
-        TimerBase = tick.tr_node.io_Device;
-        clock_open = 1;
-    }
-    every.tv_secs = (ULONG)seconds;
-    every.tv_micro = (ULONG)((seconds - every.tv_secs) * 1000000);
-    GetSysTime(&next);
-    send_tick();
 }
 
 void scr_sleep(void)
 {
-    if (clock_runs && !happened &&
+    if (clock.runs && !happened &&
         (Wait(WAKE | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C))
         stopped = 1;
     if (me)
@@ -587,6 +624,399 @@ static void pick(UWORD code)
     }
 }
 
+struct picture {
+    struct BitMap   bitmap;
+    struct RastPort rp;
+    PLANEPTR        memory;
+    ULONG           size;
+    int             words;                       /* in a row */
+};
+
+static int new_picture(struct picture *p, long width, long height, int depth)
+{
+    int i;
+
+    memset(p, 0, sizeof *p);
+    p->words = (int)((width + 15) >> 4);
+    p->size = (ULONG)p->words * 2 * (ULONG)height * (ULONG)depth;
+    p->memory = AllocMem(p->size, MEMF_CHIP | MEMF_CLEAR);
+    if (!p->memory)
+        return 0;
+    InitBitMap(&p->bitmap, depth, p->words * 16, height);
+    for (i = 0; i < depth && i < 8; i++)
+        p->bitmap.Planes[i] = p->memory + (ULONG)p->words * 2 * (ULONG)height * (ULONG)i;
+    InitRastPort(&p->rp);
+    p->rp.BitMap = &p->bitmap;
+    return 1;
+}
+
+/* ----------------------------------------------------------- objects --- */
+
+/* How an object looks: for each pen the dots that have it. That is slower than
+ * one blit with a mask, but it works on every kind of screen. */
+struct look {
+    int            width, words;        /* dots on the screen, words per line */
+    int            pens;
+    UBYTE          pen[32];
+    UWORD         *dots;                /* chip memory, one picture per pen */
+    ULONG          size;
+    int            order;               /* 1 is the lowest one drawn, 0 not drawn */
+    WORD           x, y, w, h;          /* there, */
+    struct picture under;               /* and this was there before */
+};
+
+static UWORD *dots_of(const struct look *l, const struct mb5_object *o, int pen)
+{
+    return l->dots + (long)pen * l->words * o->height;
+}
+
+/* The pen of the screen that looks most like colour. */
+static int nearest(struct win *w, unsigned colour)
+{
+    struct ColorMap *map = w->w->WScreen->ViewPort.ColorMap;
+    int i, best = 1, found = 1000, r, g, b, far;
+    ULONG is;
+
+    for (i = 0; i <= colours(w); i++) {
+        is = GetRGB4(map, i);
+        r = (int)(is >> 8 & 15) - (int)(colour >> 8 & 15);
+        g = (int)(is >> 4 & 15) - (int)(colour >> 4 & 15);
+        b = (int)(is & 15) - (int)(colour & 15);
+        far = r * r + g * g + b * b;
+        if (far < found) {
+            found = far;
+            best = i;
+        }
+    }
+    return best;
+}
+
+static void free_look(struct look *l)
+{
+    if (!l)
+        return;
+    WaitBlit();
+    if (l->dots)
+        FreeMem(l->dots, l->size);
+    if (l->under.memory)
+        FreeMem(l->under.memory, l->under.size);
+    FreeVec(l);
+}
+
+/* Colour number of a dot, 0 is transparent. */
+static int value(const struct mb5_object *o, long at, int bit)
+{
+    int k, n = 0;
+
+    for (k = 0; k < o->depth; k++)
+        n |= (o->image[k * o->row * o->height + at] >> bit & 1) << k;
+    return n;
+}
+
+static struct look *new_look(struct win *w, struct mb5_object *o)
+{
+    /* The dots of a sprite are as wide as in low resolution. */
+    int wide = o->sprite && w->w->WScreen->ViewPort.Modes & HIRES ? 2 : 1;
+    struct look *l = AllocVec(sizeof *l, MEMF_CLEAR);
+    int number[32], n, k, next, pen, x, y, i;
+    UWORD *row;
+
+    if (!l)
+        return NULL;
+    l->width = o->width * wide;
+    l->words = (l->width + 15) >> 4;
+    for (n = 1; n < 1 << o->depth; n++) {
+        if (o->sprite) {
+            pen = nearest(w, o->colour[(n - 1) % 3]);
+        } else {                                 /* planes as for a Bob */
+            for (pen = k = next = 0; k < 8; k++)
+                if (o->pick >> k & 1)
+                    pen |= (n >> next++ & 1) << k;
+                else
+                    pen |= (int)(o->onoff & 1U << k);
+            pen &= colours(w);
+        }
+        for (i = 0; i < l->pens && l->pen[i] != pen; i++)
+            ;
+        number[n] = i;
+        if (i == l->pens)
+            l->pen[l->pens++] = (UBYTE)pen;
+    }
+    l->size = (ULONG)l->words * 2 * (ULONG)o->height * (ULONG)l->pens;
+    l->dots = AllocMem(l->size, MEMF_CHIP | MEMF_CLEAR);
+    if (!l->dots || !new_picture(&l->under, l->width, o->height, planes(w))) {
+        free_look(l);
+        return NULL;
+    }
+    for (y = 0; y < o->height; y++)
+        for (x = 0; x < l->width; x++) {
+            n = value(o, y * o->row + x / wide / 8, 7 - x / wide % 8);
+            if (!n)
+                continue;
+            row = dots_of(l, o, number[n]) + (long)y * l->words;
+            row[x >> 4] |= (UWORD)(0x8000 >> (x & 15));
+        }
+    o->picture = l;
+    return l;
+}
+
+/* Puts back what was under the objects, the last one drawn first. */
+static void hide(struct win *w)
+{
+    struct mb5_object *o;
+    struct look *l;
+
+    for (; w->drawn; w->drawn--)
+        for (o = w->objects.first; o; o = o->next) {
+            l = o->picture;
+            if (!l || l->order != w->drawn)
+                continue;
+            BltBitMapRastPort(&l->under.bitmap, 0, 0, w->w->RPort, l->x, l->y,
+                              l->w, l->h, 0xC0);
+            l->order = 0;
+        }
+}
+
+static void draw_object(struct win *w, struct mb5_object *o)
+{
+    const struct mb5_objects *all = &w->objects;
+    struct RastPort *rp = w->w->RPort;
+    struct look *l = o->picture ? o->picture : new_look(w, o);
+    long x = mb5_dots(o->x), y = mb5_dots(o->y);
+    long left = x, top = y, right, bottom, in;
+    int i;
+
+    if (!l)
+        return;
+    right = x + l->width - 1;
+    bottom = y + o->height - 1;
+    left = left < all->left ? all->left : left;
+    top = top < all->top ? all->top : top;
+    right = right > all->right ? all->right : right;
+    bottom = bottom > all->bottom ? all->bottom : bottom;
+    if (right >= w->w->GZZWidth)
+        right = w->w->GZZWidth - 1;
+    if (bottom >= w->w->GZZHeight)
+        bottom = w->w->GZZHeight - 1;
+    if (left > right || top > bottom)
+        return;
+    l->x = (WORD)left;
+    l->y = (WORD)top;
+    l->w = (WORD)(right - left + 1);
+    l->h = (WORD)(bottom - top + 1);
+    ClipBlit(rp, left, top, &l->under.rp, 0, 0, l->w, l->h, 0xC0);
+    l->order = ++w->drawn;
+    in = left - x;
+    for (i = 0; i < l->pens; i++) {
+        SetAPen(rp, l->pen[i]);
+        BltTemplate((PLANEPTR)(dots_of(l, o, i) + (top - y) * l->words + (in >> 4)),
+                    in & 15, l->words * 2, rp, left, top, l->w, l->h);
+    }
+}
+
+/* All again. What the program has drawn over them is lost, as in the original. */
+static void show(struct win *w)
+{
+    struct RastPort *rp = w->w->RPort;
+    struct mb5_object *o, *next;
+    int pen = rp->FgPen, mode = rp->DrawMode, lowest = -32768, above;
+
+    hide(w);
+    SetDrMd(rp, JAM1);
+    for (;;) {
+        above = 32768;
+        for (o = w->objects.first; o; o = o->next)
+            if (o->on && o->priority >= lowest && o->priority < above)
+                above = o->priority;
+        if (above > 32767)
+            break;
+        for (o = w->objects.first; o; o = next) {
+            next = o->next;
+            if (o->on && o->priority == above)
+                draw_object(w, o);
+        }
+        lowest = above + 1;
+    }
+    SetDrMd(rp, mode);
+    SetAPen(rp, pen);
+    w->dirty = 0;
+}
+
+static void move_objects(void)
+{
+    struct mb5_object *o;
+    struct win *w;
+    int any = 0, moving;
+
+    for (w = wins; w; w = w->next) {
+        if (!w->w)
+            continue;
+        for (moving = 0, o = w->objects.first; o; o = o->next) {
+            any |= o->on;
+            moving |= o->on && o->started;
+        }
+        if (moving && mb5_object_step(&w->objects)) {
+            happened |= MB5_ON_COLLISION;
+            noticed = 1;
+        }
+        if (moving || w->dirty)
+            show(w);
+    }
+    if (!any)
+        no_motion();
+}
+
+static void no_objects(struct win *w)
+{
+    struct mb5_object *o;
+
+    hide(w);
+    while ((o = w->objects.first) != NULL) {
+        free_look(o->picture);
+        mb5_object_close(&w->objects, o);
+    }
+}
+
+static int object_shape(struct win *w, const struct mb5_arg *a)
+{
+    struct mb5_object *old = mb5_object_find(&w->objects, a[0].n);
+    const struct mb5_object *other = NULL;
+    struct look *look;
+    int error;
+
+    if (!w->objects.first) {                     /* does not follow the size later */
+        w->objects.window = w->id;
+        w->objects.left = w->objects.top = 0;
+        w->objects.right = w->w->GZZWidth - 1;
+        w->objects.bottom = w->w->GZZHeight - 1;
+    }
+    if (a[1].type != '$')
+        other = mb5_object_find(&w->objects, a[1].n);
+    if (old)
+        hide(w);
+    look = old ? old->picture : NULL;
+    error = mb5_object_shape(&w->objects, a[0].n, a[1].type == '$' ? a[1].s : NULL,
+                             a[1].n, other);
+    if (!error)
+        free_look(look);
+    w->dirty = 1;
+    return error;
+}
+
+/* OBJECT.ON and the others that take any number of objects, or none for all. */
+static int object_switch(struct win *w, int keyword, const struct mb5_arg *a, int count)
+{
+    struct mb5_object *o, *next, *one = count ? mb5_object_find(&w->objects, a[0].n) : NULL;
+
+    if (count && !one)
+        return 5;
+    if (keyword == MB5_K_OBJECT_CLOSE)
+        hide(w);
+    for (o = w->objects.first; o; o = next) {
+        next = o->next;
+        if (one && o != one)
+            continue;
+        switch (keyword) {
+        case MB5_K_OBJECT_ON:
+            o->on = 1;
+            break;
+        case MB5_K_OBJECT_OFF:
+            o->on = 0;
+            break;
+        case MB5_K_OBJECT_START:
+            o->started = 1;
+            break;
+        case MB5_K_OBJECT_STOP:
+            o->started = 0;
+            break;
+        default:
+            free_look(o->picture);
+            mb5_object_close(&w->objects, o);
+        }
+    }
+    w->dirty = 1;
+    return 0;
+}
+
+static int object(struct win *w, int keyword, struct mb5_arg *a, int count)
+{
+    struct mb5_objects *all = &w->objects;
+    struct mb5_object *o;
+    long *at;
+
+    if (keyword == MB5_K_OBJECT_CLIP) {
+        if (a[2].n < a[0].n || a[3].n < a[1].n)
+            return 5;
+        all->left = a[0].n;
+        all->top = a[1].n;
+        all->right = a[2].n;
+        all->bottom = a[3].n;
+        w->dirty = 1;
+        return 0;
+    }
+    if (keyword == MB5_K_OBJECT_SHAPE)
+        return object_shape(w, a);
+    if (keyword == MB5_K_OBJECT_ON || keyword == MB5_K_OBJECT_OFF ||
+        keyword == MB5_K_OBJECT_START || keyword == MB5_K_OBJECT_STOP ||
+        keyword == MB5_K_OBJECT_CLOSE)
+        return object_switch(w, keyword, a, count);
+    o = mb5_object_find(all, a[0].n);
+    if (!o)
+        return 5;
+    switch (keyword) {
+    case MB5_K_OBJECT_X: case MB5_K_OBJECT_Y:
+        at = keyword == MB5_K_OBJECT_X ? &o->x : &o->y;
+        if (count == 1)
+            a[0].n = mb5_dots(*at);
+        else
+            *at = a[1].n * 10;
+        break;
+    case MB5_K_OBJECT_VX: case MB5_K_OBJECT_VY: case MB5_K_OBJECT_AX: case MB5_K_OBJECT_AY:
+        at = keyword == MB5_K_OBJECT_VX ? &o->vx : keyword == MB5_K_OBJECT_VY ? &o->vy
+           : keyword == MB5_K_OBJECT_AX ? &o->ax : &o->ay;
+        if (count == 1)
+            a[0].n = *at;
+        else
+            *at = a[1].n;
+        return 0;
+    case MB5_K_OBJECT_HIT:
+        if (a[1].type)
+            o->me = (unsigned)a[1].n & 0xFFFF;
+        if (a[2].type)
+            o->hit = (unsigned)a[2].n & 0xFFFF;
+        return 0;
+    case MB5_K_OBJECT_PRIORITY:
+        o->priority = (int)a[1].n;
+        break;
+    case MB5_K_OBJECT_PLANES:
+        if (a[1].type)
+            o->pick = (unsigned)a[1].n;
+        if (a[2].type)
+            o->onoff = (unsigned)a[2].n;
+        hide(w);
+        free_look(o->picture);
+        o->picture = NULL;
+        break;
+    default:
+        return -1;
+    }
+    if (count > 1)
+        w->dirty = 1;
+    return 0;
+}
+
+static int is_object(int keyword)
+{
+    return keyword >= MB5_K_OBJECT_AX && keyword <= MB5_K_OBJECT_Y;
+}
+
+/* After OBJECT.ON or something drawn over an object. */
+static void touched(struct win *w)
+{
+    if (!motion.runs && w && w->objects.first)
+        start_alarm(&motion, 0.1);
+}
+
 /* -------------------------------------------------------- all events --- */
 
 static void look_after(void)
@@ -596,11 +1026,12 @@ static void look_after(void)
     struct win *w;
 
     SetSignal(0, WAKE);
-    if (clock_runs && GetMsg(&clock)) {
-        clock_runs = 0;
+    if (ticked(&clock)) {
         happened |= MB5_ON_TIMER;
-        send_tick();
+        noticed = 1;
     }
+    if (ticked(&motion))
+        move_objects();
     if (ready <= 0)
         return;
     while ((m = (struct IntuiMessage *)GetMsg(&port)) != NULL) {
@@ -610,6 +1041,7 @@ static void look_after(void)
             copy.IAddress = &dead;
         }
         ReplyMsg(&m->ExecMessage);
+        noticed = 1;
         switch (copy.Class) {
         case IDCMP_MOUSEBUTTONS:
             button(&copy);
@@ -1048,32 +1480,6 @@ static int circle(struct RastPort *rp, const struct mb5_arg *a, long x, long y)
 }
 
 /* A bitmap in chip memory. */
-struct picture {
-    struct BitMap   bitmap;
-    struct RastPort rp;
-    PLANEPTR        memory;
-    ULONG           size;
-    int             words;                       /* in a row */
-};
-
-static int new_picture(struct picture *p, long width, long height, int depth)
-{
-    int i;
-
-    memset(p, 0, sizeof *p);
-    p->words = (int)((width + 15) >> 4);
-    p->size = (ULONG)p->words * 2 * (ULONG)height * (ULONG)depth;
-    p->memory = AllocMem(p->size, MEMF_CHIP | MEMF_CLEAR);
-    if (!p->memory)
-        return 0;
-    InitBitMap(&p->bitmap, depth, p->words * 16, height);
-    for (i = 0; i < depth && i < 8; i++)
-        p->bitmap.Planes[i] = p->memory + (ULONG)p->words * 2 * (ULONG)height * (ULONG)i;
-    InitRastPort(&p->rp);
-    p->rp.BitMap = &p->bitmap;
-    return 1;
-}
-
 /* graphics.library 47.10 with Picasso96 draws nothing if a shape is filled with a
  * pattern in a window. Without a layer it works: fill a copy and put that back.
  * left and top are added to all coordinates, both keep the pattern in place. */
@@ -1389,7 +1795,6 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
     struct win *w;
     unsigned i;
 
-    (void)count;
     if (ready > 0 && (me->tc_SigRecvd & WAKE)) {
         look_after();
         keep();
@@ -1421,9 +1826,26 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         return function(keyword, a);
     if (keyword == MB5_K_MENU)
         return menu(word, a);
-    w = output;
-    if (!w)
+    if (keyword == MB5_K_COLLISION) {
+        a[0].n = mb5_collision(a[0].n);
         return 0;
+    }
+    w = output;
+    if (!w) {                                    /* its objects are gone, too */
+        if (is_object(keyword))
+            return count && keyword != MB5_K_OBJECT_CLIP ? 5 : 0;
+        return 0;
+    }
+    if (is_object(keyword)) {
+        error = object(w, keyword, a, count);
+        if (w->dirty)
+            touched(w);
+        return error;
+    }
+    if (w->objects.first) {
+        w->dirty = 1;
+        touched(w);
+    }
     rp = w->w->RPort;
     max = colours(w);
     colour = keyword == MB5_K_PRESET ? w->back : w->front;
@@ -1540,6 +1962,10 @@ void scr_write(const char *s, long length)
 
     if (!w)
         return;
+    if (w->objects.first) {
+        w->dirty = 1;
+        touched(w);
+    }
     rp = w->w->RPort;
     while (length > 0) {
         for (n = 0; n < length && (UBYTE)s[n] >= 32; n++)
@@ -1626,6 +2052,10 @@ int scr_console(int keyword, const long *arg, int count)
     rp = w->w->RPort;
     switch (keyword) {
     case MB5_K_CLS:
+        if (w->objects.first) {
+            w->dirty = 1;
+            touched(w);
+        }
         SetRast(rp, w->back);
         Move(rp, 0, font->tf_Baseline);
         break;
@@ -1659,11 +2089,13 @@ int scr_console(int keyword, const long *arg, int count)
         DisplayBeep(w->w->WScreen);
         break;
     case MB5_K_SLEEP:
-        if (!(me->tc_SigRecvd & WAKE) &&
-            (Wait(WAKE | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C))
-            stopped = 1;
-        else
-            look_after();
+        /* not for every move of an object */
+        for (noticed = 0; !noticed && !stopped; )
+            if (!(me->tc_SigRecvd & WAKE) &&
+                (Wait(WAKE | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C))
+                stopped = 1;
+            else
+                look_after();
         keep();
         break;
     }

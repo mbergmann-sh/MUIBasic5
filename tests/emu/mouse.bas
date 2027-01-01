@@ -30,7 +30,7 @@ CLOSE #1
 SYSTEM
 chosen: a=MENU(0):b=MENU(1):m=m+1
 PRINT "menu";a;b:PRINT #1,"menu";a;b;MENU(0):RETURN
-clicked: s=MOUSE(0):PRINT "mouse";s
+clicked: s=MOUSE(0):PRINT "mouse";s;TIMER
 PRINT #1,"mouse";s;MOUSE(1);MOUSE(2);MOUSE(3);MOUSE(4)
 IF s>=0 THEN RETURN
 WHILE MOUSE(0)<0:x=MOUSE(5):y=MOUSE(6):WEND

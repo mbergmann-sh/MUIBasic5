@@ -963,13 +963,20 @@ static void jump(struct gen *g, int op, const struct mb5_node *t)
 /* ---------------------------------------------------------- graphics --- */
 
 /* Arguments of graphics commands: p x and y, r two points, n a value, s text,
- * m an array or an element of it. */
+ * m an array or an element of it. OBJECT.SHAPE has n or s. */
 static const struct { short keyword; const char *form; } graphics[] = {
     {MB5_K_PSET, "pn"}, {MB5_K_PRESET, "pn"}, {MB5_K_CIRCLE, "pnnnnn"},
     {MB5_K_PAINT, "pnn"}, {MB5_K_AREA, "p"}, {MB5_K_AREAFILL, "n"},
     {MB5_K_PATTERN, "nm"}, {MB5_K_PALETTE, "nnnn"}, {MB5_K_GET, "ppm"},
     {MB5_K_PUT, "pm"}, {MB5_K_SCROLL, "rnn"}, {MB5_K_WINDOW, "nsrnn"},
-    {MB5_K_SCREEN, "nnnnn"}, {MB5_K_LINE, "ppn"}, {MB5_K_MENU, "nnns"}
+    {MB5_K_SCREEN, "nnnnn"}, {MB5_K_LINE, "ppn"}, {MB5_K_MENU, "nnns"},
+    /* i: any number of objects, one operation for each, or one for all */
+    {MB5_K_OBJECT_SHAPE, "nn"}, {MB5_K_OBJECT_X, "nn"}, {MB5_K_OBJECT_Y, "nn"},
+    {MB5_K_OBJECT_VX, "nn"}, {MB5_K_OBJECT_VY, "nn"}, {MB5_K_OBJECT_AX, "nn"},
+    {MB5_K_OBJECT_AY, "nn"}, {MB5_K_OBJECT_HIT, "nnn"}, {MB5_K_OBJECT_PLANES, "nnn"},
+    {MB5_K_OBJECT_PRIORITY, "nn"}, {MB5_K_OBJECT_CLIP, "r"}, {MB5_K_OBJECT_ON, "i"},
+    {MB5_K_OBJECT_OFF, "i"}, {MB5_K_OBJECT_START, "i"}, {MB5_K_OBJECT_STOP, "i"},
+    {MB5_K_OBJECT_CLOSE, "i"}
 };
 
 /* NULL if the statement has nothing to do with graphics. */
@@ -1015,6 +1022,17 @@ static void graphic(struct gen *g, const struct mb5_node *n, const char *form)
 {
     const struct mb5_node *v = n->child;
     int count = 0, word = -1, step = 0, points = 0;
+
+    if (*form == 'i') {
+        do {
+            if (v)
+                expression(g, v);
+            emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(-1));
+            emit(g, v != NULL);
+            v = v ? v->next : NULL;
+        } while (v);
+        return;
+    }
 
     if (v && v->kind == MB5_N_WORD) {
         word = v->op;

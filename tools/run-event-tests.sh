@@ -20,3 +20,11 @@ for t in run 040; do cp $from/emu/mouse.expected mouse_$t.expected; done
 "$tool" --cpu 68020 --compile events.bas events_020
 "$tool" --cpu 68040 --fpu --compile events.bas events_040
 "$tool" --cpu 68040 --fpu --compile mouse.bas mouse_040
+# objects.script; the demo of the Extras disk as text is not in the repository
+cp $from/amigabasic/obj?.bas .
+"$tool" --cpu 68040 --fpu --compile obj2.bas obj2_040
+demo=../../../local/Workbench/MUIBasic-Dev/abasic
+if [ -f $demo/demo.bas ]; then
+    "$tool" --cpu 68040 --fpu --compile $demo/demo.bas demo
+    cp $demo/ball .
+fi
