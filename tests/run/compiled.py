@@ -11,6 +11,7 @@ with the original. -t prints the times.
 """
 import glob
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,8 +24,11 @@ TARGETS = [(['--cpu', '68000', '-O0'], '68000'),
            (['--cpu', '68020', '-O0'], '68020'),
            (['--cpu', '68000', '-O1'], '68000'),
            (['--cpu', '68020', '-O1'], '68020')]
-# need the text of a program while it runs; CHAIN has its own tests
+# need the text of a program while it runs (CHAIN MERGE)
 SKIP = {'chain1', 'chain2', 'chain3', 'chain4', 'chain5'}
+# programs that are started by another one
+MORE = {'link1': ['link2', 'link3', 'link4']}
+SKIP.update(*MORE.values())
 
 
 def results(directory, source):
@@ -72,11 +76,15 @@ def main():
             continue
         with open(path, 'rb') as f:
             text = f.read()
+        more = MORE.get(name[:-4], [])
+        source = {name}.union(m + '.bas' for m in more)
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, name), 'wb') as f:
                 f.write(text)
+            for m in more:
+                shutil.copy(os.path.join(os.path.dirname(path), m + '.bas'), d)
             code, said = run([tool, '--run', name], d)
-            want = results(d, {name})
+            want = results(d, source)
             want['(screen)'], want['(exit code)'] = said, b'%d' % code
         for options, cpu in TARGETS:
             with tempfile.TemporaryDirectory() as d:
@@ -85,6 +93,10 @@ def main():
                 code, said = run([tool, '--runtime', runtime] + options +
                                  ['--compile', name, 'program'], d)
                 warnings = said          # the interpreter prints them, too
+                for m in more:
+                    shutil.copy(os.path.join(os.path.dirname(path), m + '.bas'), d)
+                    run([tool, '--runtime', runtime] + options +
+                        ['--compile', m + '.bas', m], d)
                 if code:
                     problem = 'does not compile: %r' % said
                 else:
@@ -94,7 +106,7 @@ def main():
                     if '-t' in sys.argv:
                         print('%-10s %s %.2f s' % (name, ' '.join(options),
                                                    time.time() - start))
-                    got = results(d, {name, 'program'})
+                    got = results(d, source.union(more, {'program'}))
                     # messages name the program, not its text
                     got['(screen)'] = warnings + said
                     got['(exit code)'] = b'%d' % code

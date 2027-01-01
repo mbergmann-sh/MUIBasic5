@@ -1656,7 +1656,7 @@ int mb5_compile(const struct mb5_program *p, const struct mb5_target *target,
                 break;
             size = c.out.size;
         }
-        code = mb5_image_start(image, p);
+        code = mb5_image_start(image, p, target->cpu != MB5_68000);
         native = image->size;
         for (pc = 0; pc < p->size; pc = behind(&c, pc))
             mb5_image_place(image, code, pc, c.place[pc]);

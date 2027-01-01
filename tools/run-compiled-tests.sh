@@ -24,6 +24,14 @@ make_target() {
         "$tool" "$@" --compile $t.bas p_$t >/dev/null
         echo "p_$t <NIL: >NIL:" >>all.script
     done
+    # one starts the next: CHAIN
+    cp "$root"/tests/run/link?.bas .
+    "$tool" --run link1.bas >/dev/null 2>&1 </dev/null
+    mv link.out link.expected
+    for t in link1 link2 link3 link4; do
+        "$tool" "$@" --compile $t.bas $t >/dev/null
+    done
+    echo "link1 <NIL: >NIL:" >>all.script
     cd "$root"
 }
 make_target c000 --cpu 68000

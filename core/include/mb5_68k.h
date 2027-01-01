@@ -31,6 +31,12 @@ int mb5_compile(const struct mb5_program *program,
  * big-endian computers. Returns 0 if it is none or without memory. */
 int mb5_image_open(struct mb5_program *program, const unsigned char **native,
                    const unsigned char *data);
+/* Frees what mb5_image_open() has made, but not the data. */
+void mb5_image_close(struct mb5_program *program);
+
+/* Is this a compiled program for this runtime and processor (1: 68020 or
+ * better)? */
+int mb5_image_check(const unsigned char *data, long size, int cpu);
 
 /* Operands of an operation at code. */
 int mb5_operands(const int32_t *code);

@@ -105,6 +105,7 @@ struct mb5_vm {
     int                       frames, frame_room;
     struct file              *file[CHANNELS];
     int                       fields;     /* FIELD was used */
+    struct array            **spare;      /* see hand_over() */
     struct mb5_string       **constant;   /* texts of the program, made when
                                              they are needed */
     int                       constants;
@@ -606,7 +607,8 @@ static int any_array(const struct mb5_vm *vm)
     int i;
 
     for (i = 0; i < vm->p->vars; i++)
-        if (vm->p->var[i].array && !vm->hot.slot[i].ref && vm->hot.slot[i].u.a)
+        if (vm->p->var[i].array && ((!vm->hot.slot[i].ref && vm->hot.slot[i].u.a) ||
+                                    (vm->spare && vm->spare[i])))
             return 1;
     return 0;
 }
@@ -2257,6 +2259,10 @@ static void clear_variables(struct mb5_vm *vm)
 {
     int i;
 
+    for (i = 0; vm->spare && i < vm->p->vars; i++) {
+        free_array(vm, vm->spare[i]);
+        vm->spare[i] = NULL;
+    }
     for (i = 0; vm->p && i < vm->p->vars; i++)
         clear_slot(vm, i);
 }
@@ -2279,9 +2285,14 @@ static int same_name(const char *a, const char *b)
     return a && b && !strcmp(a, b);
 }
 
+/* Compiled code looks at an array only as far as its own program makes that
+ * necessary. One from another program may have a different lowest index or
+ * number of dimensions: it goes to spare, where only the general code of the
+ * interpreter finds it. */
 static void hand_over(struct mb5_vm *vm, const struct mb5_program *p,
-                      struct slot *slot)
+                      struct slot *slot, struct array **spare)
 {
+    struct array **at;
     const struct mb5_var *from, *to;
     int i, k;
 
@@ -2293,6 +2304,17 @@ static void hand_over(struct mb5_vm *vm, const struct mb5_program *p,
             to = &p->var[k];
             if (!to->scope && to->type == from->type &&
                 to->array == from->array && same_name(to->name, from->name)) {
+                if (from->array && spare) {
+                    at = address(vm, i);
+                    if (*at && (!to->common || (*at)->base)) {
+                        spare[k] = *at;
+                        slot[k].ref = &spare[k];
+                    } else {
+                        slot[k].u.a = *at;
+                    }
+                    *at = NULL;
+                    break;
+                }
                 slot[k] = vm->hot.slot[i];
                 memset(&vm->hot.slot[i], 0, sizeof *slot);
                 break;
@@ -2323,15 +2345,19 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
     struct mb5_string **constant = calloc((size_t)p->texts + 1, sizeof *constant);
     struct field *e;
     int i, chained = vm->chained && !vm->chain.run, error = 0;
+    struct array **spare = NULL;
 
-    if (!slot || !active || !constant) {
+    if (chained && vm->hot.native)
+        spare = calloc((size_t)p->vars + 1, sizeof *spare);
+    if (!slot || !active || !constant || (chained && vm->hot.native && !spare)) {
         free(slot);
         free(active);
         free(constant);
+        free(spare);
         return 7;
     }
     if (chained)
-        hand_over(vm, p, slot);
+        hand_over(vm, p, slot, spare);
     else if (!vm->chained || !vm->chain.files)
         close_all(vm);
     for (i = 1; i < CHANNELS; i++)               /* their variables are gone */
@@ -2344,6 +2370,8 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
     clear_variables(vm);
     free(vm->hot.slot);
     free(vm->active);
+    free(vm->spare);
+    vm->spare = spare;
     vm->frames = 0;
     vm->device[0].column = 0;
     vm->hot.slot = slot;
@@ -2440,6 +2468,7 @@ void mb5_vm_free(struct mb5_vm *vm)
     drop_text(vm->using);
     free(vm->hot.slot);
     free(vm->active);
+    free(vm->spare);
     free(vm->frame);
     forget_chain(vm);
     free_constants(vm);

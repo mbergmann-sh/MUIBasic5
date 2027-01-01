@@ -4,7 +4,7 @@
  * All numbers have 32 bits, high byte first, places count from the start of
  * the block. Header (HEADER words): magic, version, size, variables, SUBs, DATA
  * values, texts, line numbers, words of code, place of the tables, of the
- * code, of the 68k code. Tables in that order: variables (type array common
+ * code, of the 68k code, processor (1: 68020 or better). Tables in that order: variables (type array common
  * shared, scope, name), SUBs (type fn suffix 0, params, first, pc, end, name),
  * DATA (text, length, quoted, line), texts (text, length), numbers (number,
  * pc). Names and texts end with a 0.
@@ -14,8 +14,8 @@
 #include "mb5_image.h"
 
 #define MAGIC   0x4D423550L      /* MB5P */
-#define VERSION 3
-#define HEADER  12
+#define VERSION 4
+#define HEADER  13
 
 void mb5_image_bytes(struct mb5_image *m, const void *s, long length)
 {
@@ -74,7 +74,7 @@ static void text(struct mb5_image *m, long at, const char *s, long length)
     mb5_image_bytes(m, "", 1);
 }
 
-long mb5_image_start(struct mb5_image *m, const struct mb5_program *p)
+long mb5_image_start(struct mb5_image *m, const struct mb5_program *p, int cpu)
 {
     long i, tables, at;
     char four[4];
@@ -92,6 +92,7 @@ long mb5_image_start(struct mb5_image *m, const struct mb5_program *p)
     mb5_image_long(m, HEADER * 4);
     mb5_image_long(m, 0);
     mb5_image_long(m, 0);
+    mb5_image_long(m, cpu);
     tables = m->size;
     for (i = 0; i < p->vars; i++) {
         four[0] = p->var[i].type;
@@ -159,6 +160,24 @@ void mb5_image_end(struct mb5_image *m, long native)
 }
 
 /* -------------------------------------------------------- the other end --- */
+
+int mb5_image_check(const unsigned char *data, long size, int cpu)
+{
+    const int32_t *w = (const int32_t *)(const void *)data;
+
+    return size >= HEADER * 4 && w[0] == MAGIC && w[1] == VERSION &&
+           w[2] == size && w[12] <= cpu;
+}
+
+void mb5_image_close(struct mb5_program *p)
+{
+    free(p->var);
+    free(p->sub);
+    free(p->data);
+    free(p->text);
+    free(p->number);
+    memset(p, 0, sizeof *p);
+}
 
 int mb5_image_open(struct mb5_program *p, const unsigned char **native,
                    const unsigned char *data)
