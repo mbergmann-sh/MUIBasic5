@@ -5,10 +5,12 @@
 
 static int passed, failed;
 
-/* K keyword, N name, 9 number, S string, C comment, O operator, X other */
+/* K keyword, N name, 9 number, S string, C comment, O operator, A atom, X other */
+static enum mb5_dialect dialect = MB5_AMIGABASIC;
+
 static void check(const char *line, const char *expected)
 {
-    static const char letter[] = "-KN9SCOX";
+    static const char letter[] = "-KN9SCOAX";
     struct mb5_lexer lx;
     struct mb5_token t;
     char got[512];
@@ -16,6 +18,7 @@ static void check(const char *line, const char *expected)
 
     got[0] = '\0';
     mb5_lex_init(&lx, line, (long)strlen(line));
+    lx.dialect = dialect;
     while (mb5_lex_next(&lx, &t) != MB5_T_END && n < sizeof got - 80) {
         n += sprintf(got + n, "%s%c<%.*s>", n ? " " : "", letter[t.cls],
                      (int)(t.length > 60 ? 60 : t.length), line + t.start);
@@ -56,8 +59,13 @@ int main(void)
     check("DATA for,\"a:b\",12:PRINT",
           "K<DATA> N<for> O<,> S<\"a:b\"> O<,> 9<12> O<:> K<PRINT>");
     check("a=&HFF+&O17+&7", "N<a> O<=> 9<&HFF> O<+> 9<&O17> O<+> 9<&7>");
-    check("1.5 .5 1E10 1.5D-3 2e+4 5# 7& 1!",
-          "9<1.5> 9<.5> 9<1E10> 9<1.5D-3> 9<2e+4> 9<5#> 9<7&> 9<1!>");
+    check("1.5D-3 2e+4 5# 7& 1!",
+          "9<1.5D-3> 9<2e+4> 9<5#> 9<7&> 9<1!>");
+    check("1E10", "9<1E10>");
+    check("1.5 .5", "9<1.5> 9<.5>");
+    /* digits after a blank belong to the number, also behind a point: the
+     * original takes a=1.5 2 without an error (syntax.py) */
+    check("1.5 2", "9<1.5 2>");
     /* No digits behind E: the E starts a word of its own. */
     check("10 END", "9<10> K<END>");
     check("10ELSE", "9<10> K<ELSE>");
@@ -67,6 +75,18 @@ int main(void)
     check("a\\b^2", "N<a> O<\\> N<b> O<^> 9<2>");
     check("a{\xe4", "N<a> X<{> X<\xe4>");
     check("DATE$ TIME$ TIMER", "K<DATE$> K<TIME$> K<TIMER>");
+
+    /* Not reserved in the original, see tests/amigabasic/original/words.tok */
+    check("free=1:LCASE$", "N<free> O<=> 9<1> O<:> N<LCASE$>");
+    check("repeat a_b", "N<repeat> N<a> X<_> N<b>");
+    check("DATA 'x,rem", "K<DATA> X<'> N<x> O<,> N<rem>");
+
+    dialect = MB5_ACE;
+    check("FREE a_b:LCASE$", "K<FREE> N<a_b> O<:> K<LCASE$>");
+    check("a->b_c=#:ok_1-1", "N<a> O<-\x3E> N<b_c> O<=> A<#:ok_1> O<-> 9<1>");
+    check("x=1{note}:y=2{open", "N<x> O<=> 9<1> C<{note}> O<:> N<y> O<=> 9<2> C<{open>");
+    check("PRINT #1,a", "K<PRINT> O<#> 9<1> O<,> N<a>");
+    dialect = MB5_AMIGABASIC;
 
     for (i = 1; mb5_keyword(i); i++) {
         if (strcmp(mb5_keyword(i - 1), mb5_keyword(i)) < 0)
@@ -81,6 +101,7 @@ int main(void)
         struct mb5_token t;
         const char *k = mb5_keyword(i);
         mb5_lex_init(&lx, k, (long)strlen(k));
+        lx.dialect = MB5_MB5;
         mb5_lex_next(&lx, &t);
         if (t.length == (long)strlen(k) &&
             (t.keyword == i || (!strcmp(k, "REM") && t.cls == MB5_T_COMMENT)))

@@ -15,7 +15,7 @@ Jeder Meilenstein endet mit etwas, das läuft. Der nächste beginnt erst, wenn d
   - Für Vergleichstests: Kickstart 1.3, Workbench 1.3 und die Extras-Diskette mit AmigaBASIC
 - [ ] NDK 3.2 und MUI-5-SDK bereitstellen, falls die Kopien aus `amiga-guru` nicht reichen
 - [ ] 10 bis 20 AmigaBASIC-Programme sammeln, möglichst je einmal tokenisiert und als ASCII
-- [ ] David Benn und Manfred Bergmann wegen der Laufzeit-Ausnahme anschreiben
+- [x] David Benn und Manfred Bergmann wegen der Lizenz anschreiben (ACE steht jetzt unter Apache 2.0)
 
 Ist das Abbild zu groß für das Projekt, liegt es in einem Ordner auf dem Rechner, den Claude über die Desktop-App lesen darf.
 
@@ -60,7 +60,7 @@ Vier kleine Prototypen, jeder mit Ergebnis in `DECISIONS.md`:
 
 **Abnahme:** VM und alle Compilerziele liefern gleiche Ergebnisse. Ein 68000-Programm läuft auf einem emulierten A500. Messwerte gegen ACE 3.0.1 liegen vor.
 
-**→ Erster veröffentlichbarer Stand:** Kommandozeilen-Compiler. Vorher Lizenzfrage klären.
+**→ Erster veröffentlichbarer Stand:** Kommandozeilen-Compiler. Lizenz: Apache 2.0.
 
 ## M5 – Amiga-Befehle
 - `WINDOW`, `SCREEN`, `PALETTE`, Zeichenbefehle, `GET`/`PUT`, `PATTERN`
@@ -72,6 +72,7 @@ Vier kleine Prototypen, jeder mit Ergebnis in `DECISIONS.md`:
 **Abnahme:** Grafikausgaben stimmen im Bildvergleich mit dem Original überein. Die Beispielprogramme der Extras-Diskette laufen oder ihre Abweichung ist begründet.
 
 ## M6 – IDE
+- Aufbau und Menüs nach `GUI.md` (Vorgabe von Michael)
 - Tokenisierte AmigaBASIC-Dateien im Editor öffnen und als ASCII speichern (Leser aus M2)
 - MUI-Anwendung mit `MB5Editor` aus M1, Syntaxfarben, Projekten, Fehlerliste mit Sprung, Direktmodus, ARexx-Port, deutschem Katalog
 
@@ -99,7 +100,7 @@ ReAction-Ausgabe, Debugger für kompilierte Programme, weitere Punkte aus Abschn
 ## Risiken
 | Risiko | Folge | Gegenmaßnahme |
 |---|---|---|
-| Keine Laufzeit-Ausnahme von David Benn | GPL-Frage bei Programmen der Anwender | Laufzeit schrittweise selbst schreiben; Herkunft ab M0 erfassen |
+| ACE-Teile unter anderer Lizenz übernommen | Lizenzkonflikt | nur den Apache-Stand verwenden; Herkunft in `PROVENANCE.md` |
 | Syntaxfarben zu langsam | zähes Tippen | Prototyp in M1, Ausweichwege in Abschnitt 6.1 der Projektbeschreibung |
 | Tokenformat unvollständig | alte Programme nicht lesbar | ASCII funktioniert immer; Format an vielen Dateien prüfen |
 | Optimierer erzeugt falschen Code | schwer findbare Fehler | VM als Vergleich, jede Stufe abschaltbar |

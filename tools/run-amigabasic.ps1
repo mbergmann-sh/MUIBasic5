@@ -13,11 +13,13 @@
 # Each program is started as "AmigaBASIC name" with MB5TEST: as current
 # directory and has to end with SYSTEM. AmigaBASIC stops at an error with a
 # requester; then the run ends with the timeout and a screenshot.
+# With -Alone n the next program is started after n seconds in any case.
 # Everything the programs have written goes to build\amigabasic\<first program>\.
 # Exit code: 0 all programs have ended, 1 otherwise.
 param(
     [Parameter(Mandatory = $true, Position = 0)][string[]]$Programs,
     [int]$Timeout = 120,
+    [int]$Alone = 0,        # seconds per program: start each as a process of its own
     [string]$WinUAE = $(if ($env:WINUAE) { $env:WINUAE } else { 'D:\winUAE\winuae64.exe' })
 )
 $ErrorActionPreference = 'Stop'
@@ -54,7 +56,9 @@ foreach ($p in $Programs) {
     $bytes = [IO.File]::ReadAllBytes((Resolve-Path $p))
     if ($bytes[0] -eq 0xF5) { [IO.File]::WriteAllBytes("$share\$file", $bytes) }  # tokenised
     else { Write-Amiga "$share\$file" $latin1.GetString($bytes) }
-    $start += "Echo >MB5TEST:running `"$file`"`nSYS:AmigaBASIC $file`n"
+    $start += "Echo >MB5TEST:running `"$file`"`n"
+    if ($Alone) { $start += "Run >NIL: SYS:AmigaBASIC $file`nWait $Alone`n" }
+    else { $start += "SYS:AmigaBASIC $file`n" }
 }
 Write-Amiga "$wb\s\startup-sequence" ($start + "Echo >MB5TEST:done `"done`"`n")
 

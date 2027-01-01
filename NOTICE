@@ -1,0 +1,18 @@
+MUIBasic5
+Copyright 2027 Michael Bergmann
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+Parts taken from ACE
+--------------------
+
+ACE - Amiga BASIC Compiler
+Copyright 1998 David Benn
+Copyright 2025, 2026 Manfred Bergmann
+https://github.com/mdbergmann/ACEBasic
+
+ACE was originally written by David Benn and released in 1998 under the GNU
+General Public License, version 2 or later. The ACE compiler and its runtime
+libraries were relicensed under the Apache License, Version 2.0, with the
+permission of David Benn. MUIBasic5 uses only that version. docs/PROVENANCE.md
+lists what was taken over.

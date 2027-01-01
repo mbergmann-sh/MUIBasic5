@@ -1,6 +1,22 @@
 # Status
 
-Stand: 1. Januar 2027 · Meilenstein M1 (Risiken klären), Zweig `m1-editor`. M0 ist abgeschlossen und in `main`.
+Stand: 1. Januar 2027 · Meilenstein M2 (Frontend) fertig auf Zweig `m2-frontend`, Merge nach `main` wartet auf Michael. M0 und M1 sind in `main`.
+
+## M2: Frontend
+- `core/`: Lexer, Parser, Prüfung (Typen, Namen, Sprungmarken), Leser und Schreiber für tokenisierte Dateien, Zahlen. Drei Dialekte: `AMIGABASIC`, `ACE`, `MB5`.
+- `mb5 --list | --check | --tree | --tok` (`make mb5`). Unter vamos dieselbe Ausgabe wie auf dem PC: `--tree` 46 von 46 Dateien, `--tok` 22 von 22.
+- `wsl make test-host`: Lexer 599, Tokens 66, Schreiber 7, Parser 117 bestanden, 0 fehlgeschlagen. Vergleich mit dem Original: 412 Schreibweisen gleich, 8 absichtlich anders, 1 nicht messbar.
+- `compat/matrix.csv`: 283 Wörter.
+
+## Abnahme M2
+| Punkt | Stand |
+|---|---|
+| Alle gesammelten Programme werden gelesen | 10 von 11 Beispielen ohne Meldung. `SaveILBM` wird wegen Zeile 159 abgelehnt; die Zeile ist auch im Original ein Syntaxfehler. |
+| Tokenisiert und ASCII ergeben denselben Baum | erfüllt, alle Paare in `make test-host` |
+| Gültige ACE-Tests angenommen | erfüllt, 223 von 223 (`tests/core/corpus.sh`) |
+| ACE-Fehlertests abgelehnt | erfüllt, 28 von 28 |
+
+Zusätzlich gelesen: 275 von 294 ACE-Beispielen und Hilfsprogrammen. Gründe für die übrigen 19: Präprozessor von ACE, neue reservierte Wörter (`CLASS`, `LTRIM$`), `SETXY`, Schreibfehler in alten Programmen.
 
 ## M1, Punkt 1: Editor
 - `core/`: Lexer für eine Zeile mit Test (`make test-host`, unter Windows `wsl make test-host`): 423 bestanden, 0 fehlgeschlagen.
@@ -37,6 +53,8 @@ Für alle vier Punkte ist der Weg entschieden (`DECISIONS.md`). Der Editor errei
 - Aussagekraft der ACE-Testreihe: 28 Fehlertests gelten auch dann als bestanden, wenn der Compiler gar nicht arbeitet. 12 Oberflächentests werden nur übersetzt. Nur 4 Tests vergleichen die Ausgabe mit einer Datei, die übrigen prüfen mit `ASSERT`.
 - `C:/amiga-gcc/.../ndk-include/devices/timer.h` enthält anonyme Unions, die vbcc verwirft; Strukturen mit `timeval` werden dadurch falsch. Für vbcc die Header aus `NDK3.2/Include_H` nehmen.
 - ACE läuft nicht unter vamos: `AllocRemember` (intuition.library) fehlt dort. ACE-Tests brauchen den Emulator.
+- libnix: `printf("%.*s", 1, "0")` gibt nichts aus. Textstücke deshalb mit `fwrite` schreiben.
+- AmigaBASIC-Läufe: Mit `-Alone` bleiben abgebrochene Programme im Speicher. Ab etwa 5 davon startet keines mehr, deshalb ein Kontrollprogramm ans Ende setzen.
 - ACE 3.0.1 gibt `PRINT 1/4` als ` 0.25 ` aus, AmigaBASIC als ` .25 `.
 
 ## Abnahme M0
@@ -48,7 +66,7 @@ Für alle vier Punkte ist der Weg entschieden (`DECISIONS.md`). Der Editor errei
 | ACE-„Hallo“ gibt den erwarteten Text aus | erfüllt (ACE 3.0.1, 68020- und 68000-Code, beide auf dem 68040 ausgeführt) |
 
 ## Nächster Schritt
-Zweig `m1-editor` nach Michaels Zustimmung nach `main` mergen. Danach M2 (Frontend): Lexer und Parser mit drei Dialekten, Leser für tokenisierte Dateien in `core/`.
+Michael: Merge von `m2-frontend` nach `main`. Danach M3 (Zwischencode und Interpreter), Zweig `m3-vm`.
 
 ## Nicht getestet
 - `MUIBasic5` nach der geänderten Linkzeile: übersetzt ohne Warnung, `tests/emu/muiwindow.script` noch nicht wiederholt
@@ -63,5 +81,6 @@ Zweig `m1-editor` nach Michaels Zustimmung nach `main` mergen. Danach M2 (Fronte
 ## Offene Fragen
 - WinUAE-Fenster am 1.1.2027: 12 von 15 hat das Testskript selbst hart beendet, 3 endeten früh mit Exitcode 0 (Michael hat einige Fenster geschlossen). Kein Absturz in Ereignisanzeige, WER oder WinUAE-Ordner nachweisbar. Ein weiterer Lauf mit normalem Schließen verlief ohne Auffälligkeit.
 - Im Testsystem ist TextEditor.mcc 15.55 installiert. `MUIM_TextEditor_TestPos` gibt es laut Projektbeschreibung erst ab 15.56.
-- Lizenz der ACE-Laufzeit: Stand in `PROVENANCE.md`. Davids Antwort und Manfreds Termin für die neue Lizenz stehen aus (nötig vor der ersten Veröffentlichung).
-- Gewünschte Oberfläche der IDE: Beschreibung von Michael folgt.
+- Präprozessor von ACE: unterstützen oder nicht (`DECISIONS.md`, M2).
+- Vorschlag an amiga-mui/texteditor abschicken? Entwurf liegt bereit.
+- Oberfläche der IDE: Vorgabe in `GUI.md`. Offen sind dort Tastenkürzel, Statusleiste und Toolbar.

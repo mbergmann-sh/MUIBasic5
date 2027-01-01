@@ -20,7 +20,8 @@ Du entwickelst mit Michael Bergmann **MUIBasic5**: ein zu AmigaBASIC kompatibles
 
 ## Rechtliche Grenzen
 - Das AmigaBASIC-Binary **nie** disassemblieren, dekompilieren oder patchen. Erlaubt: ausführen und Ein-/Ausgaben vergleichen.
-- ACE-Code trägt David Benns Copyright und steht unter der GPL. Copyright-Köpfe erhalten, Änderungen mit Datum kennzeichnen. Keinen Code mit GPL-unverträglicher Lizenz einbauen.
+- MUIBasic5 steht unter Apache 2.0 (`LICENSE`, `NOTICE`). Keinen Code einbauen, dessen Lizenz dazu nicht passt, insbesondere keinen GPL-Code.
+- ACE-Code nur aus dem Stand unter Apache 2.0 übernehmen (Commit 281a136 oder neuer, ab Release 3.1.0), nicht aus 3.0.1. Copyright-Köpfe erhalten, Änderungen mit Datum kennzeichnen, `NOTICE` pflegen. Nichts aus `utils/ab2ascii-1.3`, `examples/reqed` (GPL) und `ilbm.library` (Freeware); Submodule mit eigener Lizenzdatei einzeln prüfen.
 - Herkunft jeder übernommenen Datei in `docs/PROVENANCE.md` eintragen.
 - Kickstart-ROMs, Workbench, NDK, MUI-SDK und AmigaBASIC **nie** ins Repo oder in Releases. Sie liegen unter `local/` (in `.gitignore`).
 

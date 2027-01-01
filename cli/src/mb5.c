@@ -1,0 +1,239 @@
+/*
+ * MUIBasic5 - command line tool.
+ *
+ *   mb5 --list FILE    print a program as text, tokenised or not
+ *   mb5 --tok FILE TO  save a program tokenised, for AmigaBASIC
+ *   mb5 --check FILE   look for errors
+ *   mb5 --tree FILE    the same, and print the syntax tree
+ *
+ * --dialect amigabasic|ace|mb5 may stand in front. Without it, files that end
+ * with .b are ACE and all others AmigaBASIC.
+ *
+ * Exit codes are those of AmigaDOS: 0 good, 10 error in the program, 20 the
+ * tool could not work.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "mb5_parse.h"
+#include "mb5_tok.h"
+
+#ifdef __amigaos__
+unsigned long __stack = 65536;
+#endif
+
+static unsigned char *load(const char *name, long *size)
+{
+    FILE *f = fopen(name, "rb");
+    unsigned char *data = NULL;
+
+    if (f && !fseek(f, 0, SEEK_END) && (*size = ftell(f)) >= 0 &&
+        !fseek(f, 0, SEEK_SET)) {
+        data = malloc((size_t)*size + 1);
+        if (data && fread(data, 1, (size_t)*size, f) != (size_t)*size) {
+            free(data);
+            data = NULL;
+        }
+    }
+    if (f)
+        fclose(f);
+    if (!data)
+        fprintf(stderr, "mb5: cannot read %s\n", name);
+    return data;
+}
+
+static int to_stdout(void *ctx, const char *text, long length)
+{
+    (void)ctx;
+    return fwrite(text, 1, (size_t)length, stdout) == (size_t)length;
+}
+
+/* Texts for enum mb5_tok_status */
+static const char *const what[] = {
+    "", "not tokenised", "damaged file", "unknown token", "cannot write",
+    "number, name or line too long", "no memory"
+};
+
+static int to_file(void *ctx, const char *text, long length)
+{
+    return fwrite(text, 1, (size_t)length, ctx) == (size_t)length;
+}
+
+static int tokenise(const char *name, const char *to)
+{
+    enum mb5_tok_status st;
+    long size, line = 0;
+    unsigned char *data = load(name, &size);
+    FILE *f;
+
+    if (!data)
+        return 20;
+    if (mb5_tok_is(data, size)) {
+        fprintf(stderr, "%s: is tokenised\n", name);
+        free(data);
+        return 10;
+    }
+    f = fopen(to, "wb");
+    st = f ? mb5_tok_make((const char *)data, size, to_file, f, &line)
+           : MB5_TOK_STOPPED;
+    free(data);
+    if (f && fclose(f) && st == MB5_TOK_OK)
+        st = MB5_TOK_STOPPED;
+    if (st == MB5_TOK_OK)
+        return 0;
+    fprintf(stderr, "%s:%ld: %s\n", name, line, what[st]);
+    return st == MB5_TOK_RANGE ? 10 : 20;
+}
+
+static int list(const char *name)
+{
+    enum mb5_tok_status st = MB5_TOK_OK;
+    long size, line = 0;
+    unsigned char *data = load(name, &size);
+
+    if (!data)
+        return 20;
+    if (mb5_tok_is(data, size))
+        st = mb5_tok_list(data, size, to_stdout, NULL, &line);
+    else if (size && !to_stdout(NULL, (const char *)data, size))
+        st = MB5_TOK_STOPPED;
+    free(data);
+    if (fflush(stdout))
+        st = MB5_TOK_STOPPED;
+    if (st == MB5_TOK_OK)
+        return 0;
+    fprintf(stderr, "%s:%ld: %s\n", name, line, what[st]);
+    return st == MB5_TOK_STOPPED ? 20 : 10;
+}
+
+struct text {
+    char *s;
+    long  used, room;
+};
+
+static int to_memory(void *ctx, const char *s, long length)
+{
+    struct text *t = ctx;
+    char *bigger;
+
+    if (t->used + length > t->room) {
+        bigger = realloc(t->s, (size_t)(t->used + length) * 2);
+        if (!bigger)
+            return 0;
+        t->s = bigger;
+        t->room = (t->used + length) * 2;
+    }
+    memcpy(t->s + t->used, s, (size_t)length);
+    t->used += length;
+    return 1;
+}
+
+/* Not printf("%.*s"): that of libnix prints nothing for the text "0". */
+static void print_text(const char *before, const char *s, long length)
+{
+    fputs(before, stdout);
+    fwrite(s, 1, (size_t)length, stdout);
+}
+
+static void report(void *ctx, const struct mb5_error *e)
+{
+    printf("%s:%ld:%ld: %s", (const char *)ctx, e->line, e->column,
+           mb5_error_text(e->code));
+    if (e->detail)
+        print_text(" ", e->detail, e->length);
+    putchar('\n');
+}
+
+static void print_tree(const struct mb5_node *n, int depth)
+{
+    static const char *const kind[] = {
+        "empty", "number", "string", "atom", "name", "index", "member",
+        "address", "indirect", "unary", "binary", "function", "word", "point", "rect",
+        "block", "label", "command", "assign", "call", "if", "for", "loop",
+        "case", "on", "data", "dim", "variable", "sub", "deffn", "type",
+        "generic", "declare", "params", "target", "directive"
+    };
+    static const char *const two[] = {"<=", ">=", "<>"};
+
+    for (; n; n = n->next) {
+        printf("%*s%s", depth * 2, "", kind[n->kind]);
+        if (n->op >= MB5_OP_LE)
+            printf(" %s", two[n->op - MB5_OP_LE]);
+        else if (n->op >= MB5_OP_SIGN)
+            printf(" %c", n->op - MB5_OP_SIGN);
+        else if (n->op >= 0)
+            printf(" %s", mb5_keyword(n->op));
+        if (n->text)
+            print_text(" ", n->text, n->length);
+        if (n->type)
+            printf(" :%c", n->type);
+        if (n->tname)
+            print_text(" of ", n->tname, n->tlength);
+        if (n->flags)
+            printf(" /%d", n->flags);
+        printf("\n");
+        print_tree(n->child, depth + 1);
+    }
+}
+
+static int parse(const char *name, int dialect, int want_tree)
+{
+    struct mb5_tree tree;
+    struct text text = {NULL, 0, 0};
+    long size, line = 0, length = (long)strlen(name), errors;
+    unsigned char *data = load(name, &size);
+
+    if (!data)
+        return 20;
+    if (mb5_tok_is(data, size)) {
+        if (mb5_tok_list(data, size, to_memory, &text, &line) != MB5_TOK_OK) {
+            fprintf(stderr, "%s:%ld: damaged file\n", name, line);
+            free(data);
+            free(text.s);
+            return 10;
+        }
+        free(data);
+    } else {
+        text.s = (char *)data;
+        text.used = size;
+    }
+    if (!dialect)
+        dialect = length > 2 && name[length - 2] == '.' &&
+                  (name[length - 1] == 'b' || name[length - 1] == 'B')
+                ? MB5_ACE : MB5_AMIGABASIC;
+    mb5_parse(&tree, text.s ? text.s : "", text.used, dialect, report,
+              (void *)name);
+    if (!tree.errors)
+        mb5_check(&tree, report, (void *)name);
+    if (tree.root && want_tree)
+        print_tree(tree.root, 0);
+    errors = tree.errors;
+    mb5_tree_free(&tree);
+    free(text.s);
+    return errors ? 10 : 0;
+}
+
+int main(int argc, char **argv)
+{
+    int dialect = 0;
+
+    if (argc == 5 && !strcmp(argv[1], "--dialect")) {
+        dialect = !strcmp(argv[2], "amigabasic") ? MB5_AMIGABASIC
+                : !strcmp(argv[2], "ace") ? MB5_ACE
+                : !strcmp(argv[2], "mb5") ? MB5_MB5 : -1;
+        argv += 2;
+        argc -= 2;
+    }
+    if (argc == 4 && !strcmp(argv[1], "--tok"))
+        return tokenise(argv[2], argv[3]);
+    if (argc == 3 && dialect >= 0) {
+        if (!strcmp(argv[1], "--list"))
+            return list(argv[2]);
+        if (!strcmp(argv[1], "--check") || !strcmp(argv[1], "--tree"))
+            return parse(argv[2], dialect, argv[1][2] == 't');
+    }
+    fprintf(stderr, "usage: mb5 [--dialect amigabasic|ace|mb5] "
+                    "--list|--check|--tree FILE\n"
+                    "       mb5 --tok FILE TO\n");
+    return 20;
+}
