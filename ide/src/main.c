@@ -1,85 +1,243 @@
 /*
- * MUIBasic5 - main program of the IDE (M0: one empty window).
+ * MUIBasic5 - main program of the IDE.
  *
- * Only the product name and version are shown here. Every translatable
- * string has to come from the locale catalogue.
+ *   MUIBasic5 [FILE ...]
  */
-#include <proto/exec.h>
-#include <proto/dos.h>
-#include <proto/intuition.h>
-#include <proto/utility.h>
-#include <proto/muimaster.h>
-#include <clib/alib_protos.h>
-#include <libraries/mui.h>
-#include <libraries/iffparse.h>
-
-#ifndef IPTR
-#define IPTR ULONG
-#endif
-
-#define MB5_NAME    "MUIBasic5"
-#define MB5_VERSION "0.1"
-#define MB5_DATE    "01.01.2027"
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+#include <workbench/startup.h>
+#include <proto/icon.h>
+#include "ide.h"
 
 struct Library *MUIMasterBase;
+Object *app, *win;
 
 /* Needs -Wl,-u,___stkinit, see the Makefile. MUI 5 wants at least 32000. */
 unsigned long __stack = 65536;
 
-int main(void)
+static const char version[] = "$VER: " MB5_NAME " " MB5_VERSION " (" MB5_DATE ")";
+
+IPTR value(Object *o, ULONG attribute)
 {
-    Object *app, *win;
+    IPTR v = 0;
+
+    get(o, attribute, &v);
+    return v;
+}
+
+LONG ask(LONG gadgets, const char *format, ...)
+{
+    static char text[2048];
+    va_list args;
+
+    va_start(args, format);
+    vsnprintf(text, sizeof text, format, args);
+    va_end(args);
+    return MUI_Request(app, win, 0, NULL, txt(gadgets), (CONST_STRPTR)"%s", (Tag)text);
+}
+
+void own_path(char *path, const char *name)
+{
+    BPTR lock = GetProgramDir();
+
+    if (!lock || !NameFromLock(lock, (STRPTR)path, PATH_SIZE))
+        strcpy(path, "PROGDIR:");
+    AddPart((STRPTR)path, (CONST_STRPTR)name, PATH_SIZE);
+}
+
+static void manual(void)
+{
+    char path[PATH_SIZE], command[PATH_SIZE + 32];
+    BPTR lock;
+
+    own_path(path, "MUIBasic5.guide");
+    if (!(lock = Lock((CONST_STRPTR)path, ACCESS_READ))) {
+        ask(MSG_REQ_OK, "%s", txt(MSG_REQ_NOMANUAL));
+        return;
+    }
+    UnLock(lock);
+    snprintf(command, sizeof command, "SYS:Utilities/MultiView \"%s\"", path);
+    run_program(command, "MultiView", "");
+}
+
+static void edit(const char *command)
+{
+    struct doc *d = doc_current();
+
+    if (d)
+        DoMethod(d->editor, MUIM_TextEditor_ARexxCmd, (IPTR)command);
+}
+
+/* Writes the program beside its text. */
+static void compile(struct doc *d)
+{
+    char to[PATH_SIZE];
+
+    if (!*d->path) {
+        if (ask(MSG_REQ_OK, "%s", txt(MSG_REQ_SAVEFIRST)) < 0 || !doc_save(d))
+            return;
+    }
+    build_target_name(d, to);
+    if (!build_compile(d, to))
+        ask(MSG_REQ_OK, "%s", gui_status_text());
+}
+
+static void open_file(const char *path)
+{
+    if (!doc_open(path))
+        ask(MSG_REQ_OK, "%s", gui_status_text());
+}
+
+void handle(ULONG id)
+{
+    struct doc *d = doc_current();
+    char path[PATH_SIZE];
+    int cpu, fpu;
+
+    if (!d)
+        return;
+    switch (id) {
+    case ID_NEW: case ID_NEW3: doc_template(3); break;
+    case ID_NEW2:       doc_template(2); break;
+    case ID_OPEN:
+        doc_directory(d, path);
+        gui_file(path, MSG_ASL_OPEN, FALSE, "~(#?.info)", open_file);
+        break;
+    case ID_SAVE:       doc_save(d); break;
+    case ID_SAVEAS:     doc_save_as(d); break;
+    case ID_UNDO:       edit("UNDO"); break;
+    case ID_REDO:       edit("REDO"); break;
+    case ID_CUT:        edit("CUT"); break;
+    case ID_COPY:       edit("COPY"); break;
+    case ID_PASTE:      edit("PASTE"); break;
+    case ID_FIND:       find_open(FALSE); break;
+    case ID_REPLACE:    find_open(TRUE); break;
+    case ID_FINDNEXT: case ID_FIND_NEXT: find_next(); break;
+    case ID_FIND_REPLACE: find_replace(); break;
+    case ID_FIND_ALL:   find_replace_all(); break;
+    case ID_RUN:
+        if (!build_compile(d, NULL))
+            ask(MSG_REQ_OK, "%s", gui_status_text());
+        break;
+    case ID_COMPILE:    compile(d); break;
+    case ID_CPU: case ID_CPU + 1: case ID_CPU + 2: case ID_CPU + 3: case ID_CPU_LAST:
+        gui_get_target(&cpu, &fpu);
+        gui_target(id - ID_CPU, fpu && id != ID_CPU);
+        compile(d);
+        break;
+    case ID_FPU:        gui_position(); break;
+    case ID_DIRECT:     build_direct(d); break;
+    case ID_FDCONVERT:
+        doc_directory(d, path);
+        gui_file(path, MSG_ASL_FD, FALSE, "#?.fd", build_convert);
+        break;
+    case ID_PREFS:      prefs_open(); break;
+    case ID_PREFS_WIN_SAVE: case ID_PREFS_SAVE: prefs_save(); break;
+    case ID_PREFS_WIN_USE: prefs_use(); break;
+    case ID_PREFS_WIN_CANCEL: prefs_cancel(); break;
+    case ID_PREFS_SAVEAS: prefs_save_as(); break;
+    case ID_PREFS_LOAD: prefs_load(); break;
+    case ID_PREFS_MUI:  DoMethod(app, MUIM_Application_OpenConfigWindow, 0, 0); break;
+    case ID_MANUAL:     manual(); break;
+    case ID_COMMANDS:   commands_open(); break;
+    case ID_COMMANDS_FILTER: commands_filter(); break;
+    case ID_COMMANDS_SHOW: commands_show(); break;
+    case ID_ABOUT:      ask(MSG_REQ_OK, txt(MSG_REQ_ABOUT), MB5_VERSION, MB5_DATE); break;
+    case ID_ABOUTMUI:   DoMethod(app, MUIM_Application_AboutMUI, (IPTR)win); break;
+    case ID_JUMP:       build_jump(-1); break;
+    }
+}
+
+/* From the Shell names of files, from the Workbench icons. */
+static void open_arguments(int argc, char **argv)
+{
+    struct WBStartup *wb = (struct WBStartup *)argv;
+    char path[PATH_SIZE];
+    int i;
+
+    if (argc) {
+        for (i = 1; i < argc; i++)
+            doc_open(argv[i]);
+        return;
+    }
+    for (i = 1; i < wb->sm_NumArgs; i++)
+        if (NameFromLock(wb->sm_ArgList[i].wa_Lock, (STRPTR)path, sizeof path) &&
+            AddPart((STRPTR)path, wb->sm_ArgList[i].wa_Name, sizeof path))
+            doc_open(path);
+}
+
+static void loop(void)
+{
     ULONG sigs = 0;
-    ULONG opened = FALSE;
+    LONG id;
+
+    for (;;) {
+        id = DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs);
+        if (id == MUIV_Application_ReturnID_Quit || id == ID_QUIT) {
+            if (value(app, MUIA_Application_ForceQuit) || docs_may_quit())
+                return;
+        } else if (id > 0) {
+            handle(id);
+        }
+        if (sigs) {
+            sigs = Wait(sigs | SIGBREAKF_CTRL_C | build_signal());
+            if (sigs & build_signal())
+                build_done();
+            if (sigs & SIGBREAKF_CTRL_C)
+                return;
+        }
+    }
+}
+
+int main(int argc, char **argv)
+{
+    static CONST_STRPTR classes[] = {(CONST_STRPTR)"TextEditor.mcc", NULL};
+    struct DiskObject *icon;
+    char path[PATH_SIZE];
+    int code = RETURN_FAIL;
 
     MUIMasterBase = OpenLibrary((CONST_STRPTR)MUIMASTER_NAME, MUIMASTER_VMIN);
     if (!MUIMasterBase)
         return RETURN_FAIL;
-
-    app = ApplicationObject,
-        MUIA_Application_Title,   (Tag)MB5_NAME,
-        MUIA_Application_Version, (Tag)("$VER: " MB5_NAME " " MB5_VERSION
-                                        " (" MB5_DATE ")"),
-        MUIA_Application_Author,  (Tag)"Michael Bergmann",
-        MUIA_Application_Base,    (Tag)"MUIBASIC5",
-        SubWindow, win = WindowObject,
-            MUIA_Window_Title, (Tag)MB5_NAME,
-            MUIA_Window_ID,    MAKE_ID('M', 'A', 'I', 'N'),
-            WindowContents, VGroup,
-                Child, TextObject,
-                    TextFrame,
-                    MUIA_Background,    MUII_TextBack,
-                    MUIA_Text_Contents, (Tag)("\33c\33b" MB5_NAME "\33n\n"
-                                              MB5_VERSION),
-                End,
-            End,
-        End,
-    End;
-
-    if (!app) {
-        CloseLibrary(MUIMasterBase);
-        return RETURN_FAIL;
-    }
-
-    DoMethod(win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
-             (IPTR)app, 2, MUIM_Application_ReturnID,
-             MUIV_Application_ReturnID_Quit);
-
-    set(win, MUIA_Window_Open, TRUE);
-    get(win, MUIA_Window_Open, &opened);
-
-    while (opened &&
-           DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs)
-               != (ULONG)MUIV_Application_ReturnID_Quit) {
-        if (sigs) {
-            sigs = Wait(sigs | SIGBREAKF_CTRL_C);
-            if (sigs & SIGBREAKF_CTRL_C)
-                break;
+    locale_open();
+    own_path(path, MB5_NAME);
+    icon = GetDiskObject((STRPTR)path);
+    if (mb5editor_init() && docs_init() && build_init()) {
+        app = ApplicationObject,
+            MUIA_Application_Title,       (Tag)MB5_NAME,
+            MUIA_Application_Version,     (Tag)version,
+            MUIA_Application_Author,      (Tag)"Michael Bergmann",
+            MUIA_Application_Copyright,   (Tag)"2027 Michael Bergmann, Apache 2.0",
+            MUIA_Application_Description, (Tag)"BASIC",
+            MUIA_Application_Base,        (Tag)"MUIBASIC5",
+            MUIA_Application_UsedClasses, (Tag)classes,
+            MUIA_Application_Commands,    (Tag)rexx_commands,
+            icon ? MUIA_Application_DiskObject : TAG_IGNORE, (Tag)icon,
+        End;
+        if (app && gui_open()) {
+            prefs_start();
+            doc_add("", "", FALSE);
+            open_arguments(argc, argv);
+            set(win, MUIA_Window_Open, TRUE);
+            doc_show(doc_current());
+            if (value(win, MUIA_Window_Open)) {
+                code = RETURN_OK;
+                loop();
+            }
+            set(win, MUIA_Window_Open, FALSE);
         }
+        if (app)
+            MUI_DisposeObject(app);
     }
-
-    set(win, MUIA_Window_Open, FALSE);
-    MUI_DisposeObject(app);
+    build_exit();
+    commands_exit();
+    rexx_exit();
+    docs_exit();
+    mb5editor_exit();
+    if (icon)
+        FreeDiskObject(icon);
+    locale_close();
     CloseLibrary(MUIMasterBase);
-    return opened ? RETURN_OK : RETURN_FAIL;
+    return code;
 }

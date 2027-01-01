@@ -45,6 +45,8 @@ struct Data {
     LONG  pens[COLOURS];      /* pens[0] belongs to colour 1 */
     BOOL  have_pens;
     BOOL  highlight;
+    BOOL  modified;
+    LONG  dialect;
     BOOL  busy;               /* ignore changes made by this class */
     LONG  lines;              /* line count after the last change */
     ULONG edits, blocks;
@@ -149,6 +151,7 @@ static ULONG colour_line(struct IClass *cl, Object *obj, struct Data *d, LONG y,
 
     memset(d->want, ANY_COLOUR, n);
     mb5_lex_init(&lx, d->text, n);
+    lx.dialect = (enum mb5_dialect)d->dialect;
     while (mb5_lex_next(&lx, &t) != MB5_T_END)
         memset(d->want + t.start, colour_of(t.cls), t.length);
 
@@ -293,6 +296,8 @@ static void text_changed(struct IClass *cl, Object *obj)
     d->busy = FALSE;
     d->lines = lines;
     d->edits++;
+    if (!d->modified)
+        set(obj, MUIA_MB5Editor_Modified, TRUE);
     if (!d->highlight)
         return;
     /* Lines that still wait may have moved by as much as was inserted or
@@ -334,6 +339,7 @@ static ULONG set_text(struct IClass *cl, Object *obj, CONST_STRPTR text)
                 struct mb5_token t;
 
                 mb5_lex_init(&lx, line, length);
+                lx.dialect = (enum mb5_dialect)d->dialect;
                 while (mb5_lex_next(&lx, &t) != MB5_T_END) {
                     UBYTE c = colour_of(t.cls);
                     if (c == colour)
@@ -369,7 +375,23 @@ static ULONG set_text(struct IClass *cl, Object *obj, CONST_STRPTR text)
     d->busy = FALSE;
     dirty_none(d);
     tick_stop(obj, d);
+    set(obj, MUIA_MB5Editor_Modified, FALSE);
     return TRUE;
+}
+
+/* The export hook for files leaves the colours out. */
+static IPTR get_text(struct IClass *cl, Object *obj)
+{
+    struct Data *d = INST_DATA(cl, obj);
+    BOOL busy = d->busy;
+    IPTR text;
+
+    d->busy = TRUE;
+    super_set(cl, obj, MUIA_TextEditor_ExportHook, MUIV_TextEditor_ExportHook_NoStyle);
+    text = DoSuperMethod(cl, obj, MUIM_TextEditor_ExportText);
+    super_set(cl, obj, MUIA_TextEditor_ExportHook, MUIV_TextEditor_ExportHook_Plain);
+    d->busy = busy;
+    return text;
 }
 
 static void free_pens(Object *obj, struct Data *d)
@@ -414,6 +436,7 @@ static IPTR editor_new(struct IClass *cl, Object *obj, struct opSet *msg)
         return 0;
     d = INST_DATA(cl, obj);
     d->highlight = GetTagData(MUIA_MB5Editor_Highlight, TRUE, msg->ops_AttrList);
+    d->dialect = GetTagData(MUIA_MB5Editor_Dialect, MB5_AMIGABASIC, msg->ops_AttrList);
     d->lines = 1;
     dirty_none(d);
     super_set(cl, obj, MUIA_TextEditor_ColorMap, (IPTR)d->pens);
@@ -444,6 +467,16 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
                 }
                 d->highlight = on;
             }
+            if ((t = FindTagItem(MUIA_MB5Editor_Modified, list)))
+                d->modified = t->ti_Data != 0;
+            if ((t = FindTagItem(MUIA_MB5Editor_Dialect, list)) &&
+                d->dialect != (LONG)t->ti_Data) {
+                d->dialect = t->ti_Data;
+                if (d->highlight) {
+                    dirty_add(d, 0, d->lines - 1);
+                    tick_start(obj, d);
+                }
+            }
             result = DoSuperMethodA(cl, obj, msg);
             if (!d->busy &&
                 GetTagData(MUIA_TextEditor_ContentsChanged, FALSE, list))
@@ -456,6 +489,8 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
             d = INST_DATA(cl, obj);
             switch (g->opg_AttrID) {
                 case MUIA_MB5Editor_Highlight: *g->opg_Storage = d->highlight; return TRUE;
+                case MUIA_MB5Editor_Modified:  *g->opg_Storage = d->modified;  return TRUE;
+                case MUIA_MB5Editor_Dialect:   *g->opg_Storage = d->dialect;   return TRUE;
                 case MUIA_MB5Editor_Edits:     *g->opg_Storage = d->edits;     return TRUE;
                 case MUIA_MB5Editor_Blocks:    *g->opg_Storage = d->blocks;    return TRUE;
                 case MUIA_MB5Editor_Lines:     *g->opg_Storage = d->lines;     return TRUE;
@@ -499,6 +534,9 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
 
         case MUIM_MB5Editor_SetText:
             return set_text(cl, obj, ((struct MUIP_MB5Editor_SetText *)msg)->text);
+
+        case MUIM_MB5Editor_GetText:
+            return get_text(cl, obj);
 
         case MUIM_MB5Editor_ColourLines: {
             struct MUIP_MB5Editor_ColourLines *m = (APTR)msg;
@@ -576,6 +614,7 @@ static void numbers_draw(Object *obj, struct LnData *d)
         RectFill(rp, _mleft(obj), y < top ? top : y,
                  _mright(obj), bottom);
     }
+    SetDrMd(rp, JAM1);                           /* texts of MUI count on it */
     MUI_RemoveClipping(muiRenderInfo(obj), clip);
 }
 

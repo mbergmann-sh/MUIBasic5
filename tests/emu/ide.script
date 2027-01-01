@@ -1,0 +1,18 @@
+; M6: writes, compiles, corrects and starts a program in the IDE, all through
+; the ARexx port, then starts and ends the IDE 55 times and looks at the memory.
+;   make && make locale && make mb5 runtime, mb5rt.* and mb5 are beside MUIBasic5
+;   make leak
+;   tools\run-uae.ps1 tests\emu\ide.script -Timeout 540
+;       -Files tests\emu\ide,build\Catalogs,ide\help
+If EXISTS MB5TEST:Catalogs
+  Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+EndIf
+If EXISTS MB5TEST:Help
+  Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+EndIf
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Stack 65536
+Rx MB5TEST:ide/ide.rexx >MB5TEST:ide/ide.out
+Type MB5TEST:ide/ide.out
+Rx MB5TEST:ide/cycles.rexx

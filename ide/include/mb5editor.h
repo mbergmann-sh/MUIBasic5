@@ -30,8 +30,11 @@
 #define MUIA_MB5Editor_Blocks        MB5_TAG(0x03) /* ..G ULONG, SetBlock calls */
 #define MUIA_MB5Editor_Lines         MB5_TAG(0x04) /* ..G LONG */
 #define MUIA_MB5Editor_Pending       MB5_TAG(0x05) /* ..G BOOL, lines wait for colours */
+#define MUIA_MB5Editor_Modified      MB5_TAG(0x06) /* .SG BOOL, TRUE after a change */
+#define MUIA_MB5Editor_Dialect       MB5_TAG(0x07) /* ISG enum mb5_dialect, for the colours */
 #define MUIM_MB5Editor_SetText       MB5_TAG(0x10) /* load a whole program */
 #define MUIM_MB5Editor_ColourLines   MB5_TAG(0x11) /* at once; returns wrong columns found */
+#define MUIM_MB5Editor_GetText       MB5_TAG(0x13) /* without colours; FreeVec() it */
 #define MUIM_MB5Editor_Tick          MB5_TAG(0x12) /* private: timer */
 
 struct MUIP_MB5Editor_SetText     { ULONG MethodID; CONST_STRPTR text; };

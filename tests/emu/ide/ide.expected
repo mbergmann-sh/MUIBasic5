@@ -1,0 +1,61 @@
+lines 7
+changed 1
+close without FORCE 5
+compile without a name 5
+save 0
+changed 0
+name idetest.bas
+result 10
+messages 1
+0 idetest.bas|3:1|Block ohne Ende: WHILE
+cursor 3 10
+cursor 7 1
+save 0
+result 0
+messages 0
+program 1
+ 1 
+ 4 
+ 9 
+find 0
+cursor 4 8
+find 5
+replaced 7
+OPEN "T:iiidetest.txt" FOR OUTPUT AS 1
+iii=1
+WHILE iii<4
+  PRINT #1,iii*iii
+  iii=iii+1
+WEND
+CLOSE 1
+
+undo 0
+open 0
+' an old program
+FOR i=1 TO 3
+  PRINT "Zahl";i
+NEXT i
+BEEP
+
+save 5
+save 0
+' an old program
+FOR i=1 TO 3
+  PRINT "Zahl";i
+NEXT i
+BEEP
+open 5
+target 68040 FPU
+target 5
+result 0
+messages 0
+target 68000
+close 0
+close 0
+name idetest2.bas
+close 0
+close 0
+close 0
+lines 1
+port 0
+left in T: 0

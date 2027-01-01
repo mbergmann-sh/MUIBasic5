@@ -3,7 +3,9 @@
 #   make                 build the IDE
 #   make mb5             build the command line tool build/mb5
 #   make editbench       build the editor test program build/editbench
+#   make leak            build the memory test program build/leak
 #   make test-host       unit tests of core/ with the compiler of the host
+#   make locale          texts of the IDE again, after a change in ide/locale
 #   make check           show which toolchain is used
 #   make clean           remove the build directory
 #
@@ -44,6 +46,8 @@ LDLIBS  := -lm
 BUILD   := build
 TARGET  := $(BUILD)/MUIBasic5
 SOURCES := $(wildcard core/src/*.c ide/src/*.c)
+FLEXCAT := $(TOOLCHAIN)/bin/flexcat$(EXE)
+FLEXSD  ?= $(TOOLCHAIN)/tools/FlexCat-2.18-Windows/sd/CatComp_h.sd
 OBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(SOURCES:.c=.o)))
 
 # cmd.exe and a Unix shell (MSYS2, Git Bash, WSL) need different commands.
@@ -62,10 +66,12 @@ endif
 ifneq (,$(UNIX_SHELL))
   MKBUILD = mkdir -p $(BUILD)
   MKBUILDVAMOS = mkdir -p $(BUILD)/vamos
+  MKCATALOGS = mkdir -p $(BUILD)/Catalogs/deutsch
   RMBUILD = rm -rf $(BUILD)
 else
   MKBUILD = if not exist $(BUILD) mkdir $(BUILD)
   MKBUILDVAMOS = if not exist $(BUILD)\vamos mkdir $(BUILD)\vamos
+  MKCATALOGS = if not exist $(BUILD)\Catalogs\deutsch mkdir $(BUILD)\Catalogs\deutsch
   RMBUILD = if exist $(BUILD) rmdir /s /q $(BUILD)
 endif
 
@@ -85,6 +91,14 @@ check:
 	@echo Toolchain: $(TOOLCHAIN)
 	@echo Shell commands: $(if $(UNIX_SHELL),Unix,cmd.exe)
 	@$(CC) -dumpversion
+
+# Needs FlexCat. The header is in the repository, so that only those who change
+# texts need it; the catalogue is built into build/Catalogs.
+.PHONY: locale
+locale: | $(BUILD)
+	$(FLEXCAT) ide/locale/MUIBasic5.cd ide/include/mb5_strings.h=$(FLEXSD)
+	$(MKCATALOGS)
+	$(FLEXCAT) ide/locale/MUIBasic5.cd ide/locale/deutsch.ct CATALOG $(BUILD)/Catalogs/deutsch/MUIBasic5.catalog
 
 # Without FPU: own routines in place of mathieee*.library, see soft.c.
 SOFT := $(if $(filter soft-float,$(FPU)),$(BUILD)/soft.o $(BUILD)/softd.o)
@@ -176,10 +190,15 @@ $(BUILD)/soft.68000: tests/core/soft.c $(BUILD)/rt000_soft.o $(BUILD)/rt000_soft
 $(BUILD)/soft.68020: tests/core/soft.c $(BUILD)/rt020_soft.o $(BUILD)/rt020_softd.o
 	$(CC) -mcrt=nix20 -m68020 -msoft-float -O1 -Wall -o $@ $^ $(LDLIBS)
 
-# Test program for the editor; uses everything of the IDE but its main().
+# Measures what MUI itself loses, as a comparison for the IDE.
+.PHONY: leak
+leak: check-toolchain | $(BUILD)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $(BUILD)/leak tests/ide/leak.c $(LDLIBS)
+
+# Test program for the editor; uses only the editor class of the IDE.
 .PHONY: editbench
 editbench: check-toolchain $(BUILD)/editbench
-$(BUILD)/editbench: $(BUILD)/tests_ide_editbench.o $(filter-out $(BUILD)/ide_src_main.o,$(OBJECTS))
+$(BUILD)/editbench: $(BUILD)/tests_ide_editbench.o $(BUILD)/ide_src_mb5editor.o $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 $(eval $(call COMPILE,tests/ide/editbench.c))
 
@@ -231,6 +250,9 @@ test-host: | $(BUILD)
 	python3 tests/core/fd.py $(BUILD)/mb5.host
 	python3 tests/core/say.py $(BUILD)/mb5.host
 	python3 tests/core/devices.py $(BUILD)/mb5.host
+	$(HOSTCC) $(HOSTFLAGS) -Iide/include -o $(BUILD)/test_messages.host ide/src/messages.c tests/ide/test_messages.c
+	$(BUILD)/test_messages.host
+	python3 tests/ide/check_texts.py
 	python3 tests/core/check_matrix.py
 
 clean:

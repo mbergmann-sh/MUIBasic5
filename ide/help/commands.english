@@ -1,0 +1,761 @@
+@ABS
+>ABS(number)
+The number without its sign.
+@ALL
+>CHAIN name$,,ALL
+Part of CHAIN: the next program gets all variables.
+@AND
+>a AND b
+Both conditions must be true. With numbers it works on each bit: 12 AND 10 is 8.
+@APPEND
+>OPEN name$ FOR APPEND AS #n
+Part of OPEN: writing goes on at the end of the file.
+@AREA
+>AREA [STEP](x,y)
+Adds a corner to an area, up to 20. AREAFILL draws the area. STEP counts from the last point.
+@AREAFILL
+>AREAFILL [mode]
+Fills the area whose corners AREA has set. Mode 0 uses colour and pattern, mode 1 inverts what is there.
+@AS
+>OPEN name$ FOR INPUT AS #n
+>FIELD #n, width AS a$
+>NAME old$ AS new$
+Part of OPEN, FIELD and NAME.
+@ASC
+>ASC(text$)
+Code of the first character. An empty text is error 5. CHR$ is the other way round.
+@ATN
+>ATN(number)
+The angle with this tangent, in radians. 4*ATN(1) is pi.
+@BASE
+>OPTION BASE 0
+>OPTION BASE 1
+Part of OPTION: the lowest index of arrays.
+@BEEP
+>BEEP
+A short tone and a flash of the screen.
+@BREAK
+>ON BREAK GOSUB label
+>BREAK ON
+>BREAK OFF
+>BREAK STOP
+Calls a routine when the user wants to stop the program. ON switches it on, OFF off. STOP keeps the event until ON.
+@CALL
+>CALL name(a, b$)
+>name a, b$
+>CALL address&(a%, b&)
+Calls a SUB, a function of a library or machine code. Without CALL there are no parentheses.
+@CDBL
+>CDBL(number)
+Turns the number into DOUBLE, with 16 digits.
+@CHAIN
+>CHAIN name$
+>CHAIN [MERGE] name$[,line[,ALL[,DELETE from-to]]]
+Goes on with another program. Variables named in COMMON, or ALL, are kept. Open files stay open. MERGE adds the lines and works in the interpreter only.
+@CHDIR
+>CHDIR path$
+Changes the current directory.
+@CHR$
+>CHR$(code)
+The character with this code, 0 to 255. CHR$(10) is the end of a line.
+@CINT
+>CINT(number)
+Rounds to an INTEGER, -32768 to 32767. A half goes to the even number: CINT(2.5) is 2.
+@CIRCLE
+>CIRCLE [STEP](x,y), radius[,colour[,start,end[,ratio]]]
+Draws a circle, an arc or an ellipse. Angles are in radians. A negative angle also draws the line to the centre. The ratio is height to width, 0.44 if missing.
+@CLEAR
+>CLEAR [,data[,stack]]
+Deletes all variables and closes the files. The sizes were needed for the original; here they are accepted.
+@CLNG
+>CLNG(number)
+Rounds to a LONG integer, up to about 2 billion.
+@CLOSE
+>CLOSE
+>CLOSE #n[, #m ...]
+Closes files. Without a number it closes all.
+@CLS
+>CLS
+Clears the output window. The next text starts at the top left.
+@COLLISION
+>COLLISION(id)
+>ON COLLISION GOSUB label
+>COLLISION ON
+>COLLISION OFF
+>COLLISION STOP
+Tells what object id has hit: another object, or -1 top, -2 left, -3 bottom, -4 right. COLLISION(0) is an object that has hit something. Objects stop then, OBJECT.START moves them again.
+@COLOR
+>COLOR [foreground][,background]
+Colours for text and drawing. PALETTE mixes them.
+@COMMON
+>COMMON a, b$, field()
+Variables that the next program gets with CHAIN. Both programs need it.
+@CONT
+>CONT
+Direct mode: goes on after STOP or a break.
+@COS
+>COS(angle)
+Cosine of an angle in radians.
+@CSNG
+>CSNG(number)
+Turns the number into SINGLE, with 7 digits.
+@CSRLIN
+>CSRLIN
+The line of the next text, from 1. POS(0) is the column.
+@CVD
+>CVI(text$)
+>CVL(text$)
+>CVS(text$)
+>CVD(text$)
+Turn 2, 4, 4 or 8 characters from a random file back into a number: INTEGER, LONG, SINGLE, DOUBLE. MKI$ and so on write them.
+@CVI
+>CVI(text$)
+>CVL(text$)
+>CVS(text$)
+>CVD(text$)
+Turn 2, 4, 4 or 8 characters from a random file back into a number: INTEGER, LONG, SINGLE, DOUBLE. MKI$ and so on write them.
+@CVL
+>CVI(text$)
+>CVL(text$)
+>CVS(text$)
+>CVD(text$)
+Turn 2, 4, 4 or 8 characters from a random file back into a number: INTEGER, LONG, SINGLE, DOUBLE. MKI$ and so on write them.
+@CVS
+>CVI(text$)
+>CVL(text$)
+>CVS(text$)
+>CVD(text$)
+Turn 2, 4, 4 or 8 characters from a random file back into a number: INTEGER, LONG, SINGLE, DOUBLE. MKI$ and so on write them.
+@DATA
+>DATA 1, 2, text, "a, b"
+Values for READ. Texts need quotes only with commas, colons or spaces at the edge.
+@DATE$
+>DATE$
+The date as month-day-year: 01-31-2027.
+@DECLARE
+>DECLARE FUNCTION name[&]() LIBRARY
+Tells that a function of a library gives a result. Its type sign is that of the result.
+@DEF
+>DEF FNname[(a, b)] = expression
+Defines a function of one line. The program must reach it before the first call.
+@DEFDBL
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+The type of all names that begin with these letters and have no type sign.
+@DEFINT
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+The type of all names that begin with these letters and have no type sign.
+@DEFLNG
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+The type of all names that begin with these letters and have no type sign.
+@DEFSNG
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+The type of all names that begin with these letters and have no type sign.
+@DEFSTR
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+The type of all names that begin with these letters and have no type sign.
+@DELETE
+>DELETE from-to
+Direct mode: deletes lines. Also part of CHAIN MERGE.
+@DIM
+>DIM [SHARED] a(n[,m ...]), b$(k)
+Makes arrays with the indexes 0 to n. Without DIM the highest index is 10. SHARED makes them known in all SUBs.
+@ELSE
+>IF condition THEN ... ELSE ...
+Part of IF: what happens if the condition is false.
+@ELSEIF
+>ELSEIF condition THEN
+Part of an IF block: another condition if those before were false. Written as one word.
+@END
+>END
+>END IF
+>END SUB
+Ends the program and closes the files. END IF and END SUB close a block.
+@EOF
+>EOF(n)
+True (-1) when file n has been read to its end. Ask before every INPUT #.
+@EQV
+>a EQV b
+True if both are true or both are false. Works on each bit.
+@ERASE
+>ERASE a[, b$]
+Frees arrays. The names stand without parentheses.
+@ERL
+>ERL
+The last line number before the error. Labels do not count.
+@ERR
+>ERR
+The number of the last error.
+@ERROR
+>ON ERROR GOTO label
+>ON ERROR GOTO 0
+>ERROR number
+ON ERROR sends errors to a routine that ends with RESUME. GOTO 0 switches it off. ERROR causes an error.
+@EXIT
+>EXIT SUB
+Leaves a SUB before its end.
+@EXP
+>EXP(number)
+e raised to this power. LOG is the other way round.
+@FIELD
+>FIELD #n, 20 AS name$, 4 AS age$
+Divides the record of a random file into variables. Fill them only with LSET and RSET.
+@FILES
+>FILES [path$]
+Lists a directory.
+@FIX
+>FIX(number)
+Cuts off the decimals: FIX(-2.7) is -2.
+@FN
+>DEF FNname(a) = expression
+Every function made with DEF has a name that begins with FN.
+@FOR
+>FOR i = start TO end [STEP width]
+>NEXT [i]
+Repeats the lines up to NEXT and counts i. If the start is already beyond the end, nothing happens.
+@FRE
+>FRE(-1)
+>FRE(-2)
+>FRE(0)
+Free memory: of the system, of the stack, for variables.
+@FUNCTION
+>DECLARE FUNCTION name&() LIBRARY
+Part of DECLARE.
+@GET
+>GET #n[, record]
+>GET (x1,y1)-(x2,y2), array
+Reads a record of a random file, or stores a part of the picture in an array. PUT is the other way round.
+@GOSUB
+>GOSUB label
+>RETURN
+Calls a routine in the same program. RETURN comes back.
+@GOTO
+>GOTO label
+Goes on at a label or line number.
+@HEX$
+>HEX$(number)
+The number in hexadecimal. In programs hexadecimal numbers begin with &H.
+@IF
+>IF condition THEN ... [ELSE ...]
+>IF condition THEN / lines / [ELSE / lines /] END IF
+Does something only if the condition is true. Either in one line, or as a block that ends with END IF.
+@IMP
+>a IMP b
+False only if a is true and b is false. Works on each bit.
+@INKEY$
+>INKEY$
+The key that was pressed, or an empty text. Does not wait.
+@INPUT
+>INPUT ["text";] a, b$
+>INPUT #n, a, b$
+Asks the user for values, or reads them from a file. A comma instead of ; after the text leaves out the question mark.
+@INPUT$
+>INPUT$(count[, #n])
+Waits for this many keys without showing them, or reads characters from a file.
+@INSTR
+>INSTR([start,] text$, search$)
+Where search$ stands in text$, from 1. 0 if it is not there.
+@INT
+>INT(number)
+The next lower whole number: INT(-2.3) is -3.
+@KILL
+>KILL name$
+Deletes a file.
+@LBOUND
+>LBOUND(array[, dimension])
+>UBOUND(array[, dimension])
+Lowest and highest index of an array.
+@LEFT$
+>LEFT$(text$, count)
+The first characters of a text.
+@LEN
+>LEN(text$)
+The number of characters. In OPEN: the size of a record.
+@LET
+>LET a = 5
+Gives a value to a variable. The word can be left out.
+@LIBRARY
+>LIBRARY "graphics.library"
+>LIBRARY CLOSE
+Opens a library of the system. Its functions then work like SUBs. It needs the file graphics.bmap; FDConvert in the menu Tools makes it.
+@LINE
+>LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b]]
+>LINE INPUT ["text";] a$
+>LINE INPUT #n, a$
+Draws a line, with b a box, with bf a filled box. LINE INPUT reads a whole line with commas and quotes.
+@LIST
+>LIST [from][-to]
+>LLIST
+Direct mode: shows the program. LLIST prints it.
+@LLIST
+>LIST [from][-to]
+>LLIST
+Direct mode: shows the program. LLIST prints it.
+@LOAD
+>LOAD name$[, R]
+Direct mode: loads a program. With R it starts at once.
+@LOC
+>LOC(n)
+Random file: number of the last record. Other files: how far reading or writing has come.
+@LOCATE
+>LOCATE [line][, column]
+Where the next text appears, from 1.
+@LOF
+>LOF(n)
+The size of the file in bytes.
+@LOG
+>LOG(number)
+The natural logarithm. LOG(x)/LOG(10) is the common one.
+@LPOS
+>LPOS(0)
+The column of the printer.
+@LPRINT
+>LPRINT a; b$
+>LPRINT USING mask$; a
+Like PRINT, but on the printer.
+@LSET
+>LSET a$ = text$
+>RSET a$ = text$
+Put a text into a variable without changing its length, at the left or right. Needed for FIELD.
+@MENU
+>MENU id, item, state[, text$]
+>MENU RESET
+>MENU(0)
+>MENU(1)
+>ON MENU GOSUB label
+>MENU ON
+Makes menus. Item 0 is the title. State 0 is off, 1 on, 2 with a check mark. MENU(0) tells the menu the user has chosen, MENU(1) the item.
+@MERGE
+>MERGE name$
+Direct mode: adds the lines of another program that was saved as plain text.
+@MID$
+>MID$(text$, start[, count])
+>MID$(a$, start[, count]) = b$
+A part of a text. To the left of = it replaces a part, the length stays.
+@MKD$
+>MKI$(number)
+>MKL$(number)
+>MKS$(number)
+>MKD$(number)
+Turn a number into 2, 4, 4 or 8 characters for a random file. CVI and so on read them.
+@MKI$
+>MKI$(number)
+>MKL$(number)
+>MKS$(number)
+>MKD$(number)
+Turn a number into 2, 4, 4 or 8 characters for a random file. CVI and so on read them.
+@MKL$
+>MKI$(number)
+>MKL$(number)
+>MKS$(number)
+>MKD$(number)
+Turn a number into 2, 4, 4 or 8 characters for a random file. CVI and so on read them.
+@MKS$
+>MKI$(number)
+>MKL$(number)
+>MKS$(number)
+>MKD$(number)
+Turn a number into 2, 4, 4 or 8 characters for a random file. CVI and so on read them.
+@MOD
+>a MOD b
+The rest of a division of whole numbers. 17 MOD 5 is 2.
+@MOUSE
+>MOUSE(0) ... MOUSE(6)
+>ON MOUSE GOSUB label
+>MOUSE ON
+>MOUSE OFF
+>MOUSE STOP
+MOUSE(0): 0 no button, 1 to 3 clicked so often, negative while the button is held. It must be read first. Then MOUSE(1), (2) are x and y now, (3), (4) where the button went down, (5), (6) where it was released.
+@NAME
+>NAME old$ AS new$
+Renames a file.
+@NEW
+>NEW
+Direct mode: deletes the program and all variables.
+@NEXT
+>NEXT [i[, j]]
+End of a FOR loop. NEXT j, i closes two loops.
+@NOT
+>NOT a
+True becomes false. Turns every bit: NOT 0 is -1.
+@OBJECT.AX
+>OBJECT.AX id, value
+>OBJECT.AY id, value
+How fast an object gets faster, in pixels per second and second.
+@OBJECT.AY
+>OBJECT.AX id, value
+>OBJECT.AY id, value
+How fast an object gets faster, in pixels per second and second.
+@OBJECT.CLIP
+>OBJECT.CLIP (x1,y1)-(x2,y2)
+Objects are drawn only in this part of the window.
+@OBJECT.CLOSE
+>OBJECT.CLOSE [id, ...]
+Removes objects and frees their memory.
+@OBJECT.HIT
+>OBJECT.HIT id[, me][, others]
+Masks for COLLISION. Two objects collide if "me" of one and "others" of the other have a bit in common. Bit 0 of "others" is the border.
+@OBJECT.OFF
+>OBJECT.ON [id, ...]
+>OBJECT.OFF [id, ...]
+Show or hide objects. Without id all of them.
+@OBJECT.ON
+>OBJECT.ON [id, ...]
+>OBJECT.OFF [id, ...]
+Show or hide objects. Without id all of them.
+@OBJECT.PLANES
+>OBJECT.PLANES id[, pick][, onoff]
+Other colours for a bob: which bit planes get its picture, and what the others get.
+@OBJECT.PRIORITY
+>OBJECT.PRIORITY id, value
+Bobs with a higher value are in front.
+@OBJECT.SHAPE
+>OBJECT.SHAPE id, shape$
+>OBJECT.SHAPE new, old
+Makes an object from the data of the object editor, or a copy of another one.
+@OBJECT.START
+>OBJECT.START [id, ...]
+>OBJECT.STOP [id, ...]
+Let objects move with their speed, or stop them.
+@OBJECT.STOP
+>OBJECT.START [id, ...]
+>OBJECT.STOP [id, ...]
+Let objects move with their speed, or stop them.
+@OBJECT.VX
+>OBJECT.VX id, value
+>OBJECT.VY id, value
+>OBJECT.VX(id)
+>OBJECT.VY(id)
+Speed of an object in pixels per second, to set and to read.
+@OBJECT.VY
+>OBJECT.VX id, value
+>OBJECT.VY id, value
+>OBJECT.VX(id)
+>OBJECT.VY(id)
+Speed of an object in pixels per second, to set and to read.
+@OBJECT.X
+>OBJECT.X id, value
+>OBJECT.Y id, value
+>OBJECT.X(id)
+>OBJECT.Y(id)
+Place of an object, its top left corner, to set and to read.
+@OBJECT.Y
+>OBJECT.X id, value
+>OBJECT.Y id, value
+>OBJECT.X(id)
+>OBJECT.Y(id)
+Place of an object, its top left corner, to set and to read.
+@OCT$
+>OCT$(number)
+The number in octal.
+@OFF
+>TIMER OFF
+>MOUSE OFF
+>MENU OFF
+Switches an event off.
+@ON
+>ON number GOTO a, b, c
+>ON number GOSUB a, b, c
+>ON ERROR GOTO label
+>ON TIMER(seconds) GOSUB label
+Goes to the label with this number, or sets the routine for an event. The events are TIMER, MOUSE, MENU, BREAK and COLLISION.
+@OPEN
+>OPEN name$ FOR INPUT AS #n
+>OPEN name$ FOR OUTPUT AS #n
+>OPEN name$ FOR APPEND AS #n
+>OPEN name$ AS #n LEN = size
+Opens a file to read, to write, to write on at its end, or for random access by records. n is 1 to 255. Names such as SCRN:, KYBD:, LPT1: and COM1: are devices.
+@OPTION
+>OPTION BASE 0
+>OPTION BASE 1
+The lowest index of arrays. Must stand before all arrays.
+@OR
+>a OR b
+At least one must be true. Works on each bit: 12 OR 10 is 14.
+@OUTPUT
+>OPEN name$ FOR OUTPUT AS #n
+>WINDOW OUTPUT id
+Part of OPEN and WINDOW.
+@PAINT
+>PAINT [STEP](x,y)[, colour[, border]]
+Fills an area from this point up to the border colour.
+@PALETTE
+>PALETTE number, red, green, blue
+Mixes a colour. The parts are 0 to 1, such as .5.
+@PATTERN
+>PATTERN [line][, area%]
+Pattern for lines, 16 bits, and for areas, an INTEGER array with 2, 4, 8 ... values.
+@PEEK
+>PEEK(address)
+>PEEKW(address)
+>PEEKL(address)
+Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
+@PEEKL
+>PEEK(address)
+>PEEKW(address)
+>PEEKL(address)
+Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
+@PEEKW
+>PEEK(address)
+>PEEKW(address)
+>PEEKL(address)
+Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
+@POINT
+>POINT(x, y)
+The colour number of a point, -1 outside of the window.
+@POKE
+>POKE address, value
+>POKEW address, value
+>POKEL address, value
+Write 1, 2 or 4 bytes to memory. A wrong address can stop the whole computer.
+@POKEL
+>POKE address, value
+>POKEW address, value
+>POKEL address, value
+Write 1, 2 or 4 bytes to memory. A wrong address can stop the whole computer.
+@POKEW
+>POKE address, value
+>POKEW address, value
+>POKEL address, value
+Write 1, 2 or 4 bytes to memory. A wrong address can stop the whole computer.
+@POS
+>POS(0)
+The column of the next text, from 1.
+@PRESET
+>PRESET [STEP](x,y)[, colour]
+Like PSET, but without a colour it takes the background.
+@PRINT
+>PRINT a; b$, c
+>PRINT USING mask$; a
+>PRINT #n, a
+Shows values or writes them to a file. After ; the next value follows directly, after , in the next column. At the end of the line both prevent a new line. ? is short for PRINT.
+@PSET
+>PSET [STEP](x,y)[, colour]
+Draws a point.
+@PTAB
+>PRINT PTAB(x); text$
+In PRINT: the text goes on at this pixel column.
+@PUT
+>PUT #n[, record]
+>PUT (x,y), array[, PSET|PRESET|AND|OR|XOR]
+Writes a record of a random file, or draws a picture that GET has stored. XOR, the default, removes it again when drawn twice.
+@RANDOMIZE
+>RANDOMIZE number
+>RANDOMIZE TIMER
+>RANDOMIZE
+Starts another row of random numbers. Without a number the program asks for it.
+@READ
+>READ a, b$
+Takes the next values from DATA.
+@REM
+>REM text
+>' text
+A remark for the reader.
+@RESET
+>RESET
+>MENU RESET
+Closes all files. MENU RESET brings back the original menus.
+@RESTORE
+>RESTORE [label]
+READ starts again at the first DATA, or at a label.
+@RESUME
+>RESUME
+>RESUME NEXT
+>RESUME label
+End of an error routine: repeat the command, go on behind it, or at a label.
+@RETURN
+>RETURN [label]
+Back from GOSUB, or to a label instead.
+@RIGHT$
+>RIGHT$(text$, count)
+The last characters of a text.
+@RND
+>RND
+>RND(number)
+A random number from 0 to below 1. INT(RND*6)+1 throws a die. RND(0) repeats the last one.
+@RSET
+>LSET a$ = text$
+>RSET a$ = text$
+Put a text into a variable without changing its length, at the left or right. Needed for FIELD.
+@RUN
+>RUN [label]
+>RUN name$[, R]
+Starts the program, or another one. With R files stay open.
+@SADD
+>SADD(text$)
+The address of a text for functions of the system. Another text can move it, so use it at once.
+@SAVE
+>SAVE name$[, A]
+Direct mode: saves the program, with A as plain text.
+@SAY
+>SAY phoneme$[, settings%]
+Speaks. TRANSLATE$ makes the phonemes. Needs narrator.device, which AmigaOS 3.2 does not have.
+@SCREEN
+>SCREEN id, width, height, depth, mode
+>SCREEN CLOSE id
+Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is low, 2 high resolution, 3 and 4 the same with interlace. WINDOW needs the id to open there.
+@SCROLL
+>SCROLL (x1,y1)-(x2,y2), dx, dy
+Moves a part of the picture, right and down if positive.
+@SGN
+>SGN(number)
+-1, 0 or 1: negative, zero, positive.
+@SHARED
+>SHARED a, b$, array()
+>DIM SHARED a(10)
+In a SUB: these variables of the main program can be used.
+@SIN
+>SIN(angle)
+Sine of an angle in radians. Degrees times 3.14159/180 are radians.
+@SLEEP
+>SLEEP
+Waits for a key, the mouse or an event and needs no computing time.
+@SOUND
+>SOUND frequency, duration[, volume[, voice]]
+>SOUND WAIT
+>SOUND RESUME
+Plays a tone, 20 to 15000 Hertz. Duration 18.2 is one second, volume 0 to 255, voice 0 to 3. WAIT collects tones, RESUME starts all voices together.
+@SPACE$
+>SPACE$(count)
+A text of spaces.
+@SPC
+>PRINT SPC(count); a
+In PRINT: this many spaces.
+@SQR
+>SQR(number)
+The square root. A negative number is error 5.
+@STATIC
+>SUB name(a) STATIC
+Part of SUB: its variables keep their values between calls.
+@STEP
+>FOR i = 10 TO 1 STEP -1
+>LINE -STEP(10,5)
+In FOR: how far to count each time. In graphics: counts from the last point.
+@STICK
+>STICK(n)
+Direction of a joystick, -1, 0 or 1: 0 and 1 are x and y of the first, 2 and 3 of the second.
+@STOP
+>STOP
+Stops the program; CONT goes on in direct mode. Files stay open.
+@STR$
+>STR$(number)
+The number as a text. Positive numbers begin with a space.
+@STRIG
+>STRIG(n)
+Fire button: 0 and 2 tell if it was pressed since the last call, 1 and 3 if it is pressed now.
+@STRING$
+>STRING$(count, code)
+>STRING$(count, text$)
+A text that repeats one character.
+@SUB
+>SUB name(a, b$, array(1)) STATIC
+>END SUB
+Starts a subprogram with variables of its own. For an array the number of dimensions stands in parentheses.
+@SWAP
+>SWAP a, b
+Exchanges two variables of the same type.
+@SYSTEM
+>SYSTEM
+Ends the program and closes the files. In direct mode it leaves it.
+@TAB
+>PRINT TAB(column); a
+In PRINT: goes on at this column.
+@TAN
+>TAN(angle)
+Tangent of an angle in radians.
+@THEN
+>IF condition THEN ...
+Part of IF. A single name after THEN is a label.
+@TIME$
+>TIME$
+The time as hours:minutes:seconds.
+@TIMER
+>TIMER
+>ON TIMER(seconds) GOSUB label
+>TIMER ON
+>TIMER OFF
+>TIMER STOP
+Seconds since midnight. ON TIMER calls a routine again and again after this time.
+@TO
+>FOR i = 1 TO 10
+Part of FOR.
+@TRANSLATE$
+>TRANSLATE$(text$)
+Turns English text into phonemes for SAY. Needs translator.library, which AmigaOS 3.2 does not have.
+@TROFF
+>TRON
+>TROFF
+Show every line before it runs, or stop that.
+@TRON
+>TRON
+>TROFF
+Show every line before it runs, or stop that.
+@UBOUND
+>LBOUND(array[, dimension])
+>UBOUND(array[, dimension])
+Lowest and highest index of an array.
+@UCASE$
+>UCASE$(text$)
+The text in capital letters.
+@USING
+>PRINT USING "###.##"; a
+>PRINT USING "\  \"; a$
+Part of PRINT: a mask for the form. # is a digit, a comma groups thousands, ^^^^ is the exponent, ! the first character, & the whole text.
+@VAL
+>VAL(text$)
+The number at the start of a text, 0 if there is none.
+@VARPTR
+>VARPTR(variable)
+The address of a variable or an element of an array.
+@WAIT
+>SOUND WAIT
+Part of SOUND.
+@WAVE
+>WAVE voice, array%
+>WAVE voice, SIN
+The sound of a voice: 256 values from -128 to 127, or a sine.
+@WEND
+>WHILE condition
+>WEND
+Repeats the lines between them as long as the condition is true.
+@WHILE
+>WHILE condition
+>WEND
+Repeats the lines between them as long as the condition is true.
+@WIDTH
+>WIDTH columns[, zone]
+>WIDTH #n, columns
+>WIDTH LPRINT columns
+Length of a line before text goes on in the next one, and the width of the columns of PRINT.
+@WINDOW
+>WINDOW id[, title$[, (x1,y1)-(x2,y2)[, type[, screen]]]]
+>WINDOW CLOSE id
+>WINDOW OUTPUT id
+>WINDOW(n)
+Opens a window or makes it the one for output. The type is a sum: 1 size, 2 drag, 4 depth, 8 close gadget, 16 contents are kept. WINDOW(0) is the active window, (1) that for output, (2) and (3) width and height, (4) and (5) the place of the next text, (6) the highest colour, (7) the address of the window, (8) that of its RastPort.
+@WRITE
+>WRITE a, b$
+>WRITE #n, a, b$
+Like PRINT, with commas between the values and quotes around texts, so that INPUT # can read them again.
+@XOR
+>a XOR b
+Exactly one must be true. Works on each bit: 12 XOR 10 is 6.

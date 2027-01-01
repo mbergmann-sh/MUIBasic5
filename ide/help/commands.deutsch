@@ -1,0 +1,761 @@
+@ABS
+>ABS(number)
+Die Zahl ohne ihr Vorzeichen.
+@ALL
+>CHAIN name$,,ALL
+Teil von CHAIN: Das nächste Programm bekommt alle Variablen.
+@AND
+>a AND b
+Beide Bedingungen müssen wahr sein. Bei Zahlen wird jedes Bit verknüpft: 12 AND 10 ist 8.
+@APPEND
+>OPEN name$ FOR APPEND AS #n
+Teil von OPEN: Geschrieben wird am Ende der Datei weiter.
+@AREA
+>AREA [STEP](x,y)
+Fügt einer Fläche eine Ecke hinzu, höchstens 20. AREAFILL zeichnet die Fläche. STEP zählt ab dem letzten Punkt.
+@AREAFILL
+>AREAFILL [mode]
+Füllt die Fläche, deren Ecken AREA gesetzt hat. Modus 0 nimmt Farbe und Muster, Modus 1 invertiert den Untergrund.
+@AS
+>OPEN name$ FOR INPUT AS #n
+>FIELD #n, width AS a$
+>NAME old$ AS new$
+Teil von OPEN, FIELD und NAME.
+@ASC
+>ASC(text$)
+Code des ersten Zeichens. Ein leerer Text ergibt Fehler 5. Umgekehrt arbeitet CHR$.
+@ATN
+>ATN(number)
+Der Winkel zu diesem Tangens, im Bogenmaß. 4*ATN(1) ist Pi.
+@BASE
+>OPTION BASE 0
+>OPTION BASE 1
+Teil von OPTION: der kleinste Index von Feldern.
+@BEEP
+>BEEP
+Ein kurzer Ton, und der Bildschirm blitzt.
+@BREAK
+>ON BREAK GOSUB label
+>BREAK ON
+>BREAK OFF
+>BREAK STOP
+Ruft eine Routine auf, wenn der Benutzer das Programm abbrechen will. ON schaltet ein, OFF aus. STOP merkt sich das Ereignis bis ON.
+@CALL
+>CALL name(a, b$)
+>name a, b$
+>CALL address&(a%, b&)
+Ruft ein SUB, eine Funktion einer Library oder Maschinencode auf. Ohne CALL stehen keine Klammern.
+@CDBL
+>CDBL(number)
+Wandelt die Zahl in DOUBLE um, mit 16 Stellen.
+@CHAIN
+>CHAIN name$
+>CHAIN [MERGE] name$[,line[,ALL[,DELETE from-to]]]
+Macht mit einem anderen Programm weiter. Variablen aus COMMON, oder ALL, bleiben erhalten. Offene Dateien bleiben offen. MERGE fügt die Zeilen hinzu und geht nur im Interpreter.
+@CHDIR
+>CHDIR path$
+Wechselt das aktuelle Verzeichnis.
+@CHR$
+>CHR$(code)
+Das Zeichen mit diesem Code, 0 bis 255. CHR$(10) ist das Zeilenende.
+@CINT
+>CINT(number)
+Rundet auf INTEGER, -32768 bis 32767. Eine Hälfte geht zur geraden Zahl: CINT(2.5) ist 2.
+@CIRCLE
+>CIRCLE [STEP](x,y), radius[,colour[,start,end[,ratio]]]
+Zeichnet einen Kreis, Bogen oder eine Ellipse. Winkel stehen im Bogenmaß. Ein negativer Winkel zeichnet auch die Linie zum Mittelpunkt. Das Verhältnis ist Höhe zu Breite, ohne Angabe 0.44.
+@CLEAR
+>CLEAR [,data[,stack]]
+Löscht alle Variablen und schließt die Dateien. Die Größen brauchte das Original; hier werden sie angenommen.
+@CLNG
+>CLNG(number)
+Rundet auf eine lange Ganzzahl (LONG), bis rund 2 Milliarden.
+@CLOSE
+>CLOSE
+>CLOSE #n[, #m ...]
+Schließt Dateien. Ohne Nummer werden alle geschlossen.
+@CLS
+>CLS
+Löscht das Ausgabefenster. Der nächste Text beginnt links oben.
+@COLLISION
+>COLLISION(id)
+>ON COLLISION GOSUB label
+>COLLISION ON
+>COLLISION OFF
+>COLLISION STOP
+Sagt, womit Objekt id zusammengestoßen ist: ein anderes Objekt oder -1 oben, -2 links, -3 unten, -4 rechts. COLLISION(0) ist ein Objekt, das etwas getroffen hat. Objekte halten dann an, OBJECT.START bewegt sie weiter.
+@COLOR
+>COLOR [foreground][,background]
+Farben für Text und Zeichnung. PALETTE mischt sie.
+@COMMON
+>COMMON a, b$, field()
+Variablen, die das nächste Programm bei CHAIN bekommt. Beide Programme brauchen die Zeile.
+@CONT
+>CONT
+Direktmodus: Macht nach STOP oder einem Abbruch weiter.
+@COS
+>COS(angle)
+Kosinus eines Winkels im Bogenmaß.
+@CSNG
+>CSNG(number)
+Wandelt die Zahl in SINGLE um, mit 7 Stellen.
+@CSRLIN
+>CSRLIN
+Die Zeile des nächsten Textes, ab 1. POS(0) ist die Spalte.
+@CVD
+>CVI(text$)
+>CVL(text$)
+>CVS(text$)
+>CVD(text$)
+Machen aus 2, 4, 4 oder 8 Zeichen einer Direktzugriffsdatei wieder eine Zahl: INTEGER, LONG, SINGLE, DOUBLE. MKI$ usw. schreiben sie.
+@CVI
+>CVI(text$)
+>CVL(text$)
+>CVS(text$)
+>CVD(text$)
+Machen aus 2, 4, 4 oder 8 Zeichen einer Direktzugriffsdatei wieder eine Zahl: INTEGER, LONG, SINGLE, DOUBLE. MKI$ usw. schreiben sie.
+@CVL
+>CVI(text$)
+>CVL(text$)
+>CVS(text$)
+>CVD(text$)
+Machen aus 2, 4, 4 oder 8 Zeichen einer Direktzugriffsdatei wieder eine Zahl: INTEGER, LONG, SINGLE, DOUBLE. MKI$ usw. schreiben sie.
+@CVS
+>CVI(text$)
+>CVL(text$)
+>CVS(text$)
+>CVD(text$)
+Machen aus 2, 4, 4 oder 8 Zeichen einer Direktzugriffsdatei wieder eine Zahl: INTEGER, LONG, SINGLE, DOUBLE. MKI$ usw. schreiben sie.
+@DATA
+>DATA 1, 2, text, "a, b"
+Werte für READ. Texte brauchen Anführungszeichen nur bei Komma, Doppelpunkt oder Leerzeichen am Rand.
+@DATE$
+>DATE$
+Das Datum als Monat-Tag-Jahr: 01-31-2027.
+@DECLARE
+>DECLARE FUNCTION name[&]() LIBRARY
+Gibt an, dass eine Funktion einer Library ein Ergebnis liefert. Ihr Typzeichen ist das des Ergebnisses.
+@DEF
+>DEF FNname[(a, b)] = expression
+Legt eine einzeilige Funktion fest. Das Programm muss die Zeile vor dem ersten Aufruf erreichen.
+@DEFDBL
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+Der Typ aller Namen, die mit diesen Buchstaben beginnen und kein Typzeichen haben.
+@DEFINT
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+Der Typ aller Namen, die mit diesen Buchstaben beginnen und kein Typzeichen haben.
+@DEFLNG
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+Der Typ aller Namen, die mit diesen Buchstaben beginnen und kein Typzeichen haben.
+@DEFSNG
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+Der Typ aller Namen, die mit diesen Buchstaben beginnen und kein Typzeichen haben.
+@DEFSTR
+>DEFINT a-k, x
+>DEFLNG a-z
+>DEFSNG s
+>DEFDBL d
+>DEFSTR t
+Der Typ aller Namen, die mit diesen Buchstaben beginnen und kein Typzeichen haben.
+@DELETE
+>DELETE from-to
+Direktmodus: Löscht Zeilen. Auch Teil von CHAIN MERGE.
+@DIM
+>DIM [SHARED] a(n[,m ...]), b$(k)
+Legt Felder mit den Indizes 0 bis n an. Ohne DIM ist der höchste Index 10. SHARED macht sie in allen SUBs bekannt.
+@ELSE
+>IF condition THEN ... ELSE ...
+Teil von IF: was geschieht, wenn die Bedingung falsch ist.
+@ELSEIF
+>ELSEIF condition THEN
+Teil eines IF-Blocks: eine weitere Bedingung, wenn die vorigen falsch waren. In einem Wort geschrieben.
+@END
+>END
+>END IF
+>END SUB
+Beendet das Programm und schließt die Dateien. END IF und END SUB schließen einen Block.
+@EOF
+>EOF(n)
+Wahr (-1), wenn Datei n bis zum Ende gelesen ist. Vor jedem INPUT # abfragen.
+@EQV
+>a EQV b
+Wahr, wenn beide wahr oder beide falsch sind. Arbeitet auf jedem Bit.
+@ERASE
+>ERASE a[, b$]
+Gibt Felder frei. Die Namen stehen ohne Klammern.
+@ERL
+>ERL
+Die letzte Zeilennummer vor dem Fehler. Sprungmarken zählen nicht.
+@ERR
+>ERR
+Die Nummer des letzten Fehlers.
+@ERROR
+>ON ERROR GOTO label
+>ON ERROR GOTO 0
+>ERROR number
+ON ERROR leitet Fehler zu einer Routine, die mit RESUME endet. GOTO 0 schaltet das ab. ERROR löst einen Fehler aus.
+@EXIT
+>EXIT SUB
+Verlässt ein SUB vor seinem Ende.
+@EXP
+>EXP(number)
+e hoch diese Zahl. Umgekehrt arbeitet LOG.
+@FIELD
+>FIELD #n, 20 AS name$, 4 AS age$
+Teilt den Satz einer Direktzugriffsdatei in Variablen auf. Nur mit LSET und RSET füllen.
+@FILES
+>FILES [path$]
+Zeigt ein Verzeichnis an.
+@FIX
+>FIX(number)
+Schneidet die Nachkommastellen ab: FIX(-2.7) ist -2.
+@FN
+>DEF FNname(a) = expression
+Jede mit DEF festgelegte Funktion hat einen Namen, der mit FN beginnt.
+@FOR
+>FOR i = start TO end [STEP width]
+>NEXT [i]
+Wiederholt die Zeilen bis NEXT und zählt dabei i. Liegt der Start schon hinter dem Ende, geschieht nichts.
+@FRE
+>FRE(-1)
+>FRE(-2)
+>FRE(0)
+Freier Speicher: des Systems, des Stapels, für Variablen.
+@FUNCTION
+>DECLARE FUNCTION name&() LIBRARY
+Teil von DECLARE.
+@GET
+>GET #n[, record]
+>GET (x1,y1)-(x2,y2), array
+Liest einen Satz einer Direktzugriffsdatei oder legt einen Bildausschnitt in einem Feld ab. Umgekehrt arbeitet PUT.
+@GOSUB
+>GOSUB label
+>RETURN
+Ruft eine Routine im selben Programm auf. RETURN kehrt zurück.
+@GOTO
+>GOTO label
+Macht bei einer Sprungmarke oder Zeilennummer weiter.
+@HEX$
+>HEX$(number)
+Die Zahl hexadezimal. Im Programm beginnen solche Zahlen mit &H.
+@IF
+>IF condition THEN ... [ELSE ...]
+>IF condition THEN / lines / [ELSE / lines /] END IF
+Führt etwas nur aus, wenn die Bedingung wahr ist. Entweder in einer Zeile oder als Block, der mit END IF endet.
+@IMP
+>a IMP b
+Nur falsch, wenn a wahr und b falsch ist. Arbeitet auf jedem Bit.
+@INKEY$
+>INKEY$
+Die gedrückte Taste oder ein leerer Text. Wartet nicht.
+@INPUT
+>INPUT ["text";] a, b$
+>INPUT #n, a, b$
+Fragt den Benutzer nach Werten oder liest sie aus einer Datei. Ein Komma statt ; nach dem Text lässt das Fragezeichen weg.
+@INPUT$
+>INPUT$(count[, #n])
+Wartet auf so viele Tasten, ohne sie zu zeigen, oder liest Zeichen aus einer Datei.
+@INSTR
+>INSTR([start,] text$, search$)
+Die Stelle von search$ in text$, ab 1. 0, wenn es nicht vorkommt.
+@INT
+>INT(number)
+Die nächstkleinere ganze Zahl: INT(-2.3) ist -3.
+@KILL
+>KILL name$
+Löscht eine Datei.
+@LBOUND
+>LBOUND(array[, dimension])
+>UBOUND(array[, dimension])
+Kleinster und größter Index eines Feldes.
+@LEFT$
+>LEFT$(text$, count)
+Die ersten Zeichen eines Textes.
+@LEN
+>LEN(text$)
+Die Zahl der Zeichen. In OPEN: die Größe eines Satzes.
+@LET
+>LET a = 5
+Weist einer Variablen einen Wert zu. Das Wort kann man weglassen.
+@LIBRARY
+>LIBRARY "graphics.library"
+>LIBRARY CLOSE
+Öffnet eine Library des Systems. Ihre Funktionen gehen dann wie SUBs. Dazu gehört die Datei graphics.bmap; FDConvert im Menü Werkzeuge erzeugt sie.
+@LINE
+>LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b]]
+>LINE INPUT ["text";] a$
+>LINE INPUT #n, a$
+Zeichnet eine Linie, mit b einen Rahmen, mit bf ein gefülltes Rechteck. LINE INPUT liest eine ganze Zeile mit Kommas und Anführungszeichen.
+@LIST
+>LIST [from][-to]
+>LLIST
+Direktmodus: Zeigt das Programm. LLIST druckt es.
+@LLIST
+>LIST [from][-to]
+>LLIST
+Direktmodus: Zeigt das Programm. LLIST druckt es.
+@LOAD
+>LOAD name$[, R]
+Direktmodus: Lädt ein Programm. Mit R startet es sofort.
+@LOC
+>LOC(n)
+Direktzugriff: Nummer des letzten Satzes. Andere Dateien: wie weit gelesen oder geschrieben wurde.
+@LOCATE
+>LOCATE [line][, column]
+Wo der nächste Text erscheint, ab 1.
+@LOF
+>LOF(n)
+Die Größe der Datei in Bytes.
+@LOG
+>LOG(number)
+Der natürliche Logarithmus. LOG(x)/LOG(10) ist der Zehnerlogarithmus.
+@LPOS
+>LPOS(0)
+Die Spalte des Druckers.
+@LPRINT
+>LPRINT a; b$
+>LPRINT USING mask$; a
+Wie PRINT, aber auf dem Drucker.
+@LSET
+>LSET a$ = text$
+>RSET a$ = text$
+Setzen einen Text in eine Variable ein, ohne ihre Länge zu ändern, links- oder rechtsbündig. Nötig bei FIELD.
+@MENU
+>MENU id, item, state[, text$]
+>MENU RESET
+>MENU(0)
+>MENU(1)
+>ON MENU GOSUB label
+>MENU ON
+Baut Menüs. Punkt 0 ist der Titel. Zustand 0 ist aus, 1 an, 2 mit Häkchen. MENU(0) nennt das gewählte Menü, MENU(1) den Punkt.
+@MERGE
+>MERGE name$
+Direktmodus: Fügt die Zeilen eines anderen Programms hinzu, das als Text gespeichert ist.
+@MID$
+>MID$(text$, start[, count])
+>MID$(a$, start[, count]) = b$
+Ein Teil eines Textes. Links vom = ersetzt es einen Teil, die Länge bleibt.
+@MKD$
+>MKI$(number)
+>MKL$(number)
+>MKS$(number)
+>MKD$(number)
+Machen aus einer Zahl 2, 4, 4 oder 8 Zeichen für eine Direktzugriffsdatei. CVI usw. lesen sie.
+@MKI$
+>MKI$(number)
+>MKL$(number)
+>MKS$(number)
+>MKD$(number)
+Machen aus einer Zahl 2, 4, 4 oder 8 Zeichen für eine Direktzugriffsdatei. CVI usw. lesen sie.
+@MKL$
+>MKI$(number)
+>MKL$(number)
+>MKS$(number)
+>MKD$(number)
+Machen aus einer Zahl 2, 4, 4 oder 8 Zeichen für eine Direktzugriffsdatei. CVI usw. lesen sie.
+@MKS$
+>MKI$(number)
+>MKL$(number)
+>MKS$(number)
+>MKD$(number)
+Machen aus einer Zahl 2, 4, 4 oder 8 Zeichen für eine Direktzugriffsdatei. CVI usw. lesen sie.
+@MOD
+>a MOD b
+Der Rest einer ganzzahligen Division. 17 MOD 5 ist 2.
+@MOUSE
+>MOUSE(0) ... MOUSE(6)
+>ON MOUSE GOSUB label
+>MOUSE ON
+>MOUSE OFF
+>MOUSE STOP
+MOUSE(0): 0 keine Taste, 1 bis 3 so oft geklickt, negativ, solange gehalten wird. Zuerst lesen. Danach sind MOUSE(1), (2) x und y jetzt, (3), (4) beim Drücken, (5), (6) beim Loslassen.
+@NAME
+>NAME old$ AS new$
+Benennt eine Datei um.
+@NEW
+>NEW
+Direktmodus: Löscht das Programm und alle Variablen.
+@NEXT
+>NEXT [i[, j]]
+Ende einer FOR-Schleife. NEXT j, i schließt zwei.
+@NOT
+>NOT a
+Aus wahr wird falsch. Dreht jedes Bit um: NOT 0 ist -1.
+@OBJECT.AX
+>OBJECT.AX id, value
+>OBJECT.AY id, value
+Beschleunigung eines Objekts, in Punkten je Sekunde und Sekunde.
+@OBJECT.AY
+>OBJECT.AX id, value
+>OBJECT.AY id, value
+Beschleunigung eines Objekts, in Punkten je Sekunde und Sekunde.
+@OBJECT.CLIP
+>OBJECT.CLIP (x1,y1)-(x2,y2)
+Objekte werden nur in diesem Teil des Fensters gezeichnet.
+@OBJECT.CLOSE
+>OBJECT.CLOSE [id, ...]
+Entfernt Objekte und gibt ihren Speicher frei.
+@OBJECT.HIT
+>OBJECT.HIT id[, me][, others]
+Masken für COLLISION. Zwei Objekte stoßen zusammen, wenn "me" des einen und "others" des anderen ein Bit gemeinsam haben. Bit 0 von "others" ist der Rand.
+@OBJECT.OFF
+>OBJECT.ON [id, ...]
+>OBJECT.OFF [id, ...]
+Zeigen oder verstecken Objekte. Ohne id alle.
+@OBJECT.ON
+>OBJECT.ON [id, ...]
+>OBJECT.OFF [id, ...]
+Zeigen oder verstecken Objekte. Ohne id alle.
+@OBJECT.PLANES
+>OBJECT.PLANES id[, pick][, onoff]
+Andere Farben für einen Bob: welche Bitebenen sein Bild bekommen und was die übrigen bekommen.
+@OBJECT.PRIORITY
+>OBJECT.PRIORITY id, value
+Bobs mit höherem Wert liegen vorn.
+@OBJECT.SHAPE
+>OBJECT.SHAPE id, shape$
+>OBJECT.SHAPE new, old
+Macht ein Objekt aus den Daten des Objekteditors oder eine Kopie eines anderen.
+@OBJECT.START
+>OBJECT.START [id, ...]
+>OBJECT.STOP [id, ...]
+Lassen Objekte sich mit ihrer Geschwindigkeit bewegen oder halten sie an.
+@OBJECT.STOP
+>OBJECT.START [id, ...]
+>OBJECT.STOP [id, ...]
+Lassen Objekte sich mit ihrer Geschwindigkeit bewegen oder halten sie an.
+@OBJECT.VX
+>OBJECT.VX id, value
+>OBJECT.VY id, value
+>OBJECT.VX(id)
+>OBJECT.VY(id)
+Geschwindigkeit eines Objekts in Punkten je Sekunde, zum Setzen und Lesen.
+@OBJECT.VY
+>OBJECT.VX id, value
+>OBJECT.VY id, value
+>OBJECT.VX(id)
+>OBJECT.VY(id)
+Geschwindigkeit eines Objekts in Punkten je Sekunde, zum Setzen und Lesen.
+@OBJECT.X
+>OBJECT.X id, value
+>OBJECT.Y id, value
+>OBJECT.X(id)
+>OBJECT.Y(id)
+Lage eines Objekts, die linke obere Ecke, zum Setzen und Lesen.
+@OBJECT.Y
+>OBJECT.X id, value
+>OBJECT.Y id, value
+>OBJECT.X(id)
+>OBJECT.Y(id)
+Lage eines Objekts, die linke obere Ecke, zum Setzen und Lesen.
+@OCT$
+>OCT$(number)
+Die Zahl oktal.
+@OFF
+>TIMER OFF
+>MOUSE OFF
+>MENU OFF
+Schaltet ein Ereignis ab.
+@ON
+>ON number GOTO a, b, c
+>ON number GOSUB a, b, c
+>ON ERROR GOTO label
+>ON TIMER(seconds) GOSUB label
+Springt zur Marke mit dieser Nummer oder legt die Routine für ein Ereignis fest. Ereignisse sind TIMER, MOUSE, MENU, BREAK und COLLISION.
+@OPEN
+>OPEN name$ FOR INPUT AS #n
+>OPEN name$ FOR OUTPUT AS #n
+>OPEN name$ FOR APPEND AS #n
+>OPEN name$ AS #n LEN = size
+Öffnet eine Datei zum Lesen, Schreiben, Weiterschreiben am Ende oder für den Direktzugriff auf Sätze. n ist 1 bis 255. Namen wie SCRN:, KYBD:, LPT1: und COM1: sind Geräte.
+@OPTION
+>OPTION BASE 0
+>OPTION BASE 1
+Der kleinste Index von Feldern. Muss vor allen Feldern stehen.
+@OR
+>a OR b
+Mindestens eines muss wahr sein. Arbeitet auf jedem Bit: 12 OR 10 ist 14.
+@OUTPUT
+>OPEN name$ FOR OUTPUT AS #n
+>WINDOW OUTPUT id
+Teil von OPEN und WINDOW.
+@PAINT
+>PAINT [STEP](x,y)[, colour[, border]]
+Füllt eine Fläche ab diesem Punkt bis zur Randfarbe.
+@PALETTE
+>PALETTE number, red, green, blue
+Mischt eine Farbe. Die Anteile sind 0 bis 1, etwa .5.
+@PATTERN
+>PATTERN [line][, area%]
+Muster für Linien, 16 Bit, und für Flächen, ein INTEGER-Feld mit 2, 4, 8 ... Werten.
+@PEEK
+>PEEK(address)
+>PEEKW(address)
+>PEEKL(address)
+Lesen 1, 2 oder 4 Bytes aus dem Speicher. PEEKW und PEEKL brauchen eine gerade Adresse.
+@PEEKL
+>PEEK(address)
+>PEEKW(address)
+>PEEKL(address)
+Lesen 1, 2 oder 4 Bytes aus dem Speicher. PEEKW und PEEKL brauchen eine gerade Adresse.
+@PEEKW
+>PEEK(address)
+>PEEKW(address)
+>PEEKL(address)
+Lesen 1, 2 oder 4 Bytes aus dem Speicher. PEEKW und PEEKL brauchen eine gerade Adresse.
+@POINT
+>POINT(x, y)
+Die Farbnummer eines Punktes, -1 außerhalb des Fensters.
+@POKE
+>POKE address, value
+>POKEW address, value
+>POKEL address, value
+Schreiben 1, 2 oder 4 Bytes in den Speicher. Eine falsche Adresse kann den ganzen Rechner anhalten.
+@POKEL
+>POKE address, value
+>POKEW address, value
+>POKEL address, value
+Schreiben 1, 2 oder 4 Bytes in den Speicher. Eine falsche Adresse kann den ganzen Rechner anhalten.
+@POKEW
+>POKE address, value
+>POKEW address, value
+>POKEL address, value
+Schreiben 1, 2 oder 4 Bytes in den Speicher. Eine falsche Adresse kann den ganzen Rechner anhalten.
+@POS
+>POS(0)
+Die Spalte des nächsten Textes, ab 1.
+@PRESET
+>PRESET [STEP](x,y)[, colour]
+Wie PSET, nimmt ohne Farbe aber den Hintergrund.
+@PRINT
+>PRINT a; b$, c
+>PRINT USING mask$; a
+>PRINT #n, a
+Zeigt Werte an oder schreibt sie in eine Datei. Nach ; folgt der nächste Wert direkt, nach , in der nächsten Spalte. Am Ende der Zeile verhindern beide den Zeilenwechsel. ? ist kurz für PRINT.
+@PSET
+>PSET [STEP](x,y)[, colour]
+Zeichnet einen Punkt.
+@PTAB
+>PRINT PTAB(x); text$
+In PRINT: Der Text geht an dieser Stelle in Punkten weiter.
+@PUT
+>PUT #n[, record]
+>PUT (x,y), array[, PSET|PRESET|AND|OR|XOR]
+Schreibt einen Satz einer Direktzugriffsdatei oder zeichnet ein mit GET gespeichertes Bild. XOR, der Standard, entfernt es beim zweiten Zeichnen wieder.
+@RANDOMIZE
+>RANDOMIZE number
+>RANDOMIZE TIMER
+>RANDOMIZE
+Beginnt eine andere Folge von Zufallszahlen. Ohne Zahl fragt das Programm danach.
+@READ
+>READ a, b$
+Holt die nächsten Werte aus DATA.
+@REM
+>REM text
+>' text
+Eine Bemerkung für den Leser.
+@RESET
+>RESET
+>MENU RESET
+Schließt alle Dateien. MENU RESET stellt die ursprünglichen Menüs wieder her.
+@RESTORE
+>RESTORE [label]
+READ beginnt wieder beim ersten DATA oder bei einer Marke.
+@RESUME
+>RESUME
+>RESUME NEXT
+>RESUME label
+Ende einer Fehlerroutine: den Befehl wiederholen, danach weitermachen oder bei einer Marke.
+@RETURN
+>RETURN [label]
+Zurück aus GOSUB oder stattdessen zu einer Marke.
+@RIGHT$
+>RIGHT$(text$, count)
+Die letzten Zeichen eines Textes.
+@RND
+>RND
+>RND(number)
+Eine Zufallszahl von 0 bis unter 1. INT(RND*6)+1 würfelt. RND(0) wiederholt die letzte.
+@RSET
+>LSET a$ = text$
+>RSET a$ = text$
+Setzen einen Text in eine Variable ein, ohne ihre Länge zu ändern, links- oder rechtsbündig. Nötig bei FIELD.
+@RUN
+>RUN [label]
+>RUN name$[, R]
+Startet das Programm oder ein anderes. Mit R bleiben Dateien offen.
+@SADD
+>SADD(text$)
+Die Adresse eines Textes für Funktionen des Systems. Andere Texte können ihn verschieben, deshalb sofort benutzen.
+@SAVE
+>SAVE name$[, A]
+Direktmodus: Speichert das Programm, mit A als lesbaren Text.
+@SAY
+>SAY phoneme$[, settings%]
+Spricht. Die Lautschrift macht TRANSLATE$. Braucht narrator.device, das bei AmigaOS 3.2 fehlt.
+@SCREEN
+>SCREEN id, width, height, depth, mode
+>SCREEN CLOSE id
+Öffnet einen Bildschirm, id 1 bis 4. Tiefe 1 bis 5 ergibt 2 bis 32 Farben. Modus 1 ist niedrige, 2 hohe Auflösung, 3 und 4 dasselbe mit Interlace. WINDOW braucht die id, um dort zu öffnen.
+@SCROLL
+>SCROLL (x1,y1)-(x2,y2), dx, dy
+Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
+@SGN
+>SGN(number)
+-1, 0 oder 1: negativ, null, positiv.
+@SHARED
+>SHARED a, b$, array()
+>DIM SHARED a(10)
+In einem SUB: Diese Variablen des Hauptprogramms sind benutzbar.
+@SIN
+>SIN(angle)
+Sinus eines Winkels im Bogenmaß. Grad mal 3.14159/180 ergibt das Bogenmaß.
+@SLEEP
+>SLEEP
+Wartet auf Taste, Maus oder ein Ereignis und braucht dabei keine Rechenzeit.
+@SOUND
+>SOUND frequency, duration[, volume[, voice]]
+>SOUND WAIT
+>SOUND RESUME
+Spielt einen Ton, 20 bis 15000 Hertz. Dauer 18.2 ist eine Sekunde, Lautstärke 0 bis 255, Stimme 0 bis 3. WAIT sammelt Töne, RESUME startet alle Stimmen gemeinsam.
+@SPACE$
+>SPACE$(count)
+Ein Text aus Leerzeichen.
+@SPC
+>PRINT SPC(count); a
+In PRINT: so viele Leerzeichen.
+@SQR
+>SQR(number)
+Die Quadratwurzel. Eine negative Zahl ergibt Fehler 5.
+@STATIC
+>SUB name(a) STATIC
+Teil von SUB: Seine Variablen behalten ihren Wert zwischen den Aufrufen.
+@STEP
+>FOR i = 10 TO 1 STEP -1
+>LINE -STEP(10,5)
+In FOR: die Schrittweite. Bei Grafik: zählt ab dem letzten Punkt.
+@STICK
+>STICK(n)
+Richtung eines Joysticks, -1, 0 oder 1: 0 und 1 sind x und y des ersten, 2 und 3 des zweiten.
+@STOP
+>STOP
+Hält das Programm an; im Direktmodus geht es mit CONT weiter. Dateien bleiben offen.
+@STR$
+>STR$(number)
+Die Zahl als Text. Positive Zahlen beginnen mit einem Leerzeichen.
+@STRIG
+>STRIG(n)
+Feuerknopf: 0 und 2 sagen, ob er seit dem letzten Aufruf gedrückt wurde, 1 und 3, ob er jetzt gedrückt ist.
+@STRING$
+>STRING$(count, code)
+>STRING$(count, text$)
+Ein Text, der ein Zeichen wiederholt.
+@SUB
+>SUB name(a, b$, array(1)) STATIC
+>END SUB
+Beginnt ein Unterprogramm mit eigenen Variablen. Bei einem Feld steht die Zahl der Dimensionen in Klammern.
+@SWAP
+>SWAP a, b
+Vertauscht zwei Variablen gleichen Typs.
+@SYSTEM
+>SYSTEM
+Beendet das Programm und schließt die Dateien. Im Direktmodus verlässt es ihn.
+@TAB
+>PRINT TAB(column); a
+In PRINT: Der Text geht in dieser Spalte weiter.
+@TAN
+>TAN(angle)
+Tangens eines Winkels im Bogenmaß.
+@THEN
+>IF condition THEN ...
+Teil von IF. Ein einzelner Name nach THEN ist eine Sprungmarke.
+@TIME$
+>TIME$
+Die Uhrzeit als Stunden:Minuten:Sekunden.
+@TIMER
+>TIMER
+>ON TIMER(seconds) GOSUB label
+>TIMER ON
+>TIMER OFF
+>TIMER STOP
+Sekunden seit Mitternacht. ON TIMER ruft nach dieser Zeit immer wieder eine Routine auf.
+@TO
+>FOR i = 1 TO 10
+Teil von FOR.
+@TRANSLATE$
+>TRANSLATE$(text$)
+Macht aus englischem Text Lautschrift für SAY. Braucht translator.library, die bei AmigaOS 3.2 fehlt.
+@TROFF
+>TRON
+>TROFF
+Zeigen jede Zeile an, bevor sie läuft, oder beenden das.
+@TRON
+>TRON
+>TROFF
+Zeigen jede Zeile an, bevor sie läuft, oder beenden das.
+@UBOUND
+>LBOUND(array[, dimension])
+>UBOUND(array[, dimension])
+Kleinster und größter Index eines Feldes.
+@UCASE$
+>UCASE$(text$)
+Der Text in Großbuchstaben.
+@USING
+>PRINT USING "###.##"; a
+>PRINT USING "\  \"; a$
+Teil von PRINT: eine Maske für die Form. # ist eine Ziffer, ein Komma trennt Tausender, ^^^^ ist der Exponent, ! das erste Zeichen, & der ganze Text.
+@VAL
+>VAL(text$)
+Die Zahl am Anfang eines Textes, 0, wenn dort keine steht.
+@VARPTR
+>VARPTR(variable)
+Die Adresse einer Variablen oder eines Feldelements.
+@WAIT
+>SOUND WAIT
+Teil von SOUND.
+@WAVE
+>WAVE voice, array%
+>WAVE voice, SIN
+Der Klang einer Stimme: 256 Werte von -128 bis 127 oder ein Sinus.
+@WEND
+>WHILE condition
+>WEND
+Wiederholt die Zeilen dazwischen, solange die Bedingung wahr ist.
+@WHILE
+>WHILE condition
+>WEND
+Wiederholt die Zeilen dazwischen, solange die Bedingung wahr ist.
+@WIDTH
+>WIDTH columns[, zone]
+>WIDTH #n, columns
+>WIDTH LPRINT columns
+Länge einer Zeile, nach der Text in der nächsten weitergeht, und die Breite der Spalten von PRINT.
+@WINDOW
+>WINDOW id[, title$[, (x1,y1)-(x2,y2)[, type[, screen]]]]
+>WINDOW CLOSE id
+>WINDOW OUTPUT id
+>WINDOW(n)
+Öffnet ein Fenster oder macht es zum Ausgabefenster. Der Typ ist eine Summe: 1 Größe, 2 verschieben, 4 Tiefe, 8 Schließsymbol, 16 Inhalt bleibt erhalten. WINDOW(0) ist das aktive Fenster, (1) das für die Ausgabe, (2) und (3) Breite und Höhe, (4) und (5) die Stelle des nächsten Textes, (6) die höchste Farbe, (7) die Adresse des Fensters, (8) die seines RastPorts.
+@WRITE
+>WRITE a, b$
+>WRITE #n, a, b$
+Wie PRINT, mit Kommas zwischen den Werten und Anführungszeichen um Texte, damit INPUT # sie wieder lesen kann.
+@XOR
+>a XOR b
+Genau eines muss wahr sein. Arbeitet auf jedem Bit: 12 XOR 10 ist 6.

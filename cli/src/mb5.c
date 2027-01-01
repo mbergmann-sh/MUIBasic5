@@ -409,6 +409,12 @@ int main(int argc, char **argv)
         argv += 2;
         argc -= 2;
     }
+    if (argc >= 3 && !strcmp(argv[1], "--errors")) {
+        if (!freopen(argv[2], "w", stderr))
+            return 20;
+        argv += 2;
+        argc -= 2;
+    }
     if (argc >= 3 && !strcmp(argv[1], "--dialect")) {
         dialect = !strcmp(argv[2], "amigabasic") ? MB5_AMIGABASIC
                 : !strcmp(argv[2], "ace") ? MB5_ACE
@@ -458,7 +464,7 @@ int main(int argc, char **argv)
     }
     if (argc == 1 && dialect >= 0)
         return run_direct(NULL, dialect);
-    fprintf(stderr, "usage: mb5 [--printer FILE] [--dialect amigabasic|ace|mb5] "
+    fprintf(stderr, "usage: mb5 [--printer FILE] [--errors FILE] [--dialect amigabasic|ace|mb5] "
                     "[-I DIRECTORY] [-D NAME[=VALUE]] "
                     "--list|--pre|--check|--tree|--code|--run|--direct FILE\n"
                     "       mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] [-O0|-O1|-O2] "
