@@ -1969,6 +1969,7 @@ static struct mb5_node *block(struct parser *p)
             tail = &n->next;
         }
     }
+    b->length = p->at.number;
     return b;
 }
 

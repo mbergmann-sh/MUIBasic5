@@ -246,6 +246,7 @@ test-host: | $(BUILD)
 	python3 tests/core/direct.py $(BUILD)/mb5.host
 	python3 tests/core/pre.py $(BUILD)/mb5.host
 	python3 tests/core/events.py $(BUILD)/mb5.host
+	python3 tests/core/debug.py $(BUILD)/mb5.host
 	python3 tests/run/library.py $(BUILD)/mb5.host $(BUILD)
 	python3 tests/core/fd.py $(BUILD)/mb5.host
 	python3 tests/core/say.py $(BUILD)/mb5.host

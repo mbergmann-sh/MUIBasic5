@@ -107,6 +107,10 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
 int mb5_program_files(struct mb5_program *program, char *const *file, int count);
 void mb5_program_free(struct mb5_program *program);
 
+/* The first line of the same file that has a statement and is not above this
+ * one; 0 if there is none. */
+long mb5_program_line(const struct mb5_program *program, long line);
+
 /* Prints the code, for tests and for the curious. */
 void mb5_program_dump(const struct mb5_program *program,
                       int (*put)(void *ctx, const char *text, long length),
