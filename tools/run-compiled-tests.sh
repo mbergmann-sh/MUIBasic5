@@ -14,7 +14,7 @@ make_target() {
     mkdir -p "$to"
     cd "$to"
     : >all.script
-    for t in control text subs files maths limits logic using misc val more first arith format functions whole real; do
+    for t in control text subs files maths limits logic using misc val more first arith format functions whole real rest; do
         from=$root/tests/run/$t.bas
         [ -f "$from" ] || from=$root/tests/amigabasic/$t.bas
         [ -f "$from" ] || from=$root/tests/emu/$t.bas

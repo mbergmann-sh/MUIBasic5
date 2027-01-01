@@ -103,6 +103,7 @@ static void wrong(struct state *st, long line, const char *what,
 
 /* ------------------------------------------------------------- macros --- */
 
+/* ONE and one are different names: gels.h of ACE has both VSPRITE and VSprite. */
 static struct macro **find(struct state *st, const char *name, long length)
 {
     unsigned h = 0;
@@ -110,9 +111,9 @@ static struct macro **find(struct state *st, const char *name, long length)
     struct macro **at;
 
     for (i = 0; i < length; i++)
-        h = h * 31 + (unsigned)upper((unsigned char)name[i]);
+        h = h * 31 + (unsigned char)name[i];
     for (at = &st->macro[h % NAMES]; *at; at = &(*at)->next)
-        if (same(name, length, (*at)->name))
+        if (!strncmp(name, (*at)->name, (size_t)length) && !(*at)->name[length])
             break;
     return at;
 }
@@ -486,8 +487,10 @@ static void process(struct state *st, const char *text, long length,
             more = line.length && line.s[line.length - 1] == '\\' && at < length;
             if (more)
                 line.length--;
-            else                                 /* so does one in a comment */
-                more = line.length && at < length && (st->comment || st->c_comment);
+            else if (line.length && at < length && (st->comment || st->c_comment)) {
+                append(st, &line, " ", 1);       /* so does one in a comment */
+                more = 1;
+            }
         } while (more && !st->no_memory);
         if (st->no_memory)
             break;

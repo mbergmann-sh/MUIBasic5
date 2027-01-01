@@ -196,6 +196,7 @@ test-host: | $(BUILD)
 	python3 tests/amigabasic/syntax.py compare tests/amigabasic/original/syntax.out
 	python3 tests/run/compare.py $(BUILD)/mb5.host
 	python3 tests/core/direct.py $(BUILD)/mb5.host
+	python3 tests/core/pre.py $(BUILD)/mb5.host
 	python3 tests/core/check_matrix.py
 
 clean:

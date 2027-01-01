@@ -11,11 +11,19 @@ public static class Mb5Shot {
     /* Keys and clicks of the user must not get into the test, and the test must
        not take the focus away: disable the window; if it is in front, minimise
        it (Windows then activates the previous window) and show it again without
-       activating it. */
+       activating it. Only once per run: this is called several times a second,
+       and a window that comes to the front again would blink all the time, which
+       looks like WinUAE being started over and over. */
+    static IntPtr shielded = IntPtr.Zero;
+    static bool moved = false;
+    public static int Moves = 0;
     public static void Shield(IntPtr h) {
         if (h == IntPtr.Zero) return;
-        EnableWindow(h, false);
-        if (GetForegroundWindow() == h) { ShowWindow(h, 7); ShowWindow(h, 4); }
+        if (h != shielded) { EnableWindow(h, false); shielded = h; }
+        if (!moved && GetForegroundWindow() == h) {
+            moved = true; Moves++;
+            ShowWindow(h, 7); ShowWindow(h, 4);
+        }
     }
     public static void Unshield(IntPtr h) { if (h != IntPtr.Zero) EnableWindow(h, true); }
     [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);

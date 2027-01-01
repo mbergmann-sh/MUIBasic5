@@ -76,6 +76,38 @@ static int to_file(void *ctx, const char *text, long length)
     return fwrite(text, 1, (size_t)length, ctx) == (size_t)length;
 }
 
+/* Is there something at to that must not be overwritten: the source itself, or
+ * another program text? Looks into the file, because names may differ and mean
+ * the same. */
+static int keep(const char *name, const char *to)
+{
+    static const char *const ending[] = {".bas", ".b", ".h"};
+    FILE *f = fopen(to, "rb");
+    size_t length = strlen(to), n;
+    unsigned char start[4] = {0, 0, 0, 0};
+    unsigned i, k;
+
+    if (!f)
+        return 0;
+    n = fread(start, 1, sizeof start, f);
+    fclose(f);
+    if (n == 4 && !start[0] && !start[1] && start[2] == 3 && start[3] == 0xF3)
+        return 0;                                /* a program for the Amiga */
+    for (i = 0; i < sizeof ending / sizeof *ending; i++) {
+        n = strlen(ending[i]);
+        if (length <= n)
+            continue;
+        for (k = 0; k < n && (to[length - n + k] | 32) == (ending[i][k] | 32); k++)
+            ;
+        if (k == n)
+            break;
+    }
+    if (i == sizeof ending / sizeof *ending && strcmp(name, to))
+        return 0;
+    fprintf(stderr, "mb5: %s is a program text, it is not overwritten\n", to);
+    return 1;
+}
+
 static int tokenise(const char *name, const char *to)
 {
     enum mb5_tok_status st;
@@ -372,7 +404,7 @@ int main(int argc, char **argv)
     }
     if (argc == 4 && dialect >= 0 && !strcmp(argv[1], "--compile") &&
         exe_runtime(&target))
-        return run_compile(argv[2], dialect, &target, directory, argv[3]);
+        return keep(argv[2], argv[3]) ? 20 : run_compile(argv[2], dialect, &target, directory, argv[3]);
     if (argc == 4 && !strcmp(argv[1], "--tok"))
         return tokenise(argv[2], argv[3]);
     if (argc == 3 && dialect >= 0) {
