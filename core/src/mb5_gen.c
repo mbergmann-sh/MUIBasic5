@@ -976,7 +976,7 @@ static const struct { short keyword; const char *form; } graphics[] = {
     {MB5_K_OBJECT_AY, "nn"}, {MB5_K_OBJECT_HIT, "nnn"}, {MB5_K_OBJECT_PLANES, "nnn"},
     {MB5_K_OBJECT_PRIORITY, "nn"}, {MB5_K_OBJECT_CLIP, "r"}, {MB5_K_OBJECT_ON, "i"},
     {MB5_K_OBJECT_OFF, "i"}, {MB5_K_OBJECT_START, "i"}, {MB5_K_OBJECT_STOP, "i"},
-    {MB5_K_OBJECT_CLOSE, "i"}
+    {MB5_K_OBJECT_CLOSE, "i"}, {MB5_K_SOUND, "nnnn"}, {MB5_K_WAVE, "nm"}
 };
 
 /* NULL if the statement has nothing to do with graphics. */
@@ -991,15 +991,17 @@ static const char *graphic_form(const struct mb5_node *n)
         (n->op == MB5_K_MENU && v->kind == MB5_N_WORD && v->op != MB5_K_RESET))
         return NULL;
     for (i = 0; i < sizeof graphics / sizeof *graphics; i++)
-        if (graphics[i].keyword == n->op)
-            return graphics[i].form;
+        if (graphics[i].keyword == n->op)          /* ACE: address and length */
+            return n->op == MB5_K_WAVE && v->next && v->next->next ? "nnn"
+                                                                   : graphics[i].form;
     return NULL;
 }
 
 static int uses_window(const struct mb5_node *n)
 {
     for (; n; n = n->next)
-        if (graphic_form(n) || (n->kind == MB5_N_FUNCTION &&
+        if ((graphic_form(n) && n->op != MB5_K_SOUND && n->op != MB5_K_WAVE) ||
+            (n->kind == MB5_N_FUNCTION &&
             (n->op == MB5_K_POINT || n->op == MB5_K_WINDOW ||
              n->op == MB5_K_MENU || n->op == MB5_K_MOUSE)) ||
             uses_window(n->child))
@@ -1096,6 +1098,8 @@ static void graphic(struct gen *g, const struct mb5_node *n, const char *form)
     }
     if (v && v->kind == MB5_N_WORD)
         word = v->op >= 0 ? v->op : v->length == 2 ? MB5_BOXFILL : MB5_BOX;
+    if (n->op == MB5_K_SOUND && word < 0 && g->tree->dialect == MB5_ACE)
+        word = MB5_PERIOD;
     emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(word) | step);
     emit(g, count);
 }

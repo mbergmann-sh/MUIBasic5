@@ -11,6 +11,7 @@
 #include "mb5_host.h"
 #include "mb5_pre.h"
 #include "mb5_screen.h"
+#include "mb5_sound.h"
 #include "mb5_sys.h"
 
 const char *host_printer;
@@ -35,7 +36,15 @@ void host_init(void)
 
 void host_done(void)
 {
-    scr_close(picture);
+    int shell = picture && !scr_active();
+
+    if (shell)
+        fflush(stdout);
+    else
+        scr_close(picture);
+    snd_close(shell);                   /* after END the tones are heard */
+    if (shell)
+        scr_close(0);
     sys_cooked();
     if (printer)
         fclose(printer);
@@ -151,6 +160,8 @@ static int console(void *ctx, int keyword, const long *arg, int count)
 static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int count)
 {
     (void)ctx;
+    if (keyword == MB5_K_SOUND || keyword == MB5_K_WAVE)
+        return snd_play(keyword, form, arg, count);
     fflush(stdout);
     return scr_graphic(keyword, form, arg, count);
 }

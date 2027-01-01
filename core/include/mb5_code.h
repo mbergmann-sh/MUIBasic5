@@ -22,8 +22,10 @@ enum mb5_op {
 #undef OP
 
 /* Form of a graphics command: MB5_FORM() of the word that belongs to it (CLOSE,
- * OUTPUT, PSET, XOR ..., MB5_BOX or MB5_BOXFILL), and STEP. */
-enum { MB5_STEP1 = 1, MB5_STEP2 = 2, MB5_BOX = 1000, MB5_BOXFILL };
+ * OUTPUT, PSET, XOR ..., MB5_BOX or MB5_BOXFILL), and STEP. MB5_PERIOD: SOUND as in
+ * ACE, which wants a period instead of a frequency. */
+enum { MB5_STEP1 = 1, MB5_STEP2 = 2, MB5_BOX = 1000, MB5_BOXFILL,
+       MB5_PERIOD };
 #define MB5_FORM(word)  (((word) + 1) << 8)
 #define MB5_WORD(form)  (((form) >> 8) - 1)
 

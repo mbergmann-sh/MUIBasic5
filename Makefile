@@ -110,8 +110,8 @@ $(BUILD):
 .PHONY: mb5
 mb5: check-toolchain $(BUILD)/mb5
 CLISOURCES := $(wildcard cli/src/*.c)
-SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c
-HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c
+SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c runtime/amiga/sound.c
+HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c runtime/src/mb5_sound.c
 CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o) $(HOSTSOURCE:.c=.o)))
 $(BUILD)/mb5: $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
@@ -161,11 +161,11 @@ $(call RTALL,060fpu,68060,1,-m68060 -m68881)
 # Runtime without windows for tests in vamos, see tests/run/events.py.
 .PHONY: vamos-runtime
 vamos-runtime: runtime $(BUILD)/vamos/mb5rt.000 $(BUILD)/vamos/mb5rt.020
-$(BUILD)/vamos/mb5rt.%: runtime/amiga/main.c runtime/posix/screen.c $(BUILD)/mb5rt.% | $(BUILD)/vamos
+$(BUILD)/vamos/mb5rt.%: runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c $(BUILD)/mb5rt.% | $(BUILD)/vamos
 	$(CC) -mcrt=nix20 $(OPT) -s -nostartfiles -Wl,-u,___stkinit -m68$* -msoft-float \
 	    -std=gnu99 -Wall -Wno-pointer-sign -Icore/include -Iruntime/include -DMB5_COMPILED -DMB5_VAMOS \
-	    -o $@ $(BUILD)/rt$*_start.o $(NCRT0) $(filter-out %_main.o %_screen.o,$(RTOBJECTS_$*)) \
-	    runtime/amiga/main.c runtime/posix/screen.c $(LDLIBS)
+	    -o $@ $(BUILD)/rt$*_start.o $(NCRT0) $(filter-out %_main.o %_screen.o %_amiga_sound.o,$(RTOBJECTS_$*)) \
+	    runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c $(LDLIBS)
 $(BUILD)/vamos:
 	$(MKBUILDVAMOS)
 
@@ -214,6 +214,8 @@ test-host: | $(BUILD)
 	$(BUILD)/test_object.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_area.host runtime/src/mb5_area.c tests/core/test_area.c -lm
 	$(BUILD)/test_area.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_sound.host runtime/src/mb5_sound.c tests/core/test_sound.c -lm
+	$(BUILD)/test_sound.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
 	$(BUILD)/test_tok.host $(TOKPAIRS)
 	$(BUILD)/test_tok.host -t tests/amigabasic $(notdir $(basename $(wildcard tests/amigabasic/original/*.tok)))

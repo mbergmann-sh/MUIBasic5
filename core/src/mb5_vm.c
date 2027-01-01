@@ -2009,7 +2009,8 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
     struct mb5_arg arg[MB5_ARGS];
     struct mb5_string *text = NULL;
     struct value *v;
-    double d, max = keyword == MB5_K_PATTERN ? 65535 : 32767;
+    double d, max = keyword == MB5_K_PATTERN ? 65535
+                  : keyword == MB5_K_WAVE ? 2147483647.0 : 32767;
     int i, error;
 
     memset(arg, 0, sizeof arg);
