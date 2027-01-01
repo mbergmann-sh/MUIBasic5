@@ -1,0 +1,29 @@
+; M0: the ACE test suite with the compiler and the 68020 runtime library built by
+; tools/build-ace.sh, without the categories that open screens and gadgets.
+; The "errors" category also passes when the compiler does not work at all.
+; Needs: -Files local\ace301-build,tests\ace\suite.sub -Timeout 1200   (about 3 minutes)
+Assign ACE: MB5TEST:ace301-build
+Assign ACElib: ACE:lib
+Assign ACEbmaps: ACE:bmaps
+Assign ACEinclude: ACE:include
+Assign ACEsubmods: ACE:submods
+Path SYS:Rexxc ADD
+MakeDir MB5TEST:logs
+Copy ACE:bin/ace-new ACE:bin/ace
+Copy ACE:lib/new/#? ACE:lib
+CD ACE:verify/tests
+Execute MB5TEST:suite.sub built syntax
+Execute MB5TEST:suite.sub built arithmetic
+Execute MB5TEST:suite.sub built floats
+Execute MB5TEST:suite.sub built control
+Execute MB5TEST:suite.sub built subs
+Execute MB5TEST:suite.sub built recursion
+Execute MB5TEST:suite.sub built errors
+Execute MB5TEST:suite.sub built assert
+Execute MB5TEST:suite.sub built callback
+Execute MB5TEST:suite.sub built closures
+Execute MB5TEST:suite.sub built strings
+Execute MB5TEST:suite.sub built math
+Execute MB5TEST:suite.sub built logic
+Execute MB5TEST:suite.sub built fileio
+Execute MB5TEST:suite.sub built memory

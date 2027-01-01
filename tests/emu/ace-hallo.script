@@ -1,0 +1,19 @@
+; M0: ACE 3.0.1 compiles "Hallo" for 68020 and 68000, and both print the
+; expected text (compared by run-uae.ps1). Needs: -Files local\ace301\ace-basic,tests\ace
+Assign ACE: MB5TEST:ace-basic
+Assign ACElib: ACE:lib
+Assign ACEbmaps: ACE:bmaps
+Assign ACEinclude: ACE:include
+Path SYS:Rexxc ADD
+CD MB5TEST:ace
+Version ACE:bin/ace FILE
+Execute ACE:bin/bas hallo
+Execute ACE:bin/bas hallo68
+List #?.b hallo hallo68
+hallo >hallo.out
+hallo68 >hallo68.out
+Echo "--- hallo"
+Type hallo.out
+Echo "--- hallo68"
+Type hallo68.out
+Echo "---"

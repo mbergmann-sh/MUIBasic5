@@ -1,0 +1,13 @@
+.key PASS/A,CAT/A
+.bra {
+.ket }
+; one category of the ACE test suite; the log survives a later hang
+SYS:Rexxc/rx runner.rexx {CAT} >MB5TEST:logs/{PASS}-{CAT}.txt
+Search MB5TEST:logs/{PASS}-{CAT}.txt "TOTAL:" NONUM
+If WARN
+  Echo "FAIL: {PASS} {CAT} did not finish"
+EndIf
+Search MB5TEST:logs/{PASS}-{CAT}.txt "[FAIL]" NONUM
+If NOT WARN
+  Echo "FAIL: {PASS} {CAT}"
+EndIf

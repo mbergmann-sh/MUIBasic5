@@ -1,0 +1,21 @@
+; M0: the MUI window opens, and the program ends on Ctrl-C.
+Avail
+Run >NIL: MB5TEST:build/MUIBasic5
+Wait 8
+Execute MB5TEST:shot muiwindow
+Status >ENV:mb5cli COMMAND=MB5TEST:build/MUIBasic5
+If "$mb5cli" EQ ""
+  Echo "FAIL: MUIBasic5 is not running"
+Else
+  Echo "OK: MUIBasic5 is running as process $mb5cli"
+  Break $mb5cli C
+  Wait 3
+  Status >NIL: COMMAND=MB5TEST:build/MUIBasic5
+  If WARN
+    Echo "OK: MUIBasic5 ended on Ctrl-C"
+  Else
+    Echo "FAIL: MUIBasic5 is still running"
+  EndIf
+EndIf
+Status
+Avail
