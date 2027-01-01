@@ -8,6 +8,7 @@
 #include <float.h>
 #include <limits.h>
 #include <math.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 #include "mb5_vm.h"
@@ -121,6 +122,30 @@ struct mb5_vm {
     char                      input[1024];
     long                      input_pos, input_size;
 };
+
+#ifdef MB5_COMPILED
+/* mb5_native.h and mb5_68k.c know these places. */
+#define AT(type, field, place) \
+    _Static_assert(offsetof(struct type, field) == place, #type "." #field)
+AT(mb5_hot, stmt, MB5_HOT_STMT);
+AT(mb5_hot, error, MB5_HOT_ERROR);
+AT(mb5_hot, status, MB5_HOT_STATUS);
+AT(mb5_hot, channel, MB5_HOT_CHANNEL);
+AT(mb5_hot, slot, MB5_HOT_SLOT);
+AT(mb5_hot, code, MB5_HOT_CODE);
+AT(mb5_hot, native, MB5_HOT_NATIVE);
+AT(mb5_hot, signal, MB5_HOT_SIGNAL);
+AT(mb5_hot, sp, MB5_HOT_SP);
+AT(mb5_vm, hot, 0);
+AT(slot, ref, 0);
+AT(slot, used, 4);
+AT(slot, u, MB5_SLOT_VALUE);
+AT(array, dims, 2);
+AT(array, base, 6);
+AT(array, upper, 10);
+AT(array, data, 18);
+_Static_assert(sizeof(struct slot) == MB5_SLOT_SIZE, "size of a variable");
+#endif
 
 static void fail(struct mb5_vm *vm, int number)
 {

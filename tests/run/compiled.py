@@ -20,7 +20,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 VAMOS = os.environ.get('VAMOS', os.path.expanduser('~/amitools-venv/bin/vamos'))
 # options of the compiler, processor of vamos
 TARGETS = [(['--cpu', '68000', '-O0'], '68000'),
-           (['--cpu', '68020', '-O0'], '68020')]
+           (['--cpu', '68020', '-O0'], '68020'),
+           (['--cpu', '68000', '-O1'], '68000'),
+           (['--cpu', '68020', '-O1'], '68020')]
 # need the text of a program while it runs; CHAIN has its own tests
 SKIP = {'chain1', 'chain2', 'chain3', 'chain4', 'chain5'}
 
@@ -39,7 +41,7 @@ def results(directory, source):
 def run(command, directory):
     done = subprocess.run(command, cwd=directory, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          timeout=300)
+                          timeout=60)
     return done.returncode, done.stdout
 
 
@@ -62,7 +64,7 @@ def main():
     tool, runtime = os.path.abspath(words[0]), os.path.abspath(words[1])
     programs = words[2:] or sorted(glob.glob(ROOT + '/tests/run/*.bas')) + [
         ROOT + '/tests/amigabasic/%s.bas' % n for n in ('first', 'arith', 'format')] + [
-        ROOT + '/tests/emu/functions.bas']
+        ROOT + '/tests/emu/functions.bas', ROOT + '/tests/emu/whole.bas']
     good = wrong = 0
     for path in programs:
         name = os.path.basename(path)

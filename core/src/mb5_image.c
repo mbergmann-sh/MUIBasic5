@@ -14,7 +14,7 @@
 #include "mb5_image.h"
 
 #define MAGIC   0x4D423550L      /* MB5P */
-#define VERSION 1
+#define VERSION 2
 #define HEADER  12
 
 void mb5_image_bytes(struct mb5_image *m, const void *s, long length)
