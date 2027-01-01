@@ -86,6 +86,11 @@ a=4:s a
 30 PRINT a;FNtwice(1):' nor this
 RUN
 ''', ' 8  2 \n'),
+    # TIMER is too large for RANDOMIZE after 9:06, but has a form of its own
+    ('RANDOMIZE TIMER at any time of the day', r'''
+RANDOMIZE TIMER:PRINT "good"
+RANDOMIZE 40000!
+''', 'good\nerror 6: Overflow\n'),
     ('INPUT', r'''
 INPUT "name";a$,b
 Joe,x

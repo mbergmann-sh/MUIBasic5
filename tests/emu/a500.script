@@ -1,0 +1,11 @@
+; M4: compiled programs on an A500 (tools/run-a500.ps1). Needs c000 and bench
+; from tools/run-compiled-tests.sh.
+FailAt 30
+Version
+CD MB5TEST:bench
+Echo "program for the 68020:"
+b020
+Echo "68000 -O1, 1 round:"
+b000one
+CD MB5TEST:c000
+Execute all.script

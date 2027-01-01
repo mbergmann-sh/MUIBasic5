@@ -7,6 +7,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <termios.h>
+#include <time.h>
 #include <unistd.h>
 #include "mb5_sys.h"
 
@@ -16,6 +17,8 @@ static struct termios before;
 static int raw;
 
 void sys_start(void) { }
+
+int sys_break(void) { return 0; }
 
 int sys_key(int wait)
 {
@@ -74,4 +77,25 @@ long sys_memory(long which)
 {
     (void)which;
     return 1000000;
+}
+
+double sys_clock(int *year, int *month, int *day)
+{
+    time_t now = time(NULL);
+    const struct tm *t = localtime(&now);
+
+    if (!t)
+        return 0;
+    if (year) {
+        *year = t->tm_year + 1900;
+        *month = t->tm_mon + 1;
+        *day = t->tm_mday;
+    }
+    return t->tm_hour * 3600.0 + t->tm_min * 60.0 + t->tm_sec;
+}
+
+int sys_assign(const char *name)
+{
+    (void)name;
+    return 0;
 }

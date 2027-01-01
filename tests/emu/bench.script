@@ -1,0 +1,31 @@
+; M4: speed against the interpreter and ACE 3.0.1, and optimised programs on a
+; 68030 with 68882. Needs c000, c020, f020, bench (tools/run-compiled-tests.sh)
+; and local\ace301\ace-basic.
+FailAt 30
+CD MB5TEST:c000
+Execute all.script
+CD MB5TEST:c020
+Execute all.script
+CD MB5TEST:f020
+Execute all.script
+CD MB5TEST:bench
+Assign ACE: MB5TEST:ace-basic
+Assign ACElib: ACE:lib
+Assign ACEbmaps: ACE:bmaps
+Assign ACEinclude: ACE:include
+Path SYS:Rexxc ADD
+Echo "interpreter, 1 round:" >times.txt
+MB5TEST:build/mb5 --dialect amigabasic --run one.b >>times.txt
+Echo "68000 -O0, 1 round:" >>times.txt
+b000slow >>times.txt
+Echo "68000 -O1, 20 rounds:" >>times.txt
+b000 >>times.txt
+Echo "68020 -O1, 20 rounds:" >>times.txt
+b020 >>times.txt
+Echo "68020 FPU -O1, 20 rounds:" >>times.txt
+b020f >>times.txt
+Execute ACE:bin/bas many >ace.log
+Echo "ACE 3.0.1, 20 rounds:" >>times.txt
+many >>times.txt
+Type times.txt
+List many b020

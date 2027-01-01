@@ -3,14 +3,22 @@
  *
  *   mb5 --list FILE    print a program as text, tokenised or not
  *   mb5 --tok FILE TO  save a program tokenised, for AmigaBASIC
+ *   mb5 --pre FILE     print what the preprocessor makes of an ACE program
  *   mb5 --check FILE   look for errors
  *   mb5 --tree FILE    the same, and print the syntax tree
  *   mb5 --code FILE    print the intermediate code
  *   mb5 --run FILE     run a program
+ *   mb5 --compile FILE TO  make a program for the Amiga
  *   mb5                direct mode
  *   mb5 --direct FILE  load a program and go to direct mode
  *
  * --printer FILE in front takes what LPRINT and LLIST print.
+ * --cpu 68000|68020|68030|68040|68060 (default 68000), --fpu (the program
+ * calculates with the FPU, not for the 68000), -O0 to -O2 (default -O1) and --runtime
+ * DIRECTORY in front are for --compile. The files mb5rt.* of the
+ * runtime are expected where this tool is.
+ * -I DIRECTORY (for #include) and -D NAME or -D NAME=VALUE (like #define) in
+ * front are for the preprocessor of ACE programs.
  * --dialect amigabasic|ace|mb5 may stand in front. Without it, files that end
  * with .b are ACE and all others AmigaBASIC.
  *
@@ -22,7 +30,9 @@
 #include <string.h>
 #include "mb5_parse.h"
 #include "mb5_tok.h"
-#include "host.h"
+#include "mb5_host.h"
+#include "exe.h"
+#include "pre.h"
 #include "run.h"
 
 #ifdef __amigaos__
@@ -64,6 +74,38 @@ static const char *const what[] = {
 static int to_file(void *ctx, const char *text, long length)
 {
     return fwrite(text, 1, (size_t)length, ctx) == (size_t)length;
+}
+
+/* Is there something at to that must not be overwritten: the source itself, or
+ * another program text? Looks into the file, because names may differ and mean
+ * the same. */
+static int keep(const char *name, const char *to)
+{
+    static const char *const ending[] = {".bas", ".b", ".h"};
+    FILE *f = fopen(to, "rb");
+    size_t length = strlen(to), n;
+    unsigned char start[4] = {0, 0, 0, 0};
+    unsigned i, k;
+
+    if (!f)
+        return 0;
+    n = fread(start, 1, sizeof start, f);
+    fclose(f);
+    if (n == 4 && !start[0] && !start[1] && start[2] == 3 && start[3] == 0xF3)
+        return 0;                                /* a program for the Amiga */
+    for (i = 0; i < sizeof ending / sizeof *ending; i++) {
+        n = strlen(ending[i]);
+        if (length <= n)
+            continue;
+        for (k = 0; k < n && (to[length - n + k] | 32) == (ending[i][k] | 32); k++)
+            ;
+        if (k == n)
+            break;
+    }
+    if (i == sizeof ending / sizeof *ending && strcmp(name, to))
+        return 0;
+    fprintf(stderr, "mb5: %s is a program text, it is not overwritten\n", to);
+    return 1;
 }
 
 static int tokenise(const char *name, const char *to)
@@ -144,7 +186,7 @@ static void print_text(const char *before, const char *s, long length)
 
 void report_error(void *ctx, const struct mb5_error *e)
 {
-    printf("%s:%ld:%ld: %s", (const char *)ctx, e->line, e->column,
+    printf("%s:%ld:%ld: %s", pre_file(ctx, e->line), MB5_LINE(e->line), e->column,
            mb5_error_text(e->code));
     if (e->detail)
         print_text(" ", e->detail, e->length);
@@ -228,27 +270,138 @@ static void print_tree(const struct mb5_node *n, int depth)
 static int parse(const char *name, int dialect, int want_tree)
 {
     struct mb5_tree tree;
-    struct source text;
+    struct source text, ready;
+    struct mb5_pre pre;
+    struct where where;
     int result = source_load(&text, name);
     long errors;
 
     if (result)
         return result;
-    mb5_parse(&tree, text.s, text.length, source_dialect(name, dialect),
-              report_error, (void *)name);
+    dialect = source_dialect(name, dialect);
+    if (!pre_source(&ready, &pre, &text, name, dialect)) {
+        mb5_pre_free(&pre);
+        free(text.s);
+        return 10;
+    }
+    where.name = name;
+    where.pre = &pre;
+    mb5_parse(&tree, ready.s, ready.length, dialect, report_error, &where);
     if (!tree.errors)
-        mb5_check(&tree, report_error, (void *)name);
+        mb5_check(&tree, report_error, &where);
     if (tree.root && want_tree)
         print_tree(tree.root, 0);
     errors = tree.errors;
     mb5_tree_free(&tree);
+    mb5_pre_free(&pre);
     free(text.s);
     return errors ? 10 : 0;
 }
 
+/* Prints the text behind the preprocessor; a blank line stands for a jump. */
+static int preprocess(const char *name, int dialect)
+{
+    struct source text, ready;
+    struct mb5_pre pre;
+    int result = source_load(&text, name);
+    long at, end;
+
+    if (result)
+        return result;
+    if (!pre_source(&ready, &pre, &text, name, source_dialect(name, dialect)))
+        result = 10;
+    for (at = 0; !result && at < ready.length; at = end) {
+        for (end = at; end < ready.length && ready.s[end] != '\n'; end++)
+            ;
+        end += end < ready.length;
+        if (ready.s[at] == MB5_LINE_MARK)
+            putchar('\n');
+        else
+            fwrite(ready.s + at, 1, (size_t)(end - at), stdout);
+    }
+    mb5_pre_free(&pre);
+    free(text.s);
+    return result;
+}
+
+/* Where the runtime is: in the directory of this tool. */
+static const char *own_directory(const char *tool)
+{
+#ifdef __amigaos__
+    (void)tool;
+    return "PROGDIR:";
+#else
+    static char directory[1024];
+    const char *end = strrchr(tool, '/');
+
+    if (!end || (size_t)(end - tool) + 2 > sizeof directory)
+        return "";
+    memcpy(directory, tool, (size_t)(end - tool) + 1);
+    return directory;
+#endif
+}
+
+/* Takes an option for the preprocessor or --compile. Returns the number of words, 0 if it is none
+ * and -1 if it is wrong. */
+static int target_option(struct mb5_target *target, const char **directory,
+                         int argc, char **argv)
+{
+    static const char *const cpu[] = {"68000", "68020", "68030", "68040", "68060"};
+    int i;
+
+    if (argv[1][0] == '-' && argv[1][1] == 'O') {
+        target->level = argv[1][2] - '0';
+        return target->level >= 0 && target->level <= 2 && !argv[1][3] ? 1 : -1;
+    }
+    if (argc >= 3 && !strcmp(argv[1], "-I"))
+        return pre_directory(argv[2]) ? 2 : -1;
+    if (argc >= 3 && !strcmp(argv[1], "-D"))
+        return pre_define(argv[2]) ? 2 : -1;
+    if (!strcmp(argv[1], "--fpu")) {
+        target->fpu = 1;
+        return 1;
+    }
+    if (argc >= 3 && !strcmp(argv[1], "--runtime")) {
+        *directory = argv[2];
+        return 2;
+    }
+    if (argc < 3 || strcmp(argv[1], "--cpu"))
+        return 0;
+    for (i = 0; i < 5; i++)
+        if (!strcmp(argv[2], cpu[i])) {
+            target->cpu = (enum mb5_cpu)i;
+            return 2;
+        }
+    return -1;
+}
+
+/* Something is missing behind option: says what, with an example. */
+static int missing(const char *option, const char *name)
+{
+    int compile = !strcmp(option, "--compile");
+    size_t length = name ? strlen(name) : 0, n = length;
+
+    if (!name) {
+        fprintf(stderr, "mb5: name of the program text is missing after %s\n"
+                        "example: mb5 %s program.bas%s\n", option, option,
+                compile ? " program" : !strcmp(option, "--tok") ? " program.tok" : "");
+        return 20;
+    }
+    while (n && name[n - 1] != '.' && name[n - 1] != '/' && name[n - 1] != ':')
+        n--;
+    if (n > 1 && name[n - 1] == '.')
+        length = n - 1;
+    fprintf(stderr, "mb5: name of the file to write is missing, add it at the end\n"
+                    "example: ... %s %s %.*s%s\n", option, name, (int)length, name,
+            compile ? length == strlen(name) ? ".exe" : "" : ".tok");
+    return 20;
+}
+
 int main(int argc, char **argv)
 {
-    int dialect = 0;
+    struct mb5_target target = {MB5_68000, 0, 1};
+    const char *directory = own_directory(argc ? argv[0] : "");
+    int dialect = 0, words;
 
     if (argc >= 3 && !strcmp(argv[1], "--printer")) {
         host_printer = argv[2];
@@ -262,6 +415,28 @@ int main(int argc, char **argv)
         argv += 2;
         argc -= 2;
     }
+    while (argc >= 2 &&
+           (words = target_option(&target, &directory, argc, argv)) != 0) {
+        if (words < 0) {
+            dialect = -1;
+            break;
+        }
+        argv += words;
+        argc -= words;
+    }
+    if (argc == 4 && dialect >= 0 && !strcmp(argv[1], "--compile") &&
+        exe_runtime(&target))
+        return keep(argv[2], argv[3]) ? 20 : run_compile(argv[2], dialect, &target, directory, argv[3]);
+    if (argc == 4 && dialect >= 0 && !strcmp(argv[1], "--compile")) {
+        fprintf(stderr, "mb5: there is no runtime for this processor with --fpu\n");
+        return 20;
+    }
+    if ((argc == 2 || argc == 3) && dialect >= 0 &&
+        (!strcmp(argv[1], "--compile") || !strcmp(argv[1], "--tok")))
+        return missing(argv[1], argc == 3 ? argv[2] : NULL);
+    if (argc == 2 && dialect >= 0 &&
+        (!strcmp(argv[1], "--run") || !strcmp(argv[1], "--check")))
+        return missing(argv[1], NULL);
     if (argc == 4 && !strcmp(argv[1], "--tok"))
         return tokenise(argv[2], argv[3]);
     if (argc == 3 && dialect >= 0) {
@@ -269,6 +444,8 @@ int main(int argc, char **argv)
             return list(argv[2]);
         if (!strcmp(argv[1], "--check") || !strcmp(argv[1], "--tree"))
             return parse(argv[2], dialect, argv[1][2] == 't');
+        if (!strcmp(argv[1], "--pre"))
+            return preprocess(argv[2], dialect);
         if (!strcmp(argv[1], "--code"))
             return run_code(argv[2], dialect);
         if (!strcmp(argv[1], "--run"))
@@ -279,7 +456,10 @@ int main(int argc, char **argv)
     if (argc == 1 && dialect >= 0)
         return run_direct(NULL, dialect);
     fprintf(stderr, "usage: mb5 [--printer FILE] [--dialect amigabasic|ace|mb5] "
-                    "--list|--check|--tree|--code|--run|--direct FILE\n"
+                    "[-I DIRECTORY] [-D NAME[=VALUE]] "
+                    "--list|--pre|--check|--tree|--code|--run|--direct FILE\n"
+                    "       mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] [-O0|-O1|-O2] "
+                    "[--runtime DIRECTORY] --compile FILE TO\n"
                     "       mb5 --tok FILE TO\n");
     return 20;
 }

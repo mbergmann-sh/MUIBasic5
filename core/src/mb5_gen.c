@@ -1108,7 +1108,10 @@ static void command(struct gen *g, const struct mb5_node *n)
         emit1(g, MB5_C_CLEAR, count);
         break;
     case MB5_K_RANDOMIZE:
-        count = arguments(g, v);
+        /* RANDOMIZE TIMER has a form of its own in the manual: as an
+         * expression it would be too large from 9:06 on */
+        count = v && !v->next && v->kind == MB5_N_FUNCTION &&
+                v->op == MB5_K_TIMER && !v->child ? 0 : arguments(g, v);
         emit1(g, MB5_C_RANDOMIZE, count);
         break;
     case MB5_K_OPTION:
@@ -1288,6 +1291,31 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
     free(g.fixup);
     free(g.alias);
     return !g.failed;
+}
+
+int mb5_program_files(struct mb5_program *p, char *const *file, int count)
+{
+    struct mb5_string *more;
+    int i;
+
+    if (count < 2)
+        return 1;
+    more = realloc(p->text, (size_t)(p->texts + count) * sizeof *more);
+    if (!more)
+        return 0;
+    p->text = more;
+    for (i = 1; i < count; i++) {
+        more = &p->text[p->texts];
+        more->refs = 1;
+        more->length = (long)strlen(file[i]);
+        more->s = malloc((size_t)more->length + 1);
+        if (!more->s)
+            return 0;
+        strcpy(more->s, file[i]);
+        p->texts++;
+        p->files++;
+    }
+    return 1;
 }
 
 void mb5_program_free(struct mb5_program *p)

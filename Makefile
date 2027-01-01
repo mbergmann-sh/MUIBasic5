@@ -84,7 +84,14 @@ check:
 	@echo Shell commands: $(if $(UNIX_SHELL),Unix,cmd.exe)
 	@$(CC) -dumpversion
 
-$(TARGET): $(OBJECTS)
+# Without FPU: own routines in place of mathieee*.library, see soft.c.
+SOFT := $(if $(filter soft-float,$(FPU)),$(BUILD)/soft.o $(BUILD)/softd.o)
+$(BUILD)/soft.o: runtime/amiga/soft.c | $(BUILD)
+	$(CC) $(CFLAGS) -fno-builtin -c -o $@ $<
+$(BUILD)/softd.o: runtime/amiga/softd.S | $(BUILD)
+	$(CC) $(ARCH) -c -o $@ $<
+
+$(TARGET): $(OBJECTS) $(SOFT)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 # One rule per source file; object names contain the directory.
@@ -101,11 +108,60 @@ $(BUILD):
 .PHONY: mb5
 mb5: check-toolchain $(BUILD)/mb5
 CLISOURCES := $(wildcard cli/src/*.c)
-SYSSOURCES := $(wildcard runtime/amiga/*.c)
-CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o)))
-$(BUILD)/mb5: $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
+SYSSOURCES := runtime/amiga/sys.c
+HOSTSOURCE := runtime/src/mb5_host.c
+CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o) $(HOSTSOURCE:.c=.o)))
+$(BUILD)/mb5: $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
-$(foreach s,$(CLISOURCES) $(SYSSOURCES),$(eval $(call COMPILE,$(s))))
+$(foreach s,$(CLISOURCES) $(SYSSOURCES) $(HOSTSOURCE),$(eval $(call COMPILE,$(s))))
+
+# Runtime of compiled programs, one file for every kind of processor. First
+# comes the code that looks at the processor, then that of the C library.
+RTSOURCES := runtime/amiga/main.c runtime/amiga/sys.c $(HOSTSOURCE) \
+             core/src/mb5_vm.c core/src/mb5_image.c core/src/mb5_num.c \
+             core/src/mb5_using.c core/src/mb5_lex.c core/src/mb5_math.c
+RTFLAGS   := -mcrt=nix20 -std=gnu99 $(OPT) -Wall -Wno-pointer-sign -MMD -MP \
+             -Icore/include -Iruntime/include -DMB5_COMPILED
+NCRT0      = $(shell $(CC) -mcrt=nix20 -print-file-name=ncrt0.o)
+.PHONY: runtime
+runtime: check-toolchain
+
+# file, source, options
+define RTCOMPILE
+$(BUILD)/$(1): $(2) | $(BUILD)
+	$$(CC) $(3) -c -o $$@ $$<
+endef
+# name, processor and FPU for cpu.c, options
+define RUNTIME
+runtime: $(BUILD)/mb5rt.$(1)
+RTOBJECTS_$(1) := $(addprefix $(BUILD)/rt$(1)_,cpu.o enter.o arith.o $(if $(filter 0,$(3)),soft.o softd.o) $(subst /,_,$(RTSOURCES:.c=.o)))
+$(BUILD)/mb5rt.$(1): $(BUILD)/rt$(1)_start.o $$(RTOBJECTS_$(1))
+	$$(CC) -mcrt=nix20 $(4) -s -nostartfiles -Wl,-u,___stkinit -o $$@ $$< $$(NCRT0) $$(RTOBJECTS_$(1)) $$(LDLIBS)
+endef
+define RTALL
+$(eval $(call RUNTIME,$(1),$(2),$(3),$(4)))
+$(eval $(call RTCOMPILE,rt$(1)_start.o,runtime/amiga/start.s,-m68000))
+$(eval $(call RTCOMPILE,rt$(1)_enter.o,runtime/amiga/enter.S,-m68000 -Icore/include))
+$(eval $(call RTCOMPILE,rt$(1)_arith.o,runtime/amiga/arith.S,$(4) -DMB5_FPU=$(3)))
+$(eval $(call RTCOMPILE,rt$(1)_soft.o,runtime/amiga/soft.c,$(RTFLAGS) -fno-builtin $(4)))
+$(eval $(call RTCOMPILE,rt$(1)_softd.o,runtime/amiga/softd.S,$(4)))
+$(eval $(call RTCOMPILE,rt$(1)_cpu.o,runtime/amiga/cpu.c,-mcrt=nix20 -m68000 --param=min-pagesize=0 -std=gnu99 -Os -Wall -Wno-pointer-sign -MMD -MP -DMB5_CPU=$(2) -DMB5_FPU=$(3)))
+$(foreach s,$(RTSOURCES),$(eval $(call RTCOMPILE,rt$(1)_$(subst /,_,$(s:.c=.o)),$(s),$(RTFLAGS) $(4))))
+endef
+$(call RTALL,000,68000,0,-m68000 -msoft-float)
+$(call RTALL,020,68020,0,-m68020 -msoft-float)
+# No instructions that the 68040 and 68060 only emulate.
+$(call RTALL,020fpu,68020,1,-m68020-60 -m68881)
+$(call RTALL,040fpu,68040,1,-m68040 -m68881)
+$(call RTALL,060fpu,68060,1,-m68060 -m68881)
+
+# Test of the routines for DOUBLE without FPU; run it with tests/run/soft.sh.
+.PHONY: soft-test
+soft-test: runtime $(BUILD)/soft.68000 $(BUILD)/soft.68020
+$(BUILD)/soft.68000: tests/core/soft.c $(BUILD)/rt000_soft.o $(BUILD)/rt000_softd.o
+	$(CC) -mcrt=nix20 -m68000 -msoft-float -O1 -Wall -o $@ $^ $(LDLIBS)
+$(BUILD)/soft.68020: tests/core/soft.c $(BUILD)/rt020_soft.o $(BUILD)/rt020_softd.o
+	$(CC) -mcrt=nix20 -m68020 -msoft-float -O1 -Wall -o $@ $^ $(LDLIBS)
 
 # Test program for the editor; uses everything of the IDE but its main().
 .PHONY: editbench
@@ -130,15 +186,18 @@ TOKPAIRS := $(basename $(wildcard tests/amigabasic/original/*.tok local/test/tok
 test-host: | $(BUILD)
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_lex.host core/src/mb5_lex.c tests/core/test_lex.c
 	$(BUILD)/test_lex.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_math.host core/src/mb5_math.c tests/core/test_math.c -lm
+	$(BUILD)/test_math.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
 	$(BUILD)/test_tok.host $(TOKPAIRS)
 	$(BUILD)/test_tok.host -t tests/amigabasic $(notdir $(basename $(wildcard tests/amigabasic/original/*.tok)))
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_parse.host $(wildcard core/src/*.c) tests/core/test_parse.c -lm
 	$(BUILD)/test_parse.host $(TOKPAIRS)
-	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/mb5.host $(CLISOURCES) $(wildcard runtime/posix/*.c core/src/*.c) -lm
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/mb5.host $(CLISOURCES) $(HOSTSOURCE) $(wildcard runtime/posix/*.c core/src/*.c) -lm
 	python3 tests/amigabasic/syntax.py compare tests/amigabasic/original/syntax.out
 	python3 tests/run/compare.py $(BUILD)/mb5.host
 	python3 tests/core/direct.py $(BUILD)/mb5.host
+	python3 tests/core/pre.py $(BUILD)/mb5.host
 	python3 tests/core/check_matrix.py
 
 clean:

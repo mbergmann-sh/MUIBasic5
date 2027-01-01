@@ -48,4 +48,7 @@ long mb5_num_value(const char *s, long length, uint64_t *bits);
 /* A whole number as IEEE 64 bit. */
 void mb5_num_whole(int32_t value, uint64_t *bits);
 
+/* Writes the digits of v, 0 to 9, and returns their number, at most 10. */
+int mb5_num_whole_digits(uint32_t v, char *digit);
+
 #endif

@@ -8,6 +8,9 @@
 /* To be called first. */
 void sys_start(void);
 
+/* True if Ctrl-C has been pressed since the last call. */
+int  sys_break(void);
+
 /* A key from the terminal, or -1. Without wait it returns at once. -2: the
  * input is no terminal. The terminal stays in raw mode until sys_cooked(). */
 int  sys_key(int wait);
@@ -19,6 +22,12 @@ int  sys_files(const char *path, void (*show)(const char *name, int directory));
 
 /* Free memory as FRE wants it: which -1 all, -2 stack, otherwise for data. */
 long sys_memory(long which);
+
+/* Seconds since midnight; the date if year is not NULL. */
+double sys_clock(int *year, int *month, int *day);
+
+/* Is there such an assign or volume (name without colon)? Asks nobody for it. */
+int  sys_assign(const char *name);
 
 /* File name of the printer, or NULL. */
 extern const char *const sys_printer;

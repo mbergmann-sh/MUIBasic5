@@ -7,7 +7,7 @@ ACE=${ACE:-local/ace301-src/ACEBasic-3.0.1}
 check() {
     good=0; bad=0
     while IFS= read -r f; do
-        if out=$(build/mb5.host --check "$f" 2>&1); then
+        if out=$(build/mb5.host -I "$ACE/include" --check "$f" 2>&1); then
             good=$((good + 1))
         else
             bad=$((bad + 1))

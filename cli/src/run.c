@@ -4,8 +4,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "host.h"
+#include "mb5_host.h"
 #include "mb5_tok.h"
+#include "exe.h"
+#include "pre.h"
 #include "run.h"
 
 /* A program with all that belongs to it. The code needs neither tree nor text,
@@ -54,10 +56,9 @@ static int set_name(struct session *s, const char *name)
     return 1;
 }
 
-static void warn(void *name, const struct mb5_error *e)
+static void warn(void *ctx, const struct mb5_error *e)
 {
-    fprintf(stderr, "%s:%ld:%ld: %s ",
-            *(const char *)name ? (const char *)name : "program", e->line, e->column,
+    fprintf(stderr, "%s:%ld:%ld: %s ", pre_file(ctx, e->line), MB5_LINE(e->line), e->column,
             mb5_error_text(e->code));
     if (e->detail)
         fwrite(e->detail, 1, (size_t)e->length, stderr);
@@ -73,10 +74,19 @@ static int compile(struct loaded *p, const char *name, int dialect,
     mb5_report report = direct ? NULL : warn;
     struct mb5_tree tree, line;
     struct mb5_node *n;
+    struct source ready;
+    struct mb5_pre pre;
+    struct where where;
     int good;
 
     mb5_program_free(&p->code);
-    mb5_parse(&tree, p->text.s, p->text.length, dialect, report, (void *)name);
+    if (!pre_source(&ready, &pre, &p->text, name, dialect)) {
+        mb5_pre_free(&pre);
+        return 10;
+    }
+    where.name = name;
+    where.pre = &pre;
+    mb5_parse(&tree, ready.s, ready.length, dialect, report, &where);
     memset(&line, 0, sizeof line);
     if (direct && tree.root) {
         mb5_parse(&line, direct, (long)strlen(direct), dialect, NULL, NULL);
@@ -89,39 +99,14 @@ static int compile(struct loaded *p, const char *name, int dialect,
         }
     }
     if (tree.root && !tree.hard)
-        mb5_check(&tree, report, (void *)name);
+        mb5_check(&tree, report, &where);
     good = tree.root && !tree.hard &&
-           mb5_generate(&p->code, &tree, line.root, before, report, (void *)name);
+           mb5_generate(&p->code, &tree, line.root, before, report, &where) &&
+           mb5_program_files(&p->code, pre.file, pre.files);
     mb5_tree_free(&line);
     mb5_tree_free(&tree);
+    mb5_pre_free(&pre);
     return good ? 0 : 10;
-}
-
-/* Prints why the program has stopped. Returns an exit code. */
-static int ended(const struct mb5_vm *vm, enum mb5_vm_status status,
-                 const char *name)
-{
-    int keyword = mb5_vm_keyword(vm);
-    long line = mb5_vm_line(vm);
-
-    fflush(stdout);
-    if (status == MB5_VM_END || status == MB5_VM_SYSTEM)
-        return 0;
-    if (line)
-        fprintf(stderr, "%s:%ld: ", *name ? name : "program", line);
-    switch (status) {
-    case MB5_VM_ERROR:
-        fprintf(stderr, "error %d: %s\n", mb5_vm_error(vm),
-                mb5_runtime_text(mb5_vm_error(vm)));
-        return 10;
-    case MB5_VM_UNSUPPORTED:
-        fprintf(stderr, "not available in the interpreter yet: %s\n",
-                keyword < 0 ? "this statement" : mb5_keyword(keyword));
-        return 10;
-    default:
-        fputs(status == MB5_VM_STOP ? "STOP\n" : "Break\n", stderr);
-        return 5;
-    }
 }
 
 int run_code(const char *name, int dialect)
@@ -133,6 +118,36 @@ int run_code(const char *name, int dialect)
         result = compile(p, name, source_dialect(name, dialect), NULL, NULL);
     if (!result)
         mb5_program_dump(&p->code, to_stdout, NULL);
+    unload(p);
+    return result;
+}
+
+int run_compile(const char *name, int dialect, const struct mb5_target *target,
+                const char *directory, const char *to)
+{
+    struct loaded *p = calloc(1, sizeof *p);
+    struct mb5_image image;
+    const char *file = exe_runtime(target);
+    size_t length = strlen(directory);
+    char *runtime = malloc(length + strlen(file) + 2);
+    int result = p && runtime ? source_load(&p->text, name) : 20;
+
+    if (!result)
+        result = compile(p, name, source_dialect(name, dialect), NULL, NULL);
+    if (!result) {
+        strcpy(runtime, directory);
+        if (length && directory[length - 1] != '/' && directory[length - 1] != ':')
+            strcat(runtime, "/");
+        strcat(runtime, file);
+        if (mb5_compile(&p->code, target, &image)) {
+            result = exe_write(to, runtime, &image);
+        } else {
+            fputs("mb5: not enough memory\n", stderr);
+            result = 20;
+        }
+        free(image.data);
+    }
+    free(runtime);
     unload(p);
     return result;
 }
@@ -504,19 +519,20 @@ static int go(struct session *s, int *leave)
         }
     }
     *leave = status == MB5_VM_SYSTEM;
-    return ended(s->vm, status, s->name);
+    return host_ended(s->vm, status, s->name);
 }
 
 static void direct_line(struct session *s, const char *line, int *leave)
 {
     int dialect = source_dialect(s->name, s->dialect), wrong;
+    static struct where line_name = {"line", NULL};
     struct mb5_tree tree;
     struct loaded *p;
 
     mb5_parse(&tree, line, (long)strlen(line), dialect, NULL, NULL);
     if (tree.root && tree.hard) {
         mb5_tree_free(&tree);
-        mb5_parse(&tree, line, (long)strlen(line), dialect, warn, "line");
+        mb5_parse(&tree, line, (long)strlen(line), dialect, warn, &line_name);
         mb5_tree_free(&tree);
         return;
     }

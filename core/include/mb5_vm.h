@@ -85,6 +85,8 @@ void        mb5_vm_raise(struct mb5_vm *vm, int error);
 
 int         mb5_vm_error(const struct mb5_vm *vm);
 int         mb5_vm_keyword(const struct mb5_vm *vm);
+/* Name of the included file mb5_vm_line() belongs to, or NULL: the program. */
+const char *mb5_vm_file(const struct mb5_vm *vm);
 const struct mb5_chain *mb5_vm_chain(const struct mb5_vm *vm);
 long        mb5_vm_line(const struct mb5_vm *vm);    /* of the source, from 1;
                                                         0 the direct line */

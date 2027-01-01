@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "mb5_parse.h"
+#include "mb5_pre.h"
 #include "mb5_syntax.h"
 
 #define COUNT(a)  ((int)(sizeof(a) / sizeof(a)[0]))
@@ -126,7 +127,16 @@ static void start_line(struct parser *p)
 {
     struct place *a = &p->at;
     int in_comment = a->lx.in_comment;
-    long end = a->next;
+    long end;
+
+    while (a->next < p->size && p->source[a->next] == MB5_LINE_MARK) {
+        a->number = 0;                           /* see mb5_pre.h */
+        while (++a->next < p->size && p->source[a->next] != '\n')
+            a->number = a->number * 10 + p->source[a->next] - '0';
+        a->next++;
+        a->number--;
+    }
+    end = a->next;
 
     a->line = p->source + a->next;
     while (end < p->size && p->source[end] != '\n')
@@ -1729,6 +1739,11 @@ static struct mb5_node *name_statement(struct parser *p)
     if (accept_op(p, '=')) {
         add(n, v);
         add(n, value(p, 'x'));
+        if (p->dialect == MB5_ACE && is_op(p, ';')) {
+            q = peek(p);                 /* ACE 3.0.1 takes "x=x*2;", measured */
+            if (statement_ends(&q))
+                advance(p);
+        }
         return n;
     }
     n->kind = MB5_N_CALL;

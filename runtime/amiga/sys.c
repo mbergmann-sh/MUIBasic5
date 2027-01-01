@@ -23,6 +23,11 @@ void sys_start(void)
         __asm__ volatile (".word 0xf23c,0x9000,0,0x0080");  /* fmove.l #$80,fpcr */
 }
 
+int sys_break(void)
+{
+    return (SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) != 0;
+}
+
 int sys_key(int wait)
 {
     BPTR in = Input();
@@ -74,4 +79,36 @@ long sys_memory(long which)
         return p > (UBYTE *)me->tc_SPLower ? p - (UBYTE *)me->tc_SPLower : 0;
     }
     return (long)AvailMem(which == -1 ? MEMF_ANY : MEMF_ANY | MEMF_LARGEST);
+}
+
+/* Not with localtime() of the C library: that one needs locale.library, which
+ * is on disk and came with AmigaOS 2.1. */
+double sys_clock(int *year, int *month, int *day)
+{
+    static const UBYTE days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    struct DateStamp now;
+    LONG left;
+    int y = 1978, m = 0, length;
+
+    DateStamp(&now);
+    if (year) {
+        left = now.ds_Days;
+        while (left >= (length = 365 + !(y & 3)))        /* until 2099 */
+            left -= length, y++;
+        while (left >= (length = days[m] + (m == 1 && !(y & 3))))
+            left -= length, m++;
+        *year = y;
+        *month = m + 1;
+        *day = (int)left + 1;
+    }
+    return now.ds_Minute * 60.0 + now.ds_Tick / TICKS_PER_SECOND;
+}
+
+int sys_assign(const char *name)
+{
+    struct DosList *list = LockDosList(LDF_ASSIGNS | LDF_VOLUMES | LDF_READ);
+    int found = FindDosEntry(list, (CONST_STRPTR)name, LDF_ASSIGNS | LDF_VOLUMES) != NULL;
+
+    UnLockDosList(LDF_ASSIGNS | LDF_VOLUMES | LDF_READ);
+    return found;
 }

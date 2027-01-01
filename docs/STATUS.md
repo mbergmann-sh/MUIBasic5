@@ -1,12 +1,52 @@
 # Status
 
-Stand: 1. Januar 2027 · M0, M1 und M2 sind in `main`. M3 (Interpreter) läuft auf Zweig `m3-vm`.
+Stand: 1. Januar 2027 · M0 bis M3 sind in `main`. M4 (Compiler) läuft auf Zweig `m4-compiler`.
+
+## M4: Compiler
+- `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.
+- `-O1` (Voreinstellung): Ganzzahlen, SINGLE, DOUBLE, Vergleiche, Schleifen, Felder bis drei Dimensionen und einfache Textoperationen als eigener Code. `-O2` ist noch wie `-O1`, `-Os` fehlt.
+- `CHAIN` und `RUN "datei"` zwischen kompilierten Programmen, Präprozessor von ACE, eigene DOUBLE-Routinen ohne FPU: siehe `DECISIONS.md`.
+- `mb5 --compile` überschreibt keine Programmtexte (`.bas`, `.b`, `.h`).
+- Messwerte, emulierter 68030/50 mit 68882, OS 3.2, 20 Runden in Sekunden (`tests/emu/bench.script`; `TIMER` zählt bei uns nur ganze Sekunden):
+
+| | 68000 `-O1` | 68020 `-O1` | 68020 FPU `-O1` | ACE 3.0.1 |
+|---|---|---|---|---|
+| Zählschleife | 0 | 1 | 0 | 0,8 |
+| Sieb | 1 | 1 | 2 | 3,7 |
+| SINGLE | 1 | 1 | 0 | 0,5 |
+| `SIN`, `SQR` | 4 | 4 | 1 | 0,1 |
+| Text | 3 | 3 | 3 | 0,4 |
+
+  Gemessen vor den schnelleren Funktionen für SINGLE und vor den eigenen DOUBLE-Routinen.
+- `wsl make test-host`: alles bestanden (Präprozessor 33, Direktmodus 15, 16 Programme mit 654 Zeilen, Matrix 283 Wörter).
+- vamos (`tests/run/compiled.py`): 19 Programme für 68000 und 68020, `-O0` und `-O1`, 76 Läufe, 0 falsch. vamos kann keine FPU und rechnet mit der des PC, wenn ein Programm die mathieee-Bibliotheken benutzt.
+- Emulierter A500 (68000, 7 MHz, Kickstart 47.115, `tools/run-a500.ps1`): 18 von 18 Programmen richtig, 68020-Programm wird abgelehnt. Eine Runde der Messprogramme: 1 s, Text 3 s.
+- WinUAE, 68040 mit OS 3.2 (`tests/emu/compiled-040.script`, 30 s): 19 Programme auf 4 Zielen (68000, 68020, 68020 mit FPU, 68040 mit FPU) mit `-O1`, dazu 2 weitere Vergleiche: 78 von 78 richtig. Der Compiler lief dort auch selbst, auch über den Pfad aus einem anderen Verzeichnis.
+- WinUAE, 68030/50 mit 68882: 17 Programme auf 3 Zielen mit `-O1`, 51 Läufe, 0 falsch. Stand vor den letzten Änderungen.
+- DOUBLE und SINGLE ohne FPU: 200.000 Zufallsrunden für 68000 und 68020 gleich wie auf dem PC (`make soft-test`, `tests/run/soft.sh`).
+- ACE-Quelltexte mit Präprozessor: 269 von 294 Beispielen und Hilfsprogrammen angenommen. Ohne ihn waren es 275, weil `#`-Zeilen übersprungen und unbekannte Namen geduldet wurden. Von den 25 übrigen sind die häufigsten Gründe am Original geklärt (`DECISIONS.md`), die anderen nicht.
+- Startprüfung: Programme für einen besseren Prozessor enden mit Meldung und Code 20. Die Meldung beim Start von der Workbench ist nicht getestet.
+- Matrix, Compiler: 134 Wörter gleich wie im Interpreter, 8 brauchen den Programmtext, 3 ungetestet, 138 offen (M5).
+- Nicht getestet: 68060, echte Hardware, `CHAIN` mit allen Zielen außer im Programm `link`, Start von der Workbench.
+- Fensterflackern vom 1.1.2027, 18:10 Uhr: `Shield` in `tools/uae-window.ps1` legt das Fenster jetzt höchstens einmal je Lauf nach hinten. In drei Läufen seither je einmal gezählt.
+- Nächster Schritt: Michael entscheidet über den Merge von `m4-compiler` nach `main`. Danach M5, erst nach Rücksprache.
+- Offene Fragen an Michael: Präprozessor und `CHAIN` so in Ordnung? `RANDOMIZE` ohne Wert nimmt die Uhr, das Original fragt nach einer Zahl.
+- Lauffähige Zwischenstände liegen in `local/Workbench/MUIBasic-Dev` (nicht im Repo).
+
+## Abnahme M4
+| Punkt | Stand |
+|---|---|
+| VM und alle Compilerziele liefern gleiche Ergebnisse | erfüllt für 68000, 68020, 68020 mit FPU und 68040 mit FPU. 68060: nur übersetzt, nicht ausgeführt. |
+| Ein 68000-Programm läuft auf einem emulierten A500 | erfüllt, 18 von 18 Programmen |
+| Messwerte gegen ACE 3.0.1 | liegen vor (Tabelle oben). Schneller bei Ganzzahlen, langsamer bei `SIN`, `SQR` und Text. |
+| Startprüfung auf CPU und FPU | erfüllt; Meldung beim Start von der Workbench nicht getestet |
+| Optimierer stufenweise | `-O0` und `-O1`. `-O2` ist gleich `-O1`, `-Os` und einzeln abschaltbare Prüfungen und Optimierungen (Projektbeschreibung, Abschnitt 5) fehlen noch. |
 
 ## M3: Interpreter
 - `mb5 --run DATEI` führt ein Programm aus, `mb5` allein startet den Direktmodus, `mb5 --code` zeigt den Zwischencode.
 - `wsl make test-host`: Vergleich mit dem Original: 16 Programme, 654 Ausgabezeilen, 13 absichtlich anders, 0 falsch; Direktmodus 14 Abläufe, 0 falsch. Die Tests aus M2 bestehen weiter.
-- Im Emulator (A4000, 68040, OS 3.2; `tests/emu/interpreter.script`): 16 von 17 Programmen geben dasselbe aus wie auf dem PC. In `format` ist die letzte Ziffer von `LOG(10#)` anders. Cursor, `FILES` und `INKEY$` im Shell-Fenster am Screenshot und an der Ausgabe geprüft. Unter vamos ist alles gleich.
-- Nicht dabei, kommt in M5: Grafik, Ton, Menüs, `PEEK`/`POKE`, `LIBRARY`, Ereignisse. Solche Befehle beenden das Programm mit „not available in the interpreter yet“.
+- Im Emulator (A4000, 68040, OS 3.2; `tests/emu/interpreter.script`): 16 von 17 Programmen geben dasselbe aus wie auf dem PC. In `format` war die letzte Ziffer von `LOG(10#)` anders; seit den eigenen Funktionen aus M4 ist sie gleich. Cursor, `FILES` und `INKEY$` im Shell-Fenster am Screenshot und an der Ausgabe geprüft. Unter vamos ist alles gleich.
+- Nicht dabei, kommt in M5: Grafik, Ton, Menüs, `PEEK`/`POKE`, `LIBRARY`, Ereignisse. Solche Befehle beenden das Programm mit „not available yet“.
 - Matrix, Interpreter: 131 Wörter mit dem Original verglichen, 11 selbst getestet, 3 ungetestet (`BEEP`, `COLOR`, `SLEEP`), 138 offen.
 
 ## Abnahme M3
@@ -79,7 +119,7 @@ Für alle vier Punkte ist der Weg entschieden (`DECISIONS.md`). Der Editor errei
 | ACE-„Hallo“ gibt den erwarteten Text aus | erfüllt (ACE 3.0.1, 68020- und 68000-Code, beide auf dem 68040 ausgeführt) |
 
 ## Nächster Schritt
-Merge von `m3-vm` nach `main` nach Michaels Zustimmung. Danach M4 (Compiler).
+Siehe M4.
 
 ## Nicht getestet
 - Interpreter auf echter Hardware, auf dem 68000 und ohne FPU unter AmigaOS; Geschwindigkeit
@@ -89,13 +129,11 @@ Merge von `m3-vm` nach `main` nach Michaels Zustimmung. Danach M4 (Compiler).
 - Editor auf echter Hardware, mit proportionaler Schrift, mit Zeilen über 1024 Zeichen und mit ESC-Zeichen im Text; Farben nach Rückgängig und nach Einfügen aus der Zwischenablage
 - 68000-Laufzeit von ACE aus dem Quellcode (nicht gebaut); Bildschirm- und Gadget-Tests mit dem eigenen Bau
 - `run-uae.ps1` mit eingebautem Ausgabevergleich als Ganzes. Der Vergleich (`tools/compare-output.ps1`) wurde mit den Ausgaben des ACE-Laufs geprüft, auch der Fehlerfall.
-- 68000-Code auf einem emulierten 68000
 - `Makefile` und `tools/setup-env.sh` unter Linux
 - `tools/run-uae.sh` (FS-UAE) gibt es noch nicht
 
 ## Offene Fragen
 - WinUAE-Fenster am 1.1.2027: 12 von 15 hat das Testskript selbst hart beendet, 3 endeten früh mit Exitcode 0 (Michael hat einige Fenster geschlossen). Kein Absturz in Ereignisanzeige, WER oder WinUAE-Ordner nachweisbar. Ein weiterer Lauf mit normalem Schließen verlief ohne Auffälligkeit.
 - Im Testsystem ist TextEditor.mcc 15.55 installiert. `MUIM_TextEditor_TestPos` gibt es laut Projektbeschreibung erst ab 15.56.
-- Präprozessor von ACE: unterstützen oder nicht (`DECISIONS.md`, M2).
 - Vorschlag an amiga-mui/texteditor abschicken? Entwurf liegt bereit.
 - Oberfläche der IDE: Vorgabe in `GUI.md`. Offen sind dort Tastenkürzel, Statusleiste und Toolbar.
