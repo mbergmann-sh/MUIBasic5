@@ -1997,6 +1997,12 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
             return count && keyword != MB5_K_OBJECT_CLIP ? 5 : 0;
         return 0;
     }
+    if (keyword == MB5_K_PTAB) {                 /* form: n is a column */
+        x = form ? x * font->tf_XSize : x > 0 ? x : 0;
+        Move(w->rp, x, w->rp->cp_y);
+        a[0].n = x / font->tf_XSize;
+        return 0;
+    }
     if (is_object(keyword)) {
         error = object(w, keyword, a, count);
         if (w->dirty)

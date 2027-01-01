@@ -120,6 +120,7 @@ struct mb5_vm {
     int                       frames, frame_room;
     struct file              *file[CHANNELS];
     int                       fields;     /* FIELD was used */
+    int                       between;    /* columns, after PTAB */
     long                      room;       /* for data, of CLEAR; 0: 25000 */
     struct array            **spare;      /* see hand_over() */
     struct mb5_string       **constant;   /* texts of the program, made when
@@ -1193,7 +1194,7 @@ static int out(void *ctx, const char *s, long length)
         room = device(vm)->width - *col;
         for (i = 0; i < length && i <= room && (unsigned char)s[i] >= 32; i++)
             ;
-        if (i <= room)
+        if (i <= room || (unsigned char)*s < 32) /* the column may be beyond it */
             break;
         if (room > 0) {                          /* fits: no deeper than this */
             if (!out(vm, s, room))
@@ -1247,6 +1248,16 @@ static int out(void *ctx, const char *s, long length)
 static void blanks(struct mb5_vm *vm, long count)
 {
     static const char blank[] = "                ";
+    struct mb5_arg to[MB5_ARGS];
+
+    if (vm->between && !vm->hot.channel && count > 0) {
+        /* goes on at a whole column (measured) */
+        vm->between = 0;
+        memset(to, 0, sizeof to);
+        to[0].n = vm->device[0].column += count;
+        vm->host.graphic(vm->host.ctx, MB5_K_PTAB, 1, to, 1);
+        return;
+    }
 
     for (; count > 0 && !vm->hot.error; count -= 16)
         out(vm, blank, count < 16 ? count : 16);
@@ -1506,6 +1517,24 @@ static void input_line(struct mb5_vm *vm, int flags, int whole_line)
     }
     if (!(flags & 2))
         vm->device[0].column = 0;
+}
+
+/* RANDOMIZE alone asks like the original. Not measured: what it does with an
+ * answer that is no number. */
+static long ask_seed(struct mb5_vm *vm)
+{
+    static const char question[] = "Random Number Seed (-32768 to 32767)? ";
+    double d;
+
+    vm->hot.channel = 0;
+    while (!vm->hot.error) {
+        out(vm, question, sizeof question - 1);
+        input_line(vm, 0, 1);
+        if (!vm->hot.error && read_number(vm->input, vm->input_size, 1, &d) &&
+            d >= -32768 && d <= 32767)
+            return (long)floor(d + 0.5);
+    }
+    return 0;
 }
 
 /* One value of the line: up to a comma, or text in quotes. */
@@ -2083,8 +2112,14 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
                 arg[i].n = whole(vm, v, max);
         }
     }
+    if (!vm->hot.error && keyword == MB5_K_PTAB && vm->hot.channel)
+        fail(vm, 5);
     if (!vm->hot.error) {
         error = vm->host.graphic(vm->host.ctx, keyword, form, arg, count);
+        if (!error && keyword == MB5_K_PTAB) {
+            vm->device[0].column = arg[0].n;
+            vm->between = 1;
+        }
         if (error < 0 && keyword) {
             vm->hot.status = MB5_VM_UNSUPPORTED;
             vm->keyword = keyword;
@@ -2397,6 +2432,9 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         break;
     case MB5_K_PEEK: case MB5_K_PEEKW: case MB5_K_PEEKL:
         peek(vm, keyword);
+        break;
+    case MB5_K_PTAB:                             /* only in PRINT (measured) */
+        fail(vm, 2);
         break;
     case MB5_K_TRANSLATE_S:
         translate(vm);
@@ -3475,7 +3513,7 @@ void mb5_vm_step(struct mb5_vm *vm)
         break;
     case MB5_C_RANDOMIZE:
         vm->hot.pc++;
-        a = c[0] ? pop_integer(vm)
+        a = c[0] == 2 ? ask_seed(vm) : c[0] ? pop_integer(vm)
                  : (long)vm->host.clock(vm->host.ctx, NULL, NULL, NULL);
         if (!vm->hot.error)
             vm->random = (vm->random & 0xFF0000) | ((uint32_t)a & 0xFFFF);

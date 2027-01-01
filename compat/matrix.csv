@@ -173,7 +173,7 @@ OBJECT.VY,yes,yes,observed,demos,compared,compared,tests/amigabasic/mkprobe3.py,
 OBJECT.X,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
 OBJECT.Y,yes,yes,observed,demos,compared,compared,tests/amigabasic/mkprobe3.py,used by programs of the Extras disk
 OCT$,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
-OFF,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+OFF,yes,yes,observed,measured,tested,tested,tests/amigabasic/events.bas,original ran it
 ON,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 OPEN,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
 OPTION,yes,yes,observed,measured,compared,compared,tests/run/link1.bas,original ran it
@@ -197,15 +197,15 @@ PRESET,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,ori
 PRINT,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
 PRINTS,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 PSET,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
-PTAB,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+PTAB,yes,yes,observed,measured,tested,compared,tests/amigabasic/ptab1.bas,original ran it
 PUT,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 RANDOMIZE,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
 READ,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
-REM,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+REM,yes,yes,observed,measured,tested,tested,tests/run/subs.bas,original ran it
 REPEAT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 REPEAT$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 REPLACE$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-RESET,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+RESET,yes,yes,observed,measured,tested,tested,tests/amigabasic/events.bas,original ran it
 RESTORE,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 RESUME,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 RETURN,yes,yes,observed,demos,compared,compared,tests/run/control.bas,used by programs of the Extras disk
@@ -274,7 +274,7 @@ UNTIL,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/c
 USING,yes,yes,observed,measured,compared,compared,tests/run/using.bas,original ran it
 VAL,yes,yes,observed,measured,compared,compared,tests/run/val.bas,original ran it
 VARPTR,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
-WAIT,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+WAIT,yes,yes,observed,measured,tested,tested,tests/amigabasic/held1.bas,original ran it
 WAVE,yes,yes,observed,measured,tested,tested,tests/emu/sound.bas,original ran it
 WEND,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 WHILE,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it

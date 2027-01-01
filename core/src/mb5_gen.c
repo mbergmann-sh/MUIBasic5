@@ -695,6 +695,12 @@ static void print_statement(struct gen *g, const struct mb5_node *n)
                    (v->op == MB5_K_TAB || v->op == MB5_K_SPC)) {
             expression(g, v->child);
             emit(g, v->op == MB5_K_TAB ? MB5_C_TAB : MB5_C_SPC);
+            newline = g->tree->dialect == MB5_ACE;       /* measured: tab1.bas */
+        } else if (v->kind == MB5_N_FUNCTION && v->op == MB5_K_PTAB && !using) {
+            expression(g, v->child);
+            emit2(g, MB5_C_GRAPHIC, MB5_K_PTAB, 0);
+            emit(g, 1);
+            newline = 0;                         /* measured */
         } else {
             expression(g, v);
             emit(g, using ? MB5_C_PRINTUSING : MB5_C_PRINT);
@@ -1113,7 +1119,7 @@ static int uses_window(const struct mb5_node *n)
              n->op != MB5_K_SAY) ||
             (n->kind == MB5_N_FUNCTION &&
             (n->op == MB5_K_POINT || n->op == MB5_K_WINDOW ||
-             n->op == MB5_K_MENU || n->op == MB5_K_MOUSE)) ||
+             n->op == MB5_K_MENU || n->op == MB5_K_MOUSE || n->op == MB5_K_PTAB)) ||
             uses_window(n->child))
             return 1;
     return 0;
@@ -1408,7 +1414,7 @@ static void command(struct gen *g, const struct mb5_node *n)
          * expression it would be too large from 9:06 on */
         count = v && !v->next && v->kind == MB5_N_FUNCTION &&
                 v->op == MB5_K_TIMER && !v->child ? 0 : arguments(g, v);
-        emit1(g, MB5_C_RANDOMIZE, count);
+        emit1(g, MB5_C_RANDOMIZE, v || g->tree->dialect == MB5_ACE ? count : 2);
         break;
     case MB5_K_OPTION:
         if (is_word(v, MB5_K_BASE) && v->next->kind == MB5_N_NUMBER)

@@ -43,5 +43,13 @@ with tempfile.TemporaryDirectory() as d:
     with open(os.path.join(d, 'printed')) as f:
         check('paper', 'paper\n', f.read())
     check('keys', 'a/bcd\n', run('OPEN "KYBD:" FOR INPUT AS 1:a$=INPUT$(1,1):LINE INPUT #1,b$:PRINT a$"/"b$\n', b'abcd\n'))
+    check('width', 'x' * 30 + '\ny\n', run('PRINT STRING$(30,"x");:WIDTH 20:PRINT "y"\n'))
+    with open(os.path.join(here, '../amigabasic/tab1.bas')) as f:
+        run(f.read())
+    for name in 'tab1.out', 'tab2.out':
+        with open(os.path.join(here, '../amigabasic/original', name)) as f, open(os.path.join(d, name)) as g:
+            check(name, f.read(), g.read())
+    q = 'Random Number Seed (-32768 to 32767)? '
+    check('seed', q * 3 + 'after\n', run('RANDOMIZE\nPRINT "after"\n', b'x\n70000\n5\n'))
 print('devices: %d good, %d wrong' % (good, wrong))
 sys.exit(wrong != 0)

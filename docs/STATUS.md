@@ -31,7 +31,9 @@ Emulierter 68040 mit OS 3.2, 1.1.2027, `wsl sh tools/run-extras-tests.sh`, dann 
 | `Terminal` | startet und endet mit Ctrl-C; Übertragung nicht getestet |
 | `ObjEdit` | startet und zeigt den Editor; Zeichnen, Laden und Speichern nicht getestet |
 
-- Nächster Schritt: Abnahme von M5 durch Michael.
+- `PTAB` auf dem emulierten 68040: 25 von 25 Zeilen wie im Original, Interpreter und übersetzt (`tests/emu/ptab.script`).
+- Alle Wörter von AmigaBASIC sind eingebaut. Die 84 offenen Zeilen der Matrix gibt es nur in ACE.
+- Nächster Schritt: Abnahme von M5 durch Michael. Danach M6.
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.
@@ -60,7 +62,7 @@ Emulierter 68040 mit OS 3.2, 1.1.2027, `wsl sh tools/run-extras-tests.sh`, dann 
 - Matrix, Compiler: 134 Wörter gleich wie im Interpreter, 8 brauchen den Programmtext, 3 ungetestet, 138 offen (M5).
 - Nicht getestet: 68060, echte Hardware, `CHAIN` mit allen Zielen außer im Programm `link`, Start von der Workbench.
 - Fensterflackern vom 1.1.2027, 18:10 Uhr: `Shield` in `tools/uae-window.ps1` legt das Fenster jetzt höchstens einmal je Lauf nach hinten. In drei Läufen seither je einmal gezählt.
-- Offene Fragen an Michael: Präprozessor und `CHAIN` so in Ordnung? `RANDOMIZE` ohne Wert nimmt die Uhr, das Original fragt nach einer Zahl.
+- Offene Fragen an Michael: Präprozessor und `CHAIN` so in Ordnung?
 - Lauffähige Zwischenstände liegen in `local/Workbench/MUIBasic-Dev` (nicht im Repo).
 
 ## Abnahme M4

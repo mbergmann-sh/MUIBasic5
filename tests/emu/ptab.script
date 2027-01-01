@@ -1,0 +1,8 @@
+; PTAB as in the original; files: ptab1.bas, ptab1 compiled, ptab1.expected
+FailAt 30
+Stack 65536
+CD MB5TEST:ptab
+MB5TEST:build/mb5 --dialect amigabasic --run ptab1.bas
+Rename ptab1.out run.out
+ptab1
+Rename ptab1.out 040.out
