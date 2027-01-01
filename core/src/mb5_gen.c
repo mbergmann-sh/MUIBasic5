@@ -733,6 +733,12 @@ static void field_statement(struct gen *g, const struct mb5_node *n)
     }
 }
 
+static int is_event(int keyword)
+{
+    return keyword == MB5_K_BREAK || keyword == MB5_K_TIMER || keyword == MB5_K_MENU ||
+           keyword == MB5_K_MOUSE || keyword == MB5_K_COLLISION;
+}
+
 static void on_statement(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v = n->child, *t;
@@ -740,7 +746,18 @@ static void on_statement(struct gen *g, const struct mb5_node *n)
 
     if (v->kind == MB5_N_WORD) {
         if (v->op != MB5_K_ERROR) {
-            unsupported(g, v->op);
+            if (!is_event(v->op) || n->op != MB5_K_GOSUB ||
+                (v->op == MB5_K_TIMER && !v->child)) {
+                unsupported(g, v->op);
+                return;
+            }
+            if (v->child)
+                expression(g, v->child);
+            emit1(g, MB5_C_ONEVENT, v->op);
+            if (number_of(v->next) == 0)
+                emit(g, -1);
+            else
+                target(g, v->next, 0);
         } else if (number_of(v->next) == 0) {
             emit1(g, MB5_C_ONERROR, -1);
         } else {
@@ -952,7 +969,7 @@ static const struct { short keyword; const char *form; } graphics[] = {
     {MB5_K_PAINT, "pnn"}, {MB5_K_AREA, "p"}, {MB5_K_AREAFILL, "n"},
     {MB5_K_PATTERN, "nm"}, {MB5_K_PALETTE, "nnnn"}, {MB5_K_GET, "ppm"},
     {MB5_K_PUT, "pm"}, {MB5_K_SCROLL, "rnn"}, {MB5_K_WINDOW, "nsrnn"},
-    {MB5_K_SCREEN, "nnnnn"}, {MB5_K_LINE, "ppn"}
+    {MB5_K_SCREEN, "nnnnn"}, {MB5_K_LINE, "ppn"}, {MB5_K_MENU, "nnns"}
 };
 
 /* NULL if the statement has nothing to do with graphics. */
@@ -963,7 +980,8 @@ static const char *graphic_form(const struct mb5_node *n)
 
     if (n->kind != MB5_N_COMMAND ||
         ((n->op == MB5_K_GET || n->op == MB5_K_PUT) && v->kind != MB5_N_POINT) ||
-        (n->op == MB5_K_LINE && v->kind != MB5_N_POINT))
+        (n->op == MB5_K_LINE && v->kind != MB5_N_POINT) ||
+        (n->op == MB5_K_MENU && v->kind == MB5_N_WORD && v->op != MB5_K_RESET))
         return NULL;
     for (i = 0; i < sizeof graphics / sizeof *graphics; i++)
         if (graphics[i].keyword == n->op)
@@ -975,7 +993,8 @@ static int uses_window(const struct mb5_node *n)
 {
     for (; n; n = n->next)
         if (graphic_form(n) || (n->kind == MB5_N_FUNCTION &&
-            (n->op == MB5_K_POINT || n->op == MB5_K_WINDOW)) ||
+            (n->op == MB5_K_POINT || n->op == MB5_K_WINDOW ||
+             n->op == MB5_K_MENU || n->op == MB5_K_MOUSE)) ||
             uses_window(n->child))
             return 1;
     return 0;
@@ -1098,6 +1117,11 @@ static void command(struct gen *g, const struct mb5_node *n)
     int count, flags;
     const char *form = graphic_form(n);
 
+    if (is_event(n->op) && (is_word(v, MB5_K_ON) || is_word(v, MB5_K_OFF) ||
+                            is_word(v, MB5_K_STOP))) {
+        emit2(g, MB5_C_EVENT, n->op, v->op);
+        return;
+    }
     if (form) {
         graphic(g, n, form);
         return;

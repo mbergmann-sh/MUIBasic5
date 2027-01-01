@@ -68,6 +68,15 @@ struct frame {
     int             sub;
     int             height;      /* of the stack, F_FN */
     long            pc, stmt;
+    int             event;       /* 1 + number of the trap, F_GOSUB */
+};
+
+/* ON TIMER and others, in the order of MB5_ON_... */
+struct trap {
+    long target;                 /* or -1 */
+    int  state;                  /* MB5_K_ON, MB5_K_STOP or MB5_K_OFF */
+    int  inside;                 /* its routine is running: like STOP */
+    int  waiting;
 };
 
 struct field {
@@ -131,6 +140,9 @@ struct mb5_vm {
     int                       using_any;
     char                      input[1024];
     long                      input_pos, input_size;
+    struct trap               trap[MB5_EVENTS];
+    int                       waiting;    /* one of them is */
+    int                       breath;     /* see events() */
     struct mb5_string        *held[HELD]; /* texts SADD gave an address of */
     int                       holds;
 };
@@ -2229,7 +2241,8 @@ static void function(struct mb5_vm *vm, int keyword, int count)
     case MB5_K_PEEK: case MB5_K_PEEKW: case MB5_K_PEEKL:
         peek(vm, keyword);
         break;
-    case MB5_K_POINT: case MB5_K_WINDOW:
+    case MB5_K_POINT: case MB5_K_WINDOW: case MB5_K_MENU: case MB5_K_MOUSE:
+    case MB5_K_STICK: case MB5_K_STRIG:
         graphic_function(vm, keyword, count);
         break;
     case MB5_K_VARPTR: case MB5_K_SADD:
@@ -2244,6 +2257,73 @@ static void function(struct mb5_vm *vm, int keyword, int count)
 }
 
 /* ------------------------------------------------------------- calls --- */
+
+/* ------------------------------------------------------------ events --- */
+
+static int trap_number(int keyword)
+{
+    return keyword == MB5_K_BREAK ? 0 : keyword == MB5_K_TIMER ? 1
+         : keyword == MB5_K_MENU ? 2 : keyword == MB5_K_MOUSE ? 3 : 4;
+}
+
+static void host_event(struct mb5_vm *vm, int keyword, double seconds)
+{
+    if (vm->host.event)
+        vm->host.event(vm->host.ctx, keyword, seconds);
+}
+
+/* Something that waits can perhaps go on now. */
+static void wake(struct mb5_vm *vm)
+{
+    if (vm->waiting)
+        host_event(vm, 0, 0);
+}
+
+static void no_events(struct mb5_vm *vm)
+{
+    int i;
+
+    host_event(vm, MB5_K_TIMER, 0);
+    memset(vm->trap, 0, sizeof vm->trap);
+    for (i = 0; i < MB5_EVENTS; i++) {
+        vm->trap[i].target = -1;
+        vm->trap[i].state = MB5_K_OFF;
+    }
+    vm->waiting = vm->breath = 0;
+}
+
+static void on_event(struct mb5_vm *vm, int keyword, long to)
+{
+    struct trap *t = &vm->trap[trap_number(keyword)];
+    double seconds = 0;
+
+    if (keyword == MB5_K_TIMER) {
+        seconds = pop_real(vm);
+        if (!vm->hot.error && (seconds < 0 || seconds > 86400))   /* measured */
+            fail(vm, 5);
+    }
+    if (to == MB5_NOWHERE)
+        fail(vm, 8);
+    if (vm->hot.error)
+        return;
+    t->target = to;
+    if (to < 0)                                  /* GOSUB 0 */
+        t->waiting = 0;
+    /* The clock runs from here on, not from TIMER ON: 5 events of .5 s in 2.3 s
+     * (measured). */
+    if (keyword == MB5_K_TIMER)
+        host_event(vm, keyword, to < 0 ? 0 : seconds < 0.02 ? 0.02 : seconds);
+}
+
+static void switch_event(struct mb5_vm *vm, int keyword, int state)
+{
+    struct trap *t = &vm->trap[trap_number(keyword)];
+
+    t->state = state;
+    if (state == MB5_K_OFF)
+        t->waiting = 0;
+    wake(vm);
+}
 
 static struct frame *new_frame(struct mb5_vm *vm, enum frame_kind kind)
 {
@@ -2280,8 +2360,68 @@ static void pop_frame(struct mb5_vm *vm)
 {
     const struct frame *f = &vm->frame[--vm->frames];
 
-    if (f->kind == F_SUB)
+    if (f->kind == F_SUB) {
         vm->active[f->sub] = 0;
+        wake(vm);
+    }
+    if (f->event) {
+        vm->trap[f->event - 1].inside = 0;
+        vm->breath = 1;
+        wake(vm);
+    }
+}
+
+/* At the start of a statement: what has happened, and is there a routine for
+ * it? Only one event of a kind waits. In a SUB and after an error all of them
+ * wait (SUB: measured). Between two routines the program gets one statement, or
+ * it would stand still if a routine takes longer than the time of ON TIMER. */
+static void events(struct mb5_vm *vm, int happened)
+{
+    struct trap *t;
+    struct frame *f;
+    int i, ready = 1;
+
+    for (i = 0; i < MB5_EVENTS; i++) {
+        if (!(happened & 1 << i))
+            continue;
+        t = &vm->trap[i];
+        if (t->target >= 0 && t->state != MB5_K_OFF) {
+            t->waiting = vm->waiting = 1;
+        } else if (1 << i == MB5_ON_BREAK) {
+            vm->hot.status = MB5_VM_BREAK;
+            return;
+        }
+    }
+    for (i = 0; i < vm->frames; i++)
+        if (vm->frame[i].kind != F_GOSUB)
+            ready = 0;
+    if (!ready || vm->handling)
+        return;
+    if (vm->breath) {
+        vm->breath = 0;
+        wake(vm);
+        return;
+    }
+    vm->waiting = 0;
+    for (i = 0; i < MB5_EVENTS; i++) {
+        t = &vm->trap[i];
+        if (!t->waiting)
+            continue;
+        if (ready && t->state == MB5_K_ON && !t->inside) {
+            vm->hot.pc = vm->hot.stmt;           /* that one comes afterwards */
+            f = new_frame(vm, F_GOSUB);
+            if (!f)
+                return;
+            f->event = i + 1;
+            t->inside = 1;
+            t->waiting = ready = 0;
+            vm->hot.pc = t->target;
+        } else {
+            vm->waiting = 1;
+        }
+    }
+    if (!ready)
+        wake(vm);
 }
 
 static void call(struct mb5_vm *vm, int number, int count)
@@ -2502,6 +2642,7 @@ static void clear(struct mb5_vm *vm)
     while (vm->frames)
         pop_frame(vm);
     memset(vm->active, 0, (size_t)vm->p->subs + 1);
+    no_events(vm);
     vm->handler = -1;
     vm->handling = 0;
     vm->data = 0;
@@ -2619,6 +2760,7 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
         else
             error = 8;
     }
+    no_events(vm);
     vm->handler = -1;
     vm->handling = vm->err = vm->hot.error = 0;
     vm->data = 0;
@@ -2906,8 +3048,9 @@ void mb5_vm_step(struct mb5_vm *vm)
         vm->hot.stmt = vm->hot.pc - 1;
         vm->hot.channel = 0;
         vm->hot.pc += 2;
-        if (vm->host.poll(vm->host.ctx))
-            vm->hot.status = MB5_VM_BREAK;
+        a = vm->host.poll(vm->host.ctx);
+        if (a || vm->waiting)
+            events(vm, (int)a);
         break;
     case MB5_C_JUMP:
         jump(vm, c[0]);
@@ -2940,8 +3083,17 @@ void mb5_vm_step(struct mb5_vm *vm)
             fail(vm, vm->err);
         }
         break;
+    case MB5_C_ONEVENT:
+        vm->hot.pc += 2;
+        on_event(vm, c[0], c[1]);
+        break;
+    case MB5_C_EVENT:
+        vm->hot.pc += 2;
+        switch_event(vm, c[0], c[1]);
+        break;
     case MB5_C_RESUME:
         resume(vm, c[0]);
+        wake(vm);
         break;
     case MB5_C_ERROR:
         a = pop_integer(vm);

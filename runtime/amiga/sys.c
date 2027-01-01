@@ -101,7 +101,7 @@ double sys_clock(int *year, int *month, int *day)
         *month = m + 1;
         *day = (int)left + 1;
     }
-    return now.ds_Minute * 60.0 + now.ds_Tick / TICKS_PER_SECOND;
+    return now.ds_Minute * 60.0 + now.ds_Tick / (double)TICKS_PER_SECOND;
 }
 
 int sys_assign(const char *name)

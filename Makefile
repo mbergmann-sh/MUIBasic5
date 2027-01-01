@@ -177,6 +177,13 @@ $(BUILD)/fpcr: $(BUILD)/tests_emu_fpcr.o $(BUILD)/runtime_amiga_sys.o
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 $(eval $(call COMPILE,tests/emu/fpcr.c))
 
+# Moves the mouse and presses keys, for tests/emu/events.script.
+.PHONY: hand
+hand: check-toolchain $(BUILD)/hand
+$(BUILD)/hand: $(BUILD)/tests_emu_hand.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+$(eval $(call COMPILE,tests/emu/hand.c))
+
 # Needs a native compiler, so Linux, WSL or MSYS2 (Windows: wsl make test-host).
 HOSTCC ?= cc
 HOSTFLAGS := -std=c99 -D_POSIX_C_SOURCE=200112L -pedantic -Wall -Wextra -g -fsanitize=address,undefined -Icore/include -Iruntime/include
@@ -200,9 +207,10 @@ test-host: | $(BUILD)
 	python3 tests/run/compare.py $(BUILD)/mb5.host
 	python3 tests/core/direct.py $(BUILD)/mb5.host
 	python3 tests/core/pre.py $(BUILD)/mb5.host
+	python3 tests/core/events.py $(BUILD)/mb5.host
 	python3 tests/core/check_matrix.py
 
 clean:
 	-$(RMBUILD)
 
--include $(OBJECTS:.o=.d) $(BUILD)/tests_ide_editbench.d $(CLIOBJECTS:.o=.d)
+-include $(OBJECTS:.o=.d) $(BUILD)/tests_ide_editbench.d $(CLIOBJECTS:.o=.d) $(wildcard $(BUILD)/rt*.d)

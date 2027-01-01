@@ -1,0 +1,22 @@
+#!/bin/sh
+# Makes build/emu-run/events for tests/emu/events.script.
+#   wsl sh tools/run-event-tests.sh
+#   powershell ... tools\run-uae.ps1 tests\emu\events.script -Files build\emu-run\events
+# Needs build/hand (make hand). Nobody may touch the mouse while it runs.
+set -e
+tool=$PWD/build/mb5.host
+from=$PWD/tests
+to=build/emu-run/events
+mkdir -p $to
+cp tests/emu/events.bas tests/emu/mouse.bas tests/emu/hands $to
+cd $to
+for t in boxes scroll closed insub zero; do
+    cp $from/amigabasic/$t.bas .
+    tr -d '\r' <$from/amigabasic/original/$t.out >$t.expected
+done
+for t in run 000 020 040; do cp $from/emu/events.expected events_$t.expected; done
+for t in run 040; do cp $from/emu/mouse.expected mouse_$t.expected; done
+"$tool" --cpu 68000 --compile events.bas events_000
+"$tool" --cpu 68020 --compile events.bas events_020
+"$tool" --cpu 68040 --fpu --compile events.bas events_040
+"$tool" --cpu 68040 --fpu --compile mouse.bas mouse_040

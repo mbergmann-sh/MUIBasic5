@@ -14,6 +14,8 @@ OP(ONGOTO, -1)     /* value -> ; targets */
 OP(ONGOSUB, -1)
 OP(ONERROR, 1)     /* target, or -1 for GOTO 0 */
 OP(RESUME, 1)      /* target, -1 RESUME, -2 RESUME NEXT */
+OP(ONEVENT, 2)     /* keyword, target or -1 for GOSUB 0; TIMER: seconds -> */
+OP(EVENT, 2)       /* keyword, MB5_K_ON, MB5_K_OFF or MB5_K_STOP */
 OP(ERROR, 0)       /* number -> */
 OP(STOP, 0)
 OP(SYSTEM, 0)

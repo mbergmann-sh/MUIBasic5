@@ -1,0 +1,100 @@
+/*
+ * MUIBasic5 - moves the mouse and presses keys, for tests in the emulator.
+ *
+ *   hand COMMAND...    each one followed by a tenth of a second
+ *     mX,Y  pointer to X,Y of the front screen     l L  left button down, up
+ *     r R   right button down, up                  kN   key with raw code N
+ *     wN    wait N ticks (1/50 s)
+ */
+#include <devices/input.h>
+#include <devices/inputevent.h>
+#include <dos/dos.h>
+#include <intuition/intuitionbase.h>
+#include <proto/dos.h>
+#include <proto/exec.h>
+#include <proto/intuition.h>
+#include <stdlib.h>
+#include <string.h>
+
+unsigned long __stack = 8192;
+
+struct IntuitionBase *IntuitionBase;
+static struct IOStdReq *io;
+
+static void send(int class, int code, int qualifier, APTR address, int subclass)
+{
+    static struct InputEvent e;
+
+    memset(&e, 0, sizeof e);
+    e.ie_Class = class;
+    e.ie_SubClass = subclass;
+    e.ie_Code = code;
+    e.ie_Qualifier = qualifier;
+    if (address)
+        e.ie_EventAddress = address;
+    io->io_Command = IND_WRITEEVENT;
+    io->io_Flags = 0;
+    io->io_Length = sizeof e;
+    io->io_Data = &e;
+    DoIO((struct IORequest *)io);
+}
+
+static void button(int code, int qualifier)
+{
+    send(IECLASS_RAWMOUSE, code, IEQUALIFIER_RELATIVEMOUSE | qualifier, NULL, 0);
+}
+
+int main(int argc, char **argv)
+{
+    struct MsgPort *port = CreateMsgPort();
+    static struct IEPointerPixel to;
+    const char *s;
+    int i, key, held = 0;
+
+    IntuitionBase = (struct IntuitionBase *)OpenLibrary((CONST_STRPTR)"intuition.library", 37);
+    io = port ? (struct IOStdReq *)CreateIORequest(port, sizeof *io) : NULL;
+    if (!IntuitionBase || !io ||
+        OpenDevice((CONST_STRPTR)"input.device", 0, (struct IORequest *)io, 0))
+        return 20;
+    for (i = 1; i < argc; i++) {
+        s = argv[i];
+        switch (*s) {
+        case 'm':
+            to.iepp_Screen = IntuitionBase->FirstScreen;
+            to.iepp_Position.X = atoi(s + 1);
+            to.iepp_Position.Y = strchr(s, ',') ? atoi(strchr(s, ',') + 1) : 0;
+            send(IECLASS_NEWPOINTERPOS, IECODE_NOBUTTON, held, &to, IESUBCLASS_PIXEL);
+            break;
+        case 'l':
+            held = IEQUALIFIER_LEFTBUTTON;
+            button(IECODE_LBUTTON, held);
+            break;
+        case 'L':
+            held = 0;
+            button(IECODE_LBUTTON | IECODE_UP_PREFIX, 0);
+            break;
+        case 'r':
+            held = IEQUALIFIER_RBUTTON;
+            button(IECODE_RBUTTON, held);
+            break;
+        case 'R':
+            held = 0;
+            button(IECODE_RBUTTON | IECODE_UP_PREFIX, 0);
+            break;
+        case 'k':
+            key = atoi(s + 1);
+            send(IECLASS_RAWKEY, key, 0, NULL, 0);
+            send(IECLASS_RAWKEY, key | IECODE_UP_PREFIX, 0, NULL, 0);
+            break;
+        case 'w':
+            Delay(atoi(s + 1));
+            continue;
+        }
+        Delay(5);
+    }
+    CloseDevice((struct IORequest *)io);
+    DeleteIORequest((struct IORequest *)io);
+    DeleteMsgPort(port);
+    CloseLibrary((struct Library *)IntuitionBase);
+    return 0;
+}

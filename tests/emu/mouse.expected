@@ -1,0 +1,14 @@
+start 0  0  0  0  0 
+mouse-1  100  49  100  49 
+released 150  69  150  69 
+mouse-1  150  69  150  69 
+released 150  69  150  69 
+mouse-2  150  69  150  69 
+released 150  69  150  69 
+menu 1  1  0 
+menu 2  2  0 
+key a
+cursor 28 
+function key 129 
+number 42 
+text hi

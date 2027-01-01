@@ -44,7 +44,7 @@ void host_done(void)
 
 int host_break(void)
 {
-    int was = pressed | scr_poll() | sys_break();
+    int was = scr_poll() | (pressed || sys_break() ? MB5_ON_BREAK : 0);
 
     pressed = 0;
     return was;
@@ -123,6 +123,10 @@ static int console(void *ctx, int keyword, const long *arg, int count)
     if (scr_active())
         return scr_console(keyword, arg, count);
     switch (keyword) {
+    case MB5_K_SLEEP:
+        fflush(stdout);
+        scr_sleep();
+        break;
     case MB5_K_CLS:
         fputs("\f", stdout);
         row = 1;
@@ -149,6 +153,12 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
     (void)ctx;
     fflush(stdout);
     return scr_graphic(keyword, form, arg, count);
+}
+
+static void event(void *ctx, int keyword, double seconds)
+{
+    (void)ctx;
+    scr_event(keyword, seconds);
 }
 
 static int error_number(int missing)
@@ -299,5 +309,6 @@ int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
 
 const struct mb5_host host_stdio = {
     NULL, write_text, read_line, key, console, graphic, open_file, read_file, put_file,
-    seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break
+    seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break,
+    event
 };

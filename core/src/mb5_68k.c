@@ -69,7 +69,9 @@ struct comp {
     int                       changed;   /* a variable: no way back */
     int                       random;    /* RND was there */
     int                       bad;       /* not possible as fast code */
-    int                       windows;   /* the program uses windows */
+    int                       windows;   /* the program uses windows or events */
+    int                       events;    /* ON TIMER and others: a test for
+                                            Ctrl-C can end in a jump */
 };
 
 int mb5_operands(const int32_t *code)
@@ -200,6 +202,10 @@ static void statement(struct comp *c, long pc)
     note_statement(c, pc);
     if (c->target->level && !(c->mark[pc] & POLL))
         return;
+    if (c->events) {                             /* it calls step(), too */
+        step_and_jump(c, pc);
+        return;
+    }
     word(c, 0x0816);                             /* btst #4,(a6) */
     word(c, 4);
     word(c, 0x6700 | (pc >= -128 && pc <= 127 ? 4 : 8));   /* beq over step() */
@@ -1493,7 +1499,10 @@ static void detours(struct comp *c)
         d = &c->detour[i];
         c->slow[d->from] = c->out.size;
         gone = 0;
-        if (d->poll) {
+        if (d->poll && c->events) {
+            step_and_jump(c, d->from);
+            continue;
+        } else if (d->poll) {
             step(c, d->from);
         } else {
             if (d->stmt >= 0)
@@ -1553,6 +1562,10 @@ static void look(struct comp *c)
             break;
         case MB5_C_GRAPHIC:
             c->windows = 1;
+            break;
+        case MB5_C_ONEVENT:
+            c->windows = c->events = 1;
+            mark(c, pc, code[2], 1);
             break;
         case MB5_C_ONGOTO: case MB5_C_ONGOSUB:
             for (i = 0; i < code[1]; i++)

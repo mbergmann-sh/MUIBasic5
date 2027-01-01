@@ -8,6 +8,7 @@
 #include <exec/memory.h>
 #include <exec/tasks.h>
 #include <devices/inputevent.h>
+#include <devices/timer.h>
 #include <graphics/gfxbase.h>
 #include <graphics/gfxmacros.h>
 #include <graphics/modeid.h>
@@ -18,6 +19,7 @@
 #include <proto/graphics.h>
 #include <proto/intuition.h>
 #include <proto/keymap.h>
+#include <proto/timer.h>
 #include <string.h>
 #include "mb5_circle.h"
 #include "mb5_screen.h"
@@ -31,7 +33,7 @@
 #define WAKE_BIT SIGBREAKB_CTRL_E
 #define WAKE     SIGBREAKF_CTRL_E
 
-#define IDCMP (IDCMP_CLOSEWINDOW | IDCMP_RAWKEY)
+#define IDCMP (IDCMP_CLOSEWINDOW | IDCMP_RAWKEY | IDCMP_MOUSEBUTTONS | IDCMP_MENUPICK)
 
 /* Also kept for a closed window: its place. */
 struct win {
@@ -59,6 +61,7 @@ const char *scr_title;
 struct IntuitionBase *IntuitionBase;
 struct GfxBase       *GfxBase;
 struct Library       *KeymapBase;
+struct Device        *TimerBase;
 
 static struct win      *wins;
 static struct win      *output;
@@ -72,10 +75,24 @@ static UWORD            old_colour[32];
 static ULONG            changed;        /* colours of the public screen */
 static int              ready, ever;    /* was there ever a window */
 static int              stopped;
+static int              happened;       /* MB5_ON_..., for the next scr_poll() */
 static UBYTE            keys[KEYS];
 static int              key_in, key_out;
 
 /* ------------------------------------------------------ start and end --- */
+
+static void start_port(struct MsgPort *p)
+{
+    me = FindTask(NULL);
+    p->mp_Node.ln_Type = NT_MSGPORT;
+    p->mp_Flags = PA_SIGNAL;
+    p->mp_SigBit = WAKE_BIT;
+    p->mp_SigTask = me;
+    p->mp_MsgList.lh_Head = (struct Node *)&p->mp_MsgList.lh_Tail;
+    p->mp_MsgList.lh_Tail = NULL;
+    p->mp_MsgList.lh_TailPred = (struct Node *)&p->mp_MsgList.lh_Head;
+    p->mp_MsgList.lh_Type = NT_MESSAGE;
+}
 
 static int prepare(void)
 {
@@ -92,15 +109,7 @@ static int prepare(void)
     font = OpenFont(&topaz);
     if (!font)
         return 0;
-    me = FindTask(NULL);
-    port.mp_Node.ln_Type = NT_MSGPORT;
-    port.mp_Flags = PA_SIGNAL;
-    port.mp_SigBit = WAKE_BIT;
-    port.mp_SigTask = me;
-    port.mp_MsgList.lh_Head = (struct Node *)&port.mp_MsgList.lh_Tail;
-    port.mp_MsgList.lh_Tail = NULL;
-    port.mp_MsgList.lh_TailPred = (struct Node *)&port.mp_MsgList.lh_Head;
-    port.mp_MsgList.lh_Type = NT_MESSAGE;
+    start_port(&port);
     ready = 1;
     return 1;
 }
@@ -124,6 +133,7 @@ static void shut(struct win *w)
     if (!w->w)
         return;
     active = w->w == IntuitionBase->ActiveWindow;
+    ClearMenuStrip(w->w);
     w->x = w->w->LeftEdge;
     w->y = w->w->TopEdge;
     w->width = w->w->GZZWidth;
@@ -175,11 +185,14 @@ static void shut_screen(int i)
     screens[i] = NULL;
 }
 
+static void free_menus(void);
+
 void scr_close(int wait)
 {
     struct win *w;
     int i;
 
+    scr_event(MB5_K_TIMER, 0);
     if (wait && output) {
         key_in = key_out;
         stopped = 0;
@@ -191,6 +204,7 @@ void scr_close(int wait)
         wins = w->next;
         FreeVec(w);
     }
+    free_menus();
     for (i = 0; i < SCREENS; i++)
         shut_screen(i);
     if (own)
@@ -217,7 +231,7 @@ void scr_close(int wait)
     KeymapBase = NULL;
     GfxBase = NULL;
     IntuitionBase = NULL;
-    ready = ever = 0;
+    ready = ever = happened = 0;
 }
 
 /* ------------------------------------------------------------- events --- */
@@ -263,6 +277,311 @@ static void raw_key(const struct IntuiMessage *m)
         put_key(text[i]);
 }
 
+/* ------------------------------------------------------------- timer --- */
+
+static struct MsgPort     clock;
+static struct timerequest tick;
+static int                clock_open, clock_runs;
+static struct timeval     every, next;
+
+static void send_tick(void)
+{
+    struct timeval now;
+
+    GetSysTime(&now);
+    AddTime(&next, &every);
+    if (CmpTime(&next, &now) > 0)                /* late: leave some out */
+        next = now;
+    tick.tr_node.io_Command = TR_ADDREQUEST;
+    tick.tr_time = next;
+    SendIO(&tick.tr_node);
+    clock_runs = 1;
+}
+
+/* Keyword 0: call scr_poll() soon. */
+void scr_event(int keyword, double seconds)
+{
+    me = FindTask(NULL);
+    if (!keyword) {
+        SetSignal(WAKE, WAKE);
+        return;
+    }
+    if (clock_runs) {
+        AbortIO(&tick.tr_node);
+        WaitIO(&tick.tr_node);
+        clock_runs = 0;
+        SetSignal(WAKE, WAKE);                   /* WaitIO() may have taken it */
+    }
+    if (seconds <= 0) {
+        if (clock_open)
+            CloseDevice(&tick.tr_node);
+        clock_open = 0;
+        happened &= ~MB5_ON_TIMER;
+        return;
+    }
+    if (!clock_open) {
+        start_port(&clock);
+        tick.tr_node.io_Message.mn_ReplyPort = &clock;
+        tick.tr_node.io_Message.mn_Length = sizeof tick;
+        if (OpenDevice((CONST_STRPTR)TIMERNAME, UNIT_WAITUNTIL, &tick.tr_node, 0))
+            return;
+        TimerBase = tick.tr_node.io_Device;
+        clock_open = 1;
+    }
+    every.tv_secs = (ULONG)seconds;
+    every.tv_micro = (ULONG)((seconds - every.tv_secs) * 1000000);
+    GetSysTime(&next);
+    send_tick();
+}
+
+void scr_sleep(void)
+{
+    if (clock_runs && !happened &&
+        (Wait(WAKE | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C))
+        stopped = 1;
+    if (me)
+        SetSignal(WAKE, WAKE);
+}
+
+/* ------------------------------------------------------------- mouse --- */
+
+static struct { WORD x, y; } seen, pressed_at, let_go;
+static int   held, clicks, fresh;
+static ULONG click_secs, click_micros;
+static WORD  mouse[7];
+
+static struct win *active_win(void)
+{
+    struct win *w;
+
+    for (w = wins; w; w = w->next)
+        if (w->w && w->w == IntuitionBase->ActiveWindow)
+            return w;
+    return output;
+}
+
+static void button(const struct IntuiMessage *m)
+{
+    WORD x = m->MouseX - m->IDCMPWindow->BorderLeft;
+    WORD y = m->MouseY - m->IDCMPWindow->BorderTop;
+
+    if (m->Code == SELECTDOWN) {
+        clicks = clicks && clicks < 3 &&
+                 DoubleClick(click_secs, click_micros, m->Seconds, m->Micros)
+               ? clicks + 1 : 1;
+        click_secs = m->Seconds;
+        click_micros = m->Micros;
+        held = fresh = 1;
+        pressed_at.x = x;
+        pressed_at.y = y;
+        happened |= MB5_ON_MOUSE;
+    } else if (m->Code == SELECTUP) {
+        held = 0;
+        let_go.x = x;
+        let_go.y = y;
+    }
+}
+
+/* MOUSE(0) looks at the mouse, the others tell what it has seen then. */
+static int mouse_function(long n)
+{
+    const struct win *w = active_win();
+
+    if (n)
+        return mouse[n];
+    if (w && w->w) {
+        seen.x = w->w->GZZMouseX;
+        seen.y = w->w->GZZMouseY;
+    }
+    mouse[1] = seen.x;
+    mouse[2] = seen.y;
+    mouse[3] = pressed_at.x;
+    mouse[4] = pressed_at.y;
+    mouse[5] = held ? seen.x : let_go.x;
+    mouse[6] = held ? seen.y : let_go.y;
+    n = held ? -clicks : fresh ? clicks : 0;
+    fresh = 0;
+    return (int)n;
+}
+
+/* The joystick. STICK(0) and (1) belong to the port of the mouse. That one is in
+ * use by the system, so they are always 0. */
+static int joystick(int keyword, long n)
+{
+    static int was;
+    UWORD joy = *(volatile UWORD *)0xDFF00C;     /* JOY1DAT */
+    int fire = !(*(volatile UBYTE *)0xBFE001 & 0x80), now;
+
+    if (n < 2)
+        return 0;
+    if (keyword == MB5_K_STRIG) {
+        now = fire && (n == 3 || !was) ? -1 : 0;
+        if (n == 2)
+            was = fire;
+        return now;
+    }
+    if (n == 2)
+        return (joy >> 1 & 1) - (joy >> 9 & 1);
+    return ((joy ^ joy >> 1) & 1) - ((joy >> 8 ^ joy >> 9) & 1);
+}
+
+/* ------------------------------------------------------------- menus --- */
+
+#define MENUS 10
+#define ITEMS 20                                 /* 0 is the title */
+
+struct choice {
+    struct MenuItem  item;
+    struct IntuiText text;
+    char            *name;
+    int              state;
+};
+struct menu {
+    struct Menu   menu;
+    struct choice choice[ITEMS];
+};
+
+static struct menu *menus[MENUS];
+static struct Menu *strip;
+static int          chosen_menu, chosen_item;
+
+static void hang_menus(int there)
+{
+    struct win *w;
+
+    for (w = wins; w; w = w->next)
+        if (w->w) {
+            if (there && strip)
+                SetMenuStrip(w->w, strip);
+            else
+                ClearMenuStrip(w->w);
+        }
+}
+
+static void link_menus(void)
+{
+    struct TextAttr *attr = output ? output->w->WScreen->Font : NULL;
+    struct Menu **end = &strip;
+    struct MenuItem **last;
+    struct choice *c;
+    int i, k, left = 0, width, wide, top, high = (attr ? attr->ta_YSize : 8) + 2;
+
+    strip = NULL;
+    for (i = 0; i < MENUS; i++) {
+        if (!menus[i] || !menus[i]->choice[0].name)
+            continue;
+        *end = &menus[i]->menu;
+        end = &menus[i]->menu.NextMenu;
+        last = &menus[i]->menu.FirstItem;
+        top = wide = 0;
+        for (k = 0; k < ITEMS; k++) {
+            c = &menus[i]->choice[k];
+            if (!c->name)
+                continue;
+            c->text.FrontPen = 0;
+            c->text.BackPen = 1;
+            c->text.DrawMode = JAM1;
+            c->text.TopEdge = 1;
+            c->text.ITextFont = attr;
+            c->text.IText = (STRPTR)c->name;
+            width = IntuiTextLength(&c->text) + 8;
+            if (!k) {
+                menus[i]->menu.LeftEdge = left;
+                menus[i]->menu.Width = width;
+                menus[i]->menu.Height = high;
+                menus[i]->menu.Flags = c->state ? MENUENABLED : 0;
+                menus[i]->menu.MenuName = (STRPTR)c->name;
+                left += width + 8;
+                continue;
+            }
+            if (width > wide)
+                wide = width;
+            *last = &c->item;
+            last = &c->item.NextItem;
+            c->item.TopEdge = top;
+            c->item.Height = high;
+            c->item.Flags = ITEMTEXT | HIGHCOMP | (c->state ? ITEMENABLED : 0) |
+                            (c->state == 2 ? CHECKIT | CHECKED : 0);
+            c->item.ItemFill = &c->text;
+            top += high;
+        }
+        *last = NULL;
+        for (k = 1; k < ITEMS; k++)
+            menus[i]->choice[k].item.Width = wide;
+    }
+    *end = NULL;
+}
+
+static void free_menus(void)
+{
+    int i, k;
+
+    hang_menus(0);
+    strip = NULL;
+    for (i = 0; i < MENUS; i++) {
+        for (k = 0; menus[i] && k < ITEMS; k++)
+            FreeVec(menus[i]->choice[k].name);
+        FreeVec(menus[i]);
+        menus[i] = NULL;
+    }
+    chosen_menu = chosen_item = 0;
+}
+
+static int menu(int word, const struct mb5_arg *a)
+{
+    struct choice *c;
+    char *name = NULL;
+
+    if (word == MB5_K_RESET) {
+        free_menus();
+        return 0;
+    }
+    if (a[0].n < 1 || a[0].n > MENUS || a[1].n < 0 || a[1].n >= ITEMS ||
+        a[2].n < 0 || a[2].n > 2)
+        return 5;
+    if (!menus[a[0].n - 1])
+        menus[a[0].n - 1] = AllocVec(sizeof **menus, MEMF_CLEAR);
+    if (!menus[a[0].n - 1])
+        return 7;
+    c = &menus[a[0].n - 1]->choice[a[1].n];
+    if (!a[3].type && !c->name)
+        return 5;
+    if (a[3].type) {
+        name = AllocVec(a[3].n + 1, MEMF_ANY);
+        if (!name)
+            return 7;
+        strcpy(name, a[3].s);
+    }
+    hang_menus(0);
+    if (name) {
+        FreeVec(c->name);
+        c->name = name;
+    }
+    c->state = (int)a[2].n;
+    link_menus();
+    hang_menus(1);
+    return 0;
+}
+
+static void pick(UWORD code)
+{
+    struct MenuItem *item;
+    int i, k;
+
+    while (strip && code != MENUNULL && (item = ItemAddress(strip, code)) != NULL) {
+        for (i = 0; i < MENUS; i++)
+            for (k = 1; menus[i] && k < ITEMS; k++)
+                if (item == &menus[i]->choice[k].item) {
+                    chosen_menu = i + 1;
+                    chosen_item = k;
+                    happened |= MB5_ON_MENU;
+                }
+        code = item->NextSelect;
+    }
+}
+
+/* -------------------------------------------------------- all events --- */
+
 static void look_after(void)
 {
     struct IntuiMessage *m, copy;
@@ -270,6 +589,13 @@ static void look_after(void)
     struct win *w;
 
     SetSignal(0, WAKE);
+    if (clock_runs && GetMsg(&clock)) {
+        clock_runs = 0;
+        happened |= MB5_ON_TIMER;
+        send_tick();
+    }
+    if (ready <= 0)
+        return;
     while ((m = (struct IntuiMessage *)GetMsg(&port)) != NULL) {
         copy = *m;
         if (copy.Class == IDCMP_RAWKEY && copy.IAddress) {
@@ -278,6 +604,12 @@ static void look_after(void)
         }
         ReplyMsg(&m->ExecMessage);
         switch (copy.Class) {
+        case IDCMP_MOUSEBUTTONS:
+            button(&copy);
+            break;
+        case IDCMP_MENUPICK:
+            pick(copy.Code);
+            break;
         case IDCMP_RAWKEY:
             raw_key(&copy);
             break;
@@ -296,32 +628,42 @@ int scr_poll(void)
 {
     int was;
 
-    if (ready > 0 && (me->tc_SigRecvd & WAKE))
+    if (me && (me->tc_SigRecvd & WAKE))
         look_after();
-    was = stopped;
-    stopped = 0;
+    was = happened | (stopped ? MB5_ON_BREAK : 0);
+    stopped = happened = 0;
     return was;
+}
+
+/* What was seen on the way is for scr_poll(); compiled programs only call that
+ * if there is the signal. */
+static void keep(void)
+{
+    if (happened || stopped)
+        SetSignal(WAKE, WAKE);
 }
 
 int scr_key(int wait)
 {
-    int c;
+    int c = -1;
 
-    for (;;) {
+    while (output) {
         if (me->tc_SigRecvd & WAKE)
             look_after();
         if (key_in != key_out) {
             c = keys[key_out];
             key_out = (key_out + 1) % KEYS;
-            return c;
+            break;
         }
-        if (!wait || stopped || !output)
-            return -1;
+        if (!wait || stopped)
+            break;
         if (Wait(WAKE | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C)
             stopped = 1;
         else
             SetSignal(WAKE, WAKE);
     }
+    keep();
+    return c;
 }
 
 /* ------------------------------------------------------------ windows --- */
@@ -443,6 +785,8 @@ static int open_window(struct win *w, int type, int number, const char *title)
     Move(rp, 0, font->tf_Baseline);
     output = w;
     ever = 1;
+    if (strip)
+        SetMenuStrip(w->w, strip);
     return 0;
 }
 
@@ -647,6 +991,29 @@ static int box(struct RastPort *rp, long x1, long y1, long x2, long y2)
     if (x1 <= x2 && y1 <= y2)
         RectFill(rp, x1, y1, x2, y2);
     return 0;
+}
+
+/* Each side begins the line pattern at twice the length drawn before: found out
+ * with boxes.bas in the original. */
+static void frame(struct RastPort *rp, long x1, long y1, long x2, long y2)
+{
+    UWORD line = rp->LinePtrn;
+    int i, turn;
+    long start[4];
+
+    order(&x1, &x2);
+    order(&y1, &y2);
+    start[0] = 0;
+    start[1] = x2 - x1;
+    start[2] = start[1] + y2 - y1;
+    start[3] = start[2] + x2 - x1;
+    for (i = 0; i < 4; i++) {
+        turn = (int)(2 * start[i] & 15);
+        SetDrPt(rp, (UWORD)((ULONG)line << turn | line >> ((16 - turn) & 31)));
+        Move(rp, i == 0 || i == 3 ? x1 : x2, i < 2 ? y1 : y2);
+        Draw(rp, i < 2 ? x2 : x1, i == 0 || i == 3 ? y1 : y2);
+    }
+    SetDrPt(rp, line);
 }
 
 static int circle(struct RastPort *rp, const struct mb5_arg *a, long x, long y)
@@ -968,6 +1335,14 @@ static int function(int keyword, struct mb5_arg *a)
                ? (long)ReadPixel(w->w->RPort, a[0].n, a[1].n) & colours(w) : -1;
         return 0;
     }
+    if (keyword == MB5_K_MOUSE || keyword == MB5_K_MENU) {
+        if (n < 0 || n > (keyword == MB5_K_MOUSE ? 6 : 1))
+            return 5;
+        a[0].n = keyword == MB5_K_MOUSE ? mouse_function(n) : n ? chosen_item : chosen_menu;
+        if (keyword == MB5_K_MENU && !n)
+            chosen_menu = 0;
+        return 0;
+    }
     if (n < 0 || n > 8)
         return 5;
     a[0].n = 0;
@@ -979,6 +1354,8 @@ static int function(int keyword, struct mb5_arg *a)
         a[0].n = n == 1 ? w->id : n == 2 ? w->w->GZZWidth : n == 3 ? w->w->GZZHeight
                : n == 4 ? w->w->RPort->cp_x : n == 5 ? w->w->RPort->cp_y
                : n == 6 ? colours(w) : n == 7 ? (long)w->w : (long)w->w->RPort;
+    } else if (n <= 3 && (k = find(1)) != NULL) {        /* all closed: measured */
+        a[0].n = n == 1 ? 1 : n == 2 ? k->width : k->height;
     }
     return 0;
 }
@@ -997,8 +1374,16 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
     unsigned i;
 
     (void)count;
-    if (ready > 0 && (me->tc_SigRecvd & WAKE))
+    if (ready > 0 && (me->tc_SigRecvd & WAKE)) {
         look_after();
+        keep();
+    }
+    if (keyword == MB5_K_STICK || keyword == MB5_K_STRIG) {
+        if (a[0].n < 0 || a[0].n > 3)
+            return 5;
+        a[0].n = joystick(keyword, a[0].n);
+        return 0;
+    }
     if (keyword == MB5_K_ERROR) {                /* measured: window 1 is next */
         w = find(1);
         if (w && w->w)
@@ -1015,8 +1400,11 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         return -1;
     if (!keyword)
         return 0;
-    if (keyword == MB5_K_POINT)
+    if (keyword == MB5_K_POINT || keyword == MB5_K_MOUSE ||
+        (keyword == MB5_K_MENU && count == 1))
         return function(keyword, a);
+    if (keyword == MB5_K_MENU)
+        return menu(word, a);
     w = output;
     if (!w)
         return 0;
@@ -1050,13 +1438,10 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         if (word == MB5_BOXFILL) {
             box(rp, x, y, x2, y2);
         } else {
-            Move(rp, x, y);
             if (word == MB5_BOX) {
-                Draw(rp, x2, y);
-                Draw(rp, x2, y2);
-                Draw(rp, x, y2);
-                Draw(rp, x, y);
+                frame(rp, x, y, x2, y2);
             } else {
+                Move(rp, x, y);
                 Draw(rp, x2, y2);
             }
         }
@@ -1111,18 +1496,22 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
 
 /* --------------------------------------------------------------- text --- */
 
-int scr_active(void) { return output != NULL; }
+/* Without a window after the last one was closed output goes nowhere, and that
+ * is no error (measured). */
+int scr_active(void) { return ever; }
 
+/* The line of letters ends one dot above the lower edge at most; the text moves
+ * up by what is missing, but never by more than one line (measured). */
 static void new_line(struct win *w)
 {
     struct RastPort *rp = w->w->RPort;
-    int height = font->tf_YSize, y = rp->cp_y + height, below, limit;
+    int high = font->tf_YSize, y = rp->cp_y + high;
+    int last = w->w->GZZHeight - (high - font->tf_Baseline) - 1;
 
-    limit = w->w->GZZHeight;
-    below = y - font->tf_Baseline + height - limit;
-    if (below > 0 && y - font->tf_Baseline <= limit) {
-        ScrollRaster(rp, 0, below, 0, 0, w->w->GZZWidth - 1, limit - 1);
-        y -= below;
+    if (y > last) {
+        ScrollRaster(rp, 0, y - last < high ? y - last : high, 0, 0,
+                     w->w->GZZWidth - 1, w->w->GZZHeight - 1);
+        y = last;
     }
     Move(rp, 0, y);
 }
@@ -1130,9 +1519,12 @@ static void new_line(struct win *w)
 void scr_write(const char *s, long length)
 {
     struct win *w = output;
-    struct RastPort *rp = w->w->RPort;
+    struct RastPort *rp;
     long n;
 
+    if (!w)
+        return;
+    rp = w->w->RPort;
     while (length > 0) {
         for (n = 0; n < length && (UBYTE)s[n] >= 32; n++)
             ;
@@ -1183,7 +1575,7 @@ long scr_read_line(char *buffer, long size)
     char c;
     int k;
 
-    for (;;) {
+    while (w) {
         cursor(w);
         k = scr_key(1);
         if (output != w)
@@ -1204,14 +1596,18 @@ long scr_read_line(char *buffer, long size)
             scr_write(&c, 1);
         }
     }
+    return -1;
 }
 
 int scr_console(int keyword, const long *arg, int count)
 {
     struct win *w = output;
-    struct RastPort *rp = w->w->RPort;
+    struct RastPort *rp;
     int i;
 
+    if (!w)
+        return keyword == MB5_K_CSRLIN;
+    rp = w->w->RPort;
     switch (keyword) {
     case MB5_K_CLS:
         SetRast(rp, w->back);
@@ -1251,6 +1647,7 @@ int scr_console(int keyword, const long *arg, int count)
             stopped = 1;
         else
             look_after();
+        keep();
         break;
     }
     return 0;

@@ -20,6 +20,12 @@ struct mb5_arg {
 
 #define MB5_ARGS 12
 
+enum {
+    MB5_ON_BREAK = 1, MB5_ON_TIMER = 2, MB5_ON_MENU = 4, MB5_ON_MOUSE = 8,
+    MB5_ON_COLLISION = 16
+};
+#define MB5_EVENTS 5
+
 /* Error numbers are those of AmigaBASIC; 0 means that all went well. */
 struct mb5_host {
     void *ctx;
@@ -52,7 +58,11 @@ struct mb5_host {
     /* seconds since midnight; the other values may be NULL */
     double (*clock)(void *ctx, int *year, int *month, int *day);
     long  (*memory)(void *ctx, long which);      /* FRE */
-    int   (*poll)(void *ctx);            /* true to break the program */
+    /* What has happened since the last call: bits MB5_ON_... */
+    int   (*poll)(void *ctx);
+    /* Keyword TIMER: report MB5_ON_TIMER every so many seconds, 0 never again.
+     * Keyword 0: poll() has to be called soon, something is waiting. */
+    void  (*event)(void *ctx, int keyword, double seconds);
 };
 
 enum mb5_vm_status {
