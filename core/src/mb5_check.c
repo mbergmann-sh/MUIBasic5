@@ -27,6 +27,7 @@ struct checker {
     mb5_report             report;
     void                  *ctx;
     long                   errors;
+    long                   hard;
     const struct mb5_node *scope;
     struct entry          *table[BUCKETS];
     unsigned char          letters[26];   /* class by DEFSTR and others */
@@ -56,6 +57,7 @@ static void error(struct checker *c, enum mb5_error_code code,
     struct mb5_error e;
 
     c->errors++;
+    c->hard += mb5_error_hard(code);
     if (!c->report)
         return;
     e.code = code;
@@ -660,5 +662,6 @@ long mb5_check(struct mb5_tree *tree, mb5_report report, void *ctx)
     else
         walk(&c, tree->root);
     tree->errors += c.errors;
+    tree->hard += c.hard;
     return c.errors;
 }

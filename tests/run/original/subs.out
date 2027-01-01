@@ -1,0 +1,38 @@
+plain 1  10  0  7  3 
+plain 2  20  0  8  4 
+plain 3  30  0  9  5 
+main 1  2  10  6 
+ref 3  3 
+value 3  4 
+expression 3  5 
+element 8  4 
+ error 13 
+array 0  0  0 
+one
+abc 3 
+abc!
+const 5 
+ints 4 
+ 4 
+ints 4 
+ error 13 
+ error 13 
+ error 13 
+not left
+again 3 
+ error 36 
+back 3 
+nested
+outer 11 
+inside
+early
+handler
+ error 11 
+still in bad
+behind bad
+ 6  6 
+two 6 
+ error 37 
+ error 35 
+ error 35 
+end

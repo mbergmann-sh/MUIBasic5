@@ -95,7 +95,7 @@ Vier kleine Prototypen, jeder mit Ergebnis in `DECISIONS.md`:
 **Abnahme:** Installation und erstes Programm gelingen auf einem frischen AmigaOS 3.2 nach Anleitung.
 
 ## Danach
-ReAction-Ausgabe, Debugger für kompilierte Programme, weitere Punkte aus Abschnitt 9 der Projektbeschreibung.
+ReAction-Ausgabe und GadTools-Ausgabe des GUI-Builders, Debugger für kompilierte Programme, weitere Punkte aus Abschnitt 9 der Projektbeschreibung.
 
 ## Risiken
 | Risiko | Folge | Gegenmaßnahme |

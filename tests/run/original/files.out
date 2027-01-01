@@ -1,0 +1,60 @@
+new 0  0 
+size 117  0 
+eof out error 54 
+size 117  1  0 
+[1,"two",-3.5,"with x"]
+[a] 2  .3333333 
+[plain][text    7  8]
+ 12  13  14 
+[quoted rest]
+[next]
+[1x2]
+ 0 
+[last line]
+[ whole]-1  2 
+ error 62 
+ error 62 
+ error 54 
+ error 52 
+ error 52 
+ error 52 
+1,"|tw|
+ error 55 
+ error 53 
+ error 53 
+ error 52 
+ error 5 
+ error 54 
+append 336  0 
+ 9 more
+random 0  0 
+ 4  6 
+ 10  1 
+ 30  4 
+[ab  ][   xyz] 1  0 
+[next][third ] 3  0 
+[next][third ] 4 -1 
+ 5 -1  110 
+ error 63 
+ error 5 
+ne|xt|third |next
+ error 50 
+free|   xyz
+ 0  0 
+ 30 
+  xyz|
+ error 50 
+  xyz|
+ error 50 
+cdeÂÿ|
+ error 50 
+ error 50 
+ 30  4 
+ error 52 
+ error 54 
+ error 53 
+ error 53 
+ error 58 
+ 0 -1 
+ error 62 
+end

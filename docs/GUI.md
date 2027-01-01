@@ -24,6 +24,7 @@ Vorgabe von Michael vom 1.1.2027 (Skizze und Nachricht). Gebaut wird die IDE in 
 | **Tools** | FDConvert | FD-Dateien in `.bmap` umwandeln |
 | | MUI GUI-Builder | |
 | | ReAction GUI-Builder | kommt später |
+| | GadTools GUI-Builder | kommt später |
 | **Prefs** | Preferences | eigenes Fenster: Angaben zum Programmersteller, Standard-Projektpfad, bevorzugte Zielplattform, Optimierung |
 | | Save Prefs | Einstellungen global speichern |
 | | Save Prefs as... | als `.prefs`-Datei mit eigenem Namen speichern |

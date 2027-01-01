@@ -19,6 +19,7 @@
 param(
     [Parameter(Mandatory = $true, Position = 0)][string[]]$Programs,
     [int]$Timeout = 120,
+    [string[]]$Files = @(), # only copied, for CHAIN and OPEN
     [int]$Alone = 0,        # seconds per program: start each as a process of its own
     [string]$WinUAE = $(if ($env:WINUAE) { $env:WINUAE } else { 'D:\winUAE\winuae64.exe' })
 )
@@ -50,6 +51,9 @@ if (-not (Test-Path "$wb\AmigaBASIC")) {
     if (-not (Test-Path "$wb\AmigaBASIC")) { throw 'Unpacking the 1.3 disks failed' }
 }
 
+foreach ($p in $Files) {
+    Write-Amiga "$share\$(Split-Path -Leaf $p)" $latin1.GetString([IO.File]::ReadAllBytes((Resolve-Path $p)))
+}
 $start = "FailAt 30`nStack 20000`nCD MB5TEST:`n"
 foreach ($p in $Programs) {
     $file = Split-Path -Leaf $p

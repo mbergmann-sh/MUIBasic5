@@ -100,9 +100,11 @@ $(BUILD):
 # Command line tool, for the Amiga.
 .PHONY: mb5
 mb5: check-toolchain $(BUILD)/mb5
-$(BUILD)/mb5: $(BUILD)/cli_src_mb5.o $(filter $(BUILD)/core_%,$(OBJECTS))
+CLISOURCES := $(wildcard cli/src/*.c)
+CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o)))
+$(BUILD)/mb5: $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
-$(eval $(call COMPILE,cli/src/mb5.c))
+$(foreach s,$(CLISOURCES),$(eval $(call COMPILE,$(s))))
 
 # Test program for the editor; uses everything of the IDE but its main().
 .PHONY: editbench
@@ -113,7 +115,7 @@ $(eval $(call COMPILE,tests/ide/editbench.c))
 
 # Needs a native compiler, so Linux, WSL or MSYS2 (Windows: wsl make test-host).
 HOSTCC ?= cc
-HOSTFLAGS := -std=c99 -pedantic -Wall -Wextra -g -fsanitize=address,undefined -Icore/include
+HOSTFLAGS := -std=c99 -D_POSIX_C_SOURCE=200112L -pedantic -Wall -Wextra -g -fsanitize=address,undefined -Icore/include
 # The second directory is not in the repository: programs of the Extras disk.
 TOKPAIRS := $(basename $(wildcard tests/amigabasic/original/*.tok local/test/tokpairs/*.tok))
 .PHONY: test-host
@@ -123,13 +125,15 @@ test-host: | $(BUILD)
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
 	$(BUILD)/test_tok.host $(TOKPAIRS)
 	$(BUILD)/test_tok.host -t tests/amigabasic $(notdir $(basename $(wildcard tests/amigabasic/original/*.tok)))
-	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_parse.host $(wildcard core/src/*.c) tests/core/test_parse.c
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_parse.host $(wildcard core/src/*.c) tests/core/test_parse.c -lm
 	$(BUILD)/test_parse.host $(TOKPAIRS)
-	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/mb5.host cli/src/mb5.c $(wildcard core/src/*.c)
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/mb5.host $(CLISOURCES) $(wildcard core/src/*.c) -lm
 	python3 tests/amigabasic/syntax.py compare tests/amigabasic/original/syntax.out
+	python3 tests/run/compare.py $(BUILD)/mb5.host
+	python3 tests/core/direct.py $(BUILD)/mb5.host
 	python3 tests/core/check_matrix.py
 
 clean:
 	-$(RMBUILD)
 
--include $(OBJECTS:.o=.d) $(BUILD)/tests_ide_editbench.d $(BUILD)/cli_src_mb5.d
+-include $(OBJECTS:.o=.d) $(BUILD)/tests_ide_editbench.d $(CLIOBJECTS:.o=.d)

@@ -1,0 +1,100 @@
+/*
+ * MUIBasic5 - intermediate code: a program for a stack machine.
+ *
+ * The code is an array of 32 bit words: an operation, then its operands. The
+ * table in mb5_ops.def says how many operands there are. Values on the stack
+ * know their type, because the type of a result may depend on the value:
+ * 32767+1 is no INTEGER any more (docs/NUMBERS.md).
+ */
+#ifndef MB5_CODE_H
+#define MB5_CODE_H
+
+#include <stdint.h>
+#include "mb5_parse.h"
+
+#define MB5_NOWHERE (-9)     /* a jump to a label that does not exist */
+
+#define OP(name, operands) MB5_C_##name,
+enum mb5_op {
+#include "mb5_ops.def"
+    MB5_CODES
+};
+#undef OP
+
+/* A variable, array or hidden value. Every SUB has its own ones, and they
+ * keep their values between two calls (STATIC). */
+struct mb5_var {
+    char  *name;          /* in capitals, without type character */
+    char   type;          /* MB5_TY_ */
+    char   array;
+    char   common;        /* COMMON, for CHAIN */
+    char   shared;        /* DIM SHARED */
+    int    scope;         /* 0 main program, n SUB or DEF FN n-1 */
+};
+
+struct mb5_sub {
+    char  *name;
+    char   type;          /* result of DEF FN */
+    char   fn;
+    char   suffix;
+    int    params;        /* they are the variables first ... */
+    int    first;
+    long   pc, end;       /* the code of a SUB */
+};
+
+struct mb5_data {
+    char  *text;
+    long   length;
+    int    quoted;
+    long   line;
+};
+
+struct mb5_number {       /* a line number of the program, for ERL */
+    long   number;
+    long   pc;
+};
+
+struct mb5_program {
+    int32_t           *code;
+    long               size;
+    long               entry;    /* the direct line behind the program */
+    struct mb5_var    *var;
+    int                vars;
+    int                own;      /* those not only used in direct lines */
+    struct mb5_sub    *sub;
+    int                subs;
+    struct mb5_data   *data;
+    int                datas;
+    struct mb5_string *text;     /* constants */
+    int                texts;
+    struct mb5_number *number;
+    int                numbers;
+    long               room[6];  /* allocated entries of the tables above */
+};
+
+struct mb5_string {
+    long   refs;
+    long   length;
+    char  *s;
+};
+
+/* Makes code from a tree that went through mb5_parse() and mb5_check() without
+ * hard errors; the others become errors at run time. Returns 0 after reporting what went wrong. Statements the interpreter does not know
+ * yet become MB5_C_UNSUPPORTED and only stop the program when they are
+ * reached. Free the program with mb5_program_free() in any case.
+ *
+ * direct may be NULL, or a child of the root: a line typed in direct mode, put
+ * behind the program. Its code comes behind that of the program, which is the
+ * same with and without it. before is the program with the direct line before
+ * this one, or NULL: its variables keep their places. */
+int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
+                 const struct mb5_node *direct,
+                 const struct mb5_program *before, mb5_report report, void *ctx);
+void mb5_program_free(struct mb5_program *program);
+
+/* Prints the code, for tests and for the curious. */
+void mb5_program_dump(const struct mb5_program *program,
+                      int (*put)(void *ctx, const char *text, long length),
+                      void *ctx);
+
+#endif

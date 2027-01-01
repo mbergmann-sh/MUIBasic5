@@ -160,6 +160,7 @@ Im Quellcode geprüft:
 - Eigenes, werkzeugneutrales Objektmodell: Fenster, Gruppen, Elemente, Menüs, Ereignisse. Textformat `.mbgui`, gut versionierbar.
 - **Ausgabe 1:** BASIC-Code mit MUI-Befehlen. Ausgangspunkt ist ACEs MUI-Submodul.
 - **Ausgabe 2 (später):** ReAction. MUI-eigene Angaben liegen deshalb in einem getrennten Abschnitt.
+- **Ausgabe 3 (später):** GadTools. Dort stehen die Elemente an festen Positionen, es gibt kein automatisches Layout. Das Objektmodell muss deshalb auch Position und Größe aufnehmen können.
 - Ereignisse verweisen auf SUBs. Erneutes Erzeugen überschreibt keinen selbst geschriebenen Code.
 - Vorschau im echten MUI-Fenster. Import von `.MUIB` (MUIBuilder) ist ein möglicher Ausbau.
 
@@ -176,6 +177,7 @@ Neue Ideen hier eintragen. Sie werden erst mit einem Meilenstein im Projektplan 
 | Idee | Nutzen | Abhängig von | Status |
 |---|---|---|---|
 | ReAction-Ausgabe | GUIs ohne MUI | GUI-Builder | vorgesehen |
+| GadTools-Ausgabe (Wunsch von Michael, 1.1.2027) | GUIs ohne MUI ab AmigaOS 2.0; ACE kennt GadTools schon | GUI-Builder | vorgesehen |
 | Debugger für kompilierte Programme | Fehler im echten Programm finden | Debug-Info | vorgesehen |
 | Eigener Assembler/Linker-Ausgang | schneller, keine Fremdwerkzeuge | Codegenerator | Idee |
 | `.MUIB`-Import | alte Oberflächen weiterverwenden | GUI-Builder | Idee |

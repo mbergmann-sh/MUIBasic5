@@ -5,6 +5,10 @@
  *   mb5 --tok FILE TO  save a program tokenised, for AmigaBASIC
  *   mb5 --check FILE   look for errors
  *   mb5 --tree FILE    the same, and print the syntax tree
+ *   mb5 --code FILE    print the intermediate code
+ *   mb5 --run FILE     run a program
+ *   mb5                direct mode
+ *   mb5 --direct FILE  load a program and go to direct mode
  *
  * --dialect amigabasic|ace|mb5 may stand in front. Without it, files that end
  * with .b are ACE and all others AmigaBASIC.
@@ -17,6 +21,7 @@
 #include <string.h>
 #include "mb5_parse.h"
 #include "mb5_tok.h"
+#include "run.h"
 
 #ifdef __amigaos__
 unsigned long __stack = 65536;
@@ -135,13 +140,55 @@ static void print_text(const char *before, const char *s, long length)
     fwrite(s, 1, (size_t)length, stdout);
 }
 
-static void report(void *ctx, const struct mb5_error *e)
+void report_error(void *ctx, const struct mb5_error *e)
 {
     printf("%s:%ld:%ld: %s", (const char *)ctx, e->line, e->column,
            mb5_error_text(e->code));
     if (e->detail)
         print_text(" ", e->detail, e->length);
     putchar('\n');
+}
+
+int source_load(struct source *to, const char *name)
+{
+    struct text text = {NULL, 0, 0};
+    long size, line = 0;
+    unsigned char *data = load(name, &size);
+
+    to->s = NULL;
+    to->length = 0;
+    if (!data)
+        return 20;
+    if (!mb5_tok_is(data, size)) {
+        to->s = (char *)data;
+        to->length = size;
+        return 0;
+    }
+    if (mb5_tok_list(data, size, to_memory, &text, &line) != MB5_TOK_OK) {
+        fprintf(stderr, "%s:%ld: damaged file\n", name, line);
+        free(data);
+        free(text.s);
+        return 10;
+    }
+    if (!text.s) {                      /* an empty program */
+        to->s = (char *)data;
+        return 0;
+    }
+    free(data);
+    to->s = text.s;
+    to->length = text.used;
+    return 0;
+}
+
+int source_dialect(const char *name, int dialect)
+{
+    long length = (long)strlen(name);
+
+    if (dialect)
+        return dialect;
+    return length > 2 && name[length - 2] == '.' &&
+           (name[length - 1] == 'b' || name[length - 1] == 'B')
+         ? MB5_ACE : MB5_AMIGABASIC;
 }
 
 static void print_tree(const struct mb5_node *n, int depth)
@@ -179,32 +226,16 @@ static void print_tree(const struct mb5_node *n, int depth)
 static int parse(const char *name, int dialect, int want_tree)
 {
     struct mb5_tree tree;
-    struct text text = {NULL, 0, 0};
-    long size, line = 0, length = (long)strlen(name), errors;
-    unsigned char *data = load(name, &size);
+    struct source text;
+    int result = source_load(&text, name);
+    long errors;
 
-    if (!data)
-        return 20;
-    if (mb5_tok_is(data, size)) {
-        if (mb5_tok_list(data, size, to_memory, &text, &line) != MB5_TOK_OK) {
-            fprintf(stderr, "%s:%ld: damaged file\n", name, line);
-            free(data);
-            free(text.s);
-            return 10;
-        }
-        free(data);
-    } else {
-        text.s = (char *)data;
-        text.used = size;
-    }
-    if (!dialect)
-        dialect = length > 2 && name[length - 2] == '.' &&
-                  (name[length - 1] == 'b' || name[length - 1] == 'B')
-                ? MB5_ACE : MB5_AMIGABASIC;
-    mb5_parse(&tree, text.s ? text.s : "", text.used, dialect, report,
-              (void *)name);
+    if (result)
+        return result;
+    mb5_parse(&tree, text.s, text.length, source_dialect(name, dialect),
+              report_error, (void *)name);
     if (!tree.errors)
-        mb5_check(&tree, report, (void *)name);
+        mb5_check(&tree, report_error, (void *)name);
     if (tree.root && want_tree)
         print_tree(tree.root, 0);
     errors = tree.errors;
@@ -217,7 +248,7 @@ int main(int argc, char **argv)
 {
     int dialect = 0;
 
-    if (argc == 5 && !strcmp(argv[1], "--dialect")) {
+    if (argc >= 3 && !strcmp(argv[1], "--dialect")) {
         dialect = !strcmp(argv[2], "amigabasic") ? MB5_AMIGABASIC
                 : !strcmp(argv[2], "ace") ? MB5_ACE
                 : !strcmp(argv[2], "mb5") ? MB5_MB5 : -1;
@@ -231,9 +262,17 @@ int main(int argc, char **argv)
             return list(argv[2]);
         if (!strcmp(argv[1], "--check") || !strcmp(argv[1], "--tree"))
             return parse(argv[2], dialect, argv[1][2] == 't');
+        if (!strcmp(argv[1], "--code"))
+            return run_code(argv[2], dialect);
+        if (!strcmp(argv[1], "--run"))
+            return run_program(argv[2], dialect);
+        if (!strcmp(argv[1], "--direct"))
+            return run_direct(argv[2], dialect);
     }
+    if (argc == 1 && dialect >= 0)
+        return run_direct(NULL, dialect);
     fprintf(stderr, "usage: mb5 [--dialect amigabasic|ace|mb5] "
-                    "--list|--check|--tree FILE\n"
+                    "--list|--check|--tree|--code|--run|--direct FILE\n"
                     "       mb5 --tok FILE TO\n");
     return 20;
 }

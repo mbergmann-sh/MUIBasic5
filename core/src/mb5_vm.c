@@ -1,0 +1,2885 @@
+/*
+ * MUIBasic5 - interpreter. See mb5_vm.h.
+ *
+ * An operation that fails calls fail() and goes on with harmless values; the
+ * main loop looks for an error behind every operation. So there is only one
+ * place where errors are handled, and nothing has to be freed on the way.
+ */
+#include <float.h>
+#include <limits.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include "mb5_vm.h"
+#include "mb5_num.h"
+#include "mb5_using.h"
+
+#define STACK      256
+#define FRAMES_MAX 20000
+#define CHANNELS   256
+#define MAX_TEXT   32767
+#define ZONE       14
+#define T_REF      'r'           /* a value that points to a variable */
+#define T_ARRAY    'A'           /* ... to an array */
+#define T_NONE     0
+
+struct array {
+    char  type;
+    int   dims;
+    long  base;
+    long *upper;                 /* highest index of every dimension */
+    long  count;
+    char *data;
+};
+
+struct value {
+    char type;                   /* % & ! # $, T_REF, T_ARRAY, T_NONE */
+    char to;                     /* T_REF, T_ARRAY: type of the variable */
+    union {
+        int32_t            i;    /* % & */
+        float              f;
+        double             d;
+        struct mb5_string *s;
+        void              *p;
+    } u;
+};
+
+struct slot {
+    void *ref;                   /* parameter: the variable of the caller */
+    int   used;                  /* has ever got a value */
+    union {
+        int16_t            i;
+        int32_t            l;
+        float              f;
+        double             d;
+        struct mb5_string *s;
+        struct array      *a;
+    } u;
+};
+
+enum frame_kind { F_GOSUB, F_SUB, F_FN };
+
+struct frame {
+    enum frame_kind kind;
+    int             sub;
+    int             height;      /* of the stack, F_FN */
+    long            pc, line, stmt, next;
+};
+
+struct field {
+    struct field       *next;
+    struct mb5_string **variable;
+    long                offset, width;
+};
+
+struct device {
+    long column;
+    long width;                  /* 0: no limit */
+    long zone;                   /* of the comma in PRINT */
+};
+
+struct file {
+    void         *handle;
+    int           mode;          /* I O A R */
+    struct device device;
+    long          pos, size, start;
+    int           back;          /* character put back, or -1 */
+    long          record;        /* length */
+    long          last;          /* number of the last record */
+    char         *buffer;
+    struct field *field;
+    long          used;          /* by FIELD */
+};
+
+struct mb5_vm {
+    struct mb5_host           host;
+    const struct mb5_program *p;
+    struct slot              *slot;
+    char                     *active;     /* SUB is running, function is defined */
+    struct value              stack[STACK];
+    int                       top;
+    struct frame             *frame;
+    int                       frames, frame_room;
+    struct file              *file[CHANNELS];
+    long                      pc, line, stmt, next;
+    int                       error;      /* to be handled; -1: ERROR 0 */
+    int                       status;     /* of mb5_vm_run(), or -1 */
+    int                       keyword;
+    long                      cont;       /* for CONT, or -1 */
+    struct mb5_chain          chain;
+    int                       chained;
+    long                      handler;    /* ON ERROR GOTO, or -1 */
+    int                       handling;
+    int                       err;
+    long                      err_line, err_stmt, err_next;
+    int                       base;       /* OPTION BASE */
+    int                       data;
+    uint32_t                  random;
+    int                       channel;    /* 0 screen, -1 printer */
+    struct device             device[2];  /* screen and printer */
+    struct mb5_string        *using;
+    long                      using_pos;
+    int                       using_any;
+    char                      input[1024];
+    long                      input_pos, input_size;
+};
+
+static void fail(struct mb5_vm *vm, int number)
+{
+    if (!vm->error)
+        vm->error = number;
+}
+
+/* ----------------------------------------------------------- strings --- */
+
+static struct mb5_string *new_text(struct mb5_vm *vm, const char *s, long length)
+{
+    struct mb5_string *t;
+
+    if (length > MAX_TEXT) {
+        fail(vm, 15);
+        length = 0;
+    }
+    t = malloc(sizeof *t + (size_t)length + 1);
+    if (!t) {
+        fail(vm, 14);
+        return NULL;
+    }
+    t->refs = 1;
+    t->length = length;
+    t->s = (char *)(t + 1);
+    if (s)
+        memcpy(t->s, s, (size_t)length);
+    t->s[length] = '\0';
+    return t;
+}
+
+static void drop_text(struct mb5_string *t)
+{
+    if (t && !--t->refs)
+        free(t);
+}
+
+/* NULL is the empty text. */
+static const char *chars(const struct mb5_string *t) { return t ? t->s : ""; }
+static long length_of(const struct mb5_string *t) { return t ? t->length : 0; }
+
+/* ------------------------------------------------------------- stack --- */
+
+static void drop(struct value *v)
+{
+    if (v->type == '$')
+        drop_text(v->u.s);
+    v->type = T_NONE;
+}
+
+static struct value *push(struct mb5_vm *vm, int type)
+{
+    struct value *v;
+
+    if (vm->top >= STACK - 1) {
+        fail(vm, 16);
+        v = &vm->stack[STACK - 1];       /* kept free for this */
+    } else {
+        v = &vm->stack[vm->top++];
+    }
+    memset(v, 0, sizeof *v);
+    v->type = (char)type;
+    return v;
+}
+
+/* The value stays there until the next push. */
+static struct value *pop(struct mb5_vm *vm)
+{
+    return &vm->stack[--vm->top];
+}
+
+static void push_integer(struct mb5_vm *vm, long i) { push(vm, '%')->u.i = (int32_t)i; }
+static void push_long(struct mb5_vm *vm, long i) { push(vm, '&')->u.i = (int32_t)i; }
+
+static void push_text(struct mb5_vm *vm, const char *s, long length)
+{
+    struct mb5_string *t = new_text(vm, s, length);
+
+    push(vm, '$')->u.s = t;
+}
+
+static void push_single(struct mb5_vm *vm, double d)
+{
+    if (!(fabs(d) <= FLT_MAX)) {
+        float f = d > 0 && d < 1e39 ? (float)d : 0;
+
+        if (!(f > 0 && f <= FLT_MAX)) {
+            fail(vm, 6);
+            d = 0;
+        }
+    }
+    /* smaller numbers than the smallest normal one become 0 */
+    push(vm, '!')->u.f = fabs(d) < FLT_MIN ? 0 : (float)d;
+}
+
+static void push_double(struct mb5_vm *vm, double d)
+{
+    if (!(fabs(d) <= DBL_MAX)) {
+        fail(vm, 6);
+        d = 0;
+    }
+    push(vm, '#')->u.d = fabs(d) < DBL_MIN ? 0 : d;
+}
+
+static void clear_stack(struct mb5_vm *vm, int height)
+{
+    while (vm->top > height)
+        drop(pop(vm));
+}
+
+static double real(struct mb5_vm *vm, const struct value *v)
+{
+    switch (v->type) {
+    case '%': case '&': return v->u.i;
+    case '!': return v->u.f;
+    case '#': return v->u.d;
+    }
+    fail(vm, 13);
+    return 0;
+}
+
+/* To a whole number; halves go to the even one. */
+static int32_t whole(struct mb5_vm *vm, const struct value *v, double max)
+{
+    double d, r;
+
+    if (v->type == '%' || v->type == '&') {
+        if (v->u.i <= max && v->u.i >= -max - 1)
+            return v->u.i;
+        fail(vm, 6);
+        return 0;
+    }
+    d = real(vm, v);
+    if (!(fabs(d) < 3e9)) {
+        fail(vm, 6);
+        return 0;
+    }
+    r = floor(d + .5);
+    if (r - d == .5 && fmod(r, 2) != 0)
+        r -= 1;
+    if (r > max || r < -max - 1) {
+        fail(vm, 6);
+        return 0;
+    }
+    return (int32_t)r;
+}
+
+static long pop_long(struct mb5_vm *vm)
+{
+    struct value *v = pop(vm);
+    long i = whole(vm, v, 2147483647.0);
+
+    drop(v);
+    return i;
+}
+
+static long pop_integer(struct mb5_vm *vm)
+{
+    struct value *v = pop(vm);
+    long i = whole(vm, v, 32767.0);
+
+    drop(v);
+    return i;
+}
+
+static double pop_real(struct mb5_vm *vm)
+{
+    struct value *v = pop(vm);
+    double d = real(vm, v);
+
+    drop(v);
+    return d;
+}
+
+/* The caller has to drop it. NULL for the empty text and after an error. */
+static struct mb5_string *pop_text(struct mb5_vm *vm)
+{
+    struct value *v = pop(vm);
+
+    if (v->type == '$')
+        return v->u.s;
+    fail(vm, 13);
+    return NULL;
+}
+
+/* --------------------------------------------------------- variables --- */
+
+static size_t size_of(int type)
+{
+    switch (type) {
+    case '%': return sizeof(int16_t);
+    case '&': return sizeof(int32_t);
+    case '!': return sizeof(float);
+    case '#': return sizeof(double);
+    }
+    return sizeof(struct mb5_string *);
+}
+
+static void *address(const struct mb5_vm *vm, int var)
+{
+    struct slot *s = &vm->slot[var];
+
+    return s->ref ? s->ref : (void *)&s->u;
+}
+
+static void load(struct mb5_vm *vm, int type, const void *at)
+{
+    struct value *v = push(vm, type);
+
+    switch (type) {
+    case '%': v->u.i = *(const int16_t *)at; break;
+    case '&': v->u.i = *(const int32_t *)at; break;
+    case '!': v->u.f = *(const float *)at; break;
+    case '#': v->u.d = *(const double *)at; break;
+    default:
+        v->u.s = *(struct mb5_string *const *)at;
+        if (v->u.s)
+            v->u.s->refs++;
+    }
+}
+
+/* Takes the variable out of the record of a file. */
+static void unfield(struct mb5_vm *vm, struct mb5_string **variable)
+{
+    struct field **q, *f;
+    int i;
+
+    for (i = 1; i < CHANNELS; i++) {
+        if (!vm->file[i])
+            continue;
+        for (q = &vm->file[i]->field; *q; )
+            if ((*q)->variable == variable) {
+                f = *q;
+                *q = f->next;
+                free(f);
+            } else {
+                q = &(*q)->next;
+            }
+    }
+}
+
+/* Stores the value and drops it. */
+static void store(struct mb5_vm *vm, int type, void *at, struct value *v)
+{
+    struct mb5_string *old;
+    double d;
+
+    if ((type == '$') != (v->type == '$')) {
+        fail(vm, 13);
+        drop(v);
+        return;
+    }
+    switch (type) {
+    case '%': {
+        int32_t i = whole(vm, v, 32767.0);
+        if (!vm->error)
+            *(int16_t *)at = (int16_t)i;
+        break;
+    }
+    case '&': {
+        int32_t i = whole(vm, v, 2147483647.0);
+        if (!vm->error)
+            *(int32_t *)at = i;
+        break;
+    }
+    case '!':
+        if (v->type == '!') {
+            *(float *)at = v->u.f;
+            break;
+        }
+        d = real(vm, v);
+        push_single(vm, d);
+        v = pop(vm);
+        if (!vm->error)
+            *(float *)at = v->u.f;
+        break;
+    case '#':
+        *(double *)at = real(vm, v);
+        break;
+    default:
+        old = *(struct mb5_string **)at;
+        *(struct mb5_string **)at = v->u.s;
+        drop_text(old);
+        unfield(vm, at);
+    }
+    v->type = T_NONE;
+}
+
+/* A reference from the stack; NULL if it is none or points to an array. */
+static void *pop_ref(struct mb5_vm *vm, int *type)
+{
+    struct value *v = pop(vm);
+
+    *type = v->to;
+    if (v->type == T_REF && v->u.p)
+        return v->u.p;
+    drop(v);
+    fail(vm, 5);
+    return NULL;
+}
+
+static struct mb5_string **pop_text_ref(struct mb5_vm *vm)
+{
+    int type;
+    void *at = pop_ref(vm, &type);
+
+    if (at && type != '$') {
+        fail(vm, 13);
+        return NULL;
+    }
+    return at;
+}
+
+/* ------------------------------------------------------------ arrays --- */
+
+static void free_array(struct mb5_vm *vm, struct array *a)
+{
+    long i;
+
+    if (!a)
+        return;
+    if (a->type == '$')
+        for (i = 0; i < a->count; i++) {
+            unfield(vm, (struct mb5_string **)a->data + i);
+            drop_text(((struct mb5_string **)a->data)[i]);
+        }
+    free(a->upper);
+    free(a->data);
+    free(a);
+}
+
+static struct array *new_array(struct mb5_vm *vm, int type, int dims,
+                               const long *upper)
+{
+    struct array *a = calloc(1, sizeof *a);
+    size_t size = size_of(type);
+    int i;
+
+    if (!a) {
+        fail(vm, 7);
+        return NULL;
+    }
+    a->type = (char)type;
+    a->dims = dims;
+    a->base = vm->base;
+    a->count = 1;
+    a->upper = malloc((size_t)dims * sizeof *upper);
+    for (i = 0; a->upper && i < dims; i++) {
+        a->upper[i] = upper ? upper[i] : 10;
+        if (a->upper[i] < a->base)
+            fail(vm, a->upper[i] < 0 ? 5 : 9);
+        else if (a->upper[i] - a->base + 1 > (LONG_MAX >> 4) / a->count)
+            fail(vm, 7);
+        else
+            a->count *= a->upper[i] - a->base + 1;
+    }
+    if (a->upper && !vm->error)
+        a->data = calloc((size_t)a->count, size);
+    if (!a->data) {
+        fail(vm, 7);
+        a->count = 0;
+        free_array(vm, a);
+        return NULL;
+    }
+    return a;
+}
+
+/* Takes the indexes from the stack. An array nobody has dimensioned gets 10
+ * as the highest index. */
+static void *element(struct mb5_vm *vm, int var, int count)
+{
+    struct array **at = address(vm, var), *a;
+    long index = 0, i[STACK];
+    int k;
+
+    for (k = count - 1; k >= 0; k--)
+        i[k] = pop_long(vm);
+    if (!*at && !vm->error)
+        *at = new_array(vm, vm->p->var[var].type, count, NULL);
+    a = *at;
+    if (!a || vm->error)
+        return NULL;
+    if (a->dims != count) {
+        fail(vm, 9);
+        return NULL;
+    }
+    for (k = count - 1; k >= 0; k--) {           /* the first one runs fastest */
+        if (i[k] < a->base || i[k] > a->upper[k]) {
+            fail(vm, i[k] < 0 ? 5 : 9);
+            return NULL;
+        }
+        index = index * (a->upper[k] - a->base + 1) + i[k] - a->base;
+    }
+    return a->data + (size_t)index * size_of(a->type);
+}
+
+static void dim(struct mb5_vm *vm, int var, int count)
+{
+    struct array **at = address(vm, var);
+    long upper[STACK];
+    int k;
+
+    for (k = count - 1; k >= 0; k--)
+        upper[k] = pop_long(vm);
+    if (vm->error)
+        return;
+    if (*at)
+        fail(vm, 10);
+    else
+        *at = new_array(vm, vm->p->var[var].type, count, upper);
+}
+
+static int any_array(const struct mb5_vm *vm)
+{
+    int i;
+
+    for (i = 0; i < vm->p->vars; i++)
+        if (vm->p->var[i].array && !vm->slot[i].ref && vm->slot[i].u.a)
+            return 1;
+    return 0;
+}
+
+static void erase(struct mb5_vm *vm, int var)
+{
+    struct array **at = address(vm, var);
+
+    if (!*at)
+        fail(vm, 38);
+    free_array(vm, *at);
+    *at = NULL;
+}
+
+static void bound(struct mb5_vm *vm, int upper, int var, int count)
+{
+    struct array *a = *(struct array **)address(vm, var);
+    long n = count ? pop_integer(vm) : 1;
+
+    if (!a)
+        fail(vm, 38);
+    else if (n < 1 || n > a->dims)
+        fail(vm, 9);
+    if (vm->error)
+        push_integer(vm, 0);
+    else
+        push_integer(vm, upper ? a->upper[n - 1] : a->base);
+}
+
+/* -------------------------------------------------------- arithmetic --- */
+
+/* Type both operands are converted to. LONG and SINGLE meet in DOUBLE. */
+static int common_type(int a, int b)
+{
+    if (a == '#' || b == '#' || (a == '&' && b == '!') || (a == '!' && b == '&'))
+        return '#';
+    return a == '!' || b == '!' ? '!' : a == '&' || b == '&' ? '&' : '%';
+}
+
+static void add_text(struct mb5_vm *vm)
+{
+    struct mb5_string *b = pop_text(vm), *a = pop_text(vm), *t;
+    long la = length_of(a), lb = length_of(b);
+
+    t = new_text(vm, NULL, la + lb);
+    if (t && t->length) {
+        memcpy(t->s, chars(a), (size_t)la);
+        memcpy(t->s + la, chars(b), (size_t)lb);
+    }
+    drop_text(a);
+    drop_text(b);
+    push(vm, '$')->u.s = t;
+}
+
+static void push_whole(struct mb5_vm *vm, int type, int64_t r)
+{
+    /* too large: the result takes the next larger type */
+    if (type == '%' && r >= -32768 && r <= 32767)
+        push_integer(vm, (long)r);
+    else if (type == '%')
+        push_single(vm, (double)r);
+    else if (r >= -2147483647 - 1 && r <= 2147483647)
+        push_long(vm, (long)r);
+    else
+        push_double(vm, (double)r);
+}
+
+static double power(struct mb5_vm *vm, double a, double b)
+{
+    if (!a && b < 0) {
+        fail(vm, 11);
+        return 0;
+    }
+    if (a < 0 && b != floor(b)) {
+        fail(vm, 5);
+        return 0;
+    }
+    return pow(a, b);
+}
+
+static void calculate(struct mb5_vm *vm, int op)
+{
+    struct value *b = &vm->stack[vm->top - 1], *a = b - 1;
+    int type;
+    double x, y, r = 0;
+    int64_t i, k;
+
+    if (op == MB5_C_ADD && a->type == '$' && b->type == '$') {
+        add_text(vm);
+        return;
+    }
+    x = real(vm, a);
+    y = real(vm, b);
+    if (vm->error) {
+        clear_stack(vm, vm->top - 2);
+        push_integer(vm, 0);
+        return;
+    }
+    type = common_type(a->type, b->type);
+    i = a->u.i;
+    k = b->u.i;
+    vm->top -= 2;
+    if ((type == '%' || type == '&') && op <= MB5_C_MUL) {
+        push_whole(vm, type, op == MB5_C_ADD ? i + k : op == MB5_C_SUB ? i - k
+                                                                       : i * k);
+        return;
+    }
+    switch (op) {
+    case MB5_C_ADD: r = x + y; break;
+    case MB5_C_SUB: r = x - y; break;
+    case MB5_C_MUL: r = x * y; break;
+    case MB5_C_DIV:
+        if (y)
+            r = x / y;
+        else
+            fail(vm, 11);
+        break;
+    case MB5_C_POWER: r = power(vm, x, y); break;
+    }
+    if (type == '#' || type == '&')
+        push_double(vm, r);
+    else
+        push_single(vm, r);
+}
+
+static void negate(struct mb5_vm *vm)
+{
+    struct value *v = &vm->stack[vm->top - 1];
+
+    switch (v->type) {
+    case '%': case '&': {
+        int type = v->type;
+        int64_t i = v->u.i;
+        vm->top--;
+        push_whole(vm, type, -i);
+        break;
+    }
+    case '!': v->u.f = -v->u.f; break;
+    case '#': v->u.d = -v->u.d; break;
+    default: fail(vm, 13);
+    }
+}
+
+static void int_divide(struct mb5_vm *vm)
+{
+    struct value *b = &vm->stack[vm->top - 1], *a = b - 1;
+    int type = a->type == '%' && b->type == '%' ? '%' : '&';
+    int64_t k = whole(vm, b, 2147483647.0), i = whole(vm, a, 2147483647.0);
+
+    clear_stack(vm, vm->top - 2);
+    if (!k && !vm->error)
+        fail(vm, 11);
+    push_whole(vm, type, k ? i / k : 0);
+}
+
+static void modulo(struct mb5_vm *vm)
+{
+    long b = pop_integer(vm), a = pop_integer(vm);
+
+    if (!b && !vm->error)
+        fail(vm, 11);
+    push_integer(vm, b ? a % b : 0);
+}
+
+static void logic(struct mb5_vm *vm, int op)
+{
+    struct value *b = &vm->stack[vm->top - 1], *a = b - 1;
+    int small = a->type == '%' && b->type == '%';
+    int32_t x = whole(vm, a, 2147483647.0), y = whole(vm, b, 2147483647.0), r = 0;
+
+    clear_stack(vm, vm->top - 2);
+    switch (op) {
+    case MB5_C_AND: r = x & y; break;
+    case MB5_C_OR:  r = x | y; break;
+    case MB5_C_XOR: r = x ^ y; break;
+    case MB5_C_EQV: r = ~(x ^ y); break;
+    case MB5_C_IMP: r = ~x | y; break;
+    }
+    push(vm, small ? '%' : '&')->u.i = r;
+}
+
+static void compare(struct mb5_vm *vm, int op)
+{
+    struct value *b = &vm->stack[vm->top - 1], *a = b - 1;
+    int c = 0;
+
+    if (a->type == '$' && b->type == '$') {
+        long la = length_of(a->u.s), lb = length_of(b->u.s);
+        c = memcmp(chars(a->u.s), chars(b->u.s), (size_t)(la < lb ? la : lb));
+        if (!c)
+            c = (la > lb) - (la < lb);
+    } else {
+        double x = real(vm, a), y = real(vm, b);
+        c = (x > y) - (x < y);
+    }
+    clear_stack(vm, vm->top - 2);
+    switch (op) {
+    case MB5_C_EQ: c = c == 0; break;
+    case MB5_C_NE: c = c != 0; break;
+    case MB5_C_LT: c = c < 0; break;
+    case MB5_C_GT: c = c > 0; break;
+    case MB5_C_LE: c = c <= 0; break;
+    default:       c = c >= 0;
+    }
+    push_integer(vm, -c);
+}
+
+static void convert(struct mb5_vm *vm, int type)
+{
+    struct value *v = &vm->stack[vm->top - 1];
+    struct slot s;
+
+    if (v->type == type)
+        return;
+    memset(&s, 0, sizeof s);
+    vm->top--;
+    if ((type == '$') != (v->type == '$')) {
+        fail(vm, 13);
+        drop(v);
+        load(vm, type, &s.u);
+        return;
+    }
+    store(vm, type, &s.u, v);
+    load(vm, type, &s.u);
+}
+
+/* ------------------------------------------------------------- files --- */
+
+static struct file *file_at(struct mb5_vm *vm, long channel)
+{
+    if (channel < 1 || channel >= CHANNELS || !vm->file[channel]) {
+        fail(vm, 52);
+        return NULL;
+    }
+    return vm->file[channel];
+}
+
+static int close_file(struct mb5_vm *vm, int channel)
+{
+    struct file *f = vm->file[channel];
+    struct field *e;
+    int error;
+
+    if (!f)
+        return 0;
+    vm->file[channel] = NULL;
+    while ((e = f->field) != NULL) {             /* they become empty */
+        f->field = e->next;
+        drop_text(*e->variable);
+        *e->variable = NULL;
+        free(e);
+    }
+    error = vm->host.close(vm->host.ctx, f->handle);
+    free(f->buffer);
+    free(f);
+    return error;
+}
+
+static void close_all(struct mb5_vm *vm)
+{
+    int i;
+
+    for (i = 1; i < CHANNELS; i++)
+        close_file(vm, i);
+}
+
+static void open_file(struct mb5_vm *vm, const struct mb5_string *name,
+                      int mode, long channel, long record)
+{
+    struct file *f;
+    int error = 0;
+
+    if (vm->error)
+        return;
+    if (channel < 0 || channel >= CHANNELS)
+        fail(vm, 5);
+    else if (!channel)
+        fail(vm, 52);
+    else if (vm->file[channel])
+        fail(vm, 55);
+    else if (!length_of(name))
+        fail(vm, 53);
+    else if (record < 1 || record > MAX_TEXT)
+        fail(vm, 5);
+    if (vm->error)
+        return;
+    f = calloc(1, sizeof *f);
+    if (f && mode == 'R')
+        f->buffer = calloc(1, (size_t)record);
+    if (!f || (mode == 'R' && !f->buffer)) {
+        free(f);
+        fail(vm, 7);
+        return;
+    }
+    f->handle = vm->host.open(vm->host.ctx, name->s, mode, &error);
+    if (!f->handle) {
+        free(f->buffer);
+        free(f);
+        fail(vm, error ? error : 53);
+        return;
+    }
+    f->mode = mode;
+    f->device.zone = ZONE;
+    f->record = record;
+    f->back = -1;
+    f->size = vm->host.size(vm->host.ctx, f->handle);
+    f->pos = f->start = mode == 'A' ? f->size : 0;
+    vm->file[channel] = f;
+}
+
+/* Next character of a file open for input, -1 at the end. */
+static int get_char(struct mb5_vm *vm, struct file *f)
+{
+    char c;
+    int back = f->back;
+
+    if (back >= 0) {
+        f->back = -1;
+        f->pos++;
+        return back;
+    }
+    if (vm->host.read(vm->host.ctx, f->handle, &c, 1) != 1)
+        return -1;
+    f->pos++;
+    return (unsigned char)c;
+}
+
+static void unget_char(struct file *f, int c)
+{
+    if (c >= 0) {
+        f->back = c;
+        f->pos--;
+    }
+}
+
+static int at_eof(const struct file *f)
+{
+    return f->mode == 'R' ? f->last * f->record >= f->size && f->last
+                          : f->mode != 'I' || f->pos >= f->size;
+}
+
+static void field(struct mb5_vm *vm, int first)
+{
+    struct mb5_string **variable = pop_text_ref(vm);
+    long width = pop_integer(vm);
+    struct file *f = file_at(vm, vm->channel);
+    struct field *e, **q;
+    struct value v;
+
+    if (vm->error)
+        return;
+    if (f->mode != 'R') {
+        fail(vm, 54);
+        return;
+    }
+    if (first)
+        f->used = 0;
+    if (width < 0 || f->used + width > f->record) {
+        fail(vm, 50);
+        return;
+    }
+    v.type = '$';
+    v.u.s = new_text(vm, f->buffer + f->used, width);
+    e = malloc(sizeof *e);
+    if (!e || vm->error) {
+        free(e);
+        drop(&v);
+        fail(vm, 7);
+        return;
+    }
+    store(vm, '$', variable, &v);
+    e->variable = variable;
+    e->offset = f->used;
+    e->width = width;
+    e->next = NULL;
+    for (q = &f->field; *q; q = &(*q)->next)
+        ;
+    *q = e;
+    f->used += width;
+}
+
+/* The fields of a file get their texts from the record. */
+static void refresh(struct mb5_vm *vm, struct file *f)
+{
+    struct field *e;
+    struct mb5_string *t;
+
+    for (e = f->field; e; e = e->next) {
+        t = new_text(vm, f->buffer + e->offset, e->width);
+        if (!t)
+            return;
+        drop_text(*e->variable);
+        *e->variable = t;
+    }
+}
+
+static void get_put(struct mb5_vm *vm, int put, int with_number)
+{
+    long number = with_number ? pop_long(vm) : 0;
+    struct file *f = file_at(vm, pop_integer(vm));
+
+    if (vm->error)
+        return;
+    if (f->mode != 'R') {
+        fail(vm, 54);
+        return;
+    }
+    if (!with_number)
+        number = f->last + 1;
+    if (number < 1) {
+        fail(vm, number < 0 ? 5 : 63);
+        return;
+    }
+    if (number - 1 > LONG_MAX / f->record - 1) {
+        fail(vm, 63);
+        return;
+    }
+    f->last = number;
+    f->device.column = 0;
+    if (put) {
+        /* a gap in front of the record is filled */
+        static const char zero[64];
+        long gap = (number - 1) * f->record - f->size, part;
+
+        vm->host.seek(vm->host.ctx, f->handle, gap > 0 ? f->size
+                                               : (number - 1) * f->record);
+        for (; gap > 0; gap -= part) {
+            part = gap < (long)sizeof zero ? gap : (long)sizeof zero;
+            if (!vm->host.put(vm->host.ctx, f->handle, zero, part))
+                fail(vm, 61);
+        }
+        if (!vm->host.put(vm->host.ctx, f->handle, f->buffer, f->record))
+            fail(vm, 61);
+        if (number * f->record > f->size)
+            f->size = number * f->record;
+        return;
+    }
+    /* behind the end the record stays as it is */
+    if ((number - 1) * f->record < f->size) {
+        vm->host.seek(vm->host.ctx, f->handle, (number - 1) * f->record);
+        if (vm->host.read(vm->host.ctx, f->handle, f->buffer, f->record) < 0)
+            fail(vm, 57);
+    }
+    f->device.column = f->record;                /* PRINT # finds no room */
+    refresh(vm, f);
+}
+
+/* LSET, RSET and MID$=: the variable keeps its length. */
+static void overwrite(struct mb5_vm *vm, struct mb5_string **at, long from,
+                      const char *s, long length)
+{
+    struct mb5_string *t;
+    struct field *e;
+    int i;
+
+    if (vm->error || !*at)
+        return;
+    t = new_text(vm, (*at)->s, (*at)->length);
+    if (!t)
+        return;
+    memcpy(t->s + from, s, (size_t)length);
+    drop_text(*at);
+    *at = t;
+    for (i = 1; i < CHANNELS; i++)
+        if (vm->file[i])
+            for (e = vm->file[i]->field; e; e = e->next)
+                if (e->variable == at)
+                    memcpy(vm->file[i]->buffer + e->offset, t->s, (size_t)e->width);
+}
+
+static void lset(struct mb5_vm *vm, int right)
+{
+    struct mb5_string *s = pop_text(vm), **at = pop_text_ref(vm), *t;
+    long width = at ? length_of(*at) : 0, length = length_of(s);
+
+    if (length > width)
+        length = width;
+    t = vm->error ? NULL : new_text(vm, NULL, width);
+    if (t) {
+        memset(t->s, ' ', (size_t)width);
+        memcpy(t->s + (right ? width - length : 0), chars(s), (size_t)length);
+        overwrite(vm, at, 0, t->s, width);
+    }
+    drop_text(t);
+    drop_text(s);
+}
+
+static void mid_assign(struct mb5_vm *vm, int count)
+{
+    struct mb5_string *s = pop_text(vm), **at;
+    long length = count == 3 ? pop_integer(vm) : MAX_TEXT;
+    long from = pop_integer(vm), room;
+
+    at = pop_text_ref(vm);
+    room = at ? length_of(*at) - from + 1 : 0;
+    if (!vm->error && (from < 1 || length < 0))
+        fail(vm, 5);
+    if (length > length_of(s))
+        length = length_of(s);
+    if (length > room)
+        length = room;
+    if (!vm->error && length > 0)
+        overwrite(vm, at, from - 1, chars(s), length);
+    drop_text(s);
+}
+
+/* ------------------------------------------------------------ output --- */
+
+static struct device *device(struct mb5_vm *vm)
+{
+    return vm->channel > 0 && vm->file[vm->channel]
+         ? &vm->file[vm->channel]->device : &vm->device[vm->channel < 0];
+}
+
+static int out(void *ctx, const char *s, long length)
+{
+    struct mb5_vm *vm = ctx;
+    struct file *f;
+    long *col = &device(vm)->column, i;
+
+    if (vm->error || length <= 0)
+        return !vm->error;
+    if (vm->channel <= 0) {
+        if (!vm->host.write(vm->host.ctx, vm->channel < 0, s, length))
+            fail(vm, 57);
+    } else if (!(f = file_at(vm, vm->channel))) {
+        return 0;
+    } else if (f->mode == 'I') {
+        fail(vm, 54);
+        return 0;
+    } else if (f->mode == 'R') {                 /* into the record */
+        if (f->device.column + length > f->record) {
+            fail(vm, 50);
+            return 0;
+        }
+        memcpy(f->buffer + f->device.column, s, (size_t)length);
+        f->device.column += length;
+        return 1;
+    } else {
+        if (!vm->host.put(vm->host.ctx, f->handle, s, length))
+            fail(vm, 61);
+        f->pos += length;
+        if (f->pos > f->size)
+            f->size = f->pos;
+    }
+    for (i = 0; i < length; i++)                 /* others do not count */
+        *col = s[i] == '\n' || s[i] == '\r' ? 0
+             : *col + ((unsigned char)s[i] >= 32);
+    return !vm->error;
+}
+
+static void blanks(struct mb5_vm *vm, long count)
+{
+    static const char blank[] = "                ";
+
+    for (; count > 0 && !vm->error; count -= 16)
+        out(vm, blank, count < 16 ? count : 16);
+}
+
+/* Digits without the blanks of PRINT. */
+static long number_text(struct mb5_vm *vm, const struct value *v, char *text)
+{
+    if (v->type == '!') {
+        uint32_t bits;
+        memcpy(&bits, &v->u.f, sizeof bits);
+        mb5_num_single(bits, text);
+    } else if (v->type == '#') {
+        uint64_t bits;
+        memcpy(&bits, &v->u.d, sizeof bits);
+        mb5_num_double(bits, text);
+    } else if (v->type == '%' || v->type == '&') {
+        char digit[12];
+        int64_t i = v->u.i;
+        int n = 0, k = 0;
+        if (i < 0) {
+            text[k++] = '-';
+            i = -i;
+        }
+        do {
+            digit[n++] = (char)('0' + i % 10);
+            i /= 10;
+        } while (i);
+        while (n)
+            text[k++] = digit[--n];
+        text[k] = '\0';
+    } else {
+        fail(vm, 13);
+        text[0] = '\0';
+    }
+    return (long)strlen(text);
+}
+
+/* A value that does not fit into the line starts a new one. */
+static void make_room(struct mb5_vm *vm, long length)
+{
+    const struct device *d = device(vm);
+
+    if (d->width && d->column && d->column + length > d->width)
+        out(vm, "\n", 1);
+}
+
+static void comma(struct mb5_vm *vm)
+{
+    const struct device *d = device(vm);
+    long to = d->column - d->column % d->zone + d->zone;
+
+    if (d->width && to + d->zone > d->width)
+        out(vm, "\n", 1);
+    else
+        blanks(vm, to - d->column);
+}
+
+static void spc(struct mb5_vm *vm)
+{
+    const struct device *d = device(vm);
+    long width = d->width ? d->width : 255, to = d->column + pop_integer(vm);
+
+    if (to > width) {
+        out(vm, "\n", 1);
+        to %= width;
+    }
+    blanks(vm, to - d->column);
+}
+
+static void set_width(struct mb5_vm *vm, int count)
+{
+    long zone = ZONE, width = 255;
+    struct device *d;
+    struct value *v;
+
+    if (count > 2) {
+        v = pop(vm);
+        if (v->type != T_NONE)
+            zone = whole(vm, v, 32767);
+        drop(v);
+    }
+    if (count > 1) {
+        v = pop(vm);
+        if (v->type != T_NONE)
+            width = whole(vm, v, 32767);
+        drop(v);
+    }
+    vm->channel = (int)pop_integer(vm);
+    if (vm->channel > 0)
+        file_at(vm, vm->channel);
+    if (zone < 1 || width < 1 || width > 255)
+        fail(vm, 5);
+    if (!vm->error) {
+        d = device(vm);
+        d->zone = zone;
+        d->width = width == 255 ? 0 : width;
+    }
+    vm->channel = 0;
+}
+
+static void print(struct mb5_vm *vm)
+{
+    struct value *v = pop(vm);
+    char text[MB5_NUM_MAX + 2];
+    long length;
+
+    if (v->type == '$') {
+        make_room(vm, length_of(v->u.s));
+        out(vm, chars(v->u.s), length_of(v->u.s));
+    } else {
+        length = number_text(vm, v, text + 1);
+        text[0] = ' ';
+        text[length + 1] = ' ';
+        make_room(vm, length + 1 + (text[1] != '-'));
+        if (text[1] == '-')
+            out(vm, text + 1, length + 1);
+        else
+            out(vm, text, length + 2);
+    }
+    drop(v);
+}
+
+static void write_value(struct mb5_vm *vm, int comma)
+{
+    struct value *v = pop(vm);
+    char text[MB5_NUM_MAX];
+    long length;
+
+    if (comma)
+        out(vm, ",", 1);
+    if (v->type == '$') {
+        out(vm, "\"", 1);
+        out(vm, chars(v->u.s), length_of(v->u.s));
+        out(vm, "\"", 1);
+    } else {
+        length = number_text(vm, v, text);
+        out(vm, text, length);
+    }
+    drop(v);
+}
+
+static void tab(struct mb5_vm *vm)
+{
+    long to = pop_integer(vm), *col = &device(vm)->column;
+
+    if (to < 1)
+        to = 1;
+    if (*col > to - 1)
+        out(vm, "\n", 1);
+    blanks(vm, to - 1 - *col);
+}
+
+static void print_using(struct mb5_vm *vm)
+{
+    struct value *v = pop(vm);
+    const char *f = chars(vm->using);
+    long length = length_of(vm->using);
+    int kind = mb5_using_next(f, length, &vm->using_pos, out, vm);
+
+    if (!kind && vm->using_any) {                /* once more from the start */
+        vm->using_pos = 0;
+        kind = mb5_using_next(f, length, &vm->using_pos, out, vm);
+    }
+    vm->using_any = 1;
+    if (kind <= 0)
+        fail(vm, 5);
+    else if ((kind == '$') != (v->type == '$'))
+        fail(vm, 13);
+    else if (kind == '$')
+        mb5_using_text(f, length, &vm->using_pos, chars(v->u.s),
+                       length_of(v->u.s), out, vm);
+    else
+        mb5_using_number(f, length, &vm->using_pos, real(vm, v),
+                         v->type == '#', out, vm);
+    drop(v);
+}
+
+/* ------------------------------------------------------------- input --- */
+
+static int is_blank(int c) { return c == ' ' || c == '\t'; }
+
+/* Reads a number. With all set nothing but blanks may follow. Returns 0 if
+ * that is not so or the number is too large. */
+static int read_number(const char *s, long length, int all, double *d)
+{
+    uint64_t bits;
+    long used;
+    int negative = 0;
+
+    *d = 0;
+    while (length && is_blank(*s))
+        s++, length--;
+    if (length && (*s == '-' || *s == '+')) {
+        negative = *s == '-';
+        s++, length--;
+    }
+    while (length && is_blank(*s))
+        s++, length--;
+    used = length ? mb5_num_value(s, length, &bits) : 0;
+    if (used < 0)
+        return 0;
+    if (used)
+        memcpy(d, &bits, sizeof *d);
+    if (negative)
+        *d = -*d;
+    for (; all && used < length; used++)
+        if (!is_blank(s[used]))
+            return 0;
+    return 1;
+}
+
+/* Gives text to a variable of any type. Returns 0 if it is no number. */
+static int assign_text(struct mb5_vm *vm, int type, void *at, const char *s,
+                       long length)
+{
+    struct value v;
+
+    v.type = type == '$' ? '$' : '#';
+    if (type == '$')
+        v.u.s = new_text(vm, s, length);
+    else if (!read_number(s, length, 1, &v.u.d))
+        return 0;
+    store(vm, type, at, &v);
+    return 1;
+}
+
+static void read_data(struct mb5_vm *vm)
+{
+    const struct mb5_data *d;
+    int type;
+    void *at = pop_ref(vm, &type);
+
+    if (!at)
+        return;
+    if (vm->data >= vm->p->datas) {
+        fail(vm, 4);
+        return;
+    }
+    d = &vm->p->data[vm->data];
+    if ((d->quoted && type != '$') ||
+        !assign_text(vm, type, at, d->text, d->length))
+        fail(vm, 2);
+    else if (!vm->error)
+        vm->data++;
+}
+
+static void input_line(struct mb5_vm *vm, int flags, int whole_line)
+{
+    struct mb5_string *prompt = flags & 4 ? pop_text(vm) : NULL;
+
+    (void)whole_line;
+    out(vm, chars(prompt), length_of(prompt));
+    drop_text(prompt);
+    if (flags & 1)
+        out(vm, "? ", 2);
+    vm->input_pos = 0;
+    vm->input_size = vm->host.read_line(vm->host.ctx, vm->input, sizeof vm->input);
+    if (vm->input_size < 0) {
+        vm->input_size = 0;
+        fail(vm, 62);
+    }
+    if (!(flags & 2))
+        vm->device[0].column = 0;
+}
+
+/* One value of the line: up to a comma, or text in quotes. */
+static void input_item(struct mb5_vm *vm, int last, long again, int whole_line)
+{
+    int type;
+    void *at = pop_ref(vm, &type);
+    const char *s = vm->input;
+    long from = vm->input_pos, to, end = vm->input_size;
+    int good;
+
+    if (!at)
+        return;
+    if (whole_line) {
+        if (type != '$')
+            fail(vm, 13);
+        else
+            assign_text(vm, type, at, s, end);
+        return;
+    }
+    while (from < end && is_blank(s[from]))
+        from++;
+    good = vm->input_pos <= end;
+    if (from < end && s[from] == '"' && type == '$') {
+        for (to = ++from; to < end && s[to] != '"'; to++)
+            ;
+        vm->input_pos = to + 1;
+        while (vm->input_pos < end && is_blank(s[vm->input_pos]))
+            vm->input_pos++;
+        good = good && (vm->input_pos >= end || s[vm->input_pos] == ',');
+    } else {
+        for (to = from; to < end && s[to] != ','; to++)
+            ;
+        vm->input_pos = to;
+        while (to > from && is_blank(s[to - 1]))
+            to--;
+    }
+    if (good)
+        good = assign_text(vm, type, at, s + from, to - from);
+    if (last && vm->input_pos < end)
+        good = 0;
+    vm->input_pos++;
+    if (!good && !vm->error) {
+        vm->channel = 0;
+        out(vm, "?Redo from start\n", 17);
+        vm->pc = again;
+    }
+}
+
+static void file_item(struct mb5_vm *vm, int whole_line)
+{
+    int type, c, quoted = 0;
+    void *at = pop_ref(vm, &type);
+    struct file *f = file_at(vm, vm->channel);
+    char *s = vm->input;
+    long n = 0;
+    struct mb5_string *t;
+    struct value v;
+
+    if (vm->error)
+        return;
+    if (f->mode != 'I') {
+        fail(vm, 54);
+        return;
+    }
+    if (whole_line && type != '$') {
+        fail(vm, 13);
+        return;
+    }
+    c = get_char(vm, f);
+    if (c < 0) {
+        fail(vm, 62);
+        return;
+    }
+    t = new_text(vm, NULL, type == '$' ? MAX_TEXT : 255);
+    if (!t)
+        return;
+    s = t->s;
+    if (!whole_line) {
+        while (is_blank(c))
+            c = get_char(vm, f);
+        if (c == '"' && type == '$') {
+            quoted = 1;
+            c = get_char(vm, f);
+        }
+    }
+    while (c >= 0) {
+        if (quoted ? c == '"'
+                   : c == '\n' || (!whole_line && c == ',') ||
+                     (type != '$' && is_blank(c)))
+            break;
+        if (c != '\r' || quoted) {
+            if (n < t->length)
+                s[n++] = (char)c;
+        }
+        c = get_char(vm, f);
+    }
+    while (!quoted && !whole_line && n && is_blank(s[n - 1]))
+        n--;
+    if (quoted || (type != '$' && is_blank(c))) {
+        /* up to the separator behind it */
+        do
+            c = get_char(vm, f);
+        while (is_blank(c));
+        if (c != ',' && c != '\n')
+            unget_char(f, c);
+    }
+    if (type == '$') {
+        v.type = '$';
+        v.u.s = new_text(vm, s, n);
+    } else {
+        v.type = '#';
+        if (!read_number(s, n, 1, &v.u.d))
+            fail(vm, 13);
+    }
+    drop_text(t);
+    store(vm, type, at, &v);
+}
+
+/* --------------------------------------------------------- functions --- */
+
+static void push_cut(struct mb5_vm *vm, struct mb5_string *s, long from, long length)
+{
+    long size = length_of(s);
+
+    if (from > size)
+        from = size;
+    if (length > size - from)
+        length = size - from;
+    push_text(vm, chars(s) + from, length);
+    drop_text(s);
+}
+
+static void push_based(struct mb5_vm *vm, int shift)
+{
+    struct value *v = pop(vm);
+    uint32_t n = (uint32_t)whole(vm, v, 2147483647.0);
+    char text[12];
+    int i = sizeof text;
+
+    if (v->type == '%')
+        n &= 0xFFFF;
+    drop(v);
+    do {
+        text[--i] = "0123456789ABCDEF"[n & ((1U << shift) - 1)];
+        n >>= shift;
+    } while (n);
+    push_text(vm, text + i, (long)sizeof text - i);
+}
+
+/* SIN and others: DOUBLE gives DOUBLE, the others SINGLE. */
+static void mathematics(struct mb5_vm *vm, int keyword)
+{
+    int type = vm->stack[vm->top - 1].type;
+    double d = pop_real(vm);
+
+    /* measured limits: 8192 pi and 2^27, for TAN half of that */
+    if (keyword == MB5_K_SIN || keyword == MB5_K_COS || keyword == MB5_K_TAN) {
+        double limit = type == '#' ? 134217728.0 : 25735.927;
+
+        if (fabs(d) >= (keyword == MB5_K_TAN ? limit / 2 : limit)) {
+            fail(vm, 5);
+            d = 0;
+        }
+    }
+    switch (keyword) {
+    case MB5_K_SIN: d = sin(d); break;
+    case MB5_K_COS: d = cos(d); break;
+    case MB5_K_TAN: d = tan(d); break;
+    case MB5_K_ATN: d = atan(d); break;
+    case MB5_K_EXP: d = d > 710 ? HUGE_VAL : exp(d); break;
+    case MB5_K_LOG:
+        if (d <= 0) {
+            fail(vm, 5);
+            d = 1;
+        }
+        d = log(d);
+        break;
+    default:
+        if (d < 0) {
+            fail(vm, 5);
+            d = 0;
+        }
+        d = sqrt(d);
+    }
+    if (type == '#')
+        push_double(vm, d);
+    else
+        push_single(vm, d);
+}
+
+/* ABS, INT, FIX: the type stays. */
+static void same_type(struct mb5_vm *vm, int keyword)
+{
+    struct value *v = &vm->stack[vm->top - 1];
+    double d;
+
+    if (v->type == '%' || v->type == '&') {
+        if (keyword == MB5_K_ABS && v->u.i < 0)
+            negate(vm);
+        return;
+    }
+    d = real(vm, v);
+    if (keyword == MB5_K_ABS)
+        d = fabs(d);
+    else
+        d = keyword == MB5_K_FIX && d < 0 ? ceil(d) : floor(d);
+    if (v->type == '!')
+        v->u.f = (float)d;
+    else if (v->type == '#')
+        v->u.d = d;
+}
+
+/* The bytes of a number as on the Amiga, highest first. */
+static void make_bytes(struct mb5_vm *vm, int keyword)
+{
+    int type = keyword == MB5_K_MKI_S ? '%' : keyword == MB5_K_MKL_S ? '&'
+             : keyword == MB5_K_MKS_S ? '!' : '#';
+    int size = (int)size_of(type), i;
+    struct value *v;
+    uint64_t bits = 0;
+    char text[8];
+
+    convert(vm, type);
+    v = pop(vm);
+    if (type == '#') {
+        memcpy(&bits, &v->u.d, sizeof bits);
+    } else if (type == '!') {
+        uint32_t b;
+        memcpy(&b, &v->u.f, sizeof b);
+        bits = b;
+    } else {
+        bits = (uint32_t)v->u.i;
+    }
+    for (i = size - 1; i >= 0; i--, bits >>= 8)
+        text[i] = (char)(bits & 0xFF);
+    push_text(vm, text, size);
+}
+
+static void from_bytes(struct mb5_vm *vm, int keyword)
+{
+    int type = keyword == MB5_K_CVI ? '%' : keyword == MB5_K_CVL ? '&'
+             : keyword == MB5_K_CVS ? '!' : '#';
+    int size = (int)size_of(type), i;
+    struct mb5_string *s = pop_text(vm);
+    struct value *v;
+    uint64_t bits = 0;
+
+    if (length_of(s) < size)
+        fail(vm, 5);
+    else
+        for (i = 0; i < size; i++)
+            bits = bits << 8 | (unsigned char)s->s[i];
+    drop_text(s);
+    v = push(vm, type);
+    if (type == '#') {
+        memcpy(&v->u.d, &bits, sizeof bits);
+    } else if (type == '!') {
+        uint32_t b = (uint32_t)bits;
+        memcpy(&v->u.f, &b, sizeof b);
+    } else {
+        v->u.i = type == '%' ? (int32_t)(int16_t)(uint16_t)bits
+                             : (int32_t)(uint32_t)bits;
+    }
+}
+
+static void instr(struct mb5_vm *vm, int count)
+{
+    struct mb5_string *b, *a;
+    long from = 1, i, at = 0;
+
+    b = pop_text(vm);
+    a = pop_text(vm);
+    if (count == 3)
+        from = pop_integer(vm);
+    if (from < 1)
+        fail(vm, 5);
+    else
+        for (i = from - 1; i + length_of(b) <= length_of(a) &&
+                           i < length_of(a); i++)
+            if (!memcmp(chars(a) + i, chars(b), (size_t)length_of(b))) {
+                at = i + 1;
+                break;
+            }
+    drop_text(a);
+    drop_text(b);
+    push_integer(vm, at);
+}
+
+static void two_digits(char *s, int n)
+{
+    s[0] = (char)('0' + n / 10 % 10);
+    s[1] = (char)('0' + n % 10);
+}
+
+static void date_time(struct mb5_vm *vm, int date)
+{
+    char text[] = "00-00-0000";
+    int year, month, day;
+    long t = (long)vm->host.clock(vm->host.ctx, &year, &month, &day);
+
+    if (date) {
+        two_digits(text, month);
+        two_digits(text + 3, day);
+        two_digits(text + 6, year / 100);
+        two_digits(text + 8, year);
+        push_text(vm, text, 10);
+        return;
+    }
+    text[2] = text[5] = ':';
+    two_digits(text, (int)(t / 3600));
+    two_digits(text + 3, (int)(t / 60 % 60));
+    two_digits(text + 6, (int)(t % 60));
+    push_text(vm, text, 8);
+}
+
+/* The same numbers as the original; found by comparing what it prints: 24 bits,
+ * next = last * 214013 + 2531011. RANDOMIZE sets the lower 16 bits only. */
+static void next_random(struct mb5_vm *vm, int count)
+{
+    struct value v;
+    double d = 1;
+    uint32_t n;
+
+    if (count) {
+        v = *pop(vm);
+        d = real(vm, &v);
+    }
+    if (d < 0) {
+        n = (uint32_t)whole(vm, &v, 32767.0);
+        if (!vm->error)
+            vm->random = (n & 0xFF) << 16 | (n & 0xFFFF);
+    }
+    if (d != 0 && !vm->error)
+        vm->random = (uint32_t)((uint64_t)vm->random * 214013 + 2531011) & 0xFFFFFF;
+    push_double(vm, vm->random / 16777216.0);
+}
+
+static void input_text(struct mb5_vm *vm, int count)
+{
+    long channel = count == 2 ? pop_integer(vm) : 0, n = pop_integer(vm), i;
+    struct file *f = count == 2 ? file_at(vm, channel) : NULL;
+    struct mb5_string *t;
+    int c;
+
+    if (n < 1)
+        fail(vm, 5);
+    if (f && f->mode != 'I')
+        fail(vm, 54);
+    t = vm->error ? NULL : new_text(vm, NULL, n);
+    for (i = 0; t && i < n; i++) {
+        c = f ? get_char(vm, f) : vm->host.key(vm->host.ctx, 1);
+        if (c < 0) {
+            fail(vm, 62);
+            break;
+        }
+        t->s[i] = (char)c;
+    }
+    push(vm, '$')->u.s = t;
+}
+
+static void function(struct mb5_vm *vm, int keyword, int count)
+{
+    struct mb5_string *s;
+    struct file *f;
+    long n, k;
+    double d;
+    char text[MB5_NUM_MAX + 1];
+
+    switch (keyword) {
+    case MB5_K_SIN: case MB5_K_COS: case MB5_K_TAN: case MB5_K_ATN:
+    case MB5_K_EXP: case MB5_K_LOG: case MB5_K_SQR:
+        mathematics(vm, keyword);
+        break;
+    case MB5_K_ABS: case MB5_K_INT: case MB5_K_FIX:
+        same_type(vm, keyword);
+        break;
+    case MB5_K_SGN:
+        d = pop_real(vm);
+        push_integer(vm, (d > 0) - (d < 0));
+        break;
+    case MB5_K_CINT: convert(vm, '%'); break;
+    case MB5_K_CLNG: convert(vm, '&'); break;
+    case MB5_K_CSNG: convert(vm, '!'); break;
+    case MB5_K_CDBL: convert(vm, '#'); break;
+    case MB5_K_RND:
+        next_random(vm, count);
+        break;
+    case MB5_K_LEN:
+        s = pop_text(vm);
+        push_integer(vm, length_of(s));
+        drop_text(s);
+        break;
+    case MB5_K_ASC:
+        s = pop_text(vm);
+        if (!length_of(s))
+            fail(vm, 5);
+        push_integer(vm, (unsigned char)chars(s)[0]);
+        drop_text(s);
+        break;
+    case MB5_K_CHR_S:
+        n = pop_integer(vm);
+        if (n < 0 || n > 255)
+            fail(vm, 5);
+        text[0] = (char)n;
+        push_text(vm, text, 1);
+        break;
+    case MB5_K_LEFT_S: case MB5_K_RIGHT_S:
+        n = pop_integer(vm);
+        s = pop_text(vm);
+        if (n < 0) {
+            fail(vm, 5);
+            n = 0;
+        }
+        k = length_of(s) - n;
+        push_cut(vm, s, keyword == MB5_K_RIGHT_S && k > 0 ? k : 0, n);
+        break;
+    case MB5_K_MID_S:
+        n = count == 3 ? pop_integer(vm) : MAX_TEXT;
+        k = pop_integer(vm);
+        s = pop_text(vm);
+        if (n < 0 || k < 1) {
+            fail(vm, 5);
+            n = 0;
+            k = 1;
+        }
+        push_cut(vm, s, k - 1, n);
+        break;
+    case MB5_K_SPACE_S: case MB5_K_STRING_S:
+        k = ' ';
+        if (keyword == MB5_K_STRING_S) {
+            if (vm->stack[vm->top - 1].type == '$') {
+                s = pop_text(vm);
+                if (!length_of(s))
+                    fail(vm, 5);
+                k = (unsigned char)chars(s)[0];
+                drop_text(s);
+            } else {
+                k = pop_integer(vm);
+            }
+        }
+        n = pop_integer(vm);
+        if (n < 0 || k < 0 || k > 255) {
+            fail(vm, 5);
+            n = 0;
+        }
+        s = new_text(vm, NULL, n);
+        if (s)
+            memset(s->s, (int)k, (size_t)s->length);
+        push(vm, '$')->u.s = s;
+        break;
+    case MB5_K_UCASE_S:
+        s = pop_text(vm);
+        push_text(vm, chars(s), length_of(s));
+        drop_text(s);
+        s = vm->stack[vm->top - 1].u.s;
+        for (n = 0; s && n < s->length; n++)
+            if (s->s[n] >= 'a' && s->s[n] <= 'z')
+                s->s[n] -= 32;
+        break;
+    case MB5_K_STR_S: {
+        struct value *v = pop(vm);
+        n = number_text(vm, v, text + 1);
+        text[0] = ' ';
+        drop(v);
+        push_text(vm, text + (text[1] == '-'), n + (text[1] != '-'));
+        break;
+    }
+    case MB5_K_VAL:
+        s = pop_text(vm);
+        if (!read_number(chars(s), length_of(s), 0, &d))
+            fail(vm, 6);
+        drop_text(s);
+        push_double(vm, d);
+        break;
+    case MB5_K_HEX_S: push_based(vm, 4); break;
+    case MB5_K_OCT_S: push_based(vm, 3); break;
+    case MB5_K_MKI_S: case MB5_K_MKL_S: case MB5_K_MKS_S: case MB5_K_MKD_S:
+        make_bytes(vm, keyword);
+        break;
+    case MB5_K_CVI: case MB5_K_CVL: case MB5_K_CVS: case MB5_K_CVD:
+        from_bytes(vm, keyword);
+        break;
+    case MB5_K_INSTR:
+        instr(vm, count);
+        break;
+    case MB5_K_EOF: case MB5_K_LOC: case MB5_K_LOF:
+        f = file_at(vm, pop_integer(vm));
+        if (f && keyword == MB5_K_EOF && f->mode != 'I' && f->mode != 'R')
+            fail(vm, 54);
+        if (vm->error)
+            push_integer(vm, 0);
+        else if (keyword == MB5_K_EOF)
+            push_integer(vm, -at_eof(f));
+        else
+            push_long(vm, keyword == MB5_K_LOF ? f->size
+                        : f->mode == 'R' ? f->last
+                        : f->mode != 'I' ? (f->pos - f->start) / 128
+                        : f->pos / 128 + 1 + (f->pos >= f->size && f->size % 128));
+        break;
+    case MB5_K_ERR: push_integer(vm, vm->err); break;
+    case MB5_K_ERL: push_long(vm, vm->err_line); break;
+    case MB5_K_POS: case MB5_K_LPOS:
+        drop(pop(vm));
+        push_integer(vm, vm->device[keyword == MB5_K_LPOS].column + 1);
+        break;
+    case MB5_K_TIMER:
+        push_single(vm, vm->host.clock(vm->host.ctx, NULL, NULL, NULL));
+        break;
+    case MB5_K_DATE_S: case MB5_K_TIME_S:
+        date_time(vm, keyword == MB5_K_DATE_S);
+        break;
+    case MB5_K_INKEY_S:
+        n = vm->host.key(vm->host.ctx, 0);
+        text[0] = (char)n;
+        push_text(vm, text, n >= 0);
+        break;
+    case MB5_K_INPUT_S:
+        input_text(vm, count);
+        break;
+    case MB5_K_FRE:
+        drop(pop(vm));
+        push_long(vm, vm->host.memory(vm->host.ctx));
+        break;
+    default:
+        vm->status = MB5_VM_UNSUPPORTED;
+        vm->keyword = keyword;
+        clear_stack(vm, vm->top - count);
+        push_integer(vm, 0);
+    }
+}
+
+/* ------------------------------------------------------------- calls --- */
+
+static struct frame *new_frame(struct mb5_vm *vm, enum frame_kind kind)
+{
+    struct frame *f;
+    int room;
+
+    if (vm->frames >= vm->frame_room) {
+        room = vm->frame_room ? vm->frame_room * 2 : 32;
+        f = vm->frames < FRAMES_MAX
+          ? realloc(vm->frame, (size_t)room * sizeof *f) : NULL;
+        if (!f) {
+            fail(vm, 7);
+            return NULL;
+        }
+        vm->frame = f;
+        vm->frame_room = room;
+    }
+    f = &vm->frame[vm->frames++];
+    memset(f, 0, sizeof *f);
+    f->kind = kind;
+    f->pc = vm->pc;
+    f->line = vm->line;
+    f->stmt = vm->stmt;
+    f->next = vm->next;
+    f->height = vm->top;
+    return f;
+}
+
+static void back(struct mb5_vm *vm, const struct frame *f)
+{
+    vm->pc = f->pc;
+    vm->line = f->line;
+    vm->stmt = f->stmt;
+    vm->next = f->next;
+}
+
+static void pop_frame(struct mb5_vm *vm)
+{
+    const struct frame *f = &vm->frame[--vm->frames];
+
+    if (f->kind == F_SUB)
+        vm->active[f->sub] = 0;
+}
+
+static void call(struct mb5_vm *vm, int number, int count)
+{
+    const struct mb5_sub *s = vm->p->sub + (number < 0 ? 0 : number);
+    const struct mb5_var *var;
+    struct value *v;
+    struct slot *slot;
+    struct frame *f;
+    int i;
+
+    if (number < 0) {
+        fail(vm, 35);
+        return;
+    }
+    if (count != s->params) {
+        fail(vm, 37);
+        return;
+    }
+    if (vm->active[number]) {
+        fail(vm, 36);
+        return;
+    }
+    /* numbers are not converted: s 1 for SUB s(x) is an error (measured) */
+    for (i = 0; i < count; i++) {
+        v = &vm->stack[vm->top - count + i];
+        var = &vm->p->var[s->first + i];
+        if (var->array ? v->type != T_ARRAY || v->to != var->type
+                       : (v->type == T_REF ? v->to : v->type) != var->type) {
+            fail(vm, 13);
+            return;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        v = &vm->stack[vm->top - count + i];
+        slot = &vm->slot[s->first + i];
+        slot->ref = NULL;
+        if (v->type == T_REF || v->type == T_ARRAY)
+            slot->ref = v->u.p;
+        else
+            store(vm, vm->p->var[s->first + i].type, &slot->u, v);
+        v->type = T_NONE;
+    }
+    vm->top -= count;
+    f = new_frame(vm, F_SUB);
+    if (!f)
+        return;
+    f->sub = number;
+    vm->active[number] = 1;
+    vm->pc = s->pc;
+}
+
+static void end_sub(struct mb5_vm *vm)
+{
+    while (vm->frames && vm->frame[vm->frames - 1].kind != F_SUB)
+        pop_frame(vm);
+    if (!vm->frames) {
+        vm->status = MB5_VM_END;
+        return;
+    }
+    back(vm, &vm->frame[vm->frames - 1]);
+    pop_frame(vm);
+}
+
+static void call_function(struct mb5_vm *vm, int number, int count)
+{
+    const struct mb5_sub *s;
+    struct value *v;
+    struct frame *f;
+    int i;
+
+    if (number < 0 || !vm->active[number]) {
+        fail(vm, 18);
+        return;
+    }
+    s = &vm->p->sub[number];
+    if (count != s->params) {
+        fail(vm, 2);                             /* measured */
+        return;
+    }
+    for (i = count - 1; i >= 0; i--) {
+        v = pop(vm);
+        store(vm, vm->p->var[s->first + i].type, &vm->slot[s->first + i].u, v);
+    }
+    f = new_frame(vm, F_FN);
+    if (!f)
+        return;
+    f->sub = number;
+    vm->pc = s->pc;
+}
+
+static void do_return(struct mb5_vm *vm, long to)
+{
+    if (to == MB5_NOWHERE || !vm->frames ||
+        vm->frame[vm->frames - 1].kind != F_GOSUB) {
+        fail(vm, to == MB5_NOWHERE ? 8 : 3);
+        return;
+    }
+    back(vm, &vm->frame[vm->frames - 1]);
+    pop_frame(vm);
+    if (to >= 0)
+        vm->pc = to;
+}
+
+static void on_jump(struct mb5_vm *vm, int gosub)
+{
+    const int32_t *code = vm->p->code + vm->pc;
+    long count = code[0], n = pop_integer(vm);
+
+    vm->pc += count + 1;
+    if (n < 0 || n > 255)
+        fail(vm, 5);
+    if (vm->error || n < 1 || n > count)
+        return;
+    if (code[n] == MB5_NOWHERE) {
+        fail(vm, 8);
+        return;
+    }
+    if (gosub && !new_frame(vm, F_GOSUB))
+        return;
+    vm->pc = code[n];
+}
+
+/* ------------------------------------------------------------ errors --- */
+
+static long line_number(const struct mb5_vm *vm, long pc)
+{
+    long number = 0;
+    int i;
+
+    for (i = 0; i < vm->p->numbers && vm->p->number[i].pc <= pc; i++)
+        number = vm->p->number[i].number;
+    return number;
+}
+
+/* Returns 0 if the program has to end. */
+static int handle_error(struct mb5_vm *vm)
+{
+    /* out of the functions that were being calculated */
+    while (vm->frames && vm->frame[vm->frames - 1].kind == F_FN) {
+        back(vm, &vm->frame[vm->frames - 1]);
+        pop_frame(vm);
+    }
+    clear_stack(vm, 0);
+    vm->err = vm->error < 0 ? 0 : vm->error;
+    vm->err_line = line_number(vm, vm->stmt);
+    if (vm->handler < 0 || vm->handling) {
+        vm->status = MB5_VM_ERROR;
+        return 0;
+    }
+    vm->error = 0;
+    vm->err_stmt = vm->stmt;
+    vm->err_next = vm->next;
+    vm->handling = 1;
+    vm->pc = vm->handler;
+    return 1;
+}
+
+static void resume(struct mb5_vm *vm, long to)
+{
+    int i, sub;
+
+    if (!vm->handling || to == MB5_NOWHERE) {
+        fail(vm, vm->handling ? 8 : 20);
+        return;
+    }
+    vm->handling = 0;
+    vm->err = 0;
+    if (to < 0) {
+        vm->pc = to == -1 ? vm->err_stmt : vm->err_next;
+        return;
+    }
+    /* out of the SUBs the place does not belong to */
+    for (i = vm->frames - 1; i >= 0; i--)
+        if (vm->frame[i].kind == F_SUB) {
+            sub = vm->frame[i].sub;
+            if (to >= vm->p->sub[sub].pc && to < vm->p->sub[sub].end)
+                break;
+            while (vm->frames > i)
+                pop_frame(vm);
+        }
+    vm->pc = to;
+}
+
+/* ---------------------------------------------------------- programs --- */
+
+static void clear_slot(struct mb5_vm *vm, int i)
+{
+    const struct mb5_var *v = &vm->p->var[i];
+    struct slot *s = &vm->slot[i];
+
+    if (v->array)
+        free_array(vm, s->u.a);
+    else if (v->type == '$')
+        drop_text(s->u.s);
+    memset(s, 0, sizeof *s);
+}
+
+static void clear_variables(struct mb5_vm *vm)
+{
+    int i;
+
+    for (i = 0; vm->p && i < vm->p->vars; i++)
+        clear_slot(vm, i);
+}
+
+static void clear(struct mb5_vm *vm)
+{
+    close_all(vm);
+    clear_variables(vm);
+    while (vm->frames)
+        pop_frame(vm);
+    memset(vm->active, 0, (size_t)vm->p->subs + 1);
+    vm->handler = -1;
+    vm->handling = 0;
+    vm->data = 0;
+    vm->base = 0;
+}
+
+static int same_name(const char *a, const char *b)
+{
+    return a && b && !strcmp(a, b);
+}
+
+static void hand_over(struct mb5_vm *vm, const struct mb5_program *p,
+                      struct slot *slot)
+{
+    const struct mb5_var *from, *to;
+    int i, k;
+
+    for (i = 0; i < vm->p->vars; i++) {
+        from = &vm->p->var[i];
+        if (from->scope || (!vm->chain.all && !from->common))
+            continue;
+        for (k = 0; k < p->vars; k++) {
+            to = &p->var[k];
+            if (!to->scope && to->type == from->type &&
+                to->array == from->array && same_name(to->name, from->name)) {
+                slot[k] = vm->slot[i];
+                memset(&vm->slot[i], 0, sizeof *slot);
+                break;
+            }
+        }
+    }
+}
+
+static void forget_chain(struct mb5_vm *vm)
+{
+    free(vm->chain.name);
+    memset(&vm->chain, 0, sizeof vm->chain);
+    vm->chained = 0;
+}
+
+int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
+{
+    struct slot *slot = calloc((size_t)p->vars + 1, sizeof *slot);
+    char *active = calloc((size_t)p->subs + 1, 1);
+    struct field *e;
+    int i, chained = vm->chained && !vm->chain.run, error = 0;
+
+    if (!slot || !active) {
+        free(slot);
+        free(active);
+        return 7;
+    }
+    if (chained)
+        hand_over(vm, p, slot);
+    else
+        close_all(vm);
+    for (i = 1; i < CHANNELS; i++)               /* their variables are gone */
+        while (vm->file[i] && (e = vm->file[i]->field) != NULL) {
+            vm->file[i]->field = e->next;
+            vm->file[i]->used = 0;
+            free(e);
+        }
+    clear_stack(vm, 0);
+    clear_variables(vm);
+    free(vm->slot);
+    free(vm->active);
+    vm->frames = 0;
+    vm->device[0].column = 0;
+    vm->slot = slot;
+    vm->active = active;
+    vm->p = p;
+    vm->pc = vm->stmt = vm->next = vm->line = 0;
+    vm->cont = -1;
+    if (vm->chained && vm->chain.line) {
+        for (i = 0; i < p->numbers && p->number[i].number != vm->chain.line; i++)
+            ;
+        if (i < p->numbers)
+            vm->pc = p->number[i].pc;
+        else
+            error = 8;
+    }
+    vm->handler = -1;
+    vm->handling = vm->err = vm->error = 0;
+    vm->data = 0;
+    if (!chained || !vm->chain.merge)
+        vm->base = 0;
+    vm->channel = 0;
+    forget_chain(vm);
+    return error;
+}
+
+/* A pointer into the old table of slots moves to the new one. */
+static void *moved(void *p, const struct slot *old, int count, struct slot *to)
+{
+    uintptr_t at = (uintptr_t)p, from = (uintptr_t)old;
+
+    if (at >= from && at < from + (size_t)count * sizeof *old)
+        return (char *)to + (at - from);
+    return p;
+}
+
+int mb5_vm_direct(struct mb5_vm *vm, const struct mb5_program *p)
+{
+    struct slot *slot = calloc((size_t)p->vars + 1, sizeof *slot);
+    char *active = calloc((size_t)p->subs + 1, 1);
+    int i, vars = vm->p->vars;
+    struct field *e;
+
+    if (!slot || !active) {
+        free(slot);
+        free(active);
+        return 7;
+    }
+    memcpy(slot, vm->slot, (size_t)vars * sizeof *slot);
+    memcpy(active, vm->active, (size_t)vm->p->subs);
+    for (i = 0; i < vars; i++)
+        slot[i].ref = moved(slot[i].ref, vm->slot, vars, slot);
+    for (i = 1; i < CHANNELS; i++)
+        for (e = vm->file[i] ? vm->file[i]->field : NULL; e; e = e->next)
+            e->variable = moved(e->variable, vm->slot, vars, slot);
+    free(vm->slot);
+    free(vm->active);
+    vm->slot = slot;
+    vm->active = active;
+    vm->p = p;
+    vm->pc = p->entry;
+    return 0;
+}
+
+struct mb5_vm *mb5_vm_new(const struct mb5_host *host)
+{
+    struct mb5_vm *vm = calloc(1, sizeof *vm);
+
+    if (vm) {
+        vm->host = *host;
+        vm->handler = -1;
+        vm->random = 0x4FC752;
+        vm->device[0].zone = vm->device[1].zone = ZONE;
+    }
+    return vm;
+}
+
+void mb5_vm_free(struct mb5_vm *vm)
+{
+    if (!vm)
+        return;
+    clear_stack(vm, 0);
+    close_all(vm);
+    clear_variables(vm);
+    drop_text(vm->using);
+    free(vm->slot);
+    free(vm->active);
+    free(vm->frame);
+    forget_chain(vm);
+    free(vm);
+}
+
+int mb5_vm_error(const struct mb5_vm *vm) { return vm->err; }
+int mb5_vm_keyword(const struct mb5_vm *vm) { return vm->keyword; }
+const struct mb5_chain *mb5_vm_chain(const struct mb5_vm *vm) { return &vm->chain; }
+long mb5_vm_line(const struct mb5_vm *vm)
+{
+    return vm->stmt < vm->p->entry ? vm->line : 0;
+}
+
+/* --------------------------------------------------------- main loop --- */
+
+static void swap(struct mb5_vm *vm, int second)
+{
+    int ta, tb;
+    void *b = pop_ref(vm, &tb), *a = pop_ref(vm, &ta);
+    char keep[sizeof(double)];
+    size_t size = size_of(ta);
+
+    if (vm->error)
+        return;
+    if (ta != tb) {
+        fail(vm, 13);
+        return;
+    }
+    if (second >= 0 && !vm->slot[second].used && !vm->slot[second].ref) {
+        fail(vm, 5);                             /* measured */
+        return;
+    }
+    memcpy(keep, a, size);
+    memmove(a, b, size);
+    memcpy(b, keep, size);
+}
+
+static void console(struct mb5_vm *vm, int keyword, int count)
+{
+    long arg[8];
+    int i, error;
+
+    for (i = count - 1; i >= 0; i--) {
+        struct value *v = pop(vm);
+        long n = v->type == T_NONE || v->type == '$' ? -1
+               : whole(vm, v, 2147483647.0);
+        drop(v);
+        if (i < 8)
+            arg[i] = n;
+    }
+    if (vm->error)
+        return;
+    error = vm->host.console(vm->host.ctx, keyword, arg, count < 8 ? count : 8);
+    if (error)
+        fail(vm, error);
+    if (keyword == MB5_K_CLS)
+        vm->device[0].column = 0;
+    else if (keyword == MB5_K_LOCATE && count > 1 && arg[1] > 0)
+        vm->device[0].column = arg[1] - 1;
+}
+
+static void file_command(struct mb5_vm *vm, int keyword, int count)
+{
+    struct mb5_string *b = count > 1 ? pop_text(vm) : NULL;
+    struct mb5_string *a = count > 0 ? pop_text(vm) : NULL;
+    int error;
+
+    if (!vm->error) {
+        error = vm->host.command(vm->host.ctx, keyword, count ? chars(a) : NULL,
+                                 count > 1 ? chars(b) : NULL);
+        if (error)
+            fail(vm, error);
+    }
+    drop_text(a);
+    drop_text(b);
+}
+
+static void chain_to(struct mb5_vm *vm, struct mb5_string *name)
+{
+    vm->chain.name = malloc((size_t)length_of(name) + 1);
+    if (vm->chain.name)
+        strcpy(vm->chain.name, chars(name));
+    else
+        fail(vm, 7);
+    drop_text(name);
+}
+
+static void chain(struct mb5_vm *vm, const int32_t *c)
+{
+    const struct mb5_string *text = vm->p->text;
+    struct mb5_string *name;
+    long line = c[1] ? pop_long(vm) : 0;
+
+    name = pop_text(vm);
+    if (vm->error) {
+        drop_text(name);
+        return;
+    }
+    forget_chain(vm);
+    vm->chain.line = line;
+    vm->chain.all = c[0] & 1;
+    vm->chain.merge = c[0] >> 1;
+    vm->chain.from = c[2] < 0 ? NULL : text[c[2]].s;
+    vm->chain.to = c[3] < 0 ? NULL : text[c[3]].s;
+    chain_to(vm, name);
+    vm->chained = 1;
+    vm->status = MB5_VM_CHAIN;
+}
+
+static void run(struct mb5_vm *vm, int count)
+{
+    forget_chain(vm);
+    vm->chain.run = 1;
+    if (count && vm->stack[vm->top - 1].type == '$')
+        chain_to(vm, pop_text(vm));
+    else if (count)
+        vm->chain.line = pop_long(vm);
+    vm->chained = 1;
+    if (!vm->error)
+        vm->status = MB5_VM_CHAIN;
+}
+
+static void save(struct mb5_vm *vm, int format, int with_name)
+{
+    struct mb5_string *name = with_name ? pop_text(vm) : NULL;
+    int error;
+
+    if (!vm->error) {
+        error = vm->host.save(vm->host.ctx, with_name ? chars(name) : NULL,
+                              format);
+        if (error)
+            fail(vm, error);
+    }
+    drop_text(name);
+}
+
+/* A jump; the label may be missing. */
+static void jump(struct mb5_vm *vm, long to)
+{
+    if (to == MB5_NOWHERE)
+        fail(vm, 8);
+    else
+        vm->pc = to;
+}
+
+static void step(struct mb5_vm *vm)
+{
+    const int32_t *c = vm->p->code + vm->pc;
+    const struct mb5_var *var = vm->p->var;
+    struct value *v;
+    struct mb5_string *s;
+    void *at;
+    long a, b;
+    int type;
+
+    vm->pc++;
+    switch (*c++) {
+    case MB5_C_END:
+        vm->status = MB5_VM_END;
+        break;
+    case MB5_C_STMT:
+        vm->stmt = vm->pc - 1;
+        vm->line = c[0];
+        vm->next = c[1];
+        vm->channel = 0;
+        vm->pc += 2;
+        if (vm->host.poll(vm->host.ctx))
+            vm->status = MB5_VM_BREAK;
+        break;
+    case MB5_C_JUMP:
+        jump(vm, c[0]);
+        break;
+    case MB5_C_JFALSE:
+        vm->pc = pop_real(vm) != 0 ? vm->pc + 1 : c[0];
+        break;
+    case MB5_C_GOSUB:
+        vm->pc++;
+        if (c[0] == MB5_NOWHERE)
+            fail(vm, 8);
+        else if (new_frame(vm, F_GOSUB))
+            vm->pc = c[0];
+        break;
+    case MB5_C_RETURN:
+        do_return(vm, c[0]);
+        break;
+    case MB5_C_ONGOTO: case MB5_C_ONGOSUB:
+        on_jump(vm, c[-1] == MB5_C_ONGOSUB);
+        break;
+    case MB5_C_ONERROR:
+        vm->pc++;
+        if (c[0] == MB5_NOWHERE) {
+            fail(vm, 8);
+            break;
+        }
+        vm->handler = c[0];
+        if (c[0] < 0 && vm->handling) {          /* not solved after all */
+            vm->handling = 0;
+            fail(vm, vm->err);
+        }
+        break;
+    case MB5_C_RESUME:
+        resume(vm, c[0]);
+        break;
+    case MB5_C_ERROR:
+        a = pop_integer(vm);
+        fail(vm, a < 0 ? 5 : a ? (int)a : -1);       /* measured */
+        break;
+    case MB5_C_STOP:
+        vm->status = MB5_VM_STOP;
+        break;
+    case MB5_C_CONT:
+        if (vm->cont < 0)
+            fail(vm, 17);
+        else
+            vm->pc = vm->cont;
+        break;
+    case MB5_C_SYSTEM:
+        vm->status = MB5_VM_SYSTEM;
+        break;
+    case MB5_C_CALL:
+        vm->pc += 2;
+        call(vm, c[0], c[1]);
+        break;
+    case MB5_C_ENDSUB:
+        end_sub(vm);
+        break;
+    case MB5_C_DEFFN:
+        vm->active[c[0]] = 1;
+        vm->pc = c[1];
+        break;
+    case MB5_C_FN:
+        vm->pc += 2;
+        call_function(vm, c[0], c[1]);
+        break;
+    case MB5_C_ENDFN:
+        back(vm, &vm->frame[vm->frames - 1]);
+        pop_frame(vm);
+        break;
+    case MB5_C_FORTEST: {
+        double d, limit, by;
+        load(vm, var[c[0]].type, address(vm, c[0]));
+        d = pop_real(vm);
+        load(vm, var[c[1]].type, address(vm, c[1]));
+        limit = pop_real(vm);
+        load(vm, var[c[2]].type, address(vm, c[2]));
+        by = pop_real(vm);
+        vm->pc = (by < 0 ? d < limit : d > limit) ? c[3] : vm->pc + 4;
+        break;
+    }
+    case MB5_C_FORNEXT:
+        load(vm, var[c[0]].type, address(vm, c[0]));
+        load(vm, var[c[1]].type, address(vm, c[1]));
+        calculate(vm, MB5_C_ADD);
+        v = pop(vm);
+        store(vm, var[c[0]].type, address(vm, c[0]), v);
+        vm->pc = c[2];
+        break;
+    case MB5_C_UNSUPPORTED:
+        vm->status = MB5_VM_UNSUPPORTED;
+        vm->keyword = c[0];
+        break;
+    case MB5_C_INTEGER:
+        vm->pc++;
+        push_integer(vm, c[0]);
+        break;
+    case MB5_C_LONG:
+        vm->pc++;
+        push_long(vm, c[0]);
+        break;
+    case MB5_C_SINGLE: {
+        uint32_t bits = (uint32_t)c[0];
+        vm->pc++;
+        memcpy(&push(vm, '!')->u.f, &bits, sizeof bits);
+        break;
+    }
+    case MB5_C_DOUBLE: {
+        uint64_t bits = (uint64_t)(uint32_t)c[0] << 32 | (uint32_t)c[1];
+        vm->pc += 2;
+        memcpy(&push(vm, '#')->u.d, &bits, sizeof bits);
+        break;
+    }
+    case MB5_C_TEXT:
+        vm->pc++;
+        push_text(vm, vm->p->text[c[0]].s, vm->p->text[c[0]].length);
+        break;
+    case MB5_C_NONE:
+        push(vm, T_NONE);
+        break;
+    case MB5_C_LOAD:
+        vm->pc++;
+        load(vm, var[c[0]].type, address(vm, c[0]));
+        break;
+    case MB5_C_STORE:
+        vm->pc++;
+        vm->slot[c[0]].used = 1;
+        v = pop(vm);
+        store(vm, var[c[0]].type, address(vm, c[0]), v);
+        break;
+    case MB5_C_REF: case MB5_C_REFARRAY:
+        vm->pc++;
+        v = push(vm, c[-1] == MB5_C_REF ? T_REF : T_ARRAY);
+        if (vm->p->code[vm->pc] != MB5_C_SWAP)
+            vm->slot[c[0]].used = 1;
+        v->to = var[c[0]].type;
+        v->u.p = address(vm, c[0]);
+        break;
+    case MB5_C_ELEMENT:
+        vm->pc += 2;
+        at = element(vm, c[0], c[1]);
+        if (at)
+            load(vm, var[c[0]].type, at);
+        break;
+    case MB5_C_REFELEMENT:
+        vm->pc += 2;
+        at = element(vm, c[0], c[1]);
+        v = push(vm, T_REF);
+        v->to = var[c[0]].type;
+        v->u.p = at;
+        break;
+    case MB5_C_ASSIGN: {
+        struct value keep = *pop(vm);
+        at = pop_ref(vm, &type);
+        if (at)
+            store(vm, type, at, &keep);
+        else
+            drop(&keep);
+        break;
+    }
+    case MB5_C_CONVERT:
+        vm->pc++;
+        convert(vm, c[0]);
+        break;
+    case MB5_C_NEG:
+        negate(vm);
+        break;
+    case MB5_C_ADD: case MB5_C_SUB: case MB5_C_MUL: case MB5_C_DIV:
+    case MB5_C_POWER:
+        calculate(vm, c[-1]);
+        break;
+    case MB5_C_INTDIV:
+        int_divide(vm);
+        break;
+    case MB5_C_MOD:
+        modulo(vm);
+        break;
+    case MB5_C_EQ: case MB5_C_NE: case MB5_C_LT: case MB5_C_GT: case MB5_C_LE:
+    case MB5_C_GE:
+        compare(vm, c[-1]);
+        break;
+    case MB5_C_NOT:                      /* 16 bits only, NOT 100000 fails */
+        push_integer(vm, ~pop_integer(vm));
+        break;
+    case MB5_C_AND: case MB5_C_OR: case MB5_C_XOR:
+    case MB5_C_EQV: case MB5_C_IMP:
+        logic(vm, c[-1]);
+        break;
+    case MB5_C_FUNCTION:
+        vm->pc += 2;
+        function(vm, c[0], c[1]);
+        break;
+    case MB5_C_BOUND:
+        vm->pc += 3;
+        bound(vm, c[0], c[1], c[2]);
+        break;
+    case MB5_C_DIM:
+        vm->pc += 2;
+        dim(vm, c[0], c[1]);
+        break;
+    case MB5_C_ERASE:
+        vm->pc++;
+        erase(vm, c[0]);
+        break;
+    case MB5_C_BASE:
+        vm->pc++;
+        if (vm->base != c[0] && any_array(vm))
+            fail(vm, 10);
+        else
+            vm->base = c[0];
+        break;
+    case MB5_C_SWAP:
+        vm->pc++;
+        swap(vm, c[0]);
+        break;
+    case MB5_C_CLEAR:
+        vm->pc++;
+        clear_stack(vm, 0);
+        clear(vm);
+        break;
+    case MB5_C_LSET:
+        vm->pc++;
+        lset(vm, c[0]);
+        break;
+    case MB5_C_MID:
+        vm->pc++;
+        mid_assign(vm, c[0]);
+        break;
+    case MB5_C_READ:
+        read_data(vm);
+        break;
+    case MB5_C_RESTORE:
+        vm->pc++;
+        if (c[0] == MB5_NOWHERE)
+            fail(vm, 8);
+        else
+            vm->data = c[0];
+        break;
+    case MB5_C_RANDOMIZE:
+        vm->pc++;
+        a = c[0] ? pop_integer(vm)
+                 : (long)vm->host.clock(vm->host.ctx, NULL, NULL, NULL);
+        if (!vm->error)
+            vm->random = (vm->random & 0xFF0000) | ((uint32_t)a & 0xFFFF);
+        break;
+    case MB5_C_CHANNEL:
+        a = pop_integer(vm);
+        if (a != -1)
+            file_at(vm, a);
+        vm->channel = vm->error ? 0 : (int)a;
+        break;
+    case MB5_C_PRINT:
+        print(vm);
+        break;
+    case MB5_C_COMMA:
+        comma(vm);
+        break;
+    case MB5_C_TAB:
+        tab(vm);
+        break;
+    case MB5_C_SPC:
+        spc(vm);
+        break;
+    case MB5_C_NEWLINE:
+        out(vm, "\n", 1);
+        break;
+    case MB5_C_USING:
+        s = pop_text(vm);
+        drop_text(vm->using);
+        vm->using = s;
+        vm->using_pos = 0;
+        vm->using_any = 0;
+        break;
+    case MB5_C_PRINTUSING:
+        print_using(vm);
+        break;
+    case MB5_C_ENDUSING:
+        /* the text behind the last field */
+        mb5_using_next(chars(vm->using), length_of(vm->using), &vm->using_pos,
+                       out, vm);
+        break;
+    case MB5_C_WRITE:
+        vm->pc++;
+        write_value(vm, c[0]);
+        break;
+    case MB5_C_INPUT:
+        vm->pc += 2;
+        input_line(vm, c[0], c[1]);
+        vm->keyword = c[1];
+        break;
+    case MB5_C_ITEM:
+        vm->pc += 2;
+        input_item(vm, c[0], c[1], vm->keyword == 1);
+        break;
+    case MB5_C_FILEITEM:
+        vm->pc++;
+        file_item(vm, c[0]);
+        break;
+    case MB5_C_OPEN:
+        vm->pc += 2;
+        b = c[1] ? pop_integer(vm) : 128;
+        a = pop_integer(vm);
+        s = pop_text(vm);
+        open_file(vm, s, c[0], a, b);
+        drop_text(s);
+        break;
+    case MB5_C_OPENMODE: {
+        struct mb5_string *mode;
+        vm->pc++;
+        b = c[0] ? pop_integer(vm) : 128;
+        s = pop_text(vm);
+        a = pop_integer(vm);
+        mode = pop_text(vm);
+        type = chars(mode)[0] & 0xDF;
+        if (type != 'I' && type != 'O' && type != 'A' && type != 'R')
+            fail(vm, 54);
+        open_file(vm, s, type, a, b);
+        drop_text(s);
+        drop_text(mode);
+        break;
+    }
+    case MB5_C_CLOSE:
+        vm->pc++;
+        if (!c[0])
+            close_all(vm);
+        for (a = c[0]; a > 0; a--) {
+            b = pop_integer(vm);
+            if (b < 1 || b >= CHANNELS)
+                fail(vm, 52);
+            else if (close_file(vm, (int)b))
+                fail(vm, 57);
+        }
+        break;
+    case MB5_C_FIELD:
+        vm->pc++;
+        field(vm, c[0]);
+        break;
+    case MB5_C_GETPUT:
+        vm->pc += 2;
+        get_put(vm, c[0], c[1]);
+        break;
+    case MB5_C_FILECOMMAND:
+        vm->pc += 2;
+        file_command(vm, c[0], c[1]);
+        break;
+    case MB5_C_WIDTH:
+        vm->pc++;
+        set_width(vm, c[0]);
+        break;
+    case MB5_C_CONSOLE:
+        vm->pc += 2;
+        console(vm, c[0], c[1]);
+        break;
+    case MB5_C_CHAIN:
+        vm->pc += 4;
+        chain(vm, c);
+        break;
+    case MB5_C_RUN:
+        vm->pc++;
+        run(vm, c[0]);
+        break;
+    case MB5_C_SAVE:
+        vm->pc += 2;
+        save(vm, c[0], c[1]);
+        break;
+    default:
+        fail(vm, 51);
+    }
+}
+
+enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm)
+{
+    vm->status = -1;
+    while (vm->status < 0) {
+        step(vm);
+        if (vm->error && vm->status < 0)
+            handle_error(vm);
+    }
+    vm->error = 0;
+    if (vm->stmt < vm->p->entry)
+        vm->cont = vm->status == MB5_VM_STOP ? vm->pc
+                 : vm->status == MB5_VM_BREAK ? vm->stmt : -1;
+    return (enum mb5_vm_status)vm->status;
+}
+
+/* ------------------------------------------------------------- texts --- */
+
+const char *mb5_runtime_text(int error)
+{
+    static const struct { int number; const char *text; } texts[] = {
+        {2, "Syntax error"}, {3, "RETURN without GOSUB"}, {4, "Out of DATA"},
+        {5, "Illegal function call"}, {6, "Overflow"}, {7, "Out of memory"},
+        {8, "Undefined label"}, {9, "Subscript out of range"},
+        {10, "Duplicate definition"}, {11, "Division by zero"},
+        {12, "Illegal direct"}, {13, "Type mismatch"}, {14, "Out of heap space"},
+        {15, "String too long"}, {16, "String formula too complex"},
+        {17, "Can't continue"}, {18, "Undefined user function"}, {19, "No RESUME"},
+        {20, "RESUME without error"}, {22, "Missing operand"},
+        {35, "Undefined subprogram"}, {36, "Subprogram already in use"},
+        {37, "Argument count mismatch"}, {38, "Undefined array"},
+        {50, "FIELD overflow"}, {51, "Internal error"},
+        {52, "Bad file number"}, {53, "File not found"},
+        {54, "Bad file mode"}, {55, "File already open"},
+        {57, "Device I/O error"}, {58, "File already exists"},
+        {61, "Disk full"}, {62, "Input past end"},
+        {63, "Bad record number"}, {64, "Bad file name"},
+        {67, "Too many files"}, {68, "Device unavailable"},
+        {70, "Permission denied"}, {73, "Advanced feature"}
+    };
+    unsigned i;
+
+    for (i = 0; i < sizeof texts / sizeof *texts; i++)
+        if (texts[i].number == error)
+            return texts[i].text;
+    return "Unprintable error";
+}

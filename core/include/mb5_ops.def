@@ -1,0 +1,106 @@
+/*
+ * Operations of the intermediate code: OP(name, number of operands).
+ * -1: the first operand says how many follow.
+ * "ref" is a reference to a variable or to an element of an array.
+ */
+/* statements and jumps */
+OP(END, 0)
+OP(STMT, 2)        /* line, next: start of a statement; next is the code behind it */
+OP(JUMP, 1)
+OP(JFALSE, 1)      /* value -> */
+OP(GOSUB, 1)
+OP(RETURN, 1)      /* target or -1 */
+OP(ONGOTO, -1)     /* value -> ; targets */
+OP(ONGOSUB, -1)
+OP(ONERROR, 1)     /* target, or -1 for GOTO 0 */
+OP(RESUME, 1)      /* target, -1 RESUME, -2 RESUME NEXT */
+OP(ERROR, 0)       /* number -> */
+OP(STOP, 0)
+OP(SYSTEM, 0)
+OP(CONT, 0)
+OP(CALL, 2)        /* SUB, arguments; arguments -> */
+OP(ENDSUB, 0)
+OP(DEFFN, 2)       /* SUB, code behind the expression */
+OP(FN, 2)          /* SUB, arguments; arguments -> value */
+OP(ENDFN, 0)
+OP(FORTEST, 4)     /* variable, limit, step, exit */
+OP(FORNEXT, 3)     /* variable, step, top */
+OP(UNSUPPORTED, 1) /* keyword or -1 */
+/* values */
+OP(INTEGER, 1)
+OP(LONG, 1)
+OP(SINGLE, 1)      /* IEEE bits */
+OP(DOUBLE, 2)      /* IEEE bits, high word first */
+OP(TEXT, 1)
+OP(NONE, 0)        /* -> an argument left out */
+OP(LOAD, 1)
+OP(STORE, 1)       /* value -> */
+OP(REF, 1)         /* -> ref */
+OP(ELEMENT, 2)     /* array, indexes; indexes -> value */
+OP(REFELEMENT, 2)  /* array, indexes; indexes -> ref */
+OP(REFARRAY, 1)    /* -> ref */
+OP(ASSIGN, 0)      /* ref, value -> */
+OP(CONVERT, 1)     /* type; value -> value */
+OP(NEG, 0)
+OP(NOT, 0)
+OP(ADD, 0)
+OP(SUB, 0)
+OP(MUL, 0)
+OP(DIV, 0)
+OP(INTDIV, 0)
+OP(MOD, 0)
+OP(POWER, 0)
+OP(EQ, 0)
+OP(NE, 0)
+OP(LT, 0)
+OP(GT, 0)
+OP(LE, 0)
+OP(GE, 0)
+OP(AND, 0)
+OP(OR, 0)
+OP(XOR, 0)
+OP(EQV, 0)
+OP(IMP, 0)
+OP(FUNCTION, 2)    /* keyword, arguments; arguments -> value */
+OP(BOUND, 3)       /* LBOUND or UBOUND, array, arguments; [dimension] -> value */
+/* arrays and variables */
+OP(DIM, 2)         /* array, dimensions; upper bounds -> */
+OP(ERASE, 1)
+OP(BASE, 1)
+OP(SWAP, 1)        /* second variable, -1 for an element; ref, ref -> */
+OP(CLEAR, 1)       /* arguments -> */
+OP(LSET, 1)        /* 1 for RSET; ref, text -> */
+OP(MID, 1)         /* arguments 2 or 3; ref, start, [length,] text -> */
+OP(READ, 0)        /* ref -> */
+OP(RESTORE, 1)     /* number of the DATA value */
+OP(RANDOMIZE, 1)   /* arguments */
+/* output */
+OP(CHANNEL, 0)     /* number -> ; for the rest of the statement */
+OP(PRINT, 0)       /* value -> */
+OP(COMMA, 0)
+OP(TAB, 0)         /* column -> */
+OP(SPC, 0)         /* number -> */
+OP(NEWLINE, 0)
+OP(USING, 0)       /* text -> ; for the values that follow */
+OP(PRINTUSING, 0)  /* value -> */
+OP(ENDUSING, 0)
+OP(WRITE, 1)       /* 1: with a comma in front; value -> */
+/* input */
+OP(INPUT, 2)       /* flags 1 question mark, 2 stay in the line, 4 prompt;
+                      operand 2: 1 for LINE INPUT; [prompt] -> */
+OP(ITEM, 2)        /* 1 for the last one, INPUT statement; ref -> */
+OP(FILEITEM, 1)    /* 1 for a whole line; ref -> */
+/* files */
+OP(OPEN, 2)        /* mode, 1 with record length; name, channel, [length] -> */
+OP(OPENMODE, 1)    /* 1 with record length; mode, channel, name, [length] -> */
+OP(CLOSE, 1)       /* number of channels, 0 all */
+OP(FIELD, 1)       /* 1 for the first one of the statement; width, ref -> */
+OP(GETPUT, 2)      /* 1 for PUT, 1 with record number; channel, [number] -> */
+OP(FILECOMMAND, 2) /* keyword, arguments */
+OP(WIDTH, 1)       /* arguments; channel, [width, [zone]] -> */
+OP(CONSOLE, 2)     /* keyword, arguments (NONE for those left out) */
+OP(CHAIN, 4)       /* 1 ALL + 2 MERGE, 1 with a line, DELETE from and to as
+                      text or -1; name, [line] -> */
+OP(RUN, 1)         /* arguments; [name or line] -> */
+OP(SAVE, 2)        /* letter A B P, or 0; 1 with a name; [name] -> */
+
