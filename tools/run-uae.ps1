@@ -25,11 +25,13 @@ param(
     [Parameter(Mandatory = $true, Position = 0)][string]$Script,
     [string[]]$Files = @(),
     [int]$Timeout = 180,
+    [int]$StartTime = 0,
     [string]$WinUAE = $(if ($env:WINUAE) { $env:WINUAE } else { 'D:\winUAE\winuae64.exe' }),
     [ValidateSet('68040', '68030-50')][string]$Cpu = '68040',
     [switch]$Refresh
 )
 $ErrorActionPreference = 'Stop'
+if (-not $StartTime) { $StartTime = if ($Cpu -eq '68040') { 60 } else { 300 } }
 $root   = Split-Path -Parent $PSScriptRoot
 $local  = Join-Path $root 'local'
 $test   = Join-Path $local 'test'
@@ -49,8 +51,18 @@ if ($Refresh -or -not (Test-Path "$wb\S\Startup-Sequence")) {
     robocopy "$local\Workbench" $wb /MIR /XD "$local\Workbench\Downloads" /NFL /NDL /NJH /NJS | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Copying the test system failed ($LASTEXITCODE)" }
 }
-$us = [IO.File]::ReadAllText("$local\Workbench\S\User-Startup", [Text.Encoding]::GetEncoding(28591))
-Write-Amiga "$wb\S\User-Startup" ($us + "`nRun >NIL: <NIL: Execute MB5TEST:boot`n")
+# The test system has a User-Startup of its own. The one in local\Workbench belongs
+# to the user and can change at any time; a command in it that fails with 10 ends
+# the Startup-Sequence before the test begins.
+Write-Amiga "$wb\S\User-Startup" @'
+; written by tools/run-uae.ps1
+FailAt 30
+Assign >NIL: Picasso96: Work:Picasso96
+Assign >NIL: MUI: SYS:MUI
+Assign >NIL: LIBS: MUI:Libs ADD
+Assign >NIL: LOCALE: MUI:Locale ADD
+Run >NIL: <NIL: Execute MB5TEST:boot
+'@
 
 # --- shared directory
 if (Test-Path $share) { Remove-Item $share -Recurse -Force }
@@ -131,6 +143,7 @@ $ok = $false
 $uae = Start-Process $WinUAE -PassThru -ArgumentList '-f', "`"$cfgFile`"", '-s', 'use_gui=no'
 try {
     $end = (Get-Date).AddSeconds($Timeout)
+    $latest = (Get-Date).AddSeconds($StartTime)
     while ((Get-Date) -lt $end -and -not $uae.HasExited) {
         $uae.Refresh()
         [Mb5Shot]::Shield($uae.MainWindowHandle)
@@ -144,6 +157,9 @@ try {
             Remove-Item "$share\shot.req" -Force
         }
         if (Test-Path "$share\done") { $ok = $true; break }
+        if (-not (Test-Path "$share\started") -and (Get-Date) -gt $latest) {
+            "The test has not begun after $StartTime s"; break
+        }
         if (Test-Path "$share\crashed") {
             'The Amiga crashed and rebooted'
             Get-Content "$share\alert.txt" -ErrorAction SilentlyContinue
@@ -165,6 +181,7 @@ try {
         if (-not $uae.WaitForExit(5000)) { Stop-Process -Id $uae.Id -Force }
     }
 }
+"Window put into the background: $([Mb5Shot]::Moves) times"
 if (Test-Path "$share\output.txt") {
     Copy-Item "$share\output.txt" $result
     Get-Content "$share\output.txt"
