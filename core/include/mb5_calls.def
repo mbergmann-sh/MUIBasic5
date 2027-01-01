@@ -1,0 +1,29 @@
+/*
+ * Routines for compiled code: CALL(name, routine in runtime/amiga). Used by
+ * mb5_68k.c and by enter.S, which makes a table of jumps in front of do_step.
+ * See mb5_native.h for the registers.
+ */
+CALL(S_ADD, _mb5_s_add)
+CALL(S_SUB, _mb5_s_sub)
+CALL(S_MUL, _mb5_s_mul)
+CALL(S_DIV, _mb5_s_div)
+CALL(S_CMP, _mb5_s_cmp)
+CALL(S_LOOP, _mb5_s_loop)
+CALL(S_INT, _mb5_s_int)
+CALL(S_FIX, _mb5_s_fix)
+CALL(D_ADD, _mb5_d_add)
+CALL(D_SUB, _mb5_d_sub)
+CALL(D_MUL, _mb5_d_mul)
+CALL(D_DIV, _mb5_d_div)
+CALL(D_CMP, _mb5_d_cmp)
+CALL(D_LOOP, _mb5_d_loop)
+CALL(L_TO_S, _mb5_l_to_s)
+CALL(L_TO_D, _mb5_l_to_d)
+CALL(S_TO_L, _mb5_s_to_l)
+CALL(S_TO_D, _mb5_s_to_d)
+CALL(D_TO_L, _mb5_d_to_l)
+CALL(D_TO_S, _mb5_d_to_s)
+CALL(MATH, _mb5_math)
+CALL(POWER, _mb5_power)
+CALL(RANDOM, _mb5_random)
+CALL(NOT_RANDOM, _mb5_not_random)

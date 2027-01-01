@@ -64,7 +64,7 @@ def main():
     tool, runtime = os.path.abspath(words[0]), os.path.abspath(words[1])
     programs = words[2:] or sorted(glob.glob(ROOT + '/tests/run/*.bas')) + [
         ROOT + '/tests/amigabasic/%s.bas' % n for n in ('first', 'arith', 'format')] + [
-        ROOT + '/tests/emu/functions.bas', ROOT + '/tests/emu/whole.bas']
+        ROOT + '/tests/emu/functions.bas', ROOT + '/tests/emu/whole.bas', ROOT + '/tests/emu/real.bas']
     good = wrong = 0
     for path in programs:
         name = os.path.basename(path)

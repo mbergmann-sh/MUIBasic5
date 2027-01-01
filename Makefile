@@ -127,14 +127,15 @@ endef
 # name, processor and FPU for cpu.c, options
 define RUNTIME
 runtime: $(BUILD)/mb5rt.$(1)
-RTOBJECTS_$(1) := $(addprefix $(BUILD)/rt$(1)_,cpu.o enter.o $(subst /,_,$(RTSOURCES:.c=.o)))
+RTOBJECTS_$(1) := $(addprefix $(BUILD)/rt$(1)_,cpu.o enter.o arith.o $(subst /,_,$(RTSOURCES:.c=.o)))
 $(BUILD)/mb5rt.$(1): $(BUILD)/rt$(1)_start.o $$(RTOBJECTS_$(1))
 	$$(CC) -mcrt=nix20 $(4) -s -nostartfiles -Wl,-u,___stkinit -o $$@ $$< $$(NCRT0) $$(RTOBJECTS_$(1)) $$(LDLIBS)
 endef
 define RTALL
 $(eval $(call RUNTIME,$(1),$(2),$(3),$(4)))
 $(eval $(call RTCOMPILE,rt$(1)_start.o,runtime/amiga/start.s,-m68000))
-$(eval $(call RTCOMPILE,rt$(1)_enter.o,runtime/amiga/enter.s,-m68000))
+$(eval $(call RTCOMPILE,rt$(1)_enter.o,runtime/amiga/enter.S,-m68000 -Icore/include))
+$(eval $(call RTCOMPILE,rt$(1)_arith.o,runtime/amiga/arith.S,$(4) -DMB5_FPU=$(3)))
 $(eval $(call RTCOMPILE,rt$(1)_cpu.o,runtime/amiga/cpu.c,-mcrt=nix20 -m68000 --param=min-pagesize=0 -std=gnu99 -Os -Wall -Wno-pointer-sign -MMD -MP -DMB5_CPU=$(2) -DMB5_FPU=$(3)))
 $(foreach s,$(RTSOURCES),$(eval $(call RTCOMPILE,rt$(1)_$(subst /,_,$(s:.c=.o)),$(s),$(RTFLAGS) $(4))))
 endef

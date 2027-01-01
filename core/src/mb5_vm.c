@@ -136,6 +136,7 @@ AT(mb5_hot, code, MB5_HOT_CODE);
 AT(mb5_hot, native, MB5_HOT_NATIVE);
 AT(mb5_hot, signal, MB5_HOT_SIGNAL);
 AT(mb5_hot, sp, MB5_HOT_SP);
+AT(mb5_hot, undo, MB5_HOT_UNDO);
 AT(mb5_vm, hot, 0);
 AT(slot, ref, 0);
 AT(slot, used, 4);
@@ -701,8 +702,8 @@ static void negate(struct mb5_vm *vm)
         push_whole(vm, type, -i);
         break;
     }
-    case '!': v->u.f = -v->u.f; break;
-    case '#': v->u.d = -v->u.d; break;
+    case '!': v->u.f = 0 - v->u.f; break;        /* there is no -0 */
+    case '#': v->u.d = 0 - v->u.d; break;
     default: fail(vm, 13);
     }
 }
@@ -1533,39 +1534,44 @@ static void push_based(struct mb5_vm *vm, int shift)
 }
 
 /* SIN and others: DOUBLE gives DOUBLE, the others SINGLE. */
+/* Returns the number of an error, or 0. */
+static int math_function(int keyword, int is_double, double *d)
+{
+    /* measured limits: 8192 pi and 2^27, for TAN half of that */
+    if (keyword == MB5_K_SIN || keyword == MB5_K_COS || keyword == MB5_K_TAN) {
+        double limit = is_double ? 134217728.0 : 25735.927;
+
+        if (fabs(*d) >= (keyword == MB5_K_TAN ? limit / 2 : limit))
+            return 5;
+    }
+    switch (keyword) {
+    case MB5_K_SIN: *d = mb5_sin(*d); break;
+    case MB5_K_COS: *d = mb5_cos(*d); break;
+    case MB5_K_TAN: *d = mb5_tan(*d); break;
+    case MB5_K_ATN: *d = mb5_atn(*d); break;
+    case MB5_K_EXP: *d = mb5_exp(*d); break;
+    case MB5_K_LOG:
+        if (*d <= 0)
+            return 5;
+        *d = mb5_log(*d);
+        break;
+    default:
+        if (*d < 0)
+            return 5;
+        *d = mb5_sqrt(*d);
+    }
+    return 0;
+}
+
 static void mathematics(struct mb5_vm *vm, int keyword)
 {
     int type = vm->stack[vm->top - 1].type;
     double d = pop_real(vm);
+    int error = math_function(keyword, type == '#', &d);
 
-    /* measured limits: 8192 pi and 2^27, for TAN half of that */
-    if (keyword == MB5_K_SIN || keyword == MB5_K_COS || keyword == MB5_K_TAN) {
-        double limit = type == '#' ? 134217728.0 : 25735.927;
-
-        if (fabs(d) >= (keyword == MB5_K_TAN ? limit / 2 : limit)) {
-            fail(vm, 5);
-            d = 0;
-        }
-    }
-    switch (keyword) {
-    case MB5_K_SIN: d = mb5_sin(d); break;
-    case MB5_K_COS: d = mb5_cos(d); break;
-    case MB5_K_TAN: d = mb5_tan(d); break;
-    case MB5_K_ATN: d = mb5_atn(d); break;
-    case MB5_K_EXP: d = mb5_exp(d); break;
-    case MB5_K_LOG:
-        if (d <= 0) {
-            fail(vm, 5);
-            d = 1;
-        }
-        d = mb5_log(d);
-        break;
-    default:
-        if (d < 0) {
-            fail(vm, 5);
-            d = 0;
-        }
-        d = mb5_sqrt(d);
+    if (error) {
+        fail(vm, error);
+        d = 0;
     }
     if (type == '#')
         push_double(vm, d);
@@ -1588,7 +1594,7 @@ static void same_type(struct mb5_vm *vm, int keyword)
     if (keyword == MB5_K_ABS)
         d = fabs(d);
     else
-        d = keyword == MB5_K_FIX && d < 0 ? ceil(d) : floor(d);
+        d = keyword == MB5_K_FIX && d < 0 ? 0 - floor(-d) : floor(d);
     if (v->type == '!')
         v->u.f = (float)d;
     else if (v->type == '#')
@@ -1716,9 +1722,50 @@ static void next_random(struct mb5_vm *vm, int count)
             vm->random = (n & 0xFF) << 16 | (n & 0xFFFF);
     }
     if (d != 0 && !vm->hot.error)
-        vm->random = (uint32_t)((uint64_t)vm->random * 214013 + 2531011) & 0xFFFFFF;
+        vm->random = (vm->random * 214013U + 2531011U) & 0xFFFFFF;
     push_double(vm, vm->random / 16777216.0);
 }
+
+#ifdef MB5_COMPILED
+static int not_normal(double d)
+{
+    return d && !(fabs(d) <= DBL_MAX && fabs(d) >= DBL_MIN);
+}
+
+int mb5_vm_math(int32_t keyword, double *d)
+{
+    switch (keyword & 0xFFFF) {
+    case MB5_K_INT: *d = floor(*d); return 0;
+    case MB5_K_FIX: *d = *d < 0 ? 0 - floor(-*d) : floor(*d); return 0;
+    case MB5_K_SGN: *d = (*d > 0) - (*d < 0); return 0;
+    }
+    return math_function(keyword & 0xFFFF, keyword >> 16 != 0, d) ||
+           not_normal(*d);
+}
+
+int mb5_vm_power(double *two)
+{
+    if ((!two[0] && two[1] < 0) || (two[0] < 0 && two[1] != floor(two[1])))
+        return 1;
+    two[0] = mb5_pow(two[0], two[1]);
+    return not_normal(two[0]);
+}
+
+void mb5_vm_random(struct mb5_vm *vm, double *d)
+{
+    if (!vm->hot.undo)
+        vm->hot.undo = (int32_t)vm->random + 1;
+    vm->random = (vm->random * 214013U + 2531011U) & 0xFFFFFF;
+    *d = vm->random * (1 / 16777216.0);
+}
+
+void mb5_vm_not_random(struct mb5_vm *vm)
+{
+    if (vm->hot.undo)
+        vm->random = (uint32_t)vm->hot.undo - 1;
+    vm->hot.undo = 0;
+}
+#endif
 
 static void input_text(struct mb5_vm *vm, int count)
 {

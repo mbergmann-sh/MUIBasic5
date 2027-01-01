@@ -29,12 +29,14 @@ struct mb5_hot {
     const unsigned char *native;    /* 68k code, NULL in the interpreter */
     const volatile unsigned char *signal;     /* bit 4 set: Ctrl-C */
     void                *sp;
+    int32_t              undo;      /* RND: 1 + the number before, or 0 */
 };
 
 enum mb5_hot_offset {
     MB5_HOT_PC = 0, MB5_HOT_STMT = 4, MB5_HOT_ERROR = 8, MB5_HOT_STATUS = 12,
     MB5_HOT_CHANNEL = 16, MB5_HOT_SLOT = 20, MB5_HOT_CODE = 24,
-    MB5_HOT_NATIVE = 28, MB5_HOT_SIGNAL = 32, MB5_HOT_SP = 36
+    MB5_HOT_NATIVE = 28, MB5_HOT_SIGNAL = 32, MB5_HOT_SP = 36,
+    MB5_HOT_UNDO = 40
 };
 
 /* Size of a variable on the Amiga, and where its value is in it. */
@@ -54,5 +56,12 @@ void mb5_vm_step(struct mb5_vm *vm);
 /* Goes on with the program until it leaves its 68k code: after an error or
  * when the status is set. In runtime/amiga. */
 void mb5_enter(struct mb5_vm *vm, const void *place);
+
+/* For runtime/amiga. Not 0: an error, or the result is too large or too small;
+ * keyword: bit 16 set for DOUBLE. The result replaces the first number. */
+int mb5_vm_math(int32_t keyword, double *d);
+int mb5_vm_power(double *two);
+void mb5_vm_random(struct mb5_vm *vm, double *d);
+void mb5_vm_not_random(struct mb5_vm *vm);
 
 #endif

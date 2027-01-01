@@ -6,16 +6,19 @@
  * through a5 (struct mb5_vm), a4 and a3 (see runtime/amiga/enter.s), a2 (the
  * variables) and a6 (the byte that tells about Ctrl-C).
  *
- * -O1: operations with whole numbers that leave nothing on the stack of the
- * interpreter form a region. Its fast code works in registers. Where the
- * result would not be a whole number of the same type, or an error, the fast
- * code branches to the general code of the same operations, always before it
- * has changed a variable. So both ways give the same results. The general
- * code of the regions stands behind the program.
+ * -O1: operations with numbers that leave nothing on the stack of the
+ * interpreter form a region. Its fast code works in registers, SINGLE and
+ * DOUBLE with the routines of runtime/amiga/arith.S. Where the result would
+ * need another type, or is an error, the fast code branches to the general
+ * code of the same operations, always before it has changed a variable. So
+ * both ways give the same results. The general code of the regions stands
+ * behind the program.
  */
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include "mb5_image.h"
+#include "mb5_lex.h"
 #include "mb5_native.h"
 
 /* Offsets in struct array of mb5_vm.c on the Amiga, checked there. */
@@ -29,13 +32,16 @@ struct detour {                          /* general code of a region */
     long from, to;
     long stmt;                           /* to be noted first, or -1 */
     int  poll;                           /* only the STMT operation itself */
+    int  random;                         /* RND has to be taken back */
 };
 
 struct entry {                           /* of the stack in fast code */
     enum { CONSTANT, VARIABLE, REGISTER, ADDRESS } kind;
     char type;
-    long value;                          /* or the variable */
-    int  reg;
+    long value;                          /* or the variable; bits of a SINGLE,
+                                            or the upper half of a DOUBLE */
+    long low;                            /* its lower half */
+    int  reg;                            /* DOUBLE: and the next one */
 };
 
 struct comp {
@@ -48,7 +54,7 @@ struct comp {
     unsigned char            *mark;      /* TARGET, POLL */
     unsigned char            *var;       /* SWAPPED ... */
     int                      *dims;      /* of an array, as it is used */
-    long                     *known;     /* value of a variable with KNOWN */
+    struct entry             *known;     /* value of a variable with KNOWN */
     struct detour            *detour;
     int                       detours;
     int                       base;      /* OPTION BASE is used */
@@ -61,6 +67,7 @@ struct comp {
     unsigned                  used;      /* registers */
     long                      start;     /* of the region */
     int                       changed;   /* a variable: no way back */
+    int                       random;    /* RND was there */
     int                       bad;       /* not possible as fast code */
 };
 
@@ -228,7 +235,15 @@ static int operation(struct comp *c, long pc)
 
 /* ------------------------------------------------ registers and stack --- */
 
+enum {
+#define CALL(name, routine) CALL_##name,
+#include "mb5_calls.def"
+#undef CALL
+    CALLS
+};
+
 static int is_whole(int type) { return type == '%' || type == '&'; }
+static int is_real(int type) { return type == '!' || type == '#'; }
 
 /* Size bits of most instructions. */
 static unsigned size_bits(int type) { return type == '%' ? 0x40 : 0x80; }
@@ -254,30 +269,55 @@ static int new_register(struct comp *c)
     return 2;
 }
 
+static int new_pair(struct comp *c)
+{
+    int r;
+
+    for (r = 2; r < 8; r += 2)
+        if (!(c->used & 3U << r)) {
+            c->used |= 3U << r;
+            return r;
+        }
+    c->bad = 1;
+    return 2;
+}
+
 static void free_entry(struct comp *c, const struct entry *e)
 {
     if (e->kind == REGISTER || e->kind == ADDRESS)
-        c->used &= ~(1U << e->reg);
+        c->used &= ~((e->kind == REGISTER && e->type == '#' ? 3U : 1U) << e->reg);
+}
+
+/* A routine of the runtime. */
+static void call(struct comp *c, int routine)
+{
+    word(c, 0x4EAC);                             /* jsr d16(a4) */
+    word(c, (unsigned)(6 * (routine - CALLS)) & 0xFFFF);
+}
+
+static void push_entry(struct comp *c, const struct entry *e)
+{
+    if (c->top >= 6)
+        c->bad = 1;
+    else
+        c->stack[c->top++] = *e;
 }
 
 static void push(struct comp *c, int kind, int type, long value, int reg)
 {
-    struct entry *e;
+    struct entry e;
 
-    if (c->top >= 6) {
-        c->bad = 1;
-        return;
-    }
-    e = &c->stack[c->top++];
-    e->kind = kind;
-    e->type = (char)type;
-    e->value = value;
-    e->reg = reg;
+    e.kind = kind;
+    e.type = (char)type;
+    e.value = value;
+    e.low = 0;
+    e.reg = reg;
+    push_entry(c, &e);
 }
 
 static struct entry pop(struct comp *c)
 {
-    static const struct entry none = {CONSTANT, '%', 0, 0};
+    static const struct entry none = {CONSTANT, '%', 0, 0, 0};
 
     if (!c->top) {
         c->bad = 1;
@@ -286,8 +326,21 @@ static struct entry pop(struct comp *c)
     return c->stack[--c->top];
 }
 
-/* Instruction with the operand e as its source, in the size of its type. A
- * parameter of a SUB needs a0 and d0. */
+/* The address of a parameter of a SUB to a0; needs d0. */
+static void parameter(struct comp *c, long v)
+{
+    long offset = v * MB5_SLOT_SIZE;
+
+    word(c, 0x41EA);                             /* lea VALUE(a2),a0 */
+    word(c, (unsigned)offset + MB5_SLOT_VALUE);
+    word(c, 0x202A);                             /* move.l REF(a2),d0 */
+    word(c, (unsigned)offset);
+    word(c, 0x6702);                             /* beq over it */
+    word(c, 0x2040);                             /* move.l d0,a0 */
+}
+
+/* Instruction with the operand e as its source, in the size of its type, but
+ * not for DOUBLE. A parameter of a SUB needs a0 and d0. */
 static void with_source(struct comp *c, unsigned instruction, const struct entry *e)
 {
     long offset;
@@ -306,16 +359,49 @@ static void with_source(struct comp *c, unsigned instruction, const struct entry
     case VARIABLE:
         offset = e->value * MB5_SLOT_SIZE;
         if (c->var[e->value] & PARAMETER) {
-            word(c, 0x41EA);                     /* lea VALUE(a2),a0 */
-            word(c, (unsigned)offset + MB5_SLOT_VALUE);
-            word(c, 0x202A);                     /* move.l REF(a2),d0 */
-            word(c, (unsigned)offset);
-            word(c, 0x6702);                     /* beq over it */
-            word(c, 0x2040);                     /* move.l d0,a0 */
+            parameter(c, e->value);
             word(c, instruction | 0x10);
         } else {
             word(c, instruction | 0x2A);
             word(c, (unsigned)offset + MB5_SLOT_VALUE);
+        }
+    }
+}
+
+/* A DOUBLE to dr and the next one, or for r = 8 to a0 and a1. */
+static void move_double(struct comp *c, const struct entry *e, int r)
+{
+    unsigned high = r == 8 ? 0x2040 : 0x2000 | (unsigned)r << 9;
+    unsigned low = high + 0x0200, offset;
+
+    switch (e->kind) {
+    case REGISTER: case ADDRESS:
+        word(c, high | (unsigned)e->reg);
+        word(c, low | (unsigned)(e->reg + 1));
+        break;
+    case CONSTANT:
+        if (r == 8) {
+            word(c, high | 0x3C);
+            address(c, e->value);
+            word(c, low | 0x3C);
+            address(c, e->low);
+        } else {
+            set(c, r, e->value);
+            set(c, r + 1, e->low);
+        }
+        break;
+    case VARIABLE:
+        if (c->var[e->value] & PARAMETER) {
+            parameter(c, e->value);
+            word(c, low | 0x28);                 /* move.l 4(a0),low */
+            word(c, 4);
+            word(c, high | 0x10);
+        } else {
+            offset = (unsigned)(e->value * MB5_SLOT_SIZE) + MB5_SLOT_VALUE;
+            word(c, high | 0x2A);
+            word(c, offset);
+            word(c, low | 0x2A);
+            word(c, offset + 4);
         }
     }
 }
@@ -326,6 +412,13 @@ static void to_register(struct comp *c, struct entry *e)
 
     if (e->kind == REGISTER)
         return;
+    if (e->type == '#') {
+        r = new_pair(c);
+        move_double(c, e, r);
+        e->kind = REGISTER;
+        e->reg = r;
+        return;
+    }
     r = new_register(c);
     if (e->kind == CONSTANT && e->value >= -128 && e->value <= 127)
         set(c, r, e->value);
@@ -370,11 +463,130 @@ static void narrow(struct comp *c, struct entry *e)
     e->type = '%';
 }
 
+/* ------------------------------------------------------- conversions --- */
+
+static double real_of(const struct entry *e)
+{
+    uint32_t n;
+    uint64_t l;
+    float f;
+    double d;
+
+    if (is_whole(e->type))
+        return (double)e->value;
+    if (e->type == '!') {
+        n = (uint32_t)e->value;
+        memcpy(&f, &n, sizeof f);
+        return f;
+    }
+    l = (uint64_t)(uint32_t)e->value << 32 | (uint32_t)e->low;
+    memcpy(&d, &l, sizeof d);
+    return d;
+}
+
+/* A constant gets another type, if the result is a usual number. */
+static void convert_constant(struct comp *c, struct entry *e, int type)
+{
+    double d = real_of(e), r;
+    uint32_t n;
+    uint64_t l;
+    float f;
+
+    if (is_whole(type)) {
+        r = floor(d + .5);
+        if (r - d == .5 && fmod(r, 2) != 0)
+            r -= 1;
+        if (!(fabs(r) <= (type == '%' ? 32767.0 : 2147483647.0))) {
+            c->bad = 1;
+            r = 0;
+        }
+        e->value = (long)r;
+    } else if (type == '!') {
+        if (d && !(fabs(d) < 3.4e38 && fabs(d) > 1.2e-38)) {
+            c->bad = 1;
+            d = 0;
+        }
+        f = (float)d;
+        memcpy(&n, &f, sizeof n);
+        e->value = (int32_t)n;
+    } else {
+        memcpy(&l, &d, sizeof l);
+        e->value = (int32_t)(uint32_t)(l >> 32);
+        e->low = (int32_t)(uint32_t)l;
+    }
+    e->type = (char)type;
+}
+
+/* e to d0 or d0/d1, an INTEGER as LONG */
+static void to_first(struct comp *c, const struct entry *e)
+{
+    if (e->type == '#') {
+        move_double(c, e, 0);
+    } else {
+        with_source(c, e->type == '%' ? 0x3000 : 0x2000, e);
+        if (e->type == '%')
+            word(c, 0x48C0);                     /* ext.l d0 */
+    }
+    free_entry(c, e);
+}
+
+/* The result of a routine, from d0 or d0/d1. */
+static struct entry result(struct comp *c, int type)
+{
+    struct entry e;
+
+    e.kind = REGISTER;
+    e.type = (char)type;
+    e.value = e.low = 0;
+    e.reg = type == '#' ? new_pair(c) : new_register(c);
+    word(c, 0x2000 | (unsigned)e.reg << 9);      /* move.l d0,dr */
+    if (type == '#')
+        word(c, 0x2001 | (unsigned)(e.reg + 1) << 9);
+    return e;
+}
+
+static void convert(struct comp *c, struct entry *e, int type)
+{
+    int from = e->type, routine;
+
+    if (from == type)
+        return;
+    if (e->kind == ADDRESS || from == '$' || type == '$') {
+        c->bad = 1;
+        return;
+    }
+    if (e->kind == CONSTANT) {
+        convert_constant(c, e, type);
+        return;
+    }
+    if (is_whole(from) && is_whole(type)) {
+        if (type == '%')
+            narrow(c, e);
+        else
+            widen(c, e);
+        return;
+    }
+    to_first(c, e);
+    if (is_whole(type))
+        routine = from == '!' ? CALL_S_TO_L : CALL_D_TO_L;
+    else if (type == '!')
+        routine = from == '#' ? CALL_D_TO_S : CALL_L_TO_S;
+    else
+        routine = from == '!' ? CALL_S_TO_D : CALL_L_TO_D;
+    call(c, routine);
+    if (!is_whole(from))
+        leave(c, CS);
+    *e = result(c, is_whole(type) ? '&' : type);
+    if (type == '%')
+        narrow(c, e);
+}
+
+/* Operands of an operation with whole numbers. */
 static void same_size(struct comp *c, struct entry *a, struct entry *b)
 {
-    if (a->type != b->type) {
-        widen(c, a);
-        widen(c, b);
+    if (a->type != b->type || !is_whole(a->type)) {
+        convert(c, a, '&');
+        convert(c, b, '&');
     }
 }
 
@@ -383,6 +595,175 @@ static void same_size(struct comp *c, struct entry *a, struct entry *b)
 static void push_register(struct comp *c, const struct entry *e)
 {
     push(c, REGISTER, e->type, 0, e->reg);
+}
+
+/* Type both operands are converted to, as in mb5_vm.c. */
+static int common_type(int a, int b)
+{
+    if (a == '#' || b == '#' || (a == '&' && b == '!') || (a == '!' && b == '&'))
+        return '#';
+    return a == '!' || b == '!' ? '!' : a == '&' || b == '&' ? '&' : '%';
+}
+
+/* Both SINGLE or both DOUBLE: a to d0 (/d1), b to d1 (a0/a1). */
+static void to_both(struct comp *c, struct entry *a, struct entry *b)
+{
+    if (a->kind == VARIABLE && c->var[a->value] & PARAMETER)
+        to_register(c, a);                       /* would need d0 and a0 */
+    if (b->type == '#')
+        move_double(c, b, 8);
+    else if (b->kind == CONSTANT)
+        set(c, 1, b->value);
+    else
+        with_source(c, 0x2200, b);               /* move.l b,d1 */
+    free_entry(c, b);
+    to_first(c, a);
+}
+
+/* + - * / ^ with SINGLE and DOUBLE */
+static void calculate(struct comp *c, int op)
+{
+    struct entry b = pop(c), a = pop(c);
+    int type = common_type(a.type, b.type), routine, with;
+
+    if (type == '%')
+        type = '!';
+    else if (type == '&')
+        type = '#';
+    with = op == MB5_C_POWER ? '#' : type;
+    convert(c, &a, with);
+    convert(c, &b, with);
+    if (c->bad)
+        return;
+    to_both(c, &a, &b);
+    switch (op) {
+    case MB5_C_ADD: routine = CALL_S_ADD; break;
+    case MB5_C_SUB: routine = CALL_S_SUB; break;
+    case MB5_C_MUL: routine = CALL_S_MUL; break;
+    case MB5_C_DIV: routine = CALL_S_DIV; break;
+    default:        routine = CALL_POWER;
+    }
+    if (with == '#' && op != MB5_C_POWER)
+        routine += CALL_D_ADD - CALL_S_ADD;
+    call(c, routine);
+    leave(c, CS);
+    a = result(c, with);
+    convert(c, &a, type);
+    push_entry(c, &a);
+}
+
+static int both_whole(const struct comp *c)
+{
+    return c->top >= 2 && is_whole(c->stack[c->top - 1].type) &&
+           is_whole(c->stack[c->top - 2].type);
+}
+
+/* SINGLE and DOUBLE */
+static void change_sign(struct comp *c)
+{
+    struct entry e = pop(c);
+
+    if (e.kind == CONSTANT) {
+        if (e.value)
+            e.value = (int32_t)((uint32_t)e.value ^ 0x80000000U);
+    } else {
+        to_register(c, &e);
+        word(c, 0x4A80 | (unsigned)e.reg);       /* tst.l dr */
+        word(c, 0x6704);                         /* beq over it: no -0 */
+        word(c, 0x0840 | (unsigned)e.reg);       /* bchg #31,dr */
+        word(c, 31);
+    }
+    push_entry(c, &e);
+}
+
+static void function(struct comp *c, int keyword, int count)
+{
+    struct entry e;
+    int type;
+
+    if (keyword == MB5_K_RND) {
+        if (count) {
+            e = pop(c);
+            if (e.kind != CONSTANT || !(real_of(&e) > 0)) {
+                c->bad = 1;
+                return;
+            }
+        }
+        c->random = 1;
+        call(c, CALL_RANDOM);
+        e = result(c, '#');
+        push_entry(c, &e);
+        return;
+    }
+    if (count != 1) {
+        c->bad = 1;
+        return;
+    }
+    e = pop(c);
+    type = e.type;
+    if (e.kind == ADDRESS || type == '$') {
+        c->bad = 1;
+        return;
+    }
+    switch (keyword) {
+    case MB5_K_CINT: convert(c, &e, '%'); break;
+    case MB5_K_CLNG: convert(c, &e, '&'); break;
+    case MB5_K_CSNG: convert(c, &e, '!'); break;
+    case MB5_K_CDBL: convert(c, &e, '#'); break;
+    case MB5_K_ABS:
+        to_register(c, &e);
+        if (is_whole(type)) {
+            word(c, 0x4A00 | size_bits(type) | (unsigned)e.reg);   /* tst */
+            word(c, 0x6A02);                     /* bpl over it */
+            word(c, 0x4400 | size_bits(type) | (unsigned)e.reg);   /* neg */
+            leave(c, VS);
+        } else {
+            word(c, 0x0880 | (unsigned)e.reg);   /* bclr #31,dr */
+            word(c, 31);
+        }
+        break;
+    case MB5_K_INT: case MB5_K_FIX:
+        if (is_whole(type))
+            break;
+        to_first(c, &e);
+        if (type == '!') {
+            call(c, keyword == MB5_K_INT ? CALL_S_INT : CALL_S_FIX);
+        } else {
+            word(c, 0x307C);                     /* move.w #keyword,a0 */
+            word(c, (unsigned)keyword);
+            call(c, CALL_MATH);
+        }
+        e = result(c, type);
+        break;
+    case MB5_K_SIN: case MB5_K_COS: case MB5_K_TAN: case MB5_K_ATN:
+    case MB5_K_EXP: case MB5_K_LOG: case MB5_K_SQR: case MB5_K_SGN:
+        convert(c, &e, '#');
+        if (c->bad)
+            break;
+        to_first(c, &e);
+        word(c, 0x207C);                         /* move.l #keyword,a0 */
+        address(c, keyword | (type == '#' ? 0x10000L : 0));
+        call(c, CALL_MATH);
+        leave(c, CS);
+        e = result(c, '#');
+        if (keyword == MB5_K_SGN)
+            convert(c, &e, '%');
+        else if (type != '#')
+            convert(c, &e, '!');
+        break;
+    default:
+        c->bad = 1;
+    }
+    push_entry(c, &e);
+}
+
+/* Nothing behind this leaves: RND need not be taken back any more. */
+static void keep_random(struct comp *c)
+{
+    if (c->random) {
+        word(c, 0x42AD);                         /* clr.l UNDO(a5) */
+        word(c, MB5_HOT_UNDO);
+    }
 }
 
 static void sum(struct comp *c, int op)
@@ -446,8 +827,8 @@ static void divide(struct comp *c, int modulo)
     int wide;
 
     if (modulo) {
-        narrow(c, &a);
-        narrow(c, &b);
+        convert(c, &a, '%');
+        convert(c, &b, '%');
     } else {
         same_size(c, &a, &b);
     }
@@ -527,12 +908,27 @@ static int condition_of(int op)
     return GE;
 }
 
-static void compare(struct comp *c)
+/* last: of its region */
+static void compare(struct comp *c, int last)
 {
     struct entry b = pop(c), a = pop(c);
+    int type = common_type(a.type, b.type);
 
+    if (is_real(type)) {
+        convert(c, &a, type);
+        convert(c, &b, type);
+        if (c->bad)
+            return;
+        if (last)
+            keep_random(c);
+        to_both(c, &a, &b);
+        call(c, type == '!' ? CALL_S_CMP : CALL_D_CMP);
+        return;
+    }
     same_size(c, &a, &b);
     to_register(c, &a);
+    if (last)
+        keep_random(c);
     if (b.kind == CONSTANT && !b.value)
         word(c, 0x4A00 | size_bits(a.type) | (unsigned)a.reg);     /* tst */
     else
@@ -545,7 +941,7 @@ static void compare(struct comp *c)
 
 static int fast_variable(const struct comp *c, long v)
 {
-    return is_whole(c->p->var[v].type) &&
+    return c->p->var[v].type != '$' &&
            v * MB5_SLOT_SIZE + MB5_SLOT_VALUE <= 32767;
 }
 
@@ -557,13 +953,19 @@ static void move_to_variable(struct comp *c, struct entry *e, long v)
 
     if (c->var[v] & PARAMETER) {
         to_register(c, e);
-        word(c, 0x41EA);                         /* lea VALUE(a2),a0 */
+        parameter(c, v);
+        if (e->type == '#') {
+            word(c, 0x20C0 | (unsigned)e->reg);  /* move.l dr,(a0)+ */
+            word(c, 0x2080 | (unsigned)(e->reg + 1));
+        } else {
+            word(c, move | 0x0080 | (unsigned)e->reg);
+        }
+    } else if (e->type == '#') {
+        to_register(c, e);
+        word(c, 0x2540 | (unsigned)e->reg);      /* move.l dr,VALUE(a2) */
         word(c, (unsigned)offset + MB5_SLOT_VALUE);
-        word(c, 0x202A);                         /* move.l REF(a2),d0 */
-        word(c, (unsigned)offset);
-        word(c, 0x6702);
-        word(c, 0x2040);                         /* move.l d0,a0 */
-        word(c, move | 0x0080 | (unsigned)e->reg);
+        word(c, 0x2540 | (unsigned)(e->reg + 1));
+        word(c, (unsigned)offset + MB5_SLOT_VALUE + 4);
     } else {
         if (e->kind == VARIABLE && c->var[e->value] & PARAMETER)
             to_register(c, e);
@@ -586,13 +988,13 @@ static void store(struct comp *c, long v)
         return;
     }
     if (!c->bad && c->var[v] & ONCE && e.kind == CONSTANT) {
-        c->known[v] = e.value;
+        convert_constant(c, &e, c->p->var[v].type);
+        if (c->bad)
+            return;
+        c->known[v] = e;
         c->var[v] |= KNOWN;
     }
-    if (c->p->var[v].type == '%')
-        narrow(c, &e);
-    else
-        widen(c, &e);
+    convert(c, &e, c->p->var[v].type);
     for (i = 0; i < c->top; i++)                 /* their old values count */
         if (c->stack[i].kind == VARIABLE)
             to_register(c, &c->stack[i]);
@@ -603,50 +1005,88 @@ static void store(struct comp *c, long v)
     }
     move_to_variable(c, &e, v);
     free_entry(c, &e);
+    keep_random(c);
 }
 
-/* The index on the stack becomes the address in a0. Returns its register. */
+/* The indexes on the stack become the address in a0. Returns a register that
+ * was theirs and is still in use. */
 static int element(struct comp *c, const int32_t *code)
 {
-    struct entry i = pop(c);
+    struct entry i[3];
     long v = code[1];
-    unsigned r;
+    int dims = (int)code[2], k, type = c->p->var[v].type;
+    unsigned r, sum = 0;
 
-    if (code[2] != 1 || !fast_variable(c, v) || c->var[v] & PARAMETER) {
+    if (dims < 1 || dims > 3 || dims > c->top || !fast_variable(c, v) ||
+        c->var[v] & PARAMETER) {
         c->bad = 1;
         return 2;
     }
-    widen(c, &i);
-    to_register(c, &i);
-    r = (unsigned)i.reg;
+    for (k = dims - 1; k >= 0; k--) {
+        i[k] = pop(c);
+        convert(c, &i[k], '&');
+        to_register(c, &i[k]);
+    }
     word(c, 0x202A);                             /* move.l array(a2),d0 */
     word(c, (unsigned)(v * MB5_SLOT_SIZE) + MB5_SLOT_VALUE);
     leave(c, EQ);
     word(c, 0x2040);                             /* move.l d0,a0 */
     if (c->var[v] & CHECK_DIMS) {
-        word(c, 0x0CA8);                         /* cmp.l #1,DIMS(a0) */
-        address(c, 1);
+        word(c, 0x0CA8);                         /* cmp.l #dims,DIMS(a0) */
+        address(c, dims);
         word(c, ARRAY_DIMS);
         leave(c, NE);
     }
     word(c, 0x2268);                             /* move.l UPPER(a0),a1 */
     word(c, ARRAY_UPPER);
-    word(c, 0xB091 | r << 9);                    /* cmp.l (a1),dr */
-    if (c->base) {
-        leave(c, GT);
-        word(c, 0x90A8 | r << 9);                /* sub.l BASE(a0),dr */
-        word(c, ARRAY_BASE);
-        leave(c, LT);
-    } else {
-        leave(c, HI);                            /* finds negative ones, too */
+    for (k = dims - 1; k >= 0; k--) {            /* the first one runs fastest */
+        r = (unsigned)i[k].reg;
+        word(c, (k ? 0xB0A9 : 0xB091) | r << 9); /* cmp.l 4k(a1),dr */
+        if (k)
+            word(c, (unsigned)k * 4);
+        if (c->base) {
+            leave(c, GT);
+            word(c, 0x90A8 | r << 9);            /* sub.l BASE(a0),dr */
+            word(c, ARRAY_BASE);
+            leave(c, LT);
+        } else {
+            leave(c, HI);                        /* finds negative ones, too */
+        }
+        if (k == dims - 1) {
+            sum = r;
+            continue;
+        }
+        word(c, k ? 0x2029 : 0x2011);            /* move.l 4k(a1),d0 */
+        if (k)
+            word(c, (unsigned)k * 4);
+        word(c, 0x5280);                         /* addq.l #1,d0 */
+        if (c->base) {
+            word(c, 0x90A8);                     /* sub.l BASE(a0),d0 */
+            word(c, ARRAY_BASE);
+        }
+        if (c->target->cpu != MB5_68000) {
+            word(c, 0x4C00);                     /* muls.l d0,sum */
+            word(c, sum << 12 | 0x0800);
+        } else {
+            word(c, 0x0C80);                     /* cmp.l #65536,d0 */
+            address(c, 65536);
+            leave(c, CC);
+            word(c, 0x0C80 | sum);
+            address(c, 65536);
+            leave(c, CC);
+            word(c, 0xC0C0 | sum << 9);          /* mulu d0,sum */
+        }
+        word(c, 0xD080 | sum << 9 | r);          /* add.l dr,sum */
+        free_entry(c, &i[k]);
     }
-    word(c, 0xD080 | r << 9 | r);                /* add.l dr,dr */
-    if (c->p->var[v].type == '&')
-        word(c, 0xD080 | r << 9 | r);
+    if (type == '%')
+        word(c, 0xD080 | sum << 9 | sum);        /* add.l sum,sum */
+    else
+        word(c, (type == '#' ? 0xE788 : 0xE588) | sum);            /* lsl.l */
     word(c, 0x2068);                             /* move.l DATA(a0),a0 */
     word(c, ARRAY_DATA);
-    word(c, 0xD1C0 | r);                         /* add.l dr,a0 */
-    return i.reg;
+    word(c, 0xD1C0 | sum);                       /* add.l sum,a0 */
+    return (int)sum;
 }
 
 static void assign(struct comp *c)
@@ -658,21 +1098,25 @@ static void assign(struct comp *c)
         c->bad = 1;
         return;
     }
-    if (to.type == '%')
-        narrow(c, &e);
-    else
-        widen(c, &e);
+    convert(c, &e, to.type);
+    if (e.type == '#')
+        to_register(c, &e);
     if (e.kind == VARIABLE && c->var[e.value] & PARAMETER)
         to_register(c, &e);
     move = e.type == '%' ? 0x3000 : 0x2000;
     word(c, 0x2040 | (unsigned)to.reg);          /* move.l dt,a0 */
-    if (e.kind == CONSTANT && !e.value)
+    if (e.type == '#') {
+        word(c, 0x20C0 | (unsigned)e.reg);       /* move.l dr,(a0)+ */
+        word(c, 0x2080 | (unsigned)(e.reg + 1));
+    } else if (e.kind == CONSTANT && !e.value) {
         word(c, 0x4210 | size_bits(e.type));     /* clr (a0) */
-    else
+    } else {
         with_source(c, move | 0x0080, &e);
+    }
     c->changed = 1;
     free_entry(c, &e);
     free_entry(c, &to);
+    keep_random(c);
 }
 
 /* -------------------------------------------------------------- loops --- */
@@ -681,10 +1125,13 @@ static struct entry variable(const struct comp *c, long v)
 {
     struct entry e;
 
+    if (c->var[v] & KNOWN)
+        return c->known[v];
     e.type = c->p->var[v].type;
     e.reg = 0;
-    e.kind = c->var[v] & KNOWN ? CONSTANT : VARIABLE;
-    e.value = c->var[v] & KNOWN ? c->known[v] : v;
+    e.kind = VARIABLE;
+    e.value = v;
+    e.low = 0;
     return e;
 }
 
@@ -695,6 +1142,44 @@ static int fast_loop(const struct comp *c, const int32_t *test)
     return fast_variable(c, test[1]) && fast_variable(c, test[2]) &&
            fast_variable(c, test[3]) && c->p->var[test[2]].type == type &&
            c->p->var[test[3]].type == type;
+}
+
+/* Like loop_test() for SINGLE and DOUBLE; v is the loop variable. */
+static void real_loop_test(struct comp *c, const int32_t *test, struct entry v,
+                           long body, long next)
+{
+    struct entry limit = variable(c, test[2]), by = variable(c, test[3]);
+    int over = by.kind == CONSTANT && real_of(&by) < 0 ? LT : GT;
+    int is_single = v.type == '!';
+
+    to_both(c, &v, &limit);
+    if (by.kind == CONSTANT) {
+        call(c, is_single ? CALL_S_CMP : CALL_D_CMP);
+    } else {
+        word(c, 0x242A);                         /* move.l step,d2 */
+        word(c, (unsigned)(test[3] * MB5_SLOT_SIZE) + MB5_SLOT_VALUE);
+        call(c, is_single ? CALL_S_LOOP : CALL_D_LOOP);
+    }
+    if (next == body) {
+        branch(c, over, test[4]);
+        return;
+    }
+    branch(c, over == GT ? LE : GE, body);
+    if (next != test[4])
+        branch(c, ALWAYS, test[4]);
+}
+
+static void real_loop_end(struct comp *c, const int32_t *test, long body, long next)
+{
+    struct entry v = variable(c, test[1]), by = variable(c, test[3]);
+    int type = v.type;
+
+    to_both(c, &v, &by);
+    call(c, type == '!' ? CALL_S_ADD : CALL_D_ADD);
+    leave(c, CS);
+    v = result(c, type);
+    move_to_variable(c, &v, test[1]);
+    real_loop_test(c, test, v, body, next);
 }
 
 /* The loop variable is in d1: out of the loop, or into it. */
@@ -735,6 +1220,10 @@ static void loop_start(struct comp *c, long pc)
         return;
     }
     v = variable(c, code[1]);
+    if (is_real(v.type)) {
+        real_loop_test(c, code, v, behind(c, pc), behind(c, pc));
+        return;
+    }
     with_source(c, v.type == '%' ? 0x3200 : 0x2200, &v);           /* ,d1 */
     loop_test(c, code, behind(c, pc), behind(c, pc));
 }
@@ -750,6 +1239,10 @@ static void loop_end(struct comp *c, long pc)
         return;
     }
     v = variable(c, code[1]);
+    if (is_real(v.type)) {
+        real_loop_end(c, test, behind(c, code[3]), behind(c, pc));
+        return;
+    }
     by = variable(c, code[2]);
     with_source(c, v.type == '%' ? 0x3200 : 0x2200, &v);           /* ,d1 */
     if (by.kind == CONSTANT && by.value >= 1 && by.value <= 8)
@@ -769,13 +1262,23 @@ static void loop_end(struct comp *c, long pc)
 static long fast(struct comp *c, long pc)
 {
     const int32_t *code = c->p->code + pc;
-    int op = MB5_OPERATION(*code), r, next_op;
+    int op = MB5_OPERATION(*code), r, next_op, fused;
     long next = behind(c, pc);
     struct entry e;
 
     switch (op) {
     case MB5_C_INTEGER: case MB5_C_LONG:
         push(c, CONSTANT, op == MB5_C_INTEGER ? '%' : '&', code[1], 0);
+        break;
+    case MB5_C_SINGLE:
+        push(c, CONSTANT, '!', code[1], 0);
+        break;
+    case MB5_C_DOUBLE:
+        push(c, CONSTANT, '#', code[1], 0);
+        c->stack[c->top - 1].low = code[2];
+        break;
+    case MB5_C_FUNCTION:
+        function(c, (int)code[1], (int)code[2]);
         break;
     case MB5_C_LOAD:
         if (fast_variable(c, code[1]))
@@ -789,6 +1292,14 @@ static long fast(struct comp *c, long pc)
     case MB5_C_ELEMENT:
         r = element(c, code);
         e.type = c->p->var[code[1]].type;
+        if (e.type == '#') {
+            c->used &= ~(1U << r);
+            r = new_pair(c);
+            word(c, 0x2018 | (unsigned)r << 9);  /* move.l (a0)+,dr */
+            word(c, 0x2010 | (unsigned)(r + 1) << 9);
+            push(c, REGISTER, '#', 0, r);
+            break;
+        }
         word(c, (e.type == '%' ? 0x3010 : 0x2010) | (unsigned)r << 9);
         push(c, REGISTER, e.type, 0, r);
         break;
@@ -802,15 +1313,17 @@ static long fast(struct comp *c, long pc)
         break;
     case MB5_C_CONVERT:
         e = pop(c);
-        if (e.kind == ADDRESS || !is_whole(code[1]))
+        if (e.kind == ADDRESS)
             c->bad = 1;
-        else if (code[1] == '%')
-            narrow(c, &e);
         else
-            widen(c, &e);
-        push(c, e.kind, e.type, e.value, e.reg);
+            convert(c, &e, (int)code[1]);
+        push_entry(c, &e);
         break;
     case MB5_C_NEG:
+        if (c->top && is_real(c->stack[c->top - 1].type)) {
+            change_sign(c);
+            break;
+        }
         e = pop(c);
         if (e.kind == CONSTANT && e.value > -32768) {
             push(c, CONSTANT, e.type, -e.value, 0);
@@ -823,16 +1336,25 @@ static long fast(struct comp *c, long pc)
         break;
     case MB5_C_NOT:
         e = pop(c);
-        narrow(c, &e);
+        convert(c, &e, '%');
         to_register(c, &e);
         word(c, 0x4640 | (unsigned)e.reg);
         push_register(c, &e);
         break;
     case MB5_C_ADD: case MB5_C_SUB:
-        sum(c, op);
+        if (both_whole(c))
+            sum(c, op);
+        else
+            calculate(c, op);
         break;
     case MB5_C_MUL:
-        times(c);
+        if (both_whole(c))
+            times(c);
+        else
+            calculate(c, op);
+        break;
+    case MB5_C_DIV: case MB5_C_POWER:
+        calculate(c, op);
         break;
     case MB5_C_INTDIV: case MB5_C_MOD:
         divide(c, op == MB5_C_MOD);
@@ -842,9 +1364,11 @@ static long fast(struct comp *c, long pc)
         break;
     case MB5_C_EQ: case MB5_C_NE: case MB5_C_LT: case MB5_C_GT: case MB5_C_LE:
     case MB5_C_GE:
-        compare(c);
         next_op = next < c->p->size ? MB5_OPERATION(c->p->code[next]) : -1;
-        if (next_op == MB5_C_JFALSE && !c->top && !(c->mark[next] & TARGET)) {
+        fused = next_op == MB5_C_JFALSE && c->top == 2 &&
+                !(c->mark[next] & TARGET);
+        compare(c, fused);
+        if (fused) {
             branch(c, condition_of(op) ^ 1, c->p->code[next + 1]);
             return behind(c, next);
         }
@@ -861,7 +1385,14 @@ static long fast(struct comp *c, long pc)
             break;
         }
         to_register(c, &e);
-        word(c, 0x4A00 | size_bits(e.type) | (unsigned)e.reg);
+        keep_random(c);
+        if (is_real(e.type)) {                   /* without the sign */
+            word(c, 0xD080 | (unsigned)e.reg << 9 | (unsigned)e.reg);
+            if (e.type == '#')
+                word(c, 0x8080 | (unsigned)e.reg << 9 | (unsigned)(e.reg + 1));
+        } else {
+            word(c, 0x4A00 | size_bits(e.type) | (unsigned)e.reg);
+        }
         branch(c, EQ, code[1]);
         free_entry(c, &e);
         break;
@@ -891,6 +1422,7 @@ static void add_detour(struct comp *c, long from, long to, long stmt, int poll)
     d->to = to;
     d->stmt = stmt;
     d->poll = poll;
+    d->random = c->random;
 }
 
 /* Fast code from pc on. Returns where it ends, or pc if there is none. */
@@ -902,6 +1434,7 @@ static long region(struct comp *c, long pc, long stmt)
     c->used = 0;
     c->start = pc;
     c->changed = 0;
+    c->random = 0;
     c->bad = 0;
     do {
         next = fast(c, next);
@@ -959,6 +1492,8 @@ static void detours(struct comp *c)
         } else {
             if (d->stmt >= 0)
                 note_statement(c, d->stmt);
+            if (d->random)
+                call(c, CALL_NOT_RANDOM);
             for (pc = d->from; pc < d->to; pc = behind(c, pc)) {
                 if (pc != d->from)
                     c->place[pc] = c->out.size;
@@ -1063,7 +1598,7 @@ static void look(struct comp *c)
         code = p->code + pc;
         if (MB5_OPERATION(*code) == MB5_C_FORTEST)
             for (i = 2; i <= 3; i++)
-                if (writes[code[i]] == 1 && is_whole(p->var[code[i]].type))
+                if (writes[code[i]] == 1)
                     c->var[code[i]] |= ONCE;
     }
     free(writes);
