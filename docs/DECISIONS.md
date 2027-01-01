@@ -73,3 +73,13 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 **Grenzen:** Return ganz oben braucht weiter 154 ms, weil alles darunter verschoben wird. Nach dem Einfügen von 100 Zeilen dauert es 16 s, bis alle gefärbt sind; tippen kann man währenddessen. Die Genauigkeit ist wie im vorigen Eintrag.
 
 **Folge:** Mit der heute veröffentlichten Klasse ist der Editor auf einem 68030/50 mit 3000 Zeilen nicht flüssig, auf schnelleren Rechnern schon.
+
+## 2027-01-01 – M1, Punkt 2: AmigaBASIC als Referenz
+- **Weg:** `tools/run-amigabasic.ps1` startet WinUAE mit Kickstart 1.3 und emuliertem 68000. Die Startdatei ruft `AmigaBASIC <Programm>` auf. Das Programm schreibt seine Ausgabe in eine Datei und endet mit `SYSTEM`. Mehrere Programme je Lauf sind möglich.
+- **Grund:** Braucht keine Tastatureingaben und keine Bilderkennung.
+- **Grenzen:** Bei einem Fehler wartet AmigaBASIC auf einen Klick. Der Lauf endet dann mit Zeitüberschreitung und Screenshot, die folgenden Programme laufen nicht mehr. Blöcke (`IF`, `WHILE`, `FOR`, `SUB`) prüft AmigaBASIC schon vor dem Start. Grafik und Ton lassen sich so nicht vergleichen.
+
+## 2027-01-01 – M1, Punkt 3: Tokenformat
+- **Ergebnis:** Format vollständig genug bestimmt, um Programme zu lesen, siehe `TOKENFORMAT.md`.
+- **Entscheidung:** Der Leser kommt in M2 nach `core/`. Die Dateipaare in `tests/amigabasic/original/` sind seine Tests.
+- **Abweichung vom Original:** Beim Umwandeln nach ASCII bleiben alle Zeichen erhalten, auch das `ü` in Kommentaren.

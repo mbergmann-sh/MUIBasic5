@@ -10,6 +10,11 @@ Stand: 1. Januar 2027 · Meilenstein M1 (Risiken klären), Zweig `m1-editor`. M0
 - Behoben: Die Zeilennummern richten sich nach dem Textbereich des Editors. Mit einer selbst gebauten TextEditor.mcc standen sie 5 Pixel tiefer. `editbench BENCH` vergleicht jetzt die Pixel. Auf dem 68040 mit allen drei Fassungen der Klasse bestanden.
 - Nicht geklärt: In einem Lauf auf dem 68040 meldete `editbench` dreimal eine andere Zahl von Textänderungen als Tasten. Im nächsten Lauf trat das nicht mehr auf. Tritt es wieder auf, gibt das Programm die Anzahl und die betroffene Zeile aus.
 
+## M1, Punkt 2 und 3: AmigaBASIC und Tokenformat
+- `tools/run-amigabasic.ps1` startet AmigaBASIC unter Kickstart 1.3 und holt die Ausgaben nach `build/amigabasic/<Name>/`. 6 Läufe: 3 vollständig, 3 endeten an Fehlern in den Testprogrammen (korrigiert).
+- Tokenformat bestimmt (`docs/TOKENFORMAT.md`), Prototyp `tests/amigabasic/tokfile.py`. Gleich wie das Original: 11 von 11 Beispielen (2490 Zeilen) und 7 von 7 eigenen Programmen; 3 Zeilen weichen absichtlich ab, weil das Original dort vier Zeichen verliert.
+- Vorschlag an amiga-mui/texteditor: Entwurf in `local/texteditor-src/proposal-amiga-mui.txt`, nicht abgeschickt. Wartet auf Michael.
+
 ## Erledigt in M0
 - `make` baut `build/MUIBasic5` unter Windows (`cmd.exe`, `C:\amiga-gcc`, gcc 16.2.0b) ohne Warnungen.
 - `tools/run-uae.ps1` startet WinUAE mit eigener Konfiguration und einer Kopie des Testsystems, führt ein AmigaDOS-Skript aus und holt Ausgabe und Screenshots nach `build/emu/<Name>/`.
@@ -37,10 +42,11 @@ Stand: 1. Januar 2027 · Meilenstein M1 (Risiken klären), Zweig `m1-editor`. M0
 | ACE-„Hallo“ gibt den erwarteten Text aus | erfüllt (ACE 3.0.1, 68020- und 68000-Code, beide auf dem 68040 ausgeführt) |
 
 ## Nächster Schritt
-M1, Punkt 2 (AmigaBASIC unter 1.3 automatisch starten) und Punkt 3 (Tokenformat, Beispiele in `local/basic`).
+M1, Punkt 4: Bereich, Genauigkeit, Rundung und Ausgabeformat der Zahlen in AmigaBASIC messen. Erste Werte in `tests/amigabasic/original/first.out`.
 
 ## Nicht getestet
 - `MUIBasic5` nach der geänderten Linkzeile: übersetzt ohne Warnung, `tests/emu/muiwindow.script` noch nicht wiederholt
+- `run-uae.ps1`, seit die Fensterfunktionen in `tools/uae-window.ps1` liegen (`run-amigabasic.ps1` benutzt sie erfolgreich)
 - Editor auf echter Hardware, mit proportionaler Schrift, mit Zeilen über 1024 Zeichen und mit ESC-Zeichen im Text; Farben nach Rückgängig und nach Einfügen aus der Zwischenablage
 - 68000-Laufzeit von ACE aus dem Quellcode (nicht gebaut); Bildschirm- und Gadget-Tests mit dem eigenen Bau
 - `run-uae.ps1` mit eingebautem Ausgabevergleich als Ganzes. Der Vergleich (`tools/compare-output.ps1`) wurde mit den Ausgaben des ACE-Laufs geprüft, auch der Fehlerfall.

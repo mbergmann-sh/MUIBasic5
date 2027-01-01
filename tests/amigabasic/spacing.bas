@@ -1,0 +1,58 @@
+SAVE "spacing.tok":SAVE "spacing.asc",A:SYSTEM
+FOR i=1TO 10STEP 2:NEXT
+IF a=1THEN 20
+IF a=1THEN x=1 ELSE x=2
+PRINT&HFF
+PRINT.5
+PRINT 1;2 3
+PRINT"a"b"c"
+PRINT"a"1"c"
+PRINT CHR$(65)a$
+PRINT a$"x"b$;c$d$
+x=NOT(a)
+x=a AND(b)OR(c)
+x=-a+-b
+x=3MOD 2
+x=&HFFAND 1
+x=(1)AND(2)
+x=1#AND 1
+x=a%AND b!
+x=ABS(1)+2
+PRINT#1,2
+CLOSE#1
+GET#1,2
+IF a THEN PRINT:ELSE PRINT
+IF a THEN PRINT ELSE PRINT
+IF a THEN PRINT : ELSE PRINT
+WHILE(a):WEND
+WHILE a+1:WEND
+ON x GOTO 1,2
+RETURN 20
+RESTORE 20
+RESUME 0
+RUN 20
+IF ERL=20 THEN 20
+x=10:GOSUB 20:x=20
+DEF FNq=3
+DATA a,"b:c",d:PRINT 2
+DATA 'x
+10  PRINT 1
+20    PRINT 2
+30
+40 'remark
+50 :
+:
+::PRINT
+a: 'remark
+b:
+c:d=1
+PRINT 1 :PRINT 2
+PRINT 1 : PRINT 2
+PRINT ''x
+PRINT "open string
+PRINT "x"'y
+PRINT TIME$;DATE$;INKEY$
+TIME$="10:00:00"
+x$=SPACE$(3)+STRING$(3,65)
+x.y=1:GOTO x.z
+x.z:

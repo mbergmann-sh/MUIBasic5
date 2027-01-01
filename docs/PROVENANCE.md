@@ -6,6 +6,8 @@ Jede aus fremden Quellen übernommene Datei wird hier eingetragen.
 |---|---|---|---|---|
 | `core/src/mb5_lex.c`, nur die Schlüsselwortliste | ACE, `src/ace/c/lexvar.c`, Abschnitt „AmigaBASIC reserved words“, Copyright (C) 1998 David Benn | 3.0.1 | GPL v2 oder später | 1.1.2027: Liste neu formatiert, Lexer selbst geschrieben |
 
+`tests/amigabasic/original/`: eigene Testprogramme, vom originalen AmigaBASIC ausgeführt und gespeichert. Enthält keinen Code von AmigaBASIC und keine Programme der Extras-Diskette.
+
 Alles andere im Repo wurde für MUIBasic5 geschrieben.
 
 ## Erlaubnis der ACE-Autoren (Stand 1.1.2027)
