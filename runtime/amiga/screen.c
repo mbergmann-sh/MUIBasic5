@@ -22,6 +22,7 @@
 #include <proto/timer.h>
 #include <string.h>
 #include "mb5_circle.h"
+#include "mb5_native.h"
 #include "mb5_screen.h"
 
 #define POINTS  20                      /* of AREA */
@@ -32,6 +33,8 @@
  * of the byte where Ctrl-C has bit 4. */
 #define WAKE_BIT SIGBREAKB_CTRL_E
 #define WAKE     SIGBREAKF_CTRL_E
+_Static_assert(WAKE_BIT == 8 + MB5_WAKE_BIT && SIGBREAKB_CTRL_C == 8 + MB5_BREAK_BIT,
+               "compiled code tests other signals");
 
 #define IDCMP (IDCMP_CLOSEWINDOW | IDCMP_RAWKEY | IDCMP_MOUSEBUTTONS | IDCMP_MENUPICK)
 
@@ -64,7 +67,9 @@ struct Library       *KeymapBase;
 struct Device        *TimerBase;
 
 static struct win      *wins;
-static struct win      *output;
+static struct win      *output;         /* or NULL: output goes nowhere */
+static struct win      *closed;         /* the output window is this closed one */
+static int              asks;           /* the program looks at WINDOW(7) */
 static struct MsgPort   port;
 static struct Task     *me;
 static struct TextFont *font;
@@ -163,6 +168,7 @@ static void shut(struct win *w)
     w->title = NULL;
     if (output != w)
         return;
+    closed = NULL;
     /* The active one. If that was this one, none is active on the old system
      * and window 1 is next. AmigaOS since 2.0 would activate another one. */
     output = NULL;
@@ -231,7 +237,8 @@ void scr_close(int wait)
     KeymapBase = NULL;
     GfxBase = NULL;
     IntuitionBase = NULL;
-    ready = ever = happened = 0;
+    closed = NULL;
+    ready = ever = happened = asks = 0;
 }
 
 /* ------------------------------------------------------------- events --- */
@@ -617,8 +624,12 @@ static void look_after(void)
             for (w = wins; w; w = w->next)
                 if (w->w == copy.IDCMPWindow)
                     shut(w);
-            if (!output)
-                stopped = 1;                     /* nothing left to look at */
+            /* Nothing left to look at. But a program that asks for WINDOW(7)
+             * wants to end by itself. */
+            for (w = wins; w && !w->w; w = w->next)
+                ;
+            if (!w && !asks)
+                stopped = 1;
             break;
         }
     }
@@ -826,9 +837,12 @@ static int window(int word, const struct mb5_arg *a)
     struct Screen *s;
 
     if (word == MB5_K_OUTPUT) {
-        if (!w || !w->w)
+        if (!w)
             return 5;
-        output = w;
+        /* A closed one is allowed: the demo of the Extras disk does that and
+         * looks at WINDOW(7) then. */
+        output = w->w ? w : NULL;
+        closed = w;
         return 0;
     }
     if (word == MB5_K_CLOSE) {
@@ -1345,6 +1359,7 @@ static int function(int keyword, struct mb5_arg *a)
     }
     if (n < 0 || n > 8)
         return 5;
+    asks |= n == 7;
     a[0].n = 0;
     if (n == 0) {
         for (k = wins; k; k = k->next)
@@ -1354,8 +1369,9 @@ static int function(int keyword, struct mb5_arg *a)
         a[0].n = n == 1 ? w->id : n == 2 ? w->w->GZZWidth : n == 3 ? w->w->GZZHeight
                : n == 4 ? w->w->RPort->cp_x : n == 5 ? w->w->RPort->cp_y
                : n == 6 ? colours(w) : n == 7 ? (long)w->w : (long)w->w->RPort;
-    } else if (n <= 3 && (k = find(1)) != NULL) {        /* all closed: measured */
-        a[0].n = n == 1 ? 1 : n == 2 ? k->width : k->height;
+    } else if (n <= 3 && (k = closed ? closed : find(1)) != NULL) {
+        /* all closed: window 1 (measured) */
+        a[0].n = n == 1 ? k->id : n == 2 ? k->width : k->height;
     }
     return 0;
 }
@@ -1614,7 +1630,8 @@ int scr_console(int keyword, const long *arg, int count)
         Move(rp, 0, font->tf_Baseline);
         break;
     case MB5_K_CSRLIN:
-        return (rp->cp_y - font->tf_Baseline) / font->tf_YSize + 1;
+        /* rounded up (measured) */
+        return (rp->cp_y - font->tf_Baseline + font->tf_YSize - 1) / font->tf_YSize + 1;
     case MB5_K_LOCATE:
         if (count > 0 && arg[0] != -1) {
             if (arg[0] < 1)

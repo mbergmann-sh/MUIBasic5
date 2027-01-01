@@ -116,6 +116,20 @@ static void unload(struct loaded *p)
     free(p);
 }
 
+#ifdef MB5_VAMOS                 /* for tests: vamos has no signals in the task */
+static const unsigned char *signals(void)
+{
+    static const unsigned char wake = 1 << MB5_WAKE_BIT;
+
+    return &wake;
+}
+#else
+static const unsigned char *signals(void)
+{
+    return (const unsigned char *)&FindTask(NULL)->tc_SigRecvd + 2;
+}
+#endif
+
 static int start(struct mb5_vm *vm, struct loaded *p, const unsigned char *data)
 {
     int error;
@@ -128,8 +142,7 @@ static int start(struct mb5_vm *vm, struct loaded *p, const unsigned char *data)
     if (error == 7)
         mb5_image_close(&p->program);
     else
-        mb5_vm_native(vm, p->native, (const unsigned char *)
-                      &FindTask(NULL)->tc_SigRecvd + 2);
+        mb5_vm_native(vm, p->native, signals());
     return error;
 }
 

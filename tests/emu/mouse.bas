@@ -23,9 +23,11 @@ PRINT #1,"function key";ASC(k$+" ")
 INPUT "Number";n:PRINT #1,"number";n
 LINE INPUT "Text: ";a$:PRINT #1,"text ";a$
 MENU RESET
+PRINT "Now the close gadget":PRINT #1,"open";WINDOW(7)<>0
+WHILE WINDOW(1)=2 AND TIMER<t!+50:WEND
+PRINT #1,"closed";WINDOW(1);:WINDOW OUTPUT 2:PRINT #1,WINDOW(1);WINDOW(7)
 CLOSE #1
-PRINT "Now the close gadget"
-WHILE 1:WEND
+SYSTEM
 chosen: a=MENU(0):b=MENU(1):m=m+1
 PRINT "menu";a;b:PRINT #1,"menu";a;b;MENU(0):RETURN
 clicked: s=MOUSE(0):PRINT "mouse";s

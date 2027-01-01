@@ -27,7 +27,7 @@ struct mb5_hot {
     struct slot         *slot;
     const int32_t       *code;
     const unsigned char *native;    /* 68k code, NULL in the interpreter */
-    const volatile unsigned char *signal;     /* bit 4 set: Ctrl-C */
+    const volatile unsigned char *signal;     /* see below */
     void                *sp;
     int32_t              undo;      /* RND: 1 + the number before, or 0 */
 };
@@ -39,14 +39,19 @@ enum mb5_hot_offset {
     MB5_HOT_UNDO = 40
 };
 
+/* Bits of the byte at signal: tc_SigRecvd, bits 8 to 15. Ctrl-C, and Ctrl-E,
+ * which stands for windows, timer and everything else poll() looks at. */
+#define MB5_BREAK_BIT 4
+#define MB5_WAKE_BIT  6
+
 /* Size of a variable on the Amiga, and where its value is in it. */
 #define MB5_SLOT_SIZE  16
 #define MB5_SLOT_VALUE 8
 
 struct mb5_vm;
 
-/* The loaded program is a compiled one; signal is a byte with bit 4 set after
- * Ctrl-C. */
+/* The loaded program is a compiled one; signal is a byte with the bits
+ * above. */
 void mb5_vm_native(struct mb5_vm *vm, const unsigned char *native,
                    const volatile unsigned char *signal);
 

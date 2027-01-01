@@ -61,9 +61,11 @@ endif
 
 ifneq (,$(UNIX_SHELL))
   MKBUILD = mkdir -p $(BUILD)
+  MKBUILDVAMOS = mkdir -p $(BUILD)/vamos
   RMBUILD = rm -rf $(BUILD)
 else
   MKBUILD = if not exist $(BUILD) mkdir $(BUILD)
+  MKBUILDVAMOS = if not exist $(BUILD)\vamos mkdir $(BUILD)\vamos
   RMBUILD = if exist $(BUILD) rmdir /s /q $(BUILD)
 endif
 
@@ -156,6 +158,17 @@ $(call RTALL,040fpu,68040,1,-m68040 -m68881)
 $(call RTALL,060fpu,68060,1,-m68060 -m68881)
 
 # Test of the routines for DOUBLE without FPU; run it with tests/run/soft.sh.
+# Runtime without windows for tests in vamos, see tests/run/events.py.
+.PHONY: vamos-runtime
+vamos-runtime: runtime $(BUILD)/vamos/mb5rt.000 $(BUILD)/vamos/mb5rt.020
+$(BUILD)/vamos/mb5rt.%: runtime/amiga/main.c runtime/posix/screen.c $(BUILD)/mb5rt.% | $(BUILD)/vamos
+	$(CC) -mcrt=nix20 $(OPT) -s -nostartfiles -Wl,-u,___stkinit -m68$* -msoft-float \
+	    -std=gnu99 -Wall -Wno-pointer-sign -Icore/include -Iruntime/include -DMB5_COMPILED -DMB5_VAMOS \
+	    -o $@ $(BUILD)/rt$*_start.o $(NCRT0) $(filter-out %_main.o %_screen.o,$(RTOBJECTS_$*)) \
+	    runtime/amiga/main.c runtime/posix/screen.c $(LDLIBS)
+$(BUILD)/vamos:
+	$(MKBUILDVAMOS)
+
 .PHONY: soft-test
 soft-test: runtime $(BUILD)/soft.68000 $(BUILD)/soft.68020
 $(BUILD)/soft.68000: tests/core/soft.c $(BUILD)/rt000_soft.o $(BUILD)/rt000_softd.o

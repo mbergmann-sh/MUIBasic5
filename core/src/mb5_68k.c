@@ -206,8 +206,8 @@ static void statement(struct comp *c, long pc)
         step_and_jump(c, pc);
         return;
     }
-    word(c, 0x0816);                             /* btst #4,(a6) */
-    word(c, 4);
+    word(c, 0x0816);                             /* btst #BREAK,(a6) */
+    word(c, MB5_BREAK_BIT);
     word(c, 0x6700 | (pc >= -128 && pc <= 127 ? 4 : 8));   /* beq over step() */
     step(c, pc);
 }
@@ -1465,12 +1465,12 @@ static long fast_statement(struct comp *c, long pc)
     int detours = c->detours;
 
     if (c->mark[pc] & POLL) {
-        word(c, 0x0816);                         /* btst #4,(a6) */
-        word(c, 4);
+        word(c, 0x0816);                         /* btst #BREAK,(a6) */
+        word(c, MB5_BREAK_BIT);
         branch_to(c, NE, c->slow[pc]);
         if (c->windows) {                        /* see runtime/amiga/screen.c */
-            word(c, 0x0816);                     /* btst #5,(a6) */
-            word(c, 5);
+            word(c, 0x0816);                     /* btst #WAKE,(a6) */
+            word(c, MB5_WAKE_BIT);
             branch_to(c, NE, c->slow[pc]);
         }
         add_detour(c, pc, next, -1, 1);

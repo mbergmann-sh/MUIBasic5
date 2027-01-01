@@ -1,0 +1,11 @@
+planes FFFF FFFF 45  60  1  2  2  0  0  0 
+planes FFFF FF00 45  60  1  2  2  0  0  0 
+planes FF00 FFFF 45  60  1  2  2  0  0  0 
+planes 0F00 F000 53  60  1  2  2  0  0  0 
+planes F000 0000 57  60  1  2  2  0  0  0 
+planes 0000 F000 57  60  1  2  2  0  0  0 
+v 5 110 
+v 15 130 
+v -5 94 
+v -15 74 
+v 1 102 

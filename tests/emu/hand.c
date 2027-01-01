@@ -4,7 +4,7 @@
  *   hand COMMAND...    each one followed by a tenth of a second
  *     mX,Y  pointer to X,Y of the front screen     l L  left button down, up
  *     r R   right button down, up                  kN   key with raw code N
- *     wN    wait N ticks (1/50 s)
+ *     wN    wait N ticks (1/50 s)                 o    open a window, show its clicks
  */
 #include <devices/input.h>
 #include <devices/inputevent.h>
@@ -13,6 +13,7 @@
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <proto/intuition.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -44,11 +45,31 @@ static void button(int code, int qualifier)
     send(IECLASS_RAWMOUSE, code, IEQUALIFIER_RELATIVEMOUSE | qualifier, NULL, 0);
 }
 
+/* What Intuition tells about clicks: times and DoubleClick(). */
+static void show(struct Window *w)
+{
+    struct IntuiMessage *m;
+    ULONG secs = 0, micros = 0;
+
+    while (w && (m = (struct IntuiMessage *)GetMsg(w->UserPort)) != NULL) {
+        printf("class %lx code %x at %lu.%06lu double %d\n", m->Class, m->Code, m->Seconds,
+               m->Micros, DoubleClick(secs, micros, m->Seconds, m->Micros));
+        if (m->Code == SELECTDOWN) {
+            secs = m->Seconds;
+            micros = m->Micros;
+        }
+        ReplyMsg(&m->ExecMessage);
+    }
+    if (w)
+        CloseWindow(w);
+}
+
 int main(int argc, char **argv)
 {
     struct MsgPort *port = CreateMsgPort();
     static struct IEPointerPixel to;
     const char *s;
+    struct Window *w = NULL;
     int i, key, held = 0;
 
     IntuitionBase = (struct IntuitionBase *)OpenLibrary((CONST_STRPTR)"intuition.library", 37);
@@ -86,12 +107,17 @@ int main(int argc, char **argv)
             send(IECLASS_RAWKEY, key, 0, NULL, 0);
             send(IECLASS_RAWKEY, key | IECODE_UP_PREFIX, 0, NULL, 0);
             break;
+        case 'o':
+            w = OpenWindowTags(NULL, WA_Left, 0, WA_Top, 20, WA_Width, 200, WA_Height, 100,
+                               WA_IDCMP, IDCMP_MOUSEBUTTONS, WA_Activate, TRUE, TAG_DONE);
+            break;
         case 'w':
             Delay(atoi(s + 1));
             continue;
         }
         Delay(5);
     }
+    show(w);
     CloseDevice((struct IORequest *)io);
     DeleteIORequest((struct IORequest *)io);
     DeleteMsgPort(port);

@@ -1,9 +1,9 @@
 /*
- * MUIBasic5 - no windows on a PC.
+ * MUIBasic5 - no windows on a PC, and in the runtime for tests with vamos.
  */
 #include <stddef.h>
-#include <time.h>
 #include "mb5_screen.h"
+#include "mb5_sys.h"
 
 const char *scr_title;
 
@@ -28,10 +28,7 @@ static int again;
 
 static double now(void)
 {
-    struct timespec t;
-
-    clock_gettime(CLOCK_MONOTONIC, &t);
-    return t.tv_sec + t.tv_nsec / 1e9;
+    return sys_clock(NULL, NULL, NULL);          /* wrong at midnight */
 }
 
 int scr_poll(void)
@@ -57,10 +54,8 @@ void scr_event(int keyword, double seconds)
 
 void scr_sleep(void)
 {
-    struct timespec t = {0, 10000000};
-
     while (every > 0 && !again && now() < next)
-        nanosleep(&t, NULL);
+        ;
 }
 
 void scr_close(int wait) { (void)wait; }
