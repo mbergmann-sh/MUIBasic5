@@ -8,7 +8,7 @@ tool=$PWD/build/mb5.host
 from=$PWD/tests
 to=build/emu-run/events
 mkdir -p $to
-cp tests/emu/events.bas tests/emu/mouse.bas tests/emu/hands $to
+cp tests/emu/area.bas tests/emu/area.expected tests/emu/events.bas tests/emu/mouse.bas tests/emu/hands $to
 cd $to
 for t in boxes scroll closed insub zero; do
     cp $from/amigabasic/$t.bas .

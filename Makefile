@@ -111,7 +111,7 @@ $(BUILD):
 mb5: check-toolchain $(BUILD)/mb5
 CLISOURCES := $(wildcard cli/src/*.c)
 SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c
-HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c
+HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c
 CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o) $(HOSTSOURCE:.c=.o)))
 $(BUILD)/mb5: $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
@@ -212,6 +212,8 @@ test-host: | $(BUILD)
 	$(BUILD)/test_circle.host tests/amigabasic/original/draw.out
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_object.host runtime/src/mb5_object.c tests/core/test_object.c
 	$(BUILD)/test_object.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_area.host runtime/src/mb5_area.c tests/core/test_area.c -lm
+	$(BUILD)/test_area.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
 	$(BUILD)/test_tok.host $(TOKPAIRS)
 	$(BUILD)/test_tok.host -t tests/amigabasic $(notdir $(basename $(wildcard tests/amigabasic/original/*.tok)))

@@ -12,7 +12,7 @@ Rename obj2.out obj2_run.out
 obj2_040
 If EXISTS demo
   Echo "demo"
-  Run >NIL: demo
+  Run >NIL: demo >demo.log
   Wait 6
   Execute MB5TEST:shot demo1
   Wait 2

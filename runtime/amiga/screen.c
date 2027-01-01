@@ -23,10 +23,11 @@
 #include <string.h>
 #include "mb5_circle.h"
 #include "mb5_native.h"
+#include "mb5_area.h"
 #include "mb5_object.h"
 #include "mb5_screen.h"
 
-#define POINTS  20                      /* of AREA */
+#define POINTS  MB5_POINTS              /* of AREA */
 #define SCREENS 4
 #define KEYS    64
 
@@ -1549,35 +1550,10 @@ static int paint(struct win *w, const struct mb5_arg *a, long x, long y)
     return 0;
 }
 
-/* Cuts off what is beyond one border: axis 0 or 1, above or below limit. */
-static int clip(WORD (*from)[2], int n, WORD (*to)[2], int axis, long limit, int above)
-{
-    int i, k = 0, in, was;
-    const WORD *a, *b;
-
-    for (i = 0; i < n; i++) {
-        a = from[i ? i - 1 : n - 1];
-        b = from[i];
-        was = above ? a[axis] <= limit : a[axis] >= limit;
-        in = above ? b[axis] <= limit : b[axis] >= limit;
-        if (was != in) {
-            to[k][axis] = (WORD)limit;
-            to[k++][!axis] = (WORD)(a[!axis] + ((double)b[!axis] - a[!axis]) *
-                                    (limit - a[axis]) / ((double)b[axis] - a[axis]));
-        }
-        if (in) {
-            to[k][0] = b[0];
-            to[k++][1] = b[1];
-        }
-    }
-    return k;
-}
-
 static int fill_area(struct win *w, int invert)
 {
-    enum { MOST = POINTS * 8 };                  /* with new corners, and to spare */
-    static WORD corner[2][MOST][2];
-    static UWORD buffer[(MOST + 2) * 5 / 2 + 1];
+    static WORD corner[MB5_CORNERS][2];
+    static UWORD buffer[(MB5_CORNERS + 2) * 5 / 2 + 1];
     struct RastPort *rp = w->w->RPort, *to = rp;
     struct AreaInfo info;
     struct picture p;
@@ -1589,30 +1565,31 @@ static int fill_area(struct win *w, int invert)
         return 0;
     if (invert)
         SetDrMd(rp, COMPLEMENT);
+    for (i = 0; i < n && inside(c[i][0], c[i][1]); i++)
+        ;
+    if (i < n) {
+        n = mb5_area_clip(c, n, corner, w->w->GZZWidth, w->w->GZZHeight);
+        c = corner;
+        left = 16;                               /* nobody clips in the copy */
+        top = rp->AreaPtSz > 4 ? 1 << rp->AreaPtSz : 16;
+    }
     if (rp->AreaPtrn) {
-        for (i = 0; i < n && inside(c[i][0], c[i][1]); i++)
-            ;
-        if (i < n) {                             /* nobody clips in the copy */
-            left = 16;
-            top = rp->AreaPtSz > 4 ? 1 << rp->AreaPtSz : 16;
-            n = clip(c, n, corner[0], 0, -8, 0);
-            n = clip(corner[0], n, corner[1], 0, w->w->GZZWidth + 7, 1);
-            n = clip(corner[1], n, corner[0], 1, -8, 0);
-            n = clip(corner[0], n, corner[1], 1, w->w->GZZHeight + 7, 1);
-            c = corner[1];
-        }
         if (n && !copy_out(w, &p, left, top)) {
             SetDrMd(rp, JAM2);
             return 7;
         }
         to = &p.rp;
-    } else if (!fill_memory(w, 0)) {
-        SetDrMd(rp, JAM2);
-        return 7;
+    } else {
+        if (!fill_memory(w, RASSIZE((ULONG)w->w->GZZWidth + 2 * MB5_MARGIN + 16,
+                                    (ULONG)w->w->GZZHeight + 2 * MB5_MARGIN + 1))) {
+            SetDrMd(rp, JAM2);
+            return 7;
+        }
+        left = top = 0;
     }
     if (n) {
         memset(buffer, 0, sizeof buffer);
-        InitArea(&info, buffer, MOST + 2);
+        InitArea(&info, buffer, MB5_CORNERS + 2);
         to->AreaInfo = &info;
         AreaMove(to, c[0][0] + left, c[0][1] + top);
         for (i = 1; i < n; i++)

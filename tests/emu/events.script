@@ -8,6 +8,7 @@ MB5TEST:build/hand o w20 m50,60 l L l L w20
 Echo "interpreter"
 MB5TEST:build/mb5 --run events.bas
 Rename events.out events_run.out
+MB5TEST:build/mb5 --run area.bas
 MB5TEST:build/mb5 --run boxes.bas
 MB5TEST:build/mb5 --run scroll.bas
 MB5TEST:build/mb5 --run closed.bas
