@@ -1,0 +1,64 @@
+LEFT he||hello|
+RIGHT lo||hello|
+MID ell|lo|||
+LEFT -1  error 5 
+MID 0  error 5 
+INSTR 3  4  0  1  3  0  0  0  0 
+INSTR 0  error 5 
+ASC 65  228 
+ASC empty  error 5 
+CHR A error 5 
+ error 5 
+STRING aaa***  |
+ error 5 
+ error 5 
+ error 5 
+ error 5 
+UCASE ABC‰XYZ1
+hEYlo
+hEY12
+hEY12
+hEY12
+hEY12
+ error 5 
+hEY12
+ab      |
+      ab|
+abcdefgh|
+abcdefgh|
+ 0 
+ 3000 
+ 6000 
+compare 0 -1 -1 -1  0 
+mix  error 13 
+ error 13 
+ error 13 
+ error 13 
+dim
+ 0  0 
+ error 9 
+ error 5 
+ error 9 
+ error 10 
+ error 10 
+ 7  8  0 
+ 0  3  3  4 
+ error 9 
+ error 9 
+ error 38 
+ error 38 
+ 0 
+ error 5 
+ error 6 
+ 2 
+twozero
+ error 13 
+ error 13 
+ 0  2 
+ error 5 
+ error 5 
+ 0  0  1 
+ 0 
+ error 5 
+ error 10 
+ 0  0 

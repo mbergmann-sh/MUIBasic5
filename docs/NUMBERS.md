@@ -14,9 +14,10 @@ Konstanten ohne Typzeichen: Ganzzahlen werden INTEGER, LONG oder DOUBLE, je nach
 
 ## Rechnen
 - Ganzzahlen laufen bei `+`, `-`, `*` nicht über. Passt das Ergebnis nicht, wird es größer: `i%+1` mit 32767 ergibt 32768, `i%*i%` ergibt `1.073676E+09` (SINGLE), LONG wird DOUBLE.
+- `SQR(100000)` ist SINGLE: Mathematische Funktionen liefern nur für DOUBLE einen DOUBLE.
 - `/` mit INTEGER und SINGLE ergibt SINGLE, mit LONG oder DOUBLE ergibt DOUBLE: `100/3` hat 7 Stellen, `1000000/3` hat 16.
 - `\` und `MOD` runden erst die Operanden (`7.5\2` = 4). `\` schneidet ab, `MOD` hat das Vorzeichen des ersten Operanden. `100000\3` geht, `100000 MOD 7` ergibt Fehler 6.
-- `NOT`, `AND` usw. runden auf Ganzzahl, bis 32 Bit (`100000 AND 65535` = 34464).
+- `AND` usw. runden auf Ganzzahl, bis 32 Bit (`100000 AND 65535` = 34464). `NOT` geht nur bis 16 Bit, `NOT 100000` ergibt Fehler 6.
 - Vergleiche ergeben -1 oder 0. `.1=.1#` ist falsch.
 - `-2^2` = -4, `0^0` = 1, `(-2)^3` = -8.
 
@@ -26,11 +27,11 @@ Konstanten ohne Typzeichen: Ganzzahlen werden INTEGER, LONG oder DOUBLE, je nach
 ## Fehler
 | Nummer | Wann |
 |---|---|
-| 5 | `SQR(-1)`, `LOG(0)`, `LOG(-1)`, `(-2)^.5`, `SIN` mit 1E6 und 1E10 |
+| 5 | `SQR(-1)`, `LOG(0)`, `LOG(-1)`, `(-2)^.5`, `SIN` und `COS` ab 8192π (SINGLE) und ab 2^27 (DOUBLE), `TAN` ab der Hälfte davon |
 | 6 | Überlauf, auch bei Kommazahlen (`1E38*10`, `EXP(89)`) und `VAL("1E400")` |
 | 11 | jede Division durch 0, auch `0/0` und `0^-1` |
 
-Zu kleine Ergebnisse werden ohne Fehler 0.
+Zu kleine Ergebnisse werden ohne Fehler 0. Kleinste Zahlen: `1.175494E-38` (SINGLE) und `2.225073858507201D-308` (DOUBLE).
 
 ## Ausgabe
 - `PRINT` schreibt ein Leerzeichen oder `-` vor die Zahl und ein Leerzeichen dahinter. `STR$` lässt das hintere weg.
@@ -41,11 +42,15 @@ Zu kleine Ergebnisse werden ohne Fehler 0.
 - `VAL` überspringt Leerzeichen (`"1 2"` ergibt 12) und hört beim ersten unpassenden Zeichen auf.
 - `USING`: zu breite Zahlen mit `%` davor, `0` vor dem Komma nur bei Platz in der Maske.
 
+## Zufallszahlen
+Aus den Ausgaben bestimmt: 24 Bit, `neu = alt * 214013 + 2531011`, Anfangswert `4FC752` (hexadezimal), Ergebnis geteilt durch 2^24 als DOUBLE. `RANDOMIZE n` ersetzt nur die unteren 16 Bit. `RND(-n)` setzt den Wert neu, `RND(0)` wiederholt die letzte Zahl. Beide Argumente werden auf INTEGER gerundet, darüber Fehler 6.
+
 ## Auffällig
+- `USING` mit mehr als 24 `#` ergibt Fehler 5.
+- Eines der Argumente von `VAL("&O777777")`, `VAL("&H12345")` oder `CVI("AB")` beendet das Original oder stürzt ab. Bei uns gibt es Fehler 6 oder das Ergebnis.
 - Nach dem Fehler in `VAL("1E400")` mit `RESUME NEXT` meldete eine fehlerfreie `PRINT`-Zeile Fehler 2. Einmal beobachtet, Ursache unbekannt. Wird nicht nachgebaut.
 - ACE 3.0.1 gibt `1/4` als `0.25` aus, AmigaBASIC als `.25`.
 
 ## Nicht gemessen
-- Kleinste darstellbare Zahlen, genaue Grenze von `SIN`, `COS`, `TAN`
 - Genauigkeit der Funktionen in der Breite. Gemessen wurde je ein Wert: `SIN(1)` ergibt `.841471`.
 - Verhalten auf einem 68040 oder mit FPU

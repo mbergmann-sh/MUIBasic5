@@ -1,0 +1,38 @@
+REM DEFLNG, EQV and IMP, cursor, errors of FILES and others
+DEFLNG l:DEFSNG s:DEFSTR t:DEFDBL d
+ON ERROR GOTO fail
+OPEN "more.out" FOR OUTPUT AS #1
+l=100000:PRINT #1,l*3;l/3;l\7
+l=2.5:PRINT #1,l;:l=3.5:PRINT #1,l
+long=2147483647:PRINT #1,long
+long=2147483648#
+t="text":PRINT #1,t;LEN(t)
+s=1/3:d=1/3:PRINT #1,s;d
+s%=7:t!=1.5:PRINT #1,s%;t!
+FOR a=-1 TO 0:FOR b=-1 TO 0
+PRINT #1,a EQV b;a IMP b;a XOR b;
+NEXT:NEXT:PRINT #1,
+PRINT #1,12 EQV 10;12 IMP 10;100000& EQV 1;100000& IMP 1
+CLS:PRINT #1,"cls";CSRLIN;POS(0)
+LOCATE 3,4:PRINT #1,CSRLIN;POS(0)
+PRINT "ab";:PRINT #1,CSRLIN;POS(0)
+PRINT:PRINT #1,CSRLIN;POS(0)
+LOCATE 7:PRINT #1,CSRLIN;POS(0)
+LOCATE ,5:PRINT #1,CSRLIN;POS(0)
+TRON:TROFF:PRINT #1,"trace"
+PRINT #1,"files";:FILES "nosuch.bas":PRINT #1,
+PRINT #1,"chdir";:CHDIR "nosuch":PRINT #1,
+PRINT #1,"fre";FRE(0)>0;FRE(-1)>0;FRE(-2)>0;FRE("")>0
+CLOSE #1
+OPEN "more.out" FOR APPEND AS #1
+PRINT #1,"run";:RUN "nosuch.bas"
+PRINT #1,
+PRINT #1,"chain";:CHAIN "nosuch.bas"
+PRINT #1,
+PRINT #1,"merge";:MERGE "nosuch.bas"
+PRINT #1,
+CLOSE #1
+SYSTEM
+fail:
+PRINT #1," error";ERR;
+RESUME NEXT

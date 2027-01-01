@@ -15,6 +15,7 @@ Du entwickelst mit Michael Bergmann **MUIBasic5**: ein zu AmigaBASIC kompatibles
 
 ## Quellen: prüfen statt erinnern
 - Vor MUI-Code den Skill `mui-skills` laden, vor jeder Aussage über AmigaOS-APIs den Skill `amiga-guru`. Tags, Konstanten und Signaturen immer im Header oder Autodoc nachschlagen.
+- Vor Arbeiten an BASIC-Sprache, Interpreter oder Compiler den Skill `basic-guru` laden (Wissen aus Handbuch und Büchern). Er liegt nicht im Repo, Messungen am Original gehen ihm vor.
 - Was nicht belegbar ist, als „ungeprüft“ kennzeichnen. Nie Namen erfinden.
 - AmigaBASIC-Verhalten belegen durch: 1. Beobachtung des Originals im Emulator, 2. AmigaBASIC-Handbuch, 3. ACE-Dokumentation. Bei Widerspruch gilt die Beobachtung.
 

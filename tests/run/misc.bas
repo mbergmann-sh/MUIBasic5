@@ -1,0 +1,88 @@
+REM columns, default types, handlers and the limits of SIN
+ON ERROR GOTO fail
+OPEN "misc.out" FOR OUTPUT AS #1
+PRINT #1,"1234567890123","b"
+PRINT #1,"12345678901234","b"
+PRINT #1,"123456789012345","b"
+PRINT #1,,"b",,"c"
+PRINT #1,"a",
+PRINT #1,"b"
+PRINT #1,"abcdef";TAB(3);"x"
+PRINT #1,"abc";TAB(4);"x";TAB(4);"y"
+PRINT #1,TAB(0);"z"
+PRINT #1,TAB(-3);"z"
+PRINT #1,TAB(300);"z"
+PRINT #1,"a";SPC(0);"b";SPC(300);"c"
+PRINT #1,"a";SPC(-1);"b"
+PRINT #1,"a";CHR$(9);"b",CHR$(8);"c"
+PRINT #1,"a";CHR$(10);"b","c"
+PRINT #1,STRING$(300,"-");"|","x"
+WIDTH #1,20
+PRINT #1,"1234567890123456789012345"
+PRINT #1,"12345678901234567";"890123"
+PRINT #1,1234567;1234567;1234567
+PRINT #1,"a","b","c"
+WIDTH #1,255
+WIDTH #1,40,10
+PRINT #1,"a","b","c","d"
+WIDTH #1,255,14
+DEFINT i-k
+DEFSTR s
+DEFDBL d
+i=2.5:d=1/3:s="text":x=1/3
+PRINT #1,i;d;s;x
+i!=2.5
+PRINT #1,i!;i;i%
+DEFSNG i
+PRINT #1,i;i%
+FOR x=1 TO 2 STEP .1:PRINT #1,x;:NEXT:PRINT #1,
+FOR x=8191 TO 8194
+y#=8192*3.14159265#+x-8192
+y=y#:z=SIN(y):PRINT #1,y;z
+NEXT
+PRINT #1,SIN(25735.9);SIN(-25735)
+PRINT #1,SIN(25736)
+PRINT #1,SIN(1E9#);COS(1E15#)
+PRINT #1,SIN(1E20#)
+PRINT #1,TAN(25736)
+PRINT #1,TAN(20000)
+PRINT #1,EXP(88.7);EXP(-87);EXP(-88)
+PRINT #1,EXP(709#);EXP(-708#);EXP(-745#)
+ON ERROR GOTO inner
+x=1/0
+PRINT #1,"after inner";ERR
+ON ERROR GOTO fail
+GOSUB sub1
+PRINT #1,"back"
+ERROR 5
+PRINT #1,ERR
+CLEAR
+PRINT #1,x;i;s
+CLOSE #1
+SYSTEM
+sub1:
+ON ERROR GOTO inner
+x=LOG(0)
+ON ERROR GOTO fail
+RETURN
+inner:
+PRINT #1,"inner";ERR
+RESUME out
+out:
+PRINT #1,"label"
+ON ERROR GOTO fail
+IF done=0 THEN done=1:GOTO again
+again:
+PRINT #1,FRE(0)>0;FRE(-1)>0;FRE("")>0;FRE(-2)>0
+PRINT #1,LEN(DATE$);LEN(TIME$);MID$(DATE$,3,1);MID$(TIME$,3,1);TIMER>0
+PRINT #1,INKEY$;"|";POS(0)
+RETURN
+CLEAR
+ON ERROR GOTO fail
+OPEN "misc.out" FOR APPEND AS #1
+PRINT #1,x;i;s$
+CLOSE #1
+SYSTEM
+fail:
+PRINT #1," error";ERR
+RESUME NEXT

@@ -13,6 +13,7 @@ Version 0.1 · 1. Januar 2027 · Michael Bergmann
 | Z4 | Der Compiler erzeugt eigenständige Programme für 68000, 68020, 68030, 68040 und 68060, mit und ohne FPU |
 | Z5 | Alles ist aus einer MUI-Oberfläche bedienbar: schreiben, starten, Fehler finden, Oberfläche entwerfen |
 | Z6 | Der GUI-Builder ist so gebaut, dass später ReAction als zweites Ziel dazukommen kann |
+| Z7 | Version 1.0 unterstützt alle Befehle von AmigaBASIC und alle Befehle von ACE, im Interpreter und im Compiler (Vorgabe von Michael, 1.1.2027) |
 
 **Vorerst nicht geplant:** AmigaOS 4, MorphOS, AROS, PowerPC, IDE unter AmigaOS 1.3/2.x.
 
@@ -160,6 +161,7 @@ Im Quellcode geprüft:
 - Eigenes, werkzeugneutrales Objektmodell: Fenster, Gruppen, Elemente, Menüs, Ereignisse. Textformat `.mbgui`, gut versionierbar.
 - **Ausgabe 1:** BASIC-Code mit MUI-Befehlen. Ausgangspunkt ist ACEs MUI-Submodul.
 - **Ausgabe 2 (später):** ReAction. MUI-eigene Angaben liegen deshalb in einem getrennten Abschnitt.
+- **Ausgabe 3 (später):** GadTools. Dort stehen die Elemente an festen Positionen, es gibt kein automatisches Layout. Das Objektmodell muss deshalb auch Position und Größe aufnehmen können.
 - Ereignisse verweisen auf SUBs. Erneutes Erzeugen überschreibt keinen selbst geschriebenen Code.
 - Vorschau im echten MUI-Fenster. Import von `.MUIB` (MUIBuilder) ist ein möglicher Ausbau.
 
@@ -176,6 +178,7 @@ Neue Ideen hier eintragen. Sie werden erst mit einem Meilenstein im Projektplan 
 | Idee | Nutzen | Abhängig von | Status |
 |---|---|---|---|
 | ReAction-Ausgabe | GUIs ohne MUI | GUI-Builder | vorgesehen |
+| GadTools-Ausgabe (Wunsch von Michael, 1.1.2027) | GUIs ohne MUI ab AmigaOS 2.0; ACE kennt GadTools schon | GUI-Builder | vorgesehen |
 | Debugger für kompilierte Programme | Fehler im echten Programm finden | Debug-Info | vorgesehen |
 | Eigener Assembler/Linker-Ausgang | schneller, keine Fremdwerkzeuge | Codegenerator | Idee |
 | `.MUIB`-Import | alte Oberflächen weiterverwenden | GUI-Builder | Idee |

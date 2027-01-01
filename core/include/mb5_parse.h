@@ -73,12 +73,16 @@ enum {
     MB5_F_IMPLICIT = 4,   /* CALL left out */
     MB5_F_POINTER  = 8,   /* Type *name */
     MB5_F_FN       = 32,  /* FN name: not the name of a variable or SUB */
+    MB5_F_PAREN    = 64,  /* (expression): an argument passed by value */
+    MB5_F_WRONG    = 128, /* command ERROR in place of a statement with an
+                             error; type is the number, 2 or 22 */
     MB5_F_JUMP     = 16   /* THEN name: mb5_check() decides if it is GOTO */
 };
 
 struct mb5_node {
     unsigned char    kind;
-    unsigned char    type;     /* MB5_TY_, from suffix or declaration */
+    unsigned char    type;     /* MB5_TY_, from suffix or declaration; '#' for
+                                  a command with a # in front of a file */
     unsigned char    want;     /* n number, s string, x both, 0 not checked */
     unsigned char    flags;
     unsigned char    suffix;   /* type character of a name, 0 if none */
@@ -129,18 +133,24 @@ struct mb5_tree {
     struct mb5_node *root;      /* MB5_N_BLOCK, NULL without memory */
     enum mb5_dialect dialect;
     long             errors;
+    long             hard;      /* those an interpreter cannot leave until the
+                                   line is reached: blocks, double names */
     void            *memory;
 };
 
-/* The source is plain text. Always call mb5_tree_free() afterwards. */
+/* The source is plain text. Always call mb5_tree_free() afterwards. A tree
+ * with errors may be checked and made into code if none of them is hard. */
 void mb5_parse(struct mb5_tree *tree, const char *source, long length,
                enum mb5_dialect dialect, mb5_report report, void *ctx);
 void mb5_tree_free(struct mb5_tree *tree);
 
-/* Labels, names, types. Needs a tree without errors. Turns THEN name into
+/* Labels, names, types. Needs a tree without hard errors. Turns THEN name into
  * GOTO where the name is a label. Returns the number of
  * errors, also added to tree->errors. */
 long mb5_check(struct mb5_tree *tree, mb5_report report, void *ctx);
+
+/* True if a program with such an error cannot even be started. */
+int mb5_error_hard(enum mb5_error_code code);
 
 /* English text of an error, for tools without a catalogue. */
 const char *mb5_error_text(enum mb5_error_code code);

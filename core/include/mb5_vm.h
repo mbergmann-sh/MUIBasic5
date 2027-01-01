@@ -1,0 +1,95 @@
+/*
+ * MUIBasic5 - interpreter for the intermediate code.
+ *
+ * No AmigaOS calls: files, screen and clock come from the host.
+ */
+#ifndef MB5_VM_H
+#define MB5_VM_H
+
+#include "mb5_code.h"
+
+/* Error numbers are those of AmigaBASIC; 0 means that all went well. */
+struct mb5_host {
+    void *ctx;
+    /* screen; printer is 1 for LPRINT */
+    int   (*write)(void *ctx, int printer, const char *text, long length);
+    /* one line without its end; returns its length, or -1 at the end of the
+     * input. At most size characters. */
+    long  (*read_line)(void *ctx, char *buffer, long size);
+    /* INKEY$, or INPUT$ with wait: a character, or -1 */
+    int   (*key)(void *ctx, int wait);
+    /* CLS, LOCATE and so on; an argument left out is -1. Returns an error
+     * number, for CSRLIN the line of the cursor. */
+    int   (*console)(void *ctx, int keyword, const long *arg, int count);
+    /* files; mode I, O, A or R. NULL and an error number on failure. */
+    void *(*open)(void *ctx, const char *name, int mode, int *error);
+    long  (*read)(void *ctx, void *file, char *buffer, long size);
+    int   (*put)(void *ctx, void *file, const char *text, long length);
+    int   (*seek)(void *ctx, void *file, long position);
+    long  (*size)(void *ctx, void *file);
+    int   (*close)(void *ctx, void *file);
+    /* KILL, NAME, CHDIR, FILES; a and b may be NULL */
+    int   (*command)(void *ctx, int keyword, const char *a, const char *b);
+    /* SAVE; name may be NULL, format is A, B, P or 0 */
+    int   (*save)(void *ctx, const char *name, int format);
+    /* seconds since midnight; the other values may be NULL */
+    double (*clock)(void *ctx, int *year, int *month, int *day);
+    long  (*memory)(void *ctx, long which);      /* FRE */
+    int   (*poll)(void *ctx);            /* true to break the program */
+};
+
+enum mb5_vm_status {
+    MB5_VM_END,
+    MB5_VM_STOP,
+    MB5_VM_SYSTEM,
+    MB5_VM_BREAK,
+    MB5_VM_ERROR,           /* mb5_vm_error() */
+    MB5_VM_UNSUPPORTED,     /* mb5_vm_keyword(), -1 if it is no keyword */
+    MB5_VM_CHAIN,           /* CHAIN or RUN, see mb5_vm_chain() */
+    MB5_VM_PROGRAM          /* LIST and others, see mb5_vm_chain() */
+};
+
+struct mb5_chain {
+    char       *name;       /* NULL: RUN without a file, the same program */
+    int         command;    /* MB5_VM_PROGRAM: the keyword */
+    int         dash;       /* and its range is from-to, from- or -to */
+    int         run;        /* RUN: no variables are kept */
+    int         files;      /* but open files are */
+    int         all;        /* keep all variables, not only COMMON */
+    int         merge;      /* add the file to the program */
+    const char *from, *to;  /* lines (to delete first), or NULL */
+    long        line;       /* where to start, 0 at the beginning */
+};
+
+struct mb5_vm;
+
+struct mb5_vm *mb5_vm_new(const struct mb5_host *host);
+void mb5_vm_free(struct mb5_vm *vm);
+
+/* Loads a program; it has to stay until the next one or mb5_vm_free().
+ * After MB5_VM_CHAIN the old program must still be there: variables of COMMON
+ * or ALL go over to the new one and files stay open. Otherwise all is new.
+ * Returns an error number; the new program stays loaded if that is 8 (no such
+ * line), not if it is 7. */
+int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *program);
+
+/* Direct mode: program is the loaded one again, now with a direct line, which
+ * the next mb5_vm_run() executes. All variables stay. Returns an error
+ * number. */
+int mb5_vm_direct(struct mb5_vm *vm, const struct mb5_program *program);
+enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm);
+
+/* What MB5_VM_CHAIN or MB5_VM_PROGRAM asked for did not work: the next
+ * mb5_vm_run() goes on with this error, which ON ERROR can catch. */
+void        mb5_vm_raise(struct mb5_vm *vm, int error);
+
+int         mb5_vm_error(const struct mb5_vm *vm);
+int         mb5_vm_keyword(const struct mb5_vm *vm);
+const struct mb5_chain *mb5_vm_chain(const struct mb5_vm *vm);
+long        mb5_vm_line(const struct mb5_vm *vm);    /* of the source, from 1;
+                                                        0 the direct line */
+
+/* English text of an error number. */
+const char *mb5_runtime_text(int error);
+
+#endif

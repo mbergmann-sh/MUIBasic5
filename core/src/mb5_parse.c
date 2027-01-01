@@ -77,6 +77,7 @@ struct parser {
     void            *ctx;
     int              failed;       /* an error in this line; skip the rest */
     int              fatal;        /* no memory */
+    int              missing;      /* the last error: a value at the end */
     int              depth;
     int              single;       /* inside IF ... THEN ... on one line */
     int              next_pending; /* NEXT i,j: the NEXT for j is to come */
@@ -84,6 +85,8 @@ struct parser {
 };
 
 #define ACE(p) ((p)->dialect != MB5_AMIGABASIC)
+
+static int statement_ends(const struct parser *p);
 
 static void error_at(struct parser *p, enum mb5_error_code code, long line,
                      long column, const char *detail, long length)
@@ -96,6 +99,8 @@ static void error_at(struct parser *p, enum mb5_error_code code, long line,
     if (!p->report)
         return;                    /* only looking ahead */
     p->tree->errors++;
+    p->tree->hard += mb5_error_hard(code);
+    p->missing = code == MB5_E_EXPRESSION && statement_ends(p);
     e.code = code;
     e.line = line;
     e.column = column;
@@ -503,6 +508,7 @@ static struct mb5_node *primary(struct parser *p)
     }
     if (accept_op(p, '(')) {
         n = expression(p, 0);
+        n->flags |= MB5_F_PAREN;
         expect_op(p, ')');
         return n;
     }
@@ -807,6 +813,10 @@ static void run(struct parser *p, struct mb5_node *parent, const char *s,
                 run(p, parent, s + 1, '}');
             break;
         default:
+            if (*s == '#' && is_op(p, '#'))
+                parent->type = '#';      /* WIDTH #1,80 is not WIDTH 1,80 */
+            if (*s == '-' && s[1] != 'p' && is_op(p, '-'))    /* LIST 10- is not LIST 10 */
+                add(parent, node(p, MB5_N_WORD, SIGN('-')));
             expect_op(p, *s);
         }
     }
@@ -885,9 +895,23 @@ static void skip_line(struct parser *p)
 static void recover(struct parser *p)
 {
     if (p->failed && !p->fatal) {
+        p->tree->hard++;
         skip_line(p);
         p->failed = 0;
     }
+}
+
+/* Stands for a statement with an error, which AmigaBASIC reports when it gets
+ * there and not before. */
+static struct mb5_node *wrong(struct parser *p)
+{
+    struct mb5_node *n = node(p, MB5_N_COMMAND, MB5_K_ERROR);
+
+    n->flags = MB5_F_WRONG;
+    n->type = p->missing ? 22 : 2;
+    skip_line(p);
+    p->failed = 0;
+    return n;
 }
 
 static struct mb5_node *jump(struct parser *p)
@@ -973,9 +997,23 @@ static struct mb5_node *if_statement(struct parser *p)
     return n;
 }
 
+/* NEXT i% for FOR i is let through: DEFINT may have made them the same. */
+static int same_name(const struct mb5_node *a, const struct mb5_node *b)
+{
+    long i;
+
+    if (a->length != b->length ||
+        (a->suffix && b->suffix && a->suffix != b->suffix))
+        return 0;
+    for (i = 0; i < a->length; i++)
+        if (upper((unsigned char)a->text[i]) != upper((unsigned char)b->text[i]))
+            return 0;
+    return 1;
+}
+
 static struct mb5_node *for_statement(struct parser *p)
 {
-    struct mb5_node *n = node(p, MB5_N_FOR, -1);
+    struct mb5_node *n = node(p, MB5_N_FOR, -1), *name;
 
     advance(p);
     add(n, take_name(p, MB5_N_NAME));
@@ -995,7 +1033,11 @@ static struct mb5_node *for_statement(struct parser *p)
     else
         advance(p);
     if (!statement_ends(p)) {
-        take_name(p, MB5_N_NAME);
+        name = take_name(p, MB5_N_NAME);
+        if (!p->failed && !p->fatal && n->child->length &&
+            !same_name(name, n->child))
+            error_at(p, MB5_E_EXPECTED, name->line, name->column,
+                     n->child->text, n->child->length);
         if (accept_op(p, ','))
             p->next_pending = 1;
     }
@@ -1477,6 +1519,10 @@ static struct mb5_node *print_statement(struct parser *p, int keyword)
                 add(n, value(p, 'x'));
         } else {
             add(n, value(p, 'x'));
+            /* WRITE "a""b" is an error, PRINT "a""b" is not */
+            if (keyword == MB5_K_WRITE && !ACE(p) && !p->failed &&
+                !statement_ends(p) && !is_op(p, ';') && !is_op(p, ','))
+                error(p, MB5_E_SYNTAX, NULL);
         }
     }
     return n;
@@ -1899,13 +1945,14 @@ static struct mb5_node *block(struct parser *p)
         n = statement(p);
         p->depth = depth;
         p->in_typecase = typecase;
+        if (!p->failed && !statement_ends(p) && !p->next_pending)
+            error(p, MB5_E_SYNTAX, NULL);
+        if (p->failed && !p->fatal)
+            n = wrong(p);
         if (n && n != &dummy) {
             *tail = n;
             tail = &n->next;
         }
-        if (!p->failed && !statement_ends(p) && !p->next_pending)
-            error(p, MB5_E_SYNTAX, NULL);
-        recover(p);
     }
     return b;
 }
@@ -1947,6 +1994,18 @@ void mb5_parse(struct mb5_tree *tree, const char *source, long length,
     }
     if (p.fatal)
         mb5_tree_free(tree);
+}
+
+int mb5_error_hard(enum mb5_error_code code)
+{
+    switch (code) {
+    case MB5_E_SYNTAX: case MB5_E_EXPRESSION: case MB5_E_EXPECTED:
+    case MB5_E_TYPE: case MB5_E_LABEL_UNKNOWN: case MB5_E_NAME_UNKNOWN:
+    case MB5_E_ARGUMENTS: case MB5_E_COMBINATION:
+        return 0;
+    default:
+        return 1;
+    }
 }
 
 const char *mb5_error_text(enum mb5_error_code code)

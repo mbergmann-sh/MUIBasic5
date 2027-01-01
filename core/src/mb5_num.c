@@ -2,6 +2,7 @@
  * MUIBasic5 - decimal form of floating point numbers. See mb5_num.h.
  * The rules were measured with the original, see docs/NUMBERS.md.
  */
+#include <stddef.h>
 #include "mb5_num.h"
 
 #define BASE  1000000000UL
@@ -35,12 +36,15 @@ static void power(struct big *b, uint32_t factor, uint32_t step, int steps, int 
         multiply(b, factor);
 }
 
-/* value = mant * 2^exp2, mant > 0. Writes n digits, returns the exponent. */
-static int decimal(uint64_t mant, int exp2, int n, char *digit)
+/* value = mant * 2^exp2, mant > 0. Writes n digits, returns the exponent.
+ * With places >= 0 that many digits behind the point are written instead,
+ * their number goes to *digits, and a tie is rounded up. */
+static int decimal(uint64_t mant, int exp2, int n, char *digit, int places,
+                   int *digits)
 {
-    static char all[LIMBS * 9];
+    static char all[LIMBS * 9 + 1];
     struct big b;
-    int i, j, count = 0, first, exp10 = 0;
+    int i, j, count = 0, first, exp10 = 0, half_up = digits != NULL;
 
     for (b.used = 0; mant; mant /= BASE)
         b.limb[b.used++] = (uint32_t)(mant % BASE);
@@ -61,12 +65,26 @@ static int decimal(uint64_t mant, int exp2, int n, char *digit)
     for (first = 0; !all[first]; first++)
         ;
     exp10 += count - first - 1;
+    if (places >= 0) {
+        n = exp10 + 1 + places;
+        if (n < 0 || (!n && all[first] < 5))
+            n = 0;
+        else if (!n) {
+            digit[0] = 1;
+            n = 1;
+            *digits = n;
+            return exp10 + 1;
+        }
+        *digits = n;
+        if (!n)
+            return exp10;
+    }
     for (i = 0; i < n; i++)
         digit[i] = first + i < count ? all[first + i] : 0;
 
-    /* round; a tie goes to the even digit */
+    /* round; a tie goes to the even digit, or up */
     if (first + n < count && all[first + n] >= 5) {
-        int up = all[first + n] > 5 || (digit[n - 1] & 1);
+        int up = half_up || all[first + n] > 5 || (digit[n - 1] & 1);
         for (i = first + n + 1; !up && i < count; i++)
             up = all[i] != 0;
         if (up) {
@@ -77,6 +95,8 @@ static int decimal(uint64_t mant, int exp2, int n, char *digit)
             } else {
                 digit[0] = 1;
                 exp10++;
+                if (places >= 0)
+                    digit[(*digits)++] = 0;
             }
         }
     }
@@ -97,7 +117,7 @@ static enum mb5_num_form format(int negative, uint64_t mant, int exp2, int n,
         *out = '\0';
         return form;
     }
-    exp10 = decimal(mant, exp2, n, digit);
+    exp10 = decimal(mant, exp2, n, digit, -1, NULL);
     while (used > 1 && !digit[used - 1])
         used--;
 
@@ -154,6 +174,36 @@ enum mb5_num_form mb5_num_double(uint64_t bits, char *out)
     if (e)
         mant |= (uint64_t)1 << 52;
     return format((int)(bits >> 63), mant, (e ? e : 1) - 1075, 16, 'D', out);
+}
+
+static uint64_t split(uint64_t bits, int *exp2)
+{
+    int e = (int)(bits >> 52 & 0x7FF);
+
+    *exp2 = (e ? e : 1) - 1075;
+    return (bits & (((uint64_t)1 << 52) - 1)) | (e ? (uint64_t)1 << 52 : 0);
+}
+
+int mb5_num_fixed(uint64_t bits, int places, char *digit)
+{
+    int exp2, n = 0;
+    uint64_t mant = split(bits, &exp2);
+
+    if (mant)
+        decimal(mant, exp2, 0, digit, places, &n);
+    return n;
+}
+
+int mb5_num_digits(uint64_t bits, int n, char *digit)
+{
+    int exp2, unused, i;
+    uint64_t mant = split(bits, &exp2);
+
+    if (mant)
+        return decimal(mant, exp2, n, digit, -1, &unused);
+    for (i = 0; i < n; i++)
+        digit[i] = 0;
+    return 0;
 }
 
 /* ------------------------------------------------------------ reading --- */
@@ -285,7 +335,8 @@ static int make_real(struct mb5_constant *c, const char *digit, int n, int exp10
     return 1;
 }
 
-long mb5_num_constant(const char *s, long length, struct mb5_constant *c)
+static long read_constant(const char *s, long length, struct mb5_constant *c,
+                          int as_double)
 {
     char digit[DIGITS];
     int n = 0, count = 0, exp10 = 0, e = 0, sign = 1, point = 0, letter = 0, any = 0, ch;
@@ -358,7 +409,9 @@ long mb5_num_constant(const char *s, long length, struct mb5_constant *c)
         ch = 0;
 #undef AT
 #undef BLANKS
-    if (!ch && !point && !letter) {
+    if (as_double) {
+        ch = '#';
+    } else if (!ch && !point && !letter) {
         /* whole numbers take the smallest type */
         for (q = 0; q < n && v < 300000000UL; q++)
             v = v * 10 + (uint32_t)digit[q];
@@ -393,4 +446,35 @@ long mb5_num_constant(const char *s, long length, struct mb5_constant *c)
         return p;
     }
     return make_real(c, digit, n, exp10) ? p : -1;
+}
+
+long mb5_num_constant(const char *s, long length, struct mb5_constant *c)
+{
+    return read_constant(s, length, c, 0);
+}
+
+long mb5_num_value(const char *s, long length, uint64_t *bits)
+{
+    struct mb5_constant c;
+    long used = read_constant(s, length, &c, 1);
+
+    *bits = c.bits;
+    if (used < 0 || c.base == 10)
+        return used;
+    /* &H and &O: a whole number of 16 bits with sign */
+    mb5_num_whole((int32_t)(c.bits & 0xFFFF) - (c.bits & 0x8000 ? 65536 : 0), bits);
+    return used;
+}
+
+void mb5_num_whole(int32_t value, uint64_t *bits)
+{
+    uint64_t m = value < 0 ? (uint64_t)-(int64_t)value : (uint64_t)value;
+    int e = 1075;
+
+    *bits = value < 0 ? (uint64_t)1 << 63 : 0;
+    if (!m)
+        return;
+    for (; !(m >> 52); m <<= 1)
+        e--;
+    *bits |= (uint64_t)e << 52 | (m & (((uint64_t)1 << 52) - 1));
 }

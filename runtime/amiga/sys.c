@@ -1,0 +1,77 @@
+/*
+ * MUIBasic5 - keys, directories and memory on AmigaOS (V37 or newer).
+ */
+#include <dos/dos.h>
+#include <dos/dosextens.h>
+#include <exec/execbase.h>
+#include <exec/memory.h>
+#include <exec/tasks.h>
+#include <proto/dos.h>
+#include <proto/exec.h>
+#include "mb5_sys.h"
+
+const char *const sys_printer = "PRT:";
+
+static int raw;
+
+/* The C library calculates with the mathieee libraries of the system. With an
+ * FPU, opening mathieeesingbas.library leaves the FPU of this task rounding to
+ * SINGLE, and then DOUBLE has only 7 digits, too. Seen on AmigaOS 3.2, 68040. */
+void sys_start(void)
+{
+    if (SysBase->AttnFlags & (AFF_68881 | AFF_68882 | AFF_FPU40))
+        __asm__ volatile (".word 0xf23c,0x9000,0,0x0080");  /* fmove.l #$80,fpcr */
+}
+
+int sys_key(int wait)
+{
+    BPTR in = Input();
+    UBYTE c;
+
+    if (!in || !IsInteractive(in))
+        return -2;
+    if (!raw && SetMode(in, 1))
+        raw = 1;
+    if (!wait && !WaitForChar(in, 1))
+        return -1;
+    return Read(in, &c, 1) == 1 ? c : -1;
+}
+
+void sys_cooked(void)
+{
+    if (raw)
+        SetMode(Input(), 0);
+    raw = 0;
+}
+
+int sys_files(const char *path, void (*show)(const char *name, int directory))
+{
+    struct FileInfoBlock *fib = AllocDosObject(DOS_FIB, NULL);
+    BPTR lock = fib ? Lock((CONST_STRPTR)path, ACCESS_READ) : (BPTR)0;
+    int good = lock && Examine(lock, fib);
+
+    if (good && fib->fib_DirEntryType < 0) {
+        show((const char *)fib->fib_FileName, 0);
+    } else if (good) {
+        while (ExNext(lock, fib))
+            show((const char *)fib->fib_FileName, fib->fib_DirEntryType > 0);
+    }
+    if (lock)
+        UnLock(lock);
+    if (fib)
+        FreeDosObject(DOS_FIB, fib);
+    return good;
+}
+
+long sys_memory(long which)
+{
+    struct Task *me = FindTask(NULL);
+    UBYTE *p;
+
+    if (which == -2) {                  /* never used: still zero or not, the
+                                           system does not say; what is left */
+        p = (UBYTE *)&me;
+        return p > (UBYTE *)me->tc_SPLower ? p - (UBYTE *)me->tc_SPLower : 0;
+    }
+    return (long)AvailMem(which == -1 ? MEMF_ANY : MEMF_ANY | MEMF_LARGEST);
+}

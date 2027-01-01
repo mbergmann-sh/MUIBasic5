@@ -1,0 +1,26 @@
+/*
+ * MUIBasic5 - what the C library cannot do: keys, directories, free memory.
+ * runtime/amiga is for AmigaOS, runtime/posix for the tests on a PC.
+ */
+#ifndef MB5_SYS_H
+#define MB5_SYS_H
+
+/* To be called first. */
+void sys_start(void);
+
+/* A key from the terminal, or -1. Without wait it returns at once. -2: the
+ * input is no terminal. The terminal stays in raw mode until sys_cooked(). */
+int  sys_key(int wait);
+void sys_cooked(void);
+
+/* Calls show for every file of a directory, or for the file itself; path ""
+ * is the current directory. Returns 0 if there is no such file. */
+int  sys_files(const char *path, void (*show)(const char *name, int directory));
+
+/* Free memory as FRE wants it: which -1 all, -2 stack, otherwise for data. */
+long sys_memory(long which);
+
+/* File name of the printer, or NULL. */
+extern const char *const sys_printer;
+
+#endif

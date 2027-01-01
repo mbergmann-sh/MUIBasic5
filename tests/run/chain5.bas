@@ -1,0 +1,5 @@
+200 PRINT #1,"merged";a
+GOTO 120
+300 PRINT #1,"end"
+CLOSE #1
+SYSTEM
