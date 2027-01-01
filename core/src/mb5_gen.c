@@ -1027,6 +1027,10 @@ static void command(struct gen *g, const struct mb5_node *n)
         }
         emit1(g, MB5_C_WIDTH, count);
         break;
+    case MB5_K_POKE: case MB5_K_POKEW: case MB5_K_POKEL:
+        arguments(g, v);
+        emit1(g, MB5_C_POKE, n->op);
+        break;
     case MB5_K_CLS: case MB5_K_LOCATE: case MB5_K_BEEP: case MB5_K_SLEEP:
     case MB5_K_COLOR:
         for (; v && v->kind == MB5_N_WORD; v = v->next)

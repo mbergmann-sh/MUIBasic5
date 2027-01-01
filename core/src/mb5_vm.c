@@ -95,6 +95,10 @@ struct file {
     long          used;          /* by FIELD */
 };
 
+/* SADD(a$+CHR$(0)) is the address of a text that no variable has. The last
+ * ones are kept, enough for all arguments of a system call. */
+#define HELD 16
+
 struct mb5_vm {
     struct mb5_hot            hot;        /* has to be the first */
     struct mb5_host           host;
@@ -127,6 +131,8 @@ struct mb5_vm {
     int                       using_any;
     char                      input[1024];
     long                      input_pos, input_size;
+    struct mb5_string        *held[HELD]; /* texts SADD gave an address of */
+    int                       holds;
 };
 
 #ifdef MB5_COMPILED
@@ -1844,6 +1850,101 @@ static void input_text(struct mb5_vm *vm, int count)
     push(vm, '$')->u.s = t;
 }
 
+/* ------------------------------------------------------------ memory --- */
+
+/* Addresses are LONG. On a computer with larger ones (only the tests run
+ * there) these commands are not available. */
+static int no_addresses(struct mb5_vm *vm, int keyword)
+{
+    if (sizeof(void *) <= 4)
+        return 0;
+    vm->hot.status = MB5_VM_UNSUPPORTED;
+    vm->keyword = keyword;
+    return 1;
+}
+
+/* NULL after an error: words and long words need an even address. */
+static volatile void *pop_address(struct mb5_vm *vm, int odd)
+{
+    long at = pop_long(vm);
+
+    if (!odd && (at & 1))
+        fail(vm, 5);
+    return vm->hot.error ? NULL : (volatile void *)(uintptr_t)(uint32_t)at;
+}
+
+static void peek(struct mb5_vm *vm, int keyword)
+{
+    volatile void *at;
+    int32_t n = 0;
+
+    if (no_addresses(vm, keyword)) {
+        drop(pop(vm));
+        push_integer(vm, 0);
+        return;
+    }
+    at = pop_address(vm, keyword == MB5_K_PEEK);
+    /* address 0 is fine, NULL means an error only together with hot.error */
+    if (!vm->hot.error)
+        n = keyword == MB5_K_PEEK ? *(volatile uint8_t *)at
+          : keyword == MB5_K_PEEKW ? *(volatile int16_t *)at
+          : *(volatile int32_t *)at;
+    if (keyword == MB5_K_PEEKL)
+        push_long(vm, n);
+    else
+        push_integer(vm, n);
+}
+
+static void poke(struct mb5_vm *vm, int keyword)
+{
+    volatile void *at;
+    long n;
+
+    if (no_addresses(vm, keyword)) {
+        clear_stack(vm, vm->top - 2);
+        return;
+    }
+    n = pop_long(vm);
+    at = pop_address(vm, keyword == MB5_K_POKE);
+    if (vm->hot.error)
+        return;
+    if (keyword == MB5_K_POKE)
+        *(volatile uint8_t *)at = (uint8_t)n;
+    else if (keyword == MB5_K_POKEW)
+        *(volatile uint16_t *)at = (uint16_t)n;
+    else
+        *(volatile uint32_t *)at = (uint32_t)n;
+}
+
+static void address_of(struct mb5_vm *vm, int keyword)
+{
+    const void *at = NULL;
+    struct mb5_string *s;
+    int type;
+
+    if (no_addresses(vm, keyword)) {
+        drop(pop(vm));
+    } else if (keyword == MB5_K_VARPTR) {
+        if (vm->stack[vm->top - 1].type == T_ARRAY) {
+            drop(pop(vm));
+            fail(vm, 5);                         /* measured */
+        } else {
+            at = pop_ref(vm, &type);
+        }
+    } else {
+        s = pop_text(vm);
+        at = chars(s);
+        if (s && s->refs == 1) {
+            drop_text(vm->held[vm->holds]);
+            vm->held[vm->holds] = s;
+            vm->holds = (vm->holds + 1) % HELD;
+        } else {
+            drop_text(s);
+        }
+    }
+    push_long(vm, (int32_t)(uintptr_t)at);
+}
+
 static void function(struct mb5_vm *vm, int keyword, int count)
 {
     struct mb5_string *s;
@@ -2011,6 +2112,12 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         if (vm->stack[vm->top].type == '$')
             drop(pop(vm));
         push_long(vm, (int32_t)vm->host.memory(vm->host.ctx, n));
+        break;
+    case MB5_K_PEEK: case MB5_K_PEEKW: case MB5_K_PEEKL:
+        peek(vm, keyword);
+        break;
+    case MB5_K_VARPTR: case MB5_K_SADD:
+        address_of(vm, keyword);
         break;
     default:
         vm->hot.status = MB5_VM_UNSUPPORTED;
@@ -2461,12 +2568,16 @@ struct mb5_vm *mb5_vm_new(const struct mb5_host *host)
 
 void mb5_vm_free(struct mb5_vm *vm)
 {
+    int i;
+
     if (!vm)
         return;
     clear_stack(vm, 0);
     close_all(vm);
     clear_variables(vm);
     drop_text(vm->using);
+    for (i = 0; i < HELD; i++)
+        drop_text(vm->held[i]);
     free(vm->hot.slot);
     free(vm->active);
     free(vm->spare);
@@ -3029,6 +3140,10 @@ void mb5_vm_step(struct mb5_vm *vm)
     case MB5_C_WIDTH:
         vm->hot.pc++;
         set_width(vm, c[0]);
+        break;
+    case MB5_C_POKE:
+        vm->hot.pc++;
+        poke(vm, c[0]);
         break;
     case MB5_C_CONSOLE:
         vm->hot.pc += 2;

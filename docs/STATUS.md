@@ -1,6 +1,11 @@
 # Status
 
-Stand: 1. Januar 2027 · M0 bis M3 sind in `main`. M4 (Compiler) läuft auf Zweig `m4-compiler`.
+Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) läuft auf Zweig `m5-runtime`.
+
+## M5: Amiga-Befehle
+- Fertig: `PEEK`, `PEEKW`, `PEEKL`, `POKE`, `POKEW`, `POKEL`, `VARPTR`, `SADD`. `tests/run/memory.py`: Interpreter und 4 Compilerziele in vamos richtig.
+- Nächster Schritt: Fenster, Bildschirme und Zeichenbefehle. Vorher am Original messen, was nur im Handbuch steht.
+- Am Original zu messen: Fehlernummer bei ungerader Adresse, zu große Werte bei `POKE` und `POKEW`.
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.
@@ -29,7 +34,6 @@ Stand: 1. Januar 2027 · M0 bis M3 sind in `main`. M4 (Compiler) läuft auf Zwei
 - Matrix, Compiler: 134 Wörter gleich wie im Interpreter, 8 brauchen den Programmtext, 3 ungetestet, 138 offen (M5).
 - Nicht getestet: 68060, echte Hardware, `CHAIN` mit allen Zielen außer im Programm `link`, Start von der Workbench.
 - Fensterflackern vom 1.1.2027, 18:10 Uhr: `Shield` in `tools/uae-window.ps1` legt das Fenster jetzt höchstens einmal je Lauf nach hinten. In drei Läufen seither je einmal gezählt.
-- Nächster Schritt: Michael entscheidet über den Merge von `m4-compiler` nach `main`. Danach M5, erst nach Rücksprache.
 - Offene Fragen an Michael: Präprozessor und `CHAIN` so in Ordnung? `RANDOMIZE` ohne Wert nimmt die Uhr, das Original fragt nach einer Zahl.
 - Lauffähige Zwischenstände liegen in `local/Workbench/MUIBasic-Dev` (nicht im Repo).
 

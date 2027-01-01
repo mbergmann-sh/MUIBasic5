@@ -150,3 +150,9 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 - **Strichpunkt am Ende einer Zuweisung** (`x=x*2;`): ACE 3.0.1 nimmt ihn an (gemessen), ACEs eigene Datei `Julian.h` braucht ihn. Gilt nur im Dialekt `ACE`.
 - **`ENDIF`, `ENDWHILE`, `SETXY`, `Class` als Name in `STRUCT`, `SUB LTRIM$`:** ACE 3.0.1 lehnt alles ab (gemessen). Beispiele aus dem ACE-Paket, die das benutzen, laufen dort auch nicht; wir lehnen sie ebenfalls ab. Über `intuition.h` stolpert ACE 3.0.1 also selbst.
 - **Laufzeit für 68020 mit FPU:** wird ohne `fmovecr` und `fintrz` übersetzt (`-m68020-60`), weil 68040 und 68060 diese Befehle nur emulieren. Anlass: Auf dem emulierten 68040 lieferten `SQR(0#)` und Unterläufe -0 statt 0; auf dem 68030 nicht. Mit der neuen Fassung stimmen dort alle Vergleiche.
+
+## 2027-01-01 – M5: Amiga-Befehle
+- **`PEEK`, `POKE`, `VARPTR`, `SADD`:** `W` und `L` verlangen gerade Adressen, sonst Fehler 5. Das Handbuch nennt nur einen Fehler, die Nummer ist ungeprüft. `POKE` und `POKEW` nehmen die unteren 8 oder 16 Bit; was das Original bei zu großen Werten tut, ist ungeprüft.
+- **`SADD` auf einen Ausdruck** (`SADD(a$+CHR$(0))`): Die letzten 16 solchen Texte bleiben im Speicher. Das reicht für alle Argumente eines Systemaufrufs. Hinter jedem Text steht bei uns zusätzlich ein Nullbyte.
+- **`VARPTR(x$)`** liefert die Adresse eines Zeigers auf unsere eigene Struktur, nicht den Deskriptor des Originals. Das Handbuch legt dessen Aufbau nicht fest.
+- **Auf dem PC** gibt es diese Befehle nicht, weil Adressen dort nicht in LONG passen. `tests/run/memory.py` prüft deshalb auch den Interpreter in vamos.
