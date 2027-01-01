@@ -2910,7 +2910,7 @@ const char *mb5_runtime_text(int error)
         {63, "Bad record number"}, {64, "Bad file name"},
         {67, "Too many files"}, {68, "Device unavailable"},
         {70, "Permission denied"}, {73, "Advanced feature"},
-        {74, "Rename across disks"}
+        {74, "Rename across disks"}, {77, "Deadlock"}
     };
     unsigned i;
 
