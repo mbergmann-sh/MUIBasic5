@@ -1157,7 +1157,7 @@ static int ender(const struct parser *p)
         case MB5_K_IF: case MB5_K_SUB: case MB5_K_CASE: case MB5_K_BLOCK:
         case MB5_K_METHOD: case MB5_K_TYPECASE: case MB5_K_STRUCT:
         case MB5_K_CLASS: case MB5_K_GENERIC: case MB5_K_SELECT:
-        case MB5_K_TYPE:
+        case MB5_K_TYPE: case MB5_K_FUNCTION:
             return -q.at.tok.keyword;
         }
     }
@@ -2364,6 +2364,10 @@ static struct mb5_node *statement(struct parser *p)
         add(n, block_until(p, n, -MB5_K_BLOCK, MB5_K_BLOCK));
         p->single = old;
         return n;
+    case MB5_K_FUNCTION:
+        if (p->dialect != MB5_MB5)
+            break;
+        /* fall through */
     case MB5_K_SUB: case MB5_K_METHOD:
         return sub_statement(p);
     case MB5_K_DEF:

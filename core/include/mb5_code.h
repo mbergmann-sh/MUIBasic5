@@ -32,8 +32,9 @@ enum { MB5_OUT_FUNCTION = 1, MB5_OUT_ACE = 2 };
 #define MB5_FORM(word)  (((word) + 1) << 8)
 #define MB5_WORD(form)  (((form) >> 8) - 1)
 
-/* A variable, array or hidden value. Every SUB has its own ones, and they
- * keep their values between two calls (STATIC). */
+/* A variable, array or hidden value. Every SUB has its own ones. In AmigaBASIC
+ * they keep their values between two calls (STATIC); local ones do not, and a
+ * call from inside the SUB puts them aside. */
 struct mb5_var {
     char  *name;          /* in capitals, without type character */
     char   type;          /* MB5_TY_ */
@@ -41,6 +42,7 @@ struct mb5_var {
     char   common;        /* COMMON, for CHAIN */
     char   shared;        /* DIM SHARED */
     int    scope;         /* 0 main program, n SUB or DEF FN n-1 */
+    int    local;         /* 0, or 1 + its number among those of the SUB */
 };
 
 struct mb5_sub {
@@ -51,6 +53,11 @@ struct mb5_sub {
     int    params;        /* they are the variables first ... */
     int    first;
     long   pc, end;       /* the code of a SUB */
+    int    result;        /* variable with the value of a FUNCTION, or -1 */
+    int    again;         /* may call itself */
+    int    from, to;      /* its variables that are no parameters, with others
+                             between them */
+    int    locals;
 };
 
 struct mb5_data {

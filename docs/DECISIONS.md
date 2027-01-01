@@ -241,3 +241,7 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - `SELECT CASE` rechnet den Wert einmal aus; der erste passende Fall zählt. Zahlen, die keine einfache Variable sind, werden als DOUBLE verglichen.
 - **`TYPE … END TYPE`, `AS Typ`, `STRING * n`, `DIM a(1 TO n)`** (nur MB5): Der Parser löst jeden Verbund in einzelne Variablen auf, aus `DIM bar(9) AS Place` werden `bar.x(9)` und `bar.y(9)`. Zuweisung, `SWAP`, `LEN`, `ERASE`, `LBOUND`/`UBOUND` und SUB-Argumente gehen mit ganzen Verbunden.
   - Abweichungen von QBasic: Ein Text mit fester Länge ist leer, solange nichts zugewiesen wurde (dort CHR$(0)). Ein Verbund liegt nicht zusammenhängend im Speicher; `GET #` und `PUT #` mit Verbunden fehlen noch.
+- **`FUNCTION … END FUNCTION`** (nur MB5) und SUBs mit Ergebnis wie in ACE. In MB5 kann auch eine Funktion ihre Argumente ändern, wie in QBasic; `(x)` verhindert das.
+- **SUBs dürfen sich in MB5 und ACE selbst aufrufen**, ihre Variablen sind bei jedem Aufruf neu. Mit `STATIC` behalten sie in MB5 ihre Werte; ACE beachtet `STATIC` laut `ref.txt` nicht. Im Dialekt AMIGABASIC bleibt alles wie gemessen: Werte bleiben erhalten, ein zweiter Aufruf ist Fehler 36.
+  - Umsetzung: Ruft sich eine SUB selbst auf, legt die Laufzeit ihre Variablen beiseite und holt sie danach zurück. Zeiger darauf ziehen mit um. Nur dieser Fall kostet Zeit, übersetzte Programme greifen weiter direkt auf die Variablen zu. Höchstens 20000 Aufrufe ineinander, sonst Fehler 7.
+- **`CONST` in einer SUB** gilt in MB5 nur dort.

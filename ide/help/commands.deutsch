@@ -147,7 +147,8 @@ Werte für READ. Texte brauchen Anführungszeichen nur bei Komma, Doppelpunkt oder
 Das Datum als Monat-Tag-Jahr: 01-31-2027.
 @DECLARE
 >DECLARE FUNCTION name[&]() LIBRARY
-Gibt an, dass eine Funktion einer Library ein Ergebnis liefert. Ihr Typzeichen ist das des Ergebnisses.
+>DECLARE SUB name (a, b$)
+Gibt an, dass eine Funktion einer Library ein Ergebnis liefert. Ihr Typzeichen ist das des Ergebnisses. Ohne LIBRARY nur ein Hinweis (ACE und MB5).
 @DEF
 >DEF FNname[(a, b)] = expression
 Legt eine einzeilige Funktion fest. Das Programm muss die Zeile vor dem ersten Aufruf erreichen.
@@ -264,7 +265,10 @@ Wiederholt die Zeilen bis NEXT und zählt dabei i. Liegt der Start schon hinter d
 Freier Speicher: des Systems, des Stapels, für Variablen.
 @FUNCTION
 >DECLARE FUNCTION name&() LIBRARY
-Teil von DECLARE.
+>FUNCTION name (a, b$) [STATIC]
+>name = value
+>END FUNCTION
+Teil von DECLARE. In MB5 auch ein Unterprogramm, das einen Wert liefert und sich selbst aufrufen darf.
 @GET
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
@@ -722,7 +726,7 @@ Ein Text, der ein Zeichen wiederholt.
 @SUB
 >SUB name(a, b$, array(1)) STATIC
 >END SUB
-Beginnt ein Unterprogramm mit eigenen Variablen. Bei einem Feld steht die Zahl der Dimensionen in Klammern.
+Beginnt ein Unterprogramm mit eigenen Variablen. Bei einem Feld steht die Zahl der Dimensionen in Klammern. Ohne STATIC (ACE und MB5) sind die Variablen bei jedem Aufruf neu, und es darf sich selbst aufrufen.
 @SWAP
 >SWAP a, b
 Vertauscht zwei Variablen gleichen Typs.

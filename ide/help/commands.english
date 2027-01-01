@@ -147,7 +147,8 @@ Values for READ. Texts need quotes only with commas, colons or spaces at the edg
 The date as month-day-year: 01-31-2027.
 @DECLARE
 >DECLARE FUNCTION name[&]() LIBRARY
-Tells that a function of a library gives a result. Its type sign is that of the result.
+>DECLARE SUB name (a, b$)
+Tells that a function of a library gives a result. Its type sign is that of the result. Without LIBRARY only a hint (ACE and MB5).
 @DEF
 >DEF FNname[(a, b)] = expression
 Defines a function of one line. The program must reach it before the first call.
@@ -264,7 +265,10 @@ Repeats the lines up to NEXT and counts i. If the start is already beyond the en
 Free memory: of the system, of the stack, for variables.
 @FUNCTION
 >DECLARE FUNCTION name&() LIBRARY
-Part of DECLARE.
+>FUNCTION name (a, b$) [STATIC]
+>name = value
+>END FUNCTION
+Part of DECLARE. In MB5 also a subprogram that gives a value and may call itself.
 @GET
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
@@ -722,7 +726,7 @@ A text that repeats one character.
 @SUB
 >SUB name(a, b$, array(1)) STATIC
 >END SUB
-Starts a subprogram with variables of its own. For an array the number of dimensions stands in parentheses.
+Starts a subprogram with variables of its own. For an array the number of dimensions stands in parentheses. Without STATIC (ACE and MB5) the variables are new in every call, and it may call itself.
 @SWAP
 >SWAP a, b
 Exchanges two variables of the same type.

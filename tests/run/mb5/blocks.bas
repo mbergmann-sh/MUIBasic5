@@ -88,6 +88,16 @@ CASE 7
   PRINT "next"
 END SELECT
 FOR i = 1 TO 2: SELECT CASE i: CASE 1: GOSUB s: END SELECT: NEXT
-END
+CALL first: second: END
 s: PRINT "sub": RETURN
 handler: PRINT "error"; ERR: RESUME NEXT
+CONST MASK = "##.#", SAME = 1
+SUB first STATIC
+  CONST SAME = 2, W = 6
+  DIM f AS STRING * W
+  f = "x": PRINT USING MASK; SAME; : PRINT LEN(f)
+END SUB
+SUB second STATIC
+  CONST W = 3 + SAME
+  PRINT W; SAME
+END SUB

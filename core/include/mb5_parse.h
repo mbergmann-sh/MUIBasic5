@@ -46,7 +46,7 @@ enum mb5_kind {
     MB5_N_DATA,         /* one word for each value, text without blanks */
     MB5_N_DIM,          /* op DIM, SHARED, CONST, LONGINT, ...: variables */
     MB5_N_VARIABLE,     /* declared variable: dimensions, attributes */
-    MB5_N_SUB,          /* op SUB, METHOD: parameters, words, block */
+    MB5_N_SUB,          /* op SUB, FUNCTION, METHOD: parameters, words, block */
     MB5_N_DEFFN,        /* parameters, expression */
     MB5_N_TYPE,         /* op STRUCT, CLASS: members; tname is the parent */
     MB5_N_GENERIC,      /* parameters, ON clauses */
