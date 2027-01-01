@@ -1739,6 +1739,11 @@ static struct mb5_node *name_statement(struct parser *p)
     if (accept_op(p, '=')) {
         add(n, v);
         add(n, value(p, 'x'));
+        if (p->dialect == MB5_ACE && is_op(p, ';')) {
+            q = peek(p);                 /* ACE 3.0.1 takes "x=x*2;", measured */
+            if (statement_ends(&q))
+                advance(p);
+        }
         return n;
     }
     n->kind = MB5_N_CALL;

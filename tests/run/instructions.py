@@ -5,7 +5,9 @@
 
 The 68040 and the 68060 lack parts of the 68881, the 68060 also the integer
 multiplication and division with 64 bits; 68040.library and 68060.library
-emulate them, slowly. Exit code 1 if there are any.
+emulate them, slowly. Programs for the 68020 with FPU run there too, so the same
+goes for them: on the emulated 68040 they had -0 where the code says 0.0.
+Exit code 1 if there are any.
 """
 import collections
 import re
@@ -37,7 +39,7 @@ def wrong(kind, name, operands):
 
 def main():
     bad = 0
-    for kind in ('040fpu', '060fpu'):
+    for kind in ('020fpu', '040fpu', '060fpu'):
         text = subprocess.run([sys.argv[1], '-d', '%s/mb5rt.%s' % (sys.argv[2], kind)],
                               stdout=subprocess.PIPE, check=True).stdout
         found, where, count = collections.Counter(), {}, 0

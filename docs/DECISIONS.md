@@ -142,3 +142,11 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 - **`locale.library`** wird nicht mehr gebraucht: `localtime()` der C-Bibliothek verlangte sie, auf einem A500 ohne Platte fehlt sie. Die Uhr kommt jetzt von `DateStamp()`.
 - **Funktionen für SINGLE** rechnen zuerst mit kürzeren Reihen. Liegt das Ergebnis zu nahe an der Mitte zwischen zwei Zahlen, rechnet die lange Fassung nach. Die Ergebnisse sind dadurch gleich (`test_math.c`, je 1 Million Werte).
 - **Präprozessor** (`core/src/mb5_pre.c`, Dialekte `ACE` und `MB5`): `#include`, `#define` auch mit Argumenten, `#undef`, `#ifdef`, `#ifndef`, `#else`, `#endif`, `\` am Zeilenende, `//`, verschachtelte Kommentare. Eigener Code nach der Beschreibung in `ace.txt`, nichts aus YAP. Optionen `-I VERZEICHNIS` und `-D NAME=WERT`; `mb5 --pre DATEI` zeigt das Ergebnis. Groß- und Kleinschreibung zählt bei `#define`, sonst stößt in `gels.h` `VSPRITE` mit `VSprite` zusammen. Meldungen nennen Datei und Zeile der Include-Datei. Vorläufig, von Michael noch nicht bestätigt.
+- **Präprozessor gegen YAP** (ACE 3.0.1, 24 Probedateien auf dem emulierten 68040, 1.1.2027): 14 gleich, 10 anders. Absichtlich anders:
+  - Ersetzte Texte werden noch einmal durchsucht (`#define two (ONE+1)` liefert `(1+1)`), und `#define` kann Argumente haben. YAP kann beides nicht.
+  - `ONE%`, `ONE.a` und `a.ONE` bleiben stehen. YAP macht daraus `1%`, `1.a` und `a.1`.
+  - In `REM` wird nichts ersetzt; `{ }` darf verschachtelt sein; `\` am Zeilenende verbindet Zeilen; Makronamen dürfen auf `$` enden.
+  - Eine fehlende Datei und unbekannte `#`-Zeilen wie `#if` sind Fehler. YAP meldet die fehlende Datei nur und macht weiter.
+- **Strichpunkt am Ende einer Zuweisung** (`x=x*2;`): ACE 3.0.1 nimmt ihn an (gemessen), ACEs eigene Datei `Julian.h` braucht ihn. Gilt nur im Dialekt `ACE`.
+- **`ENDIF`, `ENDWHILE`, `SETXY`, `Class` als Name in `STRUCT`, `SUB LTRIM$`:** ACE 3.0.1 lehnt alles ab (gemessen). Beispiele aus dem ACE-Paket, die das benutzen, laufen dort auch nicht; wir lehnen sie ebenfalls ab. Über `intuition.h` stolpert ACE 3.0.1 also selbst.
+- **Laufzeit für 68020 mit FPU:** wird ohne `fmovecr` und `fintrz` übersetzt (`-m68020-60`), weil 68040 und 68060 diese Befehle nur emulieren. Anlass: Auf dem emulierten 68040 lieferten `SQR(0#)` und Unterläufe -0 statt 0; auf dem 68030 nicht.

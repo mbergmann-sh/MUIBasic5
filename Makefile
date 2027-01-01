@@ -150,7 +150,8 @@ $(foreach s,$(RTSOURCES),$(eval $(call RTCOMPILE,rt$(1)_$(subst /,_,$(s:.c=.o)),
 endef
 $(call RTALL,000,68000,0,-m68000 -msoft-float)
 $(call RTALL,020,68020,0,-m68020 -msoft-float)
-$(call RTALL,020fpu,68020,1,-m68020 -m68881)
+# No instructions that the 68040 and 68060 only emulate.
+$(call RTALL,020fpu,68020,1,-m68020-60 -m68881)
 $(call RTALL,040fpu,68040,1,-m68040 -m68881)
 $(call RTALL,060fpu,68060,1,-m68060 -m68881)
 

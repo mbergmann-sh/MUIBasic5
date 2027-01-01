@@ -148,6 +148,8 @@ static const struct {
     const char *source, *want;
 } cases[] = {
     /* order of operators */
+    {C, "a=1;", "(= a 1)"},
+    {C, "a=1;:b=2", "(= a 1) (= b 2)"},
     {A, "a=1+2*3", "(= a (+ 1 (* 2 3)))"},
     {A, "a=1-2-3", "(= a (- (- 1 2) 3))"},
     {A, "a=-2^2", "(= a (- (^ 2 2)))"},
