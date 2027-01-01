@@ -287,19 +287,6 @@ static int follow(struct session *s)
     return result;
 }
 
-/* Runs until the program ends and prints why. *leave is set by SYSTEM. */
-static int go(struct session *s, int *leave)
-{
-    enum mb5_vm_status status;
-    int result;
-
-    while ((status = mb5_vm_run(s->vm)) == MB5_VM_CHAIN)
-        if ((result = follow(s)) != 0)
-            return result;
-    *leave = status == MB5_VM_SYSTEM;
-    return ended(s->vm, status, s->name);
-}
-
 static int open_session(struct session *s, int dialect)
 {
     struct mb5_host host = host_stdio;
@@ -321,23 +308,7 @@ static void close_session(struct session *s)
     unload(s->now);
     free(s->name);
     fflush(stdout);
-}
-
-int run_program(const char *name, int dialect)
-{
-    struct session s;
-    int leave, result = 20;
-
-    if (open_session(&s, dialect) && set_name(&s, name)) {
-        free(s.now->text.s);
-        result = source_load(&s.now->text, name);
-        if (!result)
-            result = compile(s.now, name, source_dialect(name, dialect), NULL, NULL);
-        if (!result)
-            result = mb5_vm_load(s.vm, &s.now->code) ? 20 : go(&s, &leave);
-    }
-    close_session(&s);
-    return result;
+    host_done();
 }
 
 /* --------------------------------------------------------- direct mode --- */
@@ -393,57 +364,40 @@ static void edit_line(struct session *s, const char *line, long length)
     renew(s);
 }
 
-/* LIST and DELETE: l  l-  -l  l-l  or nothing for all. */
-static int range(struct session *s, const struct mb5_node *v, long *from, long *to)
+/* LIST and DELETE: l  l-  -l  l-l  or nothing for all. Returns an error number. */
+static int range(const struct session *s, const struct mb5_chain *c,
+                 long *from, long *to)
 {
     const struct source *t = &s->now->text;
-    int dash = 0;
+    const char *last = c->dash ? c->to : c->from;
 
-    *from = 0;
-    *to = t->length;
-    for (; v && (v->kind == MB5_N_TARGET || v->op == MB5_OP_SIGN + '-');
-         v = v->next) {
-        if (v->kind != MB5_N_TARGET) {
-            dash = 1;
-            *to = t->length;
-            continue;
-        }
-        if (!dash)
-            *from = find_line(t, v->text, v->length);
-        *to = find_line(t, v->text, v->length);
-        if (*to < 0 || *from < 0) {
-            fputs("error 8: Undefined label\n", stderr);
-            return 0;
-        }
+    *from = c->from ? find_line(t, c->from, (long)strlen(c->from)) : 0;
+    *to = last ? find_line(t, last, (long)strlen(last)) : t->length;
+    if (*from < 0 || *to < 0)
+        return 5;
+    if (last)
         *to = line_end(t, *to);
-    }
-    return 1;
+    return 0;
 }
 
-static char *literal(const struct mb5_node *v)
+static int exists(const char *name)
 {
-    long length;
-    char *s;
+    FILE *f = fopen(name, "rb");
 
-    if (!v || v->kind != MB5_N_STRING)
-        return NULL;
-    length = v->length - 1;
-    if (length && v->text[length] == '"')
-        length--;
-    s = malloc((size_t)length + 1);
-    if (s) {
-        memcpy(s, v->text + 1, (size_t)length);
-        s[length] = '\0';
-    }
-    return s;
+    if (f)
+        fclose(f);
+    return f != NULL;
 }
 
+/* Returns an error number. */
 static int load_program(struct session *s, const char *name, int merge)
 {
     struct source add;
 
+    if (!exists(name))
+        return 53;
     if (source_load(&add, name))
-        return 0;
+        return 57;
     if (merge) {
         replace(&s->now->text, s->now->text.length, s->now->text.length,
                 add.s, add.length);
@@ -454,55 +408,108 @@ static int load_program(struct session *s, const char *name, int merge)
         set_name(s, name);
     }
     renew(s);
-    return 1;
+    return 0;
 }
 
-/* Commands that work with the text of the program. Returns 0 if it is none of
- * them, 2 if the program has to run now. */
-static int text_command(struct session *s, const struct mb5_node *n)
+static int list(const struct session *s, const struct mb5_chain *c)
 {
-    const struct mb5_node *v = n->child;
+    const char *text = s->now->text.s, *name = c->name ? c->name : "SCRN:";
+    int printer = c->command == MB5_K_LLIST || !strcmp(name, "LPT1:");
+    long from, to;
+    int error = range(s, c, &from, &to), good;
+    FILE *f;
+
+    if (error || to <= from)
+        return error;
+    if (printer || !strcmp(name, "SCRN:")) {
+        good = host_stdio.write(NULL, printer, text + from, to - from) &&
+               (text[to - 1] == '\n' || host_stdio.write(NULL, printer, "\n", 1));
+    } else {
+        f = fopen(name, "wb");
+        if (!f)
+            return 53;
+        good = to_file(f, text + from, to - from);
+        good = !fclose(f) && good;
+    }
+    return good ? 0 : 57;
+}
+
+/* Does what the program or the direct line wants to have done with the text
+ * of the program. Returns an error number; *done is set if nothing runs any
+ * more. */
+static int text_command(struct session *s, int *done)
+{
+    const struct mb5_chain *c = mb5_vm_chain(s->vm);
     long from, to;
     char *name;
-    int good;
+    int error = 0;
 
-    if (n->kind != MB5_N_COMMAND || n->next)
-        return 0;
-    switch (n->op) {
-    case MB5_K_LIST:
-        if (range(s, v, &from, &to)) {
-            to_stdout(NULL, s->now->text.s + from, to - from);
-            if (to > from && s->now->text.s[to - 1] != '\n')
-                putchar('\n');
-        }
-        return 1;
+    *done = 1;
+    switch (c->command) {
+    case MB5_K_LIST: case MB5_K_LLIST:
+        *done = 0;
+        return list(s, c);
     case MB5_K_DELETE:
-        if (range(s, v, &from, &to) && to > from) {
+        error = range(s, c, &from, &to);
+        if (!error && to > from) {
             replace(&s->now->text, from, to, "", 0);
             renew(s);
         }
-        return 1;
+        break;
     case MB5_K_NEW:
         replace(&s->now->text, 0, s->now->text.length, "", 0);
         set_name(s, "");
         renew(s);
-        return 1;
-    case MB5_K_LOAD: case MB5_K_MERGE:
-        name = literal(v);
-        if (!name) {
-            fputs("needs the name of a file in quotes\n", stderr);
-            return 1;
+        break;
+    default:                                     /* LOAD and MERGE */
+        if (!c->name) {
+            error = 64;
+            break;
         }
-        good = load_program(s, name, n->op == MB5_K_MERGE);
+        name = malloc(strlen(c->name) + 1);      /* renew() forgets it */
+        if (!name)
+            return 7;
+        strcpy(name, c->name);
+        error = load_program(s, name, c->command == MB5_K_MERGE);
         free(name);
-        return good && n->op == MB5_K_LOAD && v->next ? 2 : 1;
     }
-    return 0;
+    if (error)
+        *done = 0;
+    return error;
+}
+
+/* Runs until the program ends and prints why. *leave is set by SYSTEM. */
+static int go(struct session *s, int *leave)
+{
+    enum mb5_vm_status status;
+    const char *name;
+    int result, done, error;
+
+    for (;;) {
+        status = mb5_vm_run(s->vm);
+        if (status == MB5_VM_PROGRAM) {
+            error = text_command(s, &done);
+            if (done)
+                return 0;
+            if (error)
+                mb5_vm_raise(s->vm, error);
+        } else if (status == MB5_VM_CHAIN) {
+            name = mb5_vm_chain(s->vm)->name;
+            if (name && !exists(name))
+                mb5_vm_raise(s->vm, 53);
+            else if ((result = follow(s)) != 0)
+                return result;
+        } else {
+            break;
+        }
+    }
+    *leave = status == MB5_VM_SYSTEM;
+    return ended(s->vm, status, s->name);
 }
 
 static void direct_line(struct session *s, const char *line, int *leave)
 {
-    int dialect = source_dialect(s->name, s->dialect), done = 0;
+    int dialect = source_dialect(s->name, s->dialect), wrong;
     struct mb5_tree tree;
     struct loaded *p;
 
@@ -510,15 +517,10 @@ static void direct_line(struct session *s, const char *line, int *leave)
     if (tree.root && tree.hard) {
         mb5_tree_free(&tree);
         mb5_parse(&tree, line, (long)strlen(line), dialect, warn, "line");
-        done = 1;
-    } else if (tree.root && tree.root->child && tree.root->child->child) {
-        done = text_command(s, tree.root->child->child);
+        mb5_tree_free(&tree);
+        return;
     }
     mb5_tree_free(&tree);
-    if (done == 1)
-        return;
-    if (done == 2)
-        line = "RUN";
     p = calloc(1, sizeof *p);
     if (!p || !replace(&p->text, 0, 0, s->now->text.s, s->now->text.length)) {
         unload(p);
@@ -530,9 +532,9 @@ static void direct_line(struct session *s, const char *line, int *leave)
 
         p->text.s = "";
         p->text.length = 0;
-        done = compile(p, "", dialect, line, &s->now->code);
+        wrong = compile(p, "", dialect, line, &s->now->code);
         p->text = keep;
-        if (done) {
+        if (wrong) {
             fputs("error 2: Syntax error\n", stderr);
             unload(p);
             return;
@@ -547,6 +549,23 @@ static void direct_line(struct session *s, const char *line, int *leave)
     go(s, leave);
 }
 
+int run_program(const char *name, int dialect)
+{
+    struct session s;
+    int leave, result = 20;
+
+    if (open_session(&s, dialect) && set_name(&s, name)) {
+        free(s.now->text.s);
+        result = source_load(&s.now->text, name);
+        if (!result)
+            result = compile(s.now, name, source_dialect(name, dialect), NULL, NULL);
+        if (!result)
+            result = mb5_vm_load(s.vm, &s.now->code) ? 20 : go(&s, &leave);
+    }
+    close_session(&s);
+    return result;
+}
+
 int run_direct(const char *name, int dialect)
 {
     struct session s;
@@ -559,8 +578,8 @@ int run_direct(const char *name, int dialect)
         return 20;
     }
     renew(&s);
-    if (name)
-        load_program(&s, name, 0);
+    if (name && load_program(&s, name, 0))
+        fprintf(stderr, "mb5: cannot read %s\n", name);
     puts("MUIBasic5, direct mode. SYSTEM leaves.");
     while (!leave) {
         puts("Ok");

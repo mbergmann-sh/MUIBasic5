@@ -10,6 +10,7 @@
  *   mb5                direct mode
  *   mb5 --direct FILE  load a program and go to direct mode
  *
+ * --printer FILE in front takes what LPRINT and LLIST print.
  * --dialect amigabasic|ace|mb5 may stand in front. Without it, files that end
  * with .b are ACE and all others AmigaBASIC.
  *
@@ -21,6 +22,7 @@
 #include <string.h>
 #include "mb5_parse.h"
 #include "mb5_tok.h"
+#include "host.h"
 #include "run.h"
 
 #ifdef __amigaos__
@@ -248,6 +250,11 @@ int main(int argc, char **argv)
 {
     int dialect = 0;
 
+    if (argc >= 3 && !strcmp(argv[1], "--printer")) {
+        host_printer = argv[2];
+        argv += 2;
+        argc -= 2;
+    }
     if (argc >= 3 && !strcmp(argv[1], "--dialect")) {
         dialect = !strcmp(argv[2], "amigabasic") ? MB5_AMIGABASIC
                 : !strcmp(argv[2], "ace") ? MB5_ACE
@@ -271,7 +278,7 @@ int main(int argc, char **argv)
     }
     if (argc == 1 && dialect >= 0)
         return run_direct(NULL, dialect);
-    fprintf(stderr, "usage: mb5 [--dialect amigabasic|ace|mb5] "
+    fprintf(stderr, "usage: mb5 [--printer FILE] [--dialect amigabasic|ace|mb5] "
                     "--list|--check|--tree|--code|--run|--direct FILE\n"
                     "       mb5 --tok FILE TO\n");
     return 20;

@@ -1,6 +1,6 @@
 /*
  * MUIBasic5 - command line tool: screen, files and clock for the interpreter.
- * Only the C library, so it works on the Amiga and elsewhere.
+ * Only the C library and mb5_sys.h, so it works on the Amiga and elsewhere.
  */
 #include <errno.h>
 #include <signal.h>
@@ -10,6 +10,12 @@
 #include <time.h>
 #include <unistd.h>
 #include "host.h"
+#include "mb5_sys.h"
+
+const char *host_printer;
+
+static FILE *printer;
+static int row = 1;                     /* as far as we know, for CSRLIN */
 
 static volatile sig_atomic_t pressed;
 
@@ -21,7 +27,16 @@ static void on_break(int number)
 
 void host_init(void)
 {
+    sys_start();
     signal(SIGINT, on_break);
+}
+
+void host_done(void)
+{
+    sys_cooked();
+    if (printer)
+        fclose(printer);
+    printer = NULL;
 }
 
 int host_break(void)
@@ -38,11 +53,20 @@ static int poll_break(void *ctx)
     return host_break();
 }
 
-static int write_text(void *ctx, int printer, const char *s, long length)
+static int write_text(void *ctx, int to_printer, const char *s, long length)
 {
+    const char *name = host_printer ? host_printer : sys_printer;
+    long i;
+
     (void)ctx;
-    if (printer)
-        return 0;
+    if (to_printer) {
+        if (!printer && name)
+            printer = fopen(name, "wb");
+        return printer && fwrite(s, 1, (size_t)length, printer) == (size_t)length &&
+               !fflush(printer);
+    }
+    for (i = 0; i < length; i++)
+        row = s[i] == '\f' ? 1 : row + (s[i] == '\n');
     return fwrite(s, 1, (size_t)length, stdout) == (size_t)length;
 }
 
@@ -53,20 +77,24 @@ static long read_line(void *ctx, char *buffer, long size)
 
     (void)ctx;
     fflush(stdout);
+    sys_cooked();
+    row++;
     while ((c = getchar()) != EOF && c != '\n')
         if (n < size && c != '\r')
             buffer[n++] = (char)c;
     return c == EOF && !n ? -1 : n;
 }
 
-/* Without waiting there never is a key: the C library cannot look. */
 static int key(void *ctx, int wait)
 {
+    int c;
+
     (void)ctx;
-    if (!wait)
-        return -1;
     fflush(stdout);
-    return getchar();
+    c = sys_key(wait);
+    if (c == 3)                         /* Ctrl-C in raw mode */
+        pressed = 1;
+    return c > -2 ? c : wait ? getchar() : -1;
 }
 
 static int console(void *ctx, int keyword, const long *arg, int count)
@@ -75,9 +103,13 @@ static int console(void *ctx, int keyword, const long *arg, int count)
     switch (keyword) {
     case MB5_K_CLS:
         fputs("\f", stdout);
+        row = 1;
         break;
+    case MB5_K_CSRLIN:
+        return row < 32767 ? row : 32767;
     case MB5_K_LOCATE:
-        printf("\033[%ld;%ldH", count > 0 && arg[0] > 0 ? arg[0] : 1,
+        row = count > 0 && arg[0] > 0 ? (int)arg[0] : row;
+        printf("\033[%ld;%ldH", (long)row,
                count > 1 && arg[1] > 0 ? arg[1] : 1);
         break;
     case MB5_K_BEEP:
@@ -150,6 +182,12 @@ static int close_file(void *ctx, void *file)
     return fclose(file) ? 57 : 0;
 }
 
+static void show(const char *name, int directory)
+{
+    printf(directory ? "%s (dir)\n" : "%s\n", name);
+    row++;
+}
+
 static int command(void *ctx, int keyword, const char *a, const char *b)
 {
     FILE *f;
@@ -166,8 +204,10 @@ static int command(void *ctx, int keyword, const char *a, const char *b)
             return 58;
         }
         return rename(a, b) ? error_number(53) : 0;
+    case MB5_K_FILES:
+        return sys_files(a ? a : "", show) ? 0 : 53;
     case MB5_K_CHDIR:
-        return chdir(a) ? error_number(76) : 0;
+        return chdir(a) ? error_number(53) : 0;
     }
     return 73;
 }
@@ -188,10 +228,10 @@ static double clock_now(void *ctx, int *year, int *month, int *day)
     return t->tm_hour * 3600.0 + t->tm_min * 60.0 + t->tm_sec;
 }
 
-static long memory(void *ctx)
+static long memory(void *ctx, long which)
 {
     (void)ctx;
-    return 1000000;                     /* the C library does not know */
+    return sys_memory(which);
 }
 
 const struct mb5_host host_stdio = {

@@ -943,6 +943,35 @@ static void jump(struct gen *g, int op, const struct mb5_node *t)
         emit(g, op == MB5_C_RESTORE ? 0 : -1);
 }
 
+/* LIST and others that work with the text of the program. */
+static void program_command(struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *v, *from = NULL, *to = NULL, *name = NULL;
+    int dash = 0;
+
+    for (v = n->child; v; v = v->next) {
+        if (v->kind == MB5_N_TARGET && dash)
+            to = v;
+        else if (v->kind == MB5_N_TARGET)
+            from = v;
+        else if (v->op == MB5_OP_SIGN + '-' && v->kind == MB5_N_WORD)
+            dash = 1;
+        else if (!name)
+            name = v;
+        else if (n->op == MB5_K_LOAD) {          /* LOAD "x",R */
+            expression(g, name);
+            emit2(g, MB5_C_RUN, 1, 1);
+            return;
+        }
+    }
+    if (name)
+        expression(g, name);
+    emit2(g, MB5_C_PROGRAM, n->op, name != NULL);
+    emit(g, dash);
+    emit(g, from ? text_constant(g, from->text, from->length) : -1);
+    emit(g, to ? text_constant(g, to->text, to->length) : -1);
+}
+
 static void command(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v = n->child;
@@ -1114,14 +1143,19 @@ static void command(struct gen *g, const struct mb5_node *n)
         emit2(g, MB5_C_CHAIN, flags, count);
         v = v ? v->next : NULL;                  /* behind DELETE */
         emit(g, v ? text_constant(g, v->text, v->length) : -1);
-        v = v && v->next ? v->next : v;
+        for (; v && v->next; v = v->next)        /* the dash, the last line */
+            ;
         emit(g, v ? text_constant(g, v->text, v->length) : -1);
         break;
     case MB5_K_RUN:
         count = v != NULL;
         if (v)
             expression(g, v);
-        emit1(g, MB5_C_RUN, count);
+        emit2(g, MB5_C_RUN, count, v && v->next);
+        break;
+    case MB5_K_LIST: case MB5_K_LLIST: case MB5_K_DELETE: case MB5_K_NEW:
+    case MB5_K_LOAD: case MB5_K_MERGE:
+        program_command(g, n);
         break;
     case MB5_K_SAVE:
         count = v != NULL;

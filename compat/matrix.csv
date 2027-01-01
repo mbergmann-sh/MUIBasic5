@@ -31,7 +31,7 @@ CALLBACK,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/test
 CASE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 CDBL,yes,yes,observed,measured,compared,open,tests/amigabasic/arith.bas,original ran it
 CHAIN,yes,yes,observed,unverified,compared,open,tests/run\chain1.bas,token only
-CHDIR,yes,yes,observed,measured,untested,open,tests/amigabasic/syntax.py,original ran it
+CHDIR,yes,yes,observed,measured,compared,open,tests/run\more.bas,original ran it
 CHECKBOX_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 CHIPSET,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 CHR$,yes,yes,observed,measured,compared,open,tests/run\logic.bas,original ran it
@@ -41,7 +41,7 @@ CLASS,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/c
 CLEAR,yes,yes,observed,unverified,compared,open,tests/run\misc.bas,token only
 CLNG,yes,yes,observed,measured,compared,open,tests/run\logic.bas,original ran it
 CLOSE,yes,yes,observed,measured,compared,open,tests/run\chain5.bas,original ran it
-CLS,yes,yes,observed,measured,untested,open,tests/amigabasic/syntax.py,original ran it
+CLS,yes,yes,observed,measured,compared,open,tests/run\more.bas,original ran it
 COLLISION,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
 COLOR,yes,yes,observed,measured,untested,open,tests/amigabasic/syntax.py,original ran it
 COMMON,yes,yes,observed,measured,compared,open,tests/run\chain1.bas,original ran it
@@ -49,7 +49,7 @@ CONST,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/c
 CONT,yes,yes,observed,unverified,tested,open,tests/core/direct.py,token only
 COS,yes,yes,observed,measured,compared,open,tests/run\maths.bas,original ran it
 CSNG,yes,yes,observed,measured,compared,open,tests/amigabasic/arith.bas,original ran it
-CSRLIN,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+CSRLIN,yes,yes,observed,measured,compared,open,tests/run\more.bas,original ran it
 CSTR,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 CVD,yes,yes,observed,measured,compared,open,tests/amigabasic/format.bas,original ran it
 CVI,yes,yes,observed,measured,compared,open,tests/amigabasic/format.bas,original ran it
@@ -63,7 +63,7 @@ DECLARE,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs o
 DEF,yes,yes,observed,measured,compared,open,tests/run\control.bas,original ran it
 DEFDBL,yes,yes,observed,unverified,compared,open,tests/run\misc.bas,token only
 DEFINT,yes,yes,observed,measured,compared,open,tests/run\chain1.bas,original ran it
-DEFLNG,yes,yes,observed,unverified,untested,open,tests/amigabasic/words.bas,token only
+DEFLNG,yes,yes,observed,unverified,compared,open,tests/run\more.bas,token only
 DEFSNG,yes,yes,observed,unverified,compared,open,tests/run\misc.bas,token only
 DEFSTR,yes,yes,observed,unverified,compared,open,tests/run\misc.bas,token only
 DELETE,yes,yes,observed,unverified,tested,open,tests/core/direct.py,token only
@@ -85,7 +85,7 @@ EXTENDS,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests
 EXTERNAL,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 FIELD,yes,yes,observed,measured,compared,open,tests/run\files.bas,original ran it
 FILEBOX$,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
-FILES,yes,yes,observed,unverified,open,open,tests/amigabasic/words.bas,token only
+FILES,yes,yes,observed,unverified,compared,open,tests/run\more.bas,token only
 FIX,yes,yes,observed,measured,compared,open,tests/amigabasic/first.bas,original ran it
 FMT$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 FN,yes,yes,observed,measured,tested,open,tests/core/direct.py,original ran it
@@ -105,7 +105,7 @@ GOTO,yes,yes,observed,measured,compared,open,tests/run\chain4.bas,original ran i
 HANDLE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 HEX$,yes,yes,observed,measured,compared,open,tests/amigabasic/format.bas,original ran it
 IF,yes,yes,observed,measured,compared,open,tests/run\control.bas,original ran it
-IMP,yes,yes,observed,measured,compared,open,tests/amigabasic/arith.bas,original ran it
+IMP,yes,yes,observed,measured,compared,open,tests/run\more.bas,original ran it
 INKEY$,yes,yes,observed,measured,compared,open,tests/run\misc.bas,original ran it
 INPUT,yes,yes,observed,measured,compared,open,tests/run\files.bas,original ran it
 INPUT$,yes,yes,observed,measured,compared,open,tests/run\files.bas,original ran it
@@ -126,16 +126,16 @@ LIBRARY,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original 
 LINE,yes,yes,observed,measured,compared,open,tests/run\files.bas,original ran it
 LIST,yes,yes,observed,unverified,tested,open,tests/core/direct.py,token only
 LISTVIEW_KIND,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
-LLIST,yes,yes,observed,unverified,open,open,tests/amigabasic/words.bas,token only
+LLIST,yes,yes,observed,unverified,tested,open,tests/core/direct.py,token only
 LOAD,yes,yes,observed,unverified,tested,open,tests/core/direct.py,token only
 LOC,yes,yes,observed,measured,compared,open,tests/run\files.bas,original ran it
-LOCATE,yes,yes,observed,measured,untested,open,tests/amigabasic/syntax.py,original ran it
+LOCATE,yes,yes,observed,measured,compared,open,tests/run\more.bas,original ran it
 LOF,yes,yes,observed,measured,compared,open,tests/run\files.bas,original ran it
 LOG,yes,yes,observed,measured,compared,open,tests/run\maths.bas,original ran it
 LONGINT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 LPAD$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-LPOS,yes,yes,observed,measured,untested,open,tests/amigabasic/syntax.py,original ran it
-LPRINT,yes,yes,observed,unverified,open,open,tests/amigabasic/words.bas,token only
+LPOS,yes,yes,observed,measured,tested,open,tests/core/direct.py,original ran it
+LPRINT,yes,yes,observed,unverified,tested,open,tests/core/direct.py,token only
 LSET,yes,yes,observed,measured,compared,open,tests/run\files.bas,original ran it
 LTRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 MENU,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
@@ -216,7 +216,7 @@ RND,yes,yes,observed,measured,compared,open,tests/run\limits.bas,original ran it
 RPAD$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 RSET,yes,yes,observed,measured,compared,open,tests/run\files.bas,original ran it
 RTRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-RUN,yes,yes,observed,unverified,tested,open,tests/core/direct.py,token only
+RUN,yes,yes,observed,unverified,compared,open,tests/run\more.bas,token only
 SADD,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
 SAVE,yes,yes,observed,measured,compared,open,tests/amigabasic/blocks.bas,original ran it
 SAY,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs of the Extras disk
@@ -265,8 +265,8 @@ TIMER,yes,yes,observed,measured,compared,open,tests/run\misc.bas,original ran it
 TO,yes,yes,observed,measured,compared,open,tests/run\control.bas,original ran it
 TRANSLATE$,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs of the Extras disk
 TRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-TROFF,yes,yes,observed,unverified,untested,open,tests/amigabasic/words.bas,token only
-TRON,yes,yes,observed,unverified,untested,open,tests/amigabasic/words.bas,token only
+TROFF,yes,yes,observed,unverified,compared,open,tests/run\more.bas,token only
+TRON,yes,yes,observed,unverified,compared,open,tests/run\more.bas,token only
 TYPECASE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 UBOUND,yes,yes,observed,measured,compared,open,tests/run\subs.bas,original ran it
 UCASE$,yes,yes,observed,measured,compared,open,tests/run\text.bas,original ran it
@@ -281,4 +281,4 @@ WHILE,yes,yes,observed,measured,compared,open,tests/run\control.bas,original ran
 WIDTH,yes,yes,observed,measured,compared,open,tests/run\misc.bas,original ran it
 WINDOW,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
 WRITE,yes,yes,observed,measured,compared,open,tests/run\files.bas,original ran it
-XOR,yes,yes,observed,measured,compared,open,tests/amigabasic/arith.bas,original ran it
+XOR,yes,yes,observed,measured,compared,open,tests/run\more.bas,original ran it

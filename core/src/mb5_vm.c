@@ -1879,9 +1879,14 @@ static void function(struct mb5_vm *vm, int keyword, int count)
     case MB5_K_INPUT_S:
         input_text(vm, count);
         break;
+    case MB5_K_CSRLIN:
+        push_integer(vm, vm->host.console(vm->host.ctx, keyword, NULL, 0));
+        break;
     case MB5_K_FRE:
-        drop(pop(vm));
-        push_long(vm, vm->host.memory(vm->host.ctx));
+        n = vm->stack[vm->top - 1].type == '$' ? 0 : pop_long(vm);
+        if (vm->stack[vm->top].type == '$')
+            drop(pop(vm));
+        push_long(vm, (int32_t)vm->host.memory(vm->host.ctx, n));
         break;
     default:
         vm->status = MB5_VM_UNSUPPORTED;
@@ -2201,7 +2206,7 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
     }
     if (chained)
         hand_over(vm, p, slot);
-    else
+    else if (!vm->chained || !vm->chain.files)
         close_all(vm);
     for (i = 1; i < CHANNELS; i++)               /* their variables are gone */
         while (vm->file[i] && (e = vm->file[i]->field) != NULL) {
@@ -2304,6 +2309,7 @@ void mb5_vm_free(struct mb5_vm *vm)
     free(vm);
 }
 
+void mb5_vm_raise(struct mb5_vm *vm, int error) { vm->error = error; }
 int mb5_vm_error(const struct mb5_vm *vm) { return vm->err; }
 int mb5_vm_keyword(const struct mb5_vm *vm) { return vm->keyword; }
 const struct mb5_chain *mb5_vm_chain(const struct mb5_vm *vm) { return &vm->chain; }
@@ -2366,6 +2372,10 @@ static void file_command(struct mb5_vm *vm, int keyword, int count)
     struct mb5_string *a = count > 0 ? pop_text(vm) : NULL;
     int error;
 
+    if (keyword == MB5_K_FILES && vm->device[0].column) {
+        vm->channel = 0;
+        out(vm, "\n", 1);
+    }
     if (!vm->error) {
         error = vm->host.command(vm->host.ctx, keyword, count ? chars(a) : NULL,
                                  count > 1 ? chars(b) : NULL);
@@ -2408,10 +2418,27 @@ static void chain(struct mb5_vm *vm, const int32_t *c)
     vm->status = MB5_VM_CHAIN;
 }
 
-static void run(struct mb5_vm *vm, int count)
+/* LIST and others: the one who has the text does it. */
+static void program_command(struct mb5_vm *vm, const int32_t *c)
+{
+    const struct mb5_string *text = vm->p->text;
+
+    forget_chain(vm);
+    vm->chain.command = c[0];
+    vm->chain.dash = c[2];
+    vm->chain.from = c[3] < 0 ? NULL : text[c[3]].s;
+    vm->chain.to = c[4] < 0 ? NULL : text[c[4]].s;
+    if (c[1])
+        chain_to(vm, pop_text(vm));
+    if (!vm->error)
+        vm->status = MB5_VM_PROGRAM;
+}
+
+static void run(struct mb5_vm *vm, int count, int files)
 {
     forget_chain(vm);
     vm->chain.run = 1;
+    vm->chain.files = files;
     if (count && vm->stack[vm->top - 1].type == '$')
         chain_to(vm, pop_text(vm));
     else if (count)
@@ -2825,8 +2852,12 @@ static void step(struct mb5_vm *vm)
         chain(vm, c);
         break;
     case MB5_C_RUN:
-        vm->pc++;
-        run(vm, c[0]);
+        vm->pc += 2;
+        run(vm, c[0], c[1]);
+        break;
+    case MB5_C_PROGRAM:
+        vm->pc += 5;
+        program_command(vm, c);
         break;
     case MB5_C_SAVE:
         vm->pc += 2;
@@ -2840,6 +2871,8 @@ static void step(struct mb5_vm *vm)
 enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm)
 {
     vm->status = -1;
+    if (vm->error)                               /* mb5_vm_raise() */
+        handle_error(vm);
     while (vm->status < 0) {
         step(vm);
         if (vm->error && vm->status < 0)
@@ -2857,7 +2890,7 @@ enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm)
 const char *mb5_runtime_text(int error)
 {
     static const struct { int number; const char *text; } texts[] = {
-        {2, "Syntax error"}, {3, "RETURN without GOSUB"}, {4, "Out of DATA"},
+        {1, "NEXT without FOR"}, {2, "Syntax error"}, {3, "RETURN without GOSUB"}, {4, "Out of DATA"},
         {5, "Illegal function call"}, {6, "Overflow"}, {7, "Out of memory"},
         {8, "Undefined label"}, {9, "Subscript out of range"},
         {10, "Duplicate definition"}, {11, "Division by zero"},
@@ -2865,16 +2898,19 @@ const char *mb5_runtime_text(int error)
         {15, "String too long"}, {16, "String formula too complex"},
         {17, "Can't continue"}, {18, "Undefined user function"}, {19, "No RESUME"},
         {20, "RESUME without error"}, {22, "Missing operand"},
+        {23, "Line buffer overflow"}, {26, "FOR without NEXT"},
+        {29, "WHILE without WEND"}, {30, "WEND without WHILE"},
         {35, "Undefined subprogram"}, {36, "Subprogram already in use"},
         {37, "Argument count mismatch"}, {38, "Undefined array"},
-        {50, "FIELD overflow"}, {51, "Internal error"},
+        {49, "Unknown volume"}, {50, "FIELD overflow"}, {51, "Internal error"},
         {52, "Bad file number"}, {53, "File not found"},
         {54, "Bad file mode"}, {55, "File already open"},
         {57, "Device I/O error"}, {58, "File already exists"},
         {61, "Disk full"}, {62, "Input past end"},
         {63, "Bad record number"}, {64, "Bad file name"},
         {67, "Too many files"}, {68, "Device unavailable"},
-        {70, "Permission denied"}, {73, "Advanced feature"}
+        {70, "Permission denied"}, {73, "Advanced feature"},
+        {74, "Rename across disks"}
     };
     unsigned i;
 

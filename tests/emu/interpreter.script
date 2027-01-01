@@ -1,0 +1,13 @@
+; M3: the interpreter on the emulated Amiga. Needs the directory "run" with the
+; programs and what they have to write: tools/run-vm-tests.sh makes it.
+CD MB5TEST:run
+MB5TEST:build/fpcr
+FailAt 30
+Execute all.script
+Echo "direct mode:"
+MB5TEST:build/mb5 <direct.txt
+NewShell "CON:40/40/560/220/mb5" FROM MB5TEST:run/window.script
+Wait 6
+Execute MB5TEST:shot interpreter
+Wait 8
+Avail

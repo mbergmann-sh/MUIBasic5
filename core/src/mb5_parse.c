@@ -815,6 +815,8 @@ static void run(struct parser *p, struct mb5_node *parent, const char *s,
         default:
             if (*s == '#' && is_op(p, '#'))
                 parent->type = '#';      /* WIDTH #1,80 is not WIDTH 1,80 */
+            if (*s == '-' && s[1] != 'p' && is_op(p, '-'))    /* LIST 10- is not LIST 10 */
+                add(parent, node(p, MB5_N_WORD, SIGN('-')));
             expect_op(p, *s);
         }
     }

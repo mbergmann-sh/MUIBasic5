@@ -1,0 +1,4 @@
+CD MB5TEST:run
+MB5TEST:build/mb5 --run screen.bas
+Wait 1
+EndCLI >NIL:

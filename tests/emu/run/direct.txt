@@ -1,0 +1,9 @@
+a=5:PRINT a*2
+10 PRINT "ten":MERGE "nosuch"
+20 PRINT "twenty"
+LIST
+RUN
+LIST 20
+FILES "direct.txt"
+PRINT FRE(-1)>100000
+SYSTEM

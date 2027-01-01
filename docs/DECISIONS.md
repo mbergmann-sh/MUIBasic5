@@ -113,12 +113,16 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 ## 2027-01-01 – M3: Interpreter
 - **Zwischencode:** Stapelmaschine mit 32-Bit-Wörtern (`core/include/mb5_ops.def`). Werte auf dem Stapel kennen ihren Typ, weil `i%+1` je nach Wert INTEGER oder SINGLE ist.
 - **Fehler erst beim Ausführen:** Im Interpreter zählen Syntaxfehler, fehlende Marken, unbekannte SUBs und falsche Typen erst, wenn die Zeile erreicht wird, wie im Original. Vor dem Start erscheint nur eine Warnung. Unvollständige Blöcke und doppelte Namen verhindern den Start. `mb5 --check` meldet weiter alles als Fehler. Grund: `SaveILBM` und andere alte Programme laufen so wie im Original. Leicht umkehrbar.
-- **Referenz:** 11 Programme in `tests/run`, dazu 4 aus `tests/amigabasic`, Ausgaben des Originals in `tests/run/original`. `compare.py` enthält jede erlaubte Abweichung mit Begründung.
+- **Referenz:** 12 Programme in `tests/run`, dazu 4 aus `tests/amigabasic`, Ausgaben des Originals in `tests/run/original`. `compare.py` enthält jede erlaubte Abweichung mit Begründung.
 - **Absichtlich anders:**
   - `PUT` auf einen Satz weit hinter dem Dateiende landet im Original an der falschen Stelle und überschreibt dadurch Daten. Bei uns landet er, wo er hingehört; die Lücke wird mit Nullen gefüllt.
   - Ein Syntaxfehler mitten in `PRINT` bricht bei uns die ganze Anweisung ab. Das Original gibt den Teil davor noch aus.
   - `NEXT j` zu `FOR i` ist bei uns ein Syntaxfehler (2), im Original Fehler 1 beim Ausführen.
 - **Direktmodus:** Zeilen mit Nummer ändern das Programm, alles andere läuft sofort. `DEF FN` geht dort nicht (Fehler 12, Nummer ungeprüft). Nach jeder Änderung am Programm sind die Variablen gelöscht.
-- **Ungeprüft:** die englischen Fehlertexte, `SAVE …,P` (Fehler 73), `DELETE` in `CHAIN MERGE`, `RUN` im Programm.
+- **Fehlertexte und Nummern:** bis 54 aus dem Handbuch, ab 55 aus der Fehlerliste im deutschen Buch „Amiga BASIC“ (Data Becker). 74 und der genaue Wortlaut sind nicht im Original gemessen.
+- **Befehle am Programmtext** (`LIST`, `LLIST`, `DELETE`, `NEW`, `LOAD`, `MERGE`): gehen auch im Programm. `MERGE` beendet es, wie im Handbuch. `LOAD "x",R` lässt Dateien offen. Eine fehlende Zeile ist Fehler 5; das Handbuch sagt es nur für `DELETE`. Anders als das Original nimmt `MERGE` auch tokenisierte Dateien.
+- **`CSRLIN`** zählt in der Shell die ausgegebenen Zeilen ab dem letzten `CLS` oder `LOCATE`. Ob das Fenster schon gerollt hat, weiß es nicht. Richtig wird das mit den eigenen Fenstern in M5.
+- **Ungeprüft:** `SAVE …,P`, `DELETE` in `CHAIN MERGE`, das Aussehen der Ausgabe von `FILES`.
 - **Matrix:** Spalten `interpreter` und `compiler` mit `compared` (Ausgabe gleich wie im Original), `tested` (eigener Test), `untested`, `open`.
-- **Mathematik auf dem Amiga:** `-lm` der Toolchain. Alle Testprogramme liefern dort dasselbe wie auf dem PC.
+- **Mathematik auf dem Amiga:** `-lm` der Toolchain. Sie rechnet mit den mathieee-Bibliotheken des Systems. Unter AmigaOS 3.2 auf dem 68040 stand die FPU beim Programmstart auf SINGLE (FPCR `$40`, gemessen mit `tests/emu/fpcr.c`), `1#/3` war dadurch 0.3333333432674408. Vermutlich stellt das Öffnen von `mathieeesingbas.library` sie um. `sys_start()` in `runtime/amiga/sys.c` stellt sie auf DOUBLE (`$80`). Jede Laufzeit für kompilierte Programme (M4) muss das auch tun. vamos zeigt solche Fehler nicht.
+- **Offen für M4:** Auf dem 68040 weicht `LOG(10#)` in der letzten Ziffer ab. Gleiche letzte Ziffern auf allen Prozessoren gibt es nur mit eigenen Routinen.

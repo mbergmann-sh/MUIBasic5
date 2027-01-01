@@ -18,7 +18,8 @@ struct mb5_host {
     long  (*read_line)(void *ctx, char *buffer, long size);
     /* INKEY$, or INPUT$ with wait: a character, or -1 */
     int   (*key)(void *ctx, int wait);
-    /* CLS, LOCATE and so on; an argument left out is -1 */
+    /* CLS, LOCATE and so on; an argument left out is -1. Returns an error
+     * number, for CSRLIN the line of the cursor. */
     int   (*console)(void *ctx, int keyword, const long *arg, int count);
     /* files; mode I, O, A or R. NULL and an error number on failure. */
     void *(*open)(void *ctx, const char *name, int mode, int *error);
@@ -33,7 +34,7 @@ struct mb5_host {
     int   (*save)(void *ctx, const char *name, int format);
     /* seconds since midnight; the other values may be NULL */
     double (*clock)(void *ctx, int *year, int *month, int *day);
-    long  (*memory)(void *ctx);          /* FRE */
+    long  (*memory)(void *ctx, long which);      /* FRE */
     int   (*poll)(void *ctx);            /* true to break the program */
 };
 
@@ -44,15 +45,19 @@ enum mb5_vm_status {
     MB5_VM_BREAK,
     MB5_VM_ERROR,           /* mb5_vm_error() */
     MB5_VM_UNSUPPORTED,     /* mb5_vm_keyword(), -1 if it is no keyword */
-    MB5_VM_CHAIN            /* CHAIN or RUN, see mb5_vm_chain() */
+    MB5_VM_CHAIN,           /* CHAIN or RUN, see mb5_vm_chain() */
+    MB5_VM_PROGRAM          /* LIST and others, see mb5_vm_chain() */
 };
 
 struct mb5_chain {
     char       *name;       /* NULL: RUN without a file, the same program */
-    int         run;        /* RUN: nothing is kept */
+    int         command;    /* MB5_VM_PROGRAM: the keyword */
+    int         dash;       /* and its range is from-to, from- or -to */
+    int         run;        /* RUN: no variables are kept */
+    int         files;      /* but open files are */
     int         all;        /* keep all variables, not only COMMON */
     int         merge;      /* add the file to the program */
-    const char *from, *to;  /* lines to delete first, or NULL */
+    const char *from, *to;  /* lines (to delete first), or NULL */
     long        line;       /* where to start, 0 at the beginning */
 };
 
@@ -73,6 +78,10 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *program);
  * number. */
 int mb5_vm_direct(struct mb5_vm *vm, const struct mb5_program *program);
 enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm);
+
+/* What MB5_VM_CHAIN or MB5_VM_PROGRAM asked for did not work: the next
+ * mb5_vm_run() goes on with this error, which ON ERROR can catch. */
+void        mb5_vm_raise(struct mb5_vm *vm, int error);
 
 int         mb5_vm_error(const struct mb5_vm *vm);
 int         mb5_vm_keyword(const struct mb5_vm *vm);
