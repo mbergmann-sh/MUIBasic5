@@ -6,6 +6,7 @@
 #include <string.h>
 #include "mb5_host.h"
 #include "mb5_tok.h"
+#include "exe.h"
 #include "run.h"
 
 /* A program with all that belongs to it. The code needs neither tree nor text,
@@ -106,6 +107,36 @@ int run_code(const char *name, int dialect)
         result = compile(p, name, source_dialect(name, dialect), NULL, NULL);
     if (!result)
         mb5_program_dump(&p->code, to_stdout, NULL);
+    unload(p);
+    return result;
+}
+
+int run_compile(const char *name, int dialect, const struct mb5_target *target,
+                const char *directory, const char *to)
+{
+    struct loaded *p = calloc(1, sizeof *p);
+    struct mb5_image image;
+    const char *file = exe_runtime(target);
+    size_t length = strlen(directory);
+    char *runtime = malloc(length + strlen(file) + 2);
+    int result = p && runtime ? source_load(&p->text, name) : 20;
+
+    if (!result)
+        result = compile(p, name, source_dialect(name, dialect), NULL, NULL);
+    if (!result) {
+        strcpy(runtime, directory);
+        if (length && directory[length - 1] != '/' && directory[length - 1] != ':')
+            strcat(runtime, "/");
+        strcat(runtime, file);
+        if (mb5_compile(&p->code, target, &image)) {
+            result = exe_write(to, runtime, &image);
+        } else {
+            fputs("mb5: not enough memory\n", stderr);
+            result = 20;
+        }
+        free(image.data);
+    }
+    free(runtime);
     unload(p);
     return result;
 }

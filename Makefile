@@ -108,6 +108,39 @@ $(BUILD)/mb5: $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 $(foreach s,$(CLISOURCES) $(SYSSOURCES) $(HOSTSOURCE),$(eval $(call COMPILE,$(s))))
 
+# Runtime of compiled programs, one file for every kind of processor. First
+# comes the code that looks at the processor, then that of the C library.
+RTSOURCES := runtime/amiga/main.c runtime/amiga/sys.c $(HOSTSOURCE) \
+             core/src/mb5_vm.c core/src/mb5_image.c core/src/mb5_num.c \
+             core/src/mb5_using.c core/src/mb5_lex.c
+RTFLAGS   := -mcrt=nix20 -std=gnu99 $(OPT) -Wall -Wno-pointer-sign -MMD -MP \
+             -Icore/include -Iruntime/include -DMB5_COMPILED
+NCRT0      = $(shell $(CC) -mcrt=nix20 -print-file-name=ncrt0.o)
+.PHONY: runtime
+runtime: check-toolchain
+
+# file, source, options
+define RTCOMPILE
+$(BUILD)/$(1): $(2) | $(BUILD)
+	$$(CC) $(3) -c -o $$@ $$<
+endef
+# name, processor and FPU for cpu.c, options
+define RUNTIME
+runtime: $(BUILD)/mb5rt.$(1)
+RTOBJECTS_$(1) := $(addprefix $(BUILD)/rt$(1)_,cpu.o enter.o $(subst /,_,$(RTSOURCES:.c=.o)))
+$(BUILD)/mb5rt.$(1): $(BUILD)/rt$(1)_start.o $$(RTOBJECTS_$(1))
+	$$(CC) -mcrt=nix20 $(4) -s -nostartfiles -Wl,-u,___stkinit -o $$@ $$< $$(NCRT0) $$(RTOBJECTS_$(1)) $$(LDLIBS)
+endef
+define RTALL
+$(eval $(call RUNTIME,$(1),$(2),$(3),$(4)))
+$(eval $(call RTCOMPILE,rt$(1)_start.o,runtime/amiga/start.s,-m68000))
+$(eval $(call RTCOMPILE,rt$(1)_enter.o,runtime/amiga/enter.s,-m68000))
+$(eval $(call RTCOMPILE,rt$(1)_cpu.o,runtime/amiga/cpu.c,-mcrt=nix20 -m68000 --param=min-pagesize=0 -std=gnu99 -Os -Wall -Wno-pointer-sign -MMD -MP -DMB5_CPU=$(2) -DMB5_FPU=$(3)))
+$(foreach s,$(RTSOURCES),$(eval $(call RTCOMPILE,rt$(1)_$(subst /,_,$(s:.c=.o)),$(s),$(RTFLAGS) $(4))))
+endef
+$(call RTALL,000,68000,0,-m68000 -msoft-float)
+$(call RTALL,020,68020,0,-m68020 -msoft-float)
+
 # Test program for the editor; uses everything of the IDE but its main().
 .PHONY: editbench
 editbench: check-toolchain $(BUILD)/editbench

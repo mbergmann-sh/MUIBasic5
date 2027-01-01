@@ -7,10 +7,14 @@
  *   mb5 --tree FILE    the same, and print the syntax tree
  *   mb5 --code FILE    print the intermediate code
  *   mb5 --run FILE     run a program
+ *   mb5 --compile FILE TO  make a program for the Amiga
  *   mb5                direct mode
  *   mb5 --direct FILE  load a program and go to direct mode
  *
  * --printer FILE in front takes what LPRINT and LLIST print.
+ * --cpu 68000|68020|68030|68040|68060 (default 68000), -O0 to -O2 and
+ * --runtime DIRECTORY in front are for --compile. The files mb5rt.* of the
+ * runtime are expected where this tool is.
  * --dialect amigabasic|ace|mb5 may stand in front. Without it, files that end
  * with .b are ACE and all others AmigaBASIC.
  *
@@ -23,6 +27,7 @@
 #include "mb5_parse.h"
 #include "mb5_tok.h"
 #include "mb5_host.h"
+#include "exe.h"
 #include "run.h"
 
 #ifdef __amigaos__
@@ -246,9 +251,54 @@ static int parse(const char *name, int dialect, int want_tree)
     return errors ? 10 : 0;
 }
 
+/* Where the runtime is: in the directory of this tool. */
+static const char *own_directory(const char *tool)
+{
+#ifdef __amigaos__
+    (void)tool;
+    return "PROGDIR:";
+#else
+    static char directory[1024];
+    const char *end = strrchr(tool, '/');
+
+    if (!end || (size_t)(end - tool) + 2 > sizeof directory)
+        return "";
+    memcpy(directory, tool, (size_t)(end - tool) + 1);
+    return directory;
+#endif
+}
+
+/* Takes an option for --compile. Returns the number of words, 0 if it is none
+ * and -1 if it is wrong. */
+static int target_option(struct mb5_target *target, const char **directory,
+                         int argc, char **argv)
+{
+    static const char *const cpu[] = {"68000", "68020", "68030", "68040", "68060"};
+    int i;
+
+    if (argv[1][0] == '-' && argv[1][1] == 'O') {
+        target->level = argv[1][2] - '0';
+        return target->level >= 0 && target->level <= 2 && !argv[1][3] ? 1 : -1;
+    }
+    if (argc >= 3 && !strcmp(argv[1], "--runtime")) {
+        *directory = argv[2];
+        return 2;
+    }
+    if (argc < 3 || strcmp(argv[1], "--cpu"))
+        return 0;
+    for (i = 0; i < 5; i++)
+        if (!strcmp(argv[2], cpu[i])) {
+            target->cpu = (enum mb5_cpu)i;
+            return 2;
+        }
+    return -1;
+}
+
 int main(int argc, char **argv)
 {
-    int dialect = 0;
+    struct mb5_target target = {MB5_68000, 0, 0};
+    const char *directory = own_directory(argc ? argv[0] : "");
+    int dialect = 0, words;
 
     if (argc >= 3 && !strcmp(argv[1], "--printer")) {
         host_printer = argv[2];
@@ -262,6 +312,17 @@ int main(int argc, char **argv)
         argv += 2;
         argc -= 2;
     }
+    while (argc >= 2 &&
+           (words = target_option(&target, &directory, argc, argv)) != 0) {
+        if (words < 0) {
+            dialect = -1;
+            break;
+        }
+        argv += words;
+        argc -= words;
+    }
+    if (argc == 4 && dialect >= 0 && !strcmp(argv[1], "--compile"))
+        return run_compile(argv[2], dialect, &target, directory, argv[3]);
     if (argc == 4 && !strcmp(argv[1], "--tok"))
         return tokenise(argv[2], argv[3]);
     if (argc == 3 && dialect >= 0) {
@@ -280,6 +341,8 @@ int main(int argc, char **argv)
         return run_direct(NULL, dialect);
     fprintf(stderr, "usage: mb5 [--printer FILE] [--dialect amigabasic|ace|mb5] "
                     "--list|--check|--tree|--code|--run|--direct FILE\n"
+                    "       mb5 [--cpu 68000|68020|68030|68040|68060] [-O0|-O1|-O2] "
+                    "[--runtime DIRECTORY] --compile FILE TO\n"
                     "       mb5 --tok FILE TO\n");
     return 20;
 }
