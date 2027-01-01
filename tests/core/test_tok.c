@@ -2,8 +2,11 @@
  * Tests the reader for tokenised programs.
  *
  *   test_tok NAME...    compare the listing of NAME.tok with NAME.asc, the text
- *                       saved by the original
+ *                       saved by the original, and back again
+ *   test_tok -t DIR NAME...  make DIR/NAME.bas tokenised and compare it with
+ *                       DIR/original/NAME.tok byte by byte
  */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -154,9 +157,156 @@ static void random_numbers(void)
     }
 }
 
+static void result(int ok, const char *what, const char *name, long line)
+{
+    passed += ok;
+    failed += !ok;
+    if (!ok)
+        printf("FAILED: %s: %s, line %ld\n", what, name, line);
+}
+
+/* Text to tokens and back gives the same text, with two exceptions that lie in
+ * the text. Capitals: our tool that made these files added the name A at the
+ * end of the table, but in the text it comes first. Constants like
+ * 1.234568E+07: by the number of their digits they are DOUBLE when read again,
+ * also for the original (docs/NUMBERS.md). */
+static void round_trip(const char *name)
+{
+    struct text asc, tok = {NULL, 0, 0}, out = {NULL, 0, 0};
+    const char *a, *b, *ae, *be;
+    long line, i;
+    int ok;
+
+    load(name, ".asc", &asc);
+    ok = mb5_tok_make(asc.s, asc.used, collect, &tok, &line) == MB5_TOK_OK &&
+         mb5_tok_list((unsigned char *)tok.s, tok.used, collect, &out, &line)
+             == MB5_TOK_OK;
+    a = asc.s;
+    b = out.s;
+    for (line = 0; ok && a < asc.s + asc.used; a = ae + 1, b = be + 1) {
+        int exponent = 0;
+        line++;
+        ae = memchr(a, '\n', (size_t)(asc.s + asc.used - a));
+        be = b < out.s + out.used
+           ? memchr(b, '\n', (size_t)(out.s + out.used - b)) : NULL;
+        if (!ae || !be) {
+            ok = 0;
+            break;
+        }
+        for (i = 1; i < ae - a; i++)
+            exponent |= a[i - 1] == 'E' && (a[i] == '+' || a[i] == '-');
+        if (exponent)
+            continue;
+        ok = ae - a == be - b;
+        for (i = 0; ok && i < ae - a; i++)
+            ok = toupper((unsigned char)a[i]) == toupper((unsigned char)b[i]);
+    }
+    result(ok && b == out.s + out.used, "round trip", name, line);
+    free(asc.s);
+    free(tok.s);
+    free(out.s);
+}
+
+/* The same bytes as the original, but for the 3 bytes behind 08 (an address,
+ * we write 0) and the filling byte in front of the names. */
+static void same_file(const char *dir, const char *name)
+{
+    char path[512];
+    struct text bas, want, got = {NULL, 0, 0};
+    long line = 0, i;
+    int ok;
+
+    snprintf(path, sizeof path, "%s/%s", dir, name);
+    load(path, ".bas", &bas);
+    snprintf(path, sizeof path, "%s/original/%s", dir, name);
+    load(path, ".tok", &want);
+    ok = mb5_tok_make(bas.s, bas.used, collect, &got, &line) == MB5_TOK_OK &&
+         got.used == want.used;
+    for (i = 0; ok && i < got.used; i++) {
+        if (i + 3 < got.used && !memcmp(got.s + i, "\10\0\0", 4) &&
+            want.s[i] == 8)
+            i += 3;
+        else if (got.s[i] != want.s[i])
+            ok = i > 3 && !memcmp(got.s + i - 3, "\0\0", 3) && !got.s[i];
+    }
+    result(ok, "tokenised file", name, line);
+    free(bas.s);
+    free(want.s);
+    free(got.s);
+}
+
+static void constant(const char *s, int type, uint64_t bits)
+{
+    struct mb5_constant c;
+    long n = mb5_num_constant(s, (long)strlen(s), &c);
+
+    if (!type)
+        result(n == -1, "constant", s, 0);
+    else
+        result(n == (long)strlen(s) && c.type == type && c.bits == bits,
+               "constant", s, 0);
+}
+
+/* Random values against strtod() and strtof() of the C library. */
+static void constants(void)
+{
+    char s[64];
+    union { double d; uint64_t u; } d;
+    union { float f; uint32_t u; } f;
+    struct mb5_constant c;
+    int i, k, ok = 1;
+
+    constant("32767", '%', 32767);
+    constant("32768", '&', 32768);
+    constant("2147483648", '#', (uint64_t)0x41E00000 << 32);
+    constant("&HFFFF", '%', 65535);
+    constant("&17", '%', 15);
+    constant("&H10000", 0, 0);
+    constant("1 2", '%', 12);
+    constant("2.5%", '%', 2);
+    constant("3.5%", '%', 4);
+    constant("40000%", 0, 0);
+    constant("1E39", 0, 0);
+    constant("1D309", 0, 0);
+    constant("1E-60!", '!', 0);
+    constant("0!", '!', 0);
+    for (i = 0; i < 100000 && ok; i++) {
+        d.u = 0;
+        for (k = 0; k < 5; k++)
+            d.u = d.u << 15 ^ (uint64_t)(rand() & 0x7FFF);
+        d.u &= ~((uint64_t)1 << 63);
+        if ((d.u >> 52) == 0x7FF)
+            continue;
+        snprintf(s, sizeof s, "%.*e#", rand() % 20, d.d);
+        *strchr(s, 'e') = 'D';
+        if (mb5_num_constant(s, (long)strlen(s), &c) < 0)
+            continue;                            /* rounded up to infinity */
+        *strchr(s, 'D') = 'e';
+        d.d = strtod(s, NULL);
+        ok = c.bits == d.u;
+        f.u = (uint32_t)(d.u >> 7) & 0x7FFFFFFF;
+        if (ok && (f.u >> 23) != 0xFF) {
+            snprintf(s, sizeof s, "%.*E!", rand() % 12, (double)f.f);
+            if (mb5_num_constant(s, (long)strlen(s), &c) < 0)
+                continue;
+            f.f = strtof(s, NULL);
+            ok = c.bits == f.u;
+        }
+    }
+    result(ok, "random constant", s, 0);
+}
+
 int main(int argc, char **argv)
 {
     int i;
+
+    if (argc > 2 && !strcmp(argv[1], "-t")) {
+        for (i = 3; i < argc; i++)
+            same_file(argv[2], argv[i]);
+        printf("writing tokenised files: %d passed, %d failed\n", passed, failed);
+        return failed != 0;
+    }
+    constants();
 
     /* measured with the original: tests/amigabasic/original/format.out */
     number(0, 1, "0");
@@ -175,7 +325,7 @@ int main(int argc, char **argv)
     number(1e-17, 0, "1D-17");
     random_numbers();
     for (i = 1; i < argc; i++)
-        compare(argv[i]);
+        compare(argv[i]), round_trip(argv[i]);
     printf("tokenised programs: %d passed, %d failed\n", passed, failed);
     return failed != 0;
 }

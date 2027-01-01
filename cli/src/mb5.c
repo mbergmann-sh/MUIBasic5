@@ -2,6 +2,7 @@
  * MUIBasic5 - command line tool.
  *
  *   mb5 --list FILE    print a program as text, tokenised or not
+ *   mb5 --tok FILE TO  save a program tokenised, for AmigaBASIC
  *   mb5 --check FILE   look for errors
  *   mb5 --tree FILE    the same, and print the syntax tree
  *
@@ -47,11 +48,45 @@ static int to_stdout(void *ctx, const char *text, long length)
     return fwrite(text, 1, (size_t)length, stdout) == (size_t)length;
 }
 
+/* Texts for enum mb5_tok_status */
+static const char *const what[] = {
+    "", "not tokenised", "damaged file", "unknown token", "cannot write",
+    "number, name or line too long", "no memory"
+};
+
+static int to_file(void *ctx, const char *text, long length)
+{
+    return fwrite(text, 1, (size_t)length, ctx) == (size_t)length;
+}
+
+static int tokenise(const char *name, const char *to)
+{
+    enum mb5_tok_status st;
+    long size, line = 0;
+    unsigned char *data = load(name, &size);
+    FILE *f;
+
+    if (!data)
+        return 20;
+    if (mb5_tok_is(data, size)) {
+        fprintf(stderr, "%s: is tokenised\n", name);
+        free(data);
+        return 10;
+    }
+    f = fopen(to, "wb");
+    st = f ? mb5_tok_make((const char *)data, size, to_file, f, &line)
+           : MB5_TOK_STOPPED;
+    free(data);
+    if (f && fclose(f) && st == MB5_TOK_OK)
+        st = MB5_TOK_STOPPED;
+    if (st == MB5_TOK_OK)
+        return 0;
+    fprintf(stderr, "%s:%ld: %s\n", name, line, what[st]);
+    return st == MB5_TOK_RANGE ? 10 : 20;
+}
+
 static int list(const char *name)
 {
-    static const char *const what[] = {
-        "", "not tokenised", "damaged file", "unknown token", "cannot write"
-    };
     enum mb5_tok_status st = MB5_TOK_OK;
     long size, line = 0;
     unsigned char *data = load(name, &size);
@@ -189,6 +224,8 @@ int main(int argc, char **argv)
         argv += 2;
         argc -= 2;
     }
+    if (argc == 4 && !strcmp(argv[1], "--tok"))
+        return tokenise(argv[2], argv[3]);
     if (argc == 3 && dialect >= 0) {
         if (!strcmp(argv[1], "--list"))
             return list(argv[2]);
@@ -196,6 +233,7 @@ int main(int argc, char **argv)
             return parse(argv[2], dialect, argv[1][2] == 't');
     }
     fprintf(stderr, "usage: mb5 [--dialect amigabasic|ace|mb5] "
-                    "--list|--check|--tree FILE\n");
+                    "--list|--check|--tree FILE\n"
+                    "       mb5 --tok FILE TO\n");
     return 20;
 }

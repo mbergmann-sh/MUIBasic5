@@ -193,7 +193,13 @@ static const struct {
     {A, "CALL s(1)\nSUB s(x) STATIC\nEND SUB",
         "(call (idx s 1)) (SUB s (params x) STATIC (do))"},
     {A, "a(1)=2", "(= (idx a 1) 2)"},
-    {A, "DEF FNa(x)=x*2", "(deffn FNa (params x) (* x 2))"},
+    {A, "DEF FNa(x)=x*2", "(deffn a (params x) (* x 2))"},
+    {A, "DEF FNa$(x)=\"b\"\na(1)=2:b$=FNa$(3)+FN a$(4)",
+        "(deffn a$ (params x) \"b\") (= (idx a 1) 2) "
+        "(= b$ (+ (idx a$ 3) (idx a$ 4)))"},
+    {A, "a=FNb(1)", "1:5 unknown name: b;"},
+    {A, "TIME$=\"10:00:00\"", "(TIME$ \"10:00:00\")"},
+    {A, "PRINT 1 2;3", "(PRINT 1 2 ; 3)"},
     {A, "MID$(a$,2,1)=\"b\"", "(MID$ a$ 2 1 \"b\")"},
     {A, "repeat=1", "(= repeat 1)"},
     /* ACE */

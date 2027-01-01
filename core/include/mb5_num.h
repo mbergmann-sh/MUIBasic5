@@ -21,4 +21,15 @@ enum mb5_num_form {
 enum mb5_num_form mb5_num_single(uint32_t bits, char *out);
 enum mb5_num_form mb5_num_double(uint64_t bits, char *out);
 
+struct mb5_constant {
+    char     type;       /* % & ! # */
+    int      base;       /* 10, or 8 and 16 for &O and &H */
+    uint64_t bits;       /* the whole number, or the IEEE bits */
+};
+
+/* Reads a constant without sign at the start of s: digits, point, exponent,
+ * type character, or &H and &O. Blanks between digits are skipped. Returns
+ * its length, or -1 if the value is too large. */
+long mb5_num_constant(const char *s, long length, struct mb5_constant *c);
+
 #endif

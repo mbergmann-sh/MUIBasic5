@@ -428,6 +428,7 @@ static struct mb5_node *function(struct parser *p)
     if (key == MB5_K_FN) {                       /* FN name(...) */
         advance(p);
         n = take_name(p, MB5_N_INDEX);
+        n->flags |= MB5_F_FN;
         if (is_op(p, '('))
             arguments(p, n);
         return n;
@@ -1249,7 +1250,8 @@ static struct mb5_node *def_statement(struct parser *p)
     struct mb5_node *n = node(p, MB5_N_DEFFN, -1), *name;
 
     advance(p);
-    accept_key(p, MB5_K_FN);
+    if (accept_key(p, MB5_K_FN))
+        n->flags |= MB5_F_FN;
     name = take_name(p, MB5_N_NAME);
     n->text = name->text;
     n->length = name->length;

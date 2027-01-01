@@ -122,6 +122,7 @@ test-host: | $(BUILD)
 	$(BUILD)/test_lex.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
 	$(BUILD)/test_tok.host $(TOKPAIRS)
+	$(BUILD)/test_tok.host -t tests/amigabasic $(notdir $(basename $(wildcard tests/amigabasic/original/*.tok)))
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_parse.host $(wildcard core/src/*.c) tests/core/test_parse.c
 	$(BUILD)/test_parse.host $(TOKPAIRS)
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/mb5.host cli/src/mb5.c $(wildcard core/src/*.c)

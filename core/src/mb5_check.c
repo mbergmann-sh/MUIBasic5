@@ -7,7 +7,7 @@
 #include <string.h>
 #include "mb5_parse.h"
 
-enum entry_kind { E_LABEL, E_SUB, E_TYPE, E_VARIABLE, E_CONST, E_KINDS };
+enum entry_kind { E_LABEL, E_SUB, E_FN, E_TYPE, E_VARIABLE, E_CONST, E_KINDS };
 
 /* Classes of values */
 enum { V_UNKNOWN, V_NUMBER, V_STRING };
@@ -108,7 +108,7 @@ static const struct entry *find(const struct checker *c, int kind,
     for (; e; e = e->next)
         if (e->kind == kind && e->scope == scope &&
             same(e->node->text, e->node->length, name, length) &&
-            ((kind != E_VARIABLE && kind != E_SUB) || e->node->suffix == suffix))
+            ((kind != E_VARIABLE && kind != E_SUB && kind != E_FN) || e->node->suffix == suffix))
             return e;
     return NULL;
 }
@@ -183,6 +183,8 @@ static void collect(struct checker *c, const struct mb5_node *n)
             enter(c, E_TYPE, n);
             continue;
         case MB5_N_DEFFN:
+            enter(c, n->flags & MB5_F_FN ? E_FN : E_SUB, n);
+            continue;
         case MB5_N_GENERIC:
             enter(c, E_SUB, n);
             continue;
@@ -252,14 +254,14 @@ static int class_of_name(const struct checker *c, const struct mb5_node *n)
 
     if (n->suffix) {
         /* ACE: SUB SHORTINT name$ returns a number */
-        if ((e = find_global(c, E_SUB, n)) != NULL)
+        if (!(n->flags & MB5_F_FN) && (e = find_global(c, E_SUB, n)) != NULL)
             return class_of_type(e->node->type);
         if (c->open && n->kind == MB5_N_INDEX &&
             c->tree->dialect != MB5_AMIGABASIC)
             return V_UNKNOWN;
         return class_of_type(n->suffix);
     }
-    for (;;) {
+    while (!(n->flags & MB5_F_FN)) {
         for (e = c->table[hash(n->text, n->length)]; e; e = e->next) {
             if (e->scope != scope || e->node->suffix ||
                 !same(e->node->text, e->node->length, n->text, n->length))
@@ -319,8 +321,14 @@ static void check_call(struct checker *c, const struct mb5_node *n, int call)
 {
     const struct entry *e = find_global(c, E_SUB, n);
     const struct mb5_node *s, *v;
+    int fn = n->flags & MB5_F_FN;
     long have = 0, need = 0;
 
+    if (fn) {
+        if (!find_global(c, E_FN, n))
+            error_name(c, MB5_E_NAME_UNKNOWN, n);
+        return;
+    }
     if (!e) {
         /* CALL address(...): the name is a variable */
         if (call && !c->open &&

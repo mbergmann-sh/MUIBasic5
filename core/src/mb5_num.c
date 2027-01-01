@@ -155,3 +155,244 @@ enum mb5_num_form mb5_num_double(uint64_t bits, char *out)
         mant |= (uint64_t)1 << 52;
     return format((int)(bits >> 63), mant, (e ? e : 1) - 1075, 16, 'D', out);
 }
+
+/* ------------------------------------------------------------ reading --- */
+
+#define WORDS 84             /* 32 bit each; enough for 10^600 with 250 digits */
+#define DIGITS 250
+
+struct bits {
+    uint32_t w[WORDS];       /* lowest first */
+    int      used;
+};
+
+static void mul_add(struct bits *b, uint32_t factor, uint32_t add)
+{
+    uint64_t carry = add;
+    int i;
+
+    for (i = 0; i < b->used; i++) {
+        carry += (uint64_t)b->w[i] * factor;
+        b->w[i] = (uint32_t)carry;
+        carry >>= 32;
+    }
+    if (carry)
+        b->w[b->used++] = (uint32_t)carry;
+}
+
+static int compare(const struct bits *a, const struct bits *b)
+{
+    int i;
+
+    if (a->used != b->used)
+        return a->used > b->used ? 1 : -1;
+    for (i = a->used - 1; i >= 0; i--)
+        if (a->w[i] != b->w[i])
+            return a->w[i] > b->w[i] ? 1 : -1;
+    return 0;
+}
+
+static void subtract(struct bits *a, const struct bits *b)
+{
+    uint32_t borrow = 0;
+    int i;
+
+    for (i = 0; i < a->used; i++) {
+        uint64_t v = (uint64_t)a->w[i] - (i < b->used ? b->w[i] : 0) - borrow;
+        a->w[i] = (uint32_t)v;
+        borrow = (uint32_t)(v >> 32) & 1;
+    }
+    while (a->used && !a->w[a->used - 1])
+        a->used--;
+}
+
+/* Nearest value to digits * 10^exp10, a tie goes to the even one. mbits is
+ * the size of the mantissa with its hidden bit, emin the exponent of the
+ * lowest bit of the smallest value. Returns 0 on overflow. */
+static int nearest(const char *digit, int n, int exp10, int mbits, int emin,
+                   int emax, uint64_t *mant, int *exp2)
+{
+    static struct bits a, b;
+    uint64_t m = 0;
+    int i, e = 0, c;
+
+    a.used = b.used = 0;
+    for (i = 0; i < n; i++)
+        mul_add(&a, 10, (uint32_t)digit[i]);
+    b.w[b.used++] = 1;
+    for (i = exp10; i > 0; i--)
+        mul_add(&a, 10, 0);
+    for (i = exp10; i < 0; i++)
+        mul_add(&b, 10, 0);
+    /* scale until b <= a < 2b; the value is a/b * 2^e */
+    while (compare(&a, &b) >= 0) {
+        mul_add(&b, 2, 0);
+        e++;
+    }
+    while (compare(&a, &b) < 0) {
+        mul_add(&a, 2, 0);
+        e--;
+    }
+    if (e - mbits + 1 < emin)
+        mbits = e - emin + 1;                    /* very small: fewer bits */
+    if (mbits < 0) {
+        *mant = 0;
+        *exp2 = emin;
+        return 1;
+    }
+    for (i = 0; i < mbits; i++) {
+        m <<= 1;
+        if (compare(&a, &b) >= 0) {
+            subtract(&a, &b);
+            m |= 1;
+        }
+        mul_add(&a, 2, 0);
+    }
+    c = compare(&a, &b);
+    if (c > 0 || (c == 0 && (m & 1)))
+        m++;
+    *exp2 = e - mbits + 1;
+    *mant = m;
+    return *exp2 <= emax;
+}
+
+static int is_digit(int c) { return c >= '0' && c <= '9'; }
+
+static int make_real(struct mb5_constant *c, const char *digit, int n, int exp10)
+{
+    int is_double = c->type == '#', mbits = is_double ? 53 : 24, exp2 = 0;
+    int emin = is_double ? -1074 : -149, emax = is_double ? 971 : 104;
+    uint64_t m = 0;
+
+    while (n && !*digit)
+        digit++, n--;
+    c->bits = 0;
+    if (!n || n + exp10 < -340)
+        return 1;
+    if (n + exp10 > 310 || !nearest(digit, n, exp10, mbits, emin, emax, &m, &exp2))
+        return 0;
+    if (m >> mbits) {                            /* rounded up to 2^mbits */
+        m >>= 1;
+        exp2++;
+        if (exp2 > emax)
+            return 0;
+    }
+    if (m >> (mbits - 1))
+        c->bits = (uint64_t)(exp2 - emin + 1) << (mbits - 1) |
+                  (m & (((uint64_t)1 << (mbits - 1)) - 1));
+    else
+        c->bits = m;
+    return 1;
+}
+
+long mb5_num_constant(const char *s, long length, struct mb5_constant *c)
+{
+    char digit[DIGITS];
+    int n = 0, count = 0, exp10 = 0, e = 0, sign = 1, point = 0, letter = 0, any = 0, ch;
+    uint32_t v = 0;
+    long p = 0, q;
+
+#define AT(i) ((i) < length ? (unsigned char)s[i] : 0)
+#define BLANKS(i) for (q = (i); AT(q) == ' ' || AT(q) == '\t'; q++) {}
+    c->type = '%';
+    c->base = 10;
+    c->bits = 0;
+    if (AT(0) == '&') {
+        ch = AT(1) & 0xDF;
+        c->base = ch == 'H' ? 16 : 8;
+        for (p = ch == 'H' || ch == 'O' ? 2 : 1; ; p++) {
+            ch = AT(p);
+            if (is_digit(ch) && ch - '0' < c->base)
+                ch -= '0';
+            else if (c->base == 16 && (ch & 0xDF) >= 'A' && (ch & 0xDF) <= 'F')
+                ch = (ch & 0xDF) - 'A' + 10;
+            else
+                break;
+            any = 1;
+            v = v * (uint32_t)c->base + (uint32_t)ch;
+            if (v > 0xFFFF)
+                return -1;
+        }
+        c->bits = v;
+        while (!any && (AT(p) == ' ' || AT(p) == '\t'))
+            p++;                                 /* a lone & is &O0 */
+        return p;
+    }
+    for (;;) {
+        q = p;
+        if (!point)
+            BLANKS(p)                            /* "1 2" is 12 */
+        ch = AT(q);
+        if (is_digit(ch)) {
+            count++;
+            if (n < DIGITS) {
+                digit[n++] = (char)(ch - '0');
+                exp10 -= point;
+            } else {
+                exp10 += !point;
+            }
+        } else if (ch == '.' && !point) {
+            point = 1;
+        } else {
+            break;
+        }
+        p = q + 1;
+    }
+    ch = AT(p) & 0xDF;
+    if (ch == 'E' || ch == 'D') {
+        q = p + 1;
+        if (AT(q) == '+' || AT(q) == '-') {
+            sign = AT(q) == '-' ? -1 : 1;
+            q++;
+        }
+        if (is_digit(AT(q))) {
+            letter = ch;
+            for (; is_digit(AT(q)); q++, count++)
+                e = e < 10000 ? e * 10 + AT(q) - '0' : e;
+            p = q;
+            exp10 += sign * e;
+        }
+    }
+    ch = AT(p);
+    if (ch == '%' || ch == '&' || ch == '!' || ch == '#')
+        p++;
+    else
+        ch = 0;
+#undef AT
+#undef BLANKS
+    if (!ch && !point && !letter) {
+        /* whole numbers take the smallest type */
+        for (q = 0; q < n && v < 300000000UL; q++)
+            v = v * 10 + (uint32_t)digit[q];
+        ch = q < n || v > 2147483647UL ? '#' : v > 32767 ? '&' : '%';
+    } else if (!ch) {
+        ch = letter == 'D' || count > 7 ? '#' : '!';
+    }
+    c->type = (char)ch;
+    if (ch == '%' || ch == '&') {
+        struct mb5_constant d;
+        uint64_t m;
+
+        d.type = '#';
+        if (!make_real(&d, digit, n, exp10))
+            return -1;
+        /* to a whole number; halves go to the even one */
+        m = d.bits;
+        e = (int)(m >> 52) - 1075;
+        m = (m & (((uint64_t)1 << 52) - 1)) | (uint64_t)1 << 52;
+        if (e < -60)
+            m = 0;
+        else if (e < 0) {
+            uint64_t half = (uint64_t)1 << (-e - 1), rest = m & (2 * half - 1);
+            m >>= -e;
+            m += rest > half || (rest == half && (m & 1));
+        } else if (e > 0) {
+            return -1;
+        }
+        if (m > (ch == '%' ? 32767UL : 2147483647UL))
+            return -1;
+        c->bits = m;
+        return p;
+    }
+    return make_real(c, digit, n, exp10) ? p : -1;
+}

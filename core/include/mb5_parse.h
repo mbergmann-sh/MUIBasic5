@@ -72,6 +72,7 @@ enum {
     MB5_F_SHARED   = 2,   /* DIM SHARED */
     MB5_F_IMPLICIT = 4,   /* CALL left out */
     MB5_F_POINTER  = 8,   /* Type *name */
+    MB5_F_FN       = 32,  /* FN name: not the name of a variable or SUB */
     MB5_F_JUMP     = 16   /* THEN name: mb5_check() decides if it is GOTO */
 };
 

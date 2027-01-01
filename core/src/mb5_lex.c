@@ -93,10 +93,18 @@ static long scan_number(const struct mb5_lexer *lx, long p)
                 p++;
         }
     } else {
-        while (is_digit(at(lx, p)))
-            p++;
-        if (at(lx, p) == '.')
-            do p++; while (is_digit(at(lx, p)));
+        int point = 0;
+        for (;;) {
+            e = p;
+            /* AmigaBASIC reads "1 2" as 12; behind a point not tested */
+            while (lx->dialect == MB5_AMIGABASIC && !point && is_blank(at(lx, e)))
+                e++;
+            if (at(lx, e) == '.' && !point)
+                point = 1;
+            else if (!is_digit(at(lx, e)))
+                break;
+            p = e + 1;
+        }
         c = upper(at(lx, p));
         if (c == 'E' || c == 'D') {
             e = at(lx, p + 1);
@@ -168,7 +176,26 @@ enum mb5_class mb5_lex_next(struct mb5_lexer *lx, struct mb5_token *tok)
             p++;
         if (!lx->in_data) {
             tok->keyword = find_keyword(lx->text + tok->start, p - tok->start);
-            if (c == '#') {                  /* PRINT#1 */
+            if (tok->keyword < 0 && !ace && p - tok->start > 1) {
+                /* for AmigaBASIC a keyword ends in front of the type
+                 * character (Open& is OPEN and &), and FNa is FN a */
+                long n = p - tok->start;
+                int k = -1;
+                if (c == '$' || c == '%' || c == '&' || c == '!' || c == '#')
+                    k = find_keyword(lx->text + tok->start, --n);
+                if (k >= 0 && !(in_dialect[k] & MB5_AMIGABASIC))
+                    k = -1;
+                if (k < 0 && n > 2 && upper(at(lx, tok->start)) == 'F' &&
+                    upper(at(lx, tok->start + 1)) == 'N') {
+                    k = MB5_K_FN;
+                    n = 2;
+                }
+                if (k >= 0) {
+                    tok->keyword = k;
+                    p = tok->start + n;
+                }
+            }
+            if (c == '#' && ace) {           /* PRINT#1 */
                 int k = find_keyword(lx->text + tok->start, p - tok->start - 1);
                 if (k == MB5_K_PRINT || k == MB5_K_INPUT || k == MB5_K_WRITE ||
                     k == MB5_K_CLOSE || k == MB5_K_GET || k == MB5_K_PUT ||
@@ -193,6 +220,7 @@ enum mb5_class mb5_lex_next(struct mb5_lexer *lx, struct mb5_token *tok)
             }
         }
     } else if (is_digit(c) || (c == '.' && is_digit(d)) ||
+               (c == '&' && !ace) ||
                (c == '&' && (upper(d) == 'H' || upper(d) == 'O' ||
                              (d >= '0' && d <= '7')))) {
         tok->cls = MB5_T_NUMBER;
