@@ -89,7 +89,14 @@ def main():
             check('target ' + to, run('--compile', 't.b', to), 'is not overwritten')
             with open(os.path.join(d, to), 'rb') as f:
                 check('still there', str(f.read() == before), 'True')
-    print('preprocessor: %d good, %d wrong' % (good, bad))
+        for words, want in (
+                (('--cpu', '68040', '--fpu', '--compile', 't.b'),
+                 'example: ... --compile t.b t'),
+                (('--compile',), 'program text is missing after --compile'),
+                (('--tok', 't.b'), '--tok t.b t.tok'),
+                (('--run',), 'example: mb5 --run program.bas')):
+            check('missing name', run(*words), want)
+    print('preprocessor and command line: %d good, %d wrong' % (good, bad))
     return 1 if bad else 0
 
 

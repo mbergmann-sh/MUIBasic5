@@ -375,6 +375,28 @@ static int target_option(struct mb5_target *target, const char **directory,
     return -1;
 }
 
+/* Something is missing behind option: says what, with an example. */
+static int missing(const char *option, const char *name)
+{
+    int compile = !strcmp(option, "--compile");
+    size_t length = name ? strlen(name) : 0, n = length;
+
+    if (!name) {
+        fprintf(stderr, "mb5: name of the program text is missing after %s\n"
+                        "example: mb5 %s program.bas%s\n", option, option,
+                compile ? " program" : !strcmp(option, "--tok") ? " program.tok" : "");
+        return 20;
+    }
+    while (n && name[n - 1] != '.' && name[n - 1] != '/' && name[n - 1] != ':')
+        n--;
+    if (n > 1 && name[n - 1] == '.')
+        length = n - 1;
+    fprintf(stderr, "mb5: name of the file to write is missing, add it at the end\n"
+                    "example: ... %s %s %.*s%s\n", option, name, (int)length, name,
+            compile ? length == strlen(name) ? ".exe" : "" : ".tok");
+    return 20;
+}
+
 int main(int argc, char **argv)
 {
     struct mb5_target target = {MB5_68000, 0, 1};
@@ -405,6 +427,16 @@ int main(int argc, char **argv)
     if (argc == 4 && dialect >= 0 && !strcmp(argv[1], "--compile") &&
         exe_runtime(&target))
         return keep(argv[2], argv[3]) ? 20 : run_compile(argv[2], dialect, &target, directory, argv[3]);
+    if (argc == 4 && dialect >= 0 && !strcmp(argv[1], "--compile")) {
+        fprintf(stderr, "mb5: there is no runtime for this processor with --fpu\n");
+        return 20;
+    }
+    if ((argc == 2 || argc == 3) && dialect >= 0 &&
+        (!strcmp(argv[1], "--compile") || !strcmp(argv[1], "--tok")))
+        return missing(argv[1], argc == 3 ? argv[2] : NULL);
+    if (argc == 2 && dialect >= 0 &&
+        (!strcmp(argv[1], "--run") || !strcmp(argv[1], "--check")))
+        return missing(argv[1], NULL);
     if (argc == 4 && !strcmp(argv[1], "--tok"))
         return tokenise(argv[2], argv[3]);
     if (argc == 3 && dialect >= 0) {
