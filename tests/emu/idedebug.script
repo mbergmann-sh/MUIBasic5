@@ -1,0 +1,13 @@
+; M7: finds a mistake with the debugger of the IDE, over ARexx, with pictures.
+;   tools\run-uae.ps1 tests\emu\idedebug.script -Timeout 300
+;       -Files tests\emu\idedebug,build\Catalogs,ide\help
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+Delete >NIL: T:idedebug#?
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Stack 65536
+Rx MB5TEST:idedebug/debug.rexx >MB5TEST:idedebug/debug.out
+Type MB5TEST:idedebug/debug.out
+List T: PAT MUIBasic5#? LFORMAT "FAIL: left in T: %N"
+List T: ALL

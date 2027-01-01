@@ -60,7 +60,8 @@ static const struct entry {
     {RADIO, 0, ID_CPU + 4,      MSG_MENU_COMPILE,      "6"},
     {CHECK, 0, ID_FPU,          MSG_MENU_FPU,          "U"},
     {BAR,   0, 0,               0,                     NULL},
-    {ITEM,  1, ID_DEBUG,        MSG_MENU_DEBUG,        "D"},
+    {ITEM,  0, ID_DEBUG,        MSG_MENU_DEBUG,        "D"},
+    {ITEM,  0, ID_STOP,         MSG_MENU_STOP,         "1"},
     {ITEM,  0, ID_DIRECT,       MSG_MENU_DIRECT,       "I"},
 
     {MENU,  0, 0,               MSG_MENU_TOOLS,        NULL},
@@ -243,7 +244,7 @@ BOOL gui_open(void)
     static const char *head[4];
     static char widest[64];
     Object *(*const others[])(void) = {find_window, prefs_window, commands_window,
-                                       commands_text_window};
+                                       commands_text_window, debug_window};
     Object *o;
     int i;
 
@@ -305,7 +306,7 @@ BOOL gui_open(void)
     DoMethod(gui_pages, MUIM_Notify, MUIA_Group_ActivePage, MUIV_EveryTime,
              (IPTR)app, 3, MUIM_CallHook, (IPTR)&docs_changed, 1);
     DoMethod(app, OM_ADDMEMBER, (IPTR)win);
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < 5; i++)
         if ((o = others[i]()))
             DoMethod(app, OM_ADDMEMBER, (IPTR)o);
         else

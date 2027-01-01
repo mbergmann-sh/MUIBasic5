@@ -68,6 +68,9 @@ FPU verwenden
 MSG_MENU_DEBUG
 Im Debugger starten
 ;
+MSG_MENU_STOP
+Haltepunkt ein/aus
+;
 MSG_MENU_DIRECT
 Direktmodus
 ;
@@ -382,6 +385,69 @@ Ein Klick zeigt Schreibweise und Verwendung.
 ;
 MSG_COMMANDS_FILE
 Help/commands.deutsch
+;
+MSG_DEBUG_TITLE
+Debugger
+;
+MSG_DEBUG_IDLE
+Es l‰uft kein Programm.
+;
+MSG_DEBUG_RUNNING
+Das Programm l‰uft.
+;
+MSG_DEBUG_ENDED
+Das Programm ist beendet.
+;
+MSG_DEBUG_AT
+Zeile %ld von %s%s
+;
+MSG_DEBUG_BREAKPOINT
+Haltepunkt in Zeile %ld von %s%s
+;
+MSG_DEBUG_PAUSED
+Angehalten in Zeile %ld von %s%s
+;
+MSG_DEBUG_STOP
+STOP in Zeile %ld von %s%s
+;
+MSG_DEBUG_ERROR
+Fehler in Zeile %ld von %s: %s
+;
+MSG_DEBUG_WINDOW
+Das letzte Programm ist noch nicht beendet. Bitte zuerst sein Fenster schlieﬂen.
+;
+MSG_DEBUG_GO
+_Weiter
+;
+MSG_DEBUG_STEP
+_Schritt
+;
+MSG_DEBUG_OVER
+_‹berspringen
+;
+MSG_DEBUG_OUT
+_Heraus
+;
+MSG_DEBUG_PAUSE
+_Anhalten
+;
+MSG_DEBUG_END
+_Beenden
+;
+MSG_DEBUG_FOLLOW
+Jede Zeile verfolgen
+;
+MSG_DEBUG_SUB
+SUB
+;
+MSG_DEBUG_VARIABLE
+Variable
+;
+MSG_DEBUG_VALUE
+Wert
+;
+MSG_DEBUG_CALL
+Aufruf
 ;
 MSG_TEMPLATE_AUTHOR
 Autor: %s

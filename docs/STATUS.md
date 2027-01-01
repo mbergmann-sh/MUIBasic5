@@ -1,6 +1,14 @@
 # Status
 
-Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) ist fertig auf Zweig `m5-runtime` und wartet auf Michaels Zustimmung zum Merge. M6 (Oberfläche) läuft auf Zweig `m6-ide`.
+Stand: 2. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) ist fertig auf Zweig `m5-runtime` und wartet auf Michaels Zustimmung zum Merge. M6 (Oberfläche) und M7 (Debugger) sind auf Zweig `m6-ide`.
+
+## M7: Debugger
+- Fertig: Haltepunkte, Schritt, Überspringen, Heraus, Anhalten, Variablen, Aufrufliste, `STOP`, `TRON`. Das Programm läuft im Interpreter (`mb5 --debugger`), die Oberfläche bleibt bedienbar. Aufbau: `DECISIONS.md`, ARexx-Befehle: `AREXX.md`.
+- PC: `tests/core/debug.py` 28 richtig, `make test-host` ohne Fehler. vamos: `tests/run/compiled.py` 92 richtig, 0 falsch.
+- Emulierter 68040, OS 3.2 (`tests/emu/idedebug.script`): bestanden. Ein Tippfehler in einer SUB wird nur mit dem Debugger gefunden und behoben; während ein Programm läuft, wird ein zweites geschrieben und übersetzt; dazu Anhalten, neuer Haltepunkt im laufenden Programm, Haltepunkt mit der Maus, Laufzeitfehler, Beenden bei laufendem Programm.
+- Nicht getestet: „Jede Zeile verfolgen“ und `TRON` in der Oberfläche, Doppelklick in der Aufrufliste, `#include`-Dateien, Programme mit Fenstern und Ereignissen im Debugger.
+- Grenzen: Variablen lassen sich nur ansehen, nicht ändern. Wartet ein Programm auf eine Eingabe, wirkt „Anhalten“ erst danach. Übersetzte Programme kann der Debugger nicht verfolgen.
+- Nächster Schritt: M8 (GUI-Builder).
 
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).
@@ -9,8 +17,7 @@ Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) ist fertig
 - Speicher: MUI 5 selbst verliert je Anwendung rund 200, je Fenster und je Bild rund 310 Bytes (`make leak`, `tests/ide/leak.c`, ohne unseren Code). Die Oberfläche verliert je Start 5546 Bytes, ein gleich aufgebautes reines MUI-Programm 5617.
 - `tests/emu/iderest.script`: Start über das Icon, Voreinstellungen speichern und beim nächsten Start laden, Dateiauswahl, FDConvert, Direktmodus, „Über MUI“. Bestanden.
 - Nicht getestet: Voreinstellungen unter eigenem Namen, MUI-Einstellungen, mehrere FD-Dateien auf einmal, Workbench mit 256 oder weniger Farben, OS 3.1, 68060.
-- Fehlt noch: Handbuch, Projektdatei (Format mit Michael klären), Debugger (M7), GUI-Builder (M8). Einzelheiten hinter Meldungen wie „text expected“ sind nur englisch.
-- Nächster Schritt: offene Fragen mit Michael klären, danach M7 (Debugger).
+- Fehlt noch: Handbuch, Projektdatei (Format mit Michael klären), GUI-Builder (M8). Einzelheiten hinter Meldungen wie „text expected“ sind nur englisch.
 
 Offene Fragen an Michael: Format der Projektdatei; Dialekt für neue Texte (zurzeit AmigaBASIC); ob die Wahl eines Prozessors sofort übersetzen soll (zurzeit ja, das Programm landet neben dem Quelltext); die zusätzlichen Menüpunkte Wiederherstellen, Weitersuchen und Direktmodus.
 

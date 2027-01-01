@@ -26,7 +26,7 @@
 #ifdef __amigaos__
 #include <exec/ports.h>
 
-/* WHERE is the name of a public port. SIGBREAKF_CTRL_E to the task behind
+/* WHERE is the name of a public port. SIGBREAKF_CTRL_D to the task behind
  * mn_ReplyPort asks for a pause. */
 struct mb5_debug_message {
     struct Message message;

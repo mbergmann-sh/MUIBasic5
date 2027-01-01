@@ -73,132 +73,154 @@ extern struct Library *LocaleBase;
 #define MSG_MENU_COMPILE 19
 #define MSG_MENU_FPU 20
 #define MSG_MENU_DEBUG 21
-#define MSG_MENU_DIRECT 22
-#define MSG_MENU_TOOLS 23
-#define MSG_MENU_FDCONVERT 24
-#define MSG_MENU_MUIGUI 25
-#define MSG_MENU_REACTION 26
-#define MSG_MENU_GADTOOLS 27
-#define MSG_MENU_PREFS 28
-#define MSG_MENU_PREFERENCES 29
-#define MSG_MENU_PREFS_SAVE 30
-#define MSG_MENU_PREFS_SAVEAS 31
-#define MSG_MENU_PREFS_LOAD 32
-#define MSG_MENU_PREFS_MUI 33
-#define MSG_MENU_HELP 34
-#define MSG_MENU_MANUAL 35
-#define MSG_MENU_COMMANDS 36
-#define MSG_MENU_ABOUT 37
-#define MSG_MENU_ABOUTMUI 38
-#define MSG_HELP_NEW 39
-#define MSG_HELP_OPEN 40
-#define MSG_HELP_SAVE 41
-#define MSG_HELP_UNDO 42
-#define MSG_HELP_REDO 43
-#define MSG_HELP_CUT 44
-#define MSG_HELP_COPY 45
-#define MSG_HELP_PASTE 46
-#define MSG_HELP_FIND 47
-#define MSG_HELP_BUILD 48
-#define MSG_HELP_RUN 49
-#define MSG_HELP_COMMANDS 50
-#define MSG_UNTITLED 51
-#define MSG_LIST_FILE 52
-#define MSG_LIST_LINE 53
-#define MSG_LIST_MESSAGE 54
-#define MSG_LIST_HELP 55
-#define MSG_STATUS_READY 56
-#define MSG_STATUS_POSITION 57
-#define MSG_STATUS_LOADED 58
-#define MSG_STATUS_DETOKENISED 59
-#define MSG_STATUS_SAVED 60
-#define MSG_STATUS_COMPILING 61
-#define MSG_STATUS_CONVERTING 62
-#define MSG_STATUS_COMPILED 63
-#define MSG_STATUS_COMPILED_MESSAGES 64
-#define MSG_STATUS_STARTED 65
-#define MSG_STATUS_FAILED 66
-#define MSG_STATUS_CONVERTED 67
-#define MSG_STATUS_BUSY 68
-#define MSG_STATUS_NOTFOUND 69
-#define MSG_STATUS_REPLACED 70
-#define MSG_STATUS_PREFS_SAVED 71
-#define MSG_ASL_OPEN 72
-#define MSG_ASL_SAVE 73
-#define MSG_ASL_FD 74
-#define MSG_ASL_PREFS_LOAD 75
-#define MSG_ASL_PREFS_SAVE 76
-#define MSG_REQ_OK 77
-#define MSG_REQ_UNSAVED 78
-#define MSG_REQ_UNSAVED_GADS 79
-#define MSG_REQ_QUIT 80
-#define MSG_REQ_QUIT_GADS 81
-#define MSG_REQ_QUIT_UNSAVED 82
-#define MSG_REQ_QUIT_UNSAVED_GADS 83
-#define MSG_REQ_OVERWRITE 84
-#define MSG_REQ_OVERWRITE_GADS 85
-#define MSG_REQ_SAVEFIRST 86
-#define MSG_REQ_NOPROGRAM 87
-#define MSG_REQ_NO68000FPU 88
-#define MSG_REQ_NOMANUAL 89
-#define MSG_REQ_NOCOMMANDS 90
-#define MSG_REQ_ABOUT 91
-#define MSG_ERR_READ 92
-#define MSG_ERR_WRITE 93
-#define MSG_ERR_DAMAGED 94
-#define MSG_ERR_MEMORY 95
-#define MSG_ERR_START 96
-#define MSG_FIND_TITLE 97
-#define MSG_FIND_TEXT 98
-#define MSG_FIND_REPLACE 99
-#define MSG_FIND_CASE 100
-#define MSG_FIND_NEXT 101
-#define MSG_FIND_REPLACE_ONE 102
-#define MSG_FIND_REPLACE_ALL 103
-#define MSG_PREFS_TITLE 104
-#define MSG_PREFS_AUTHOR 105
-#define MSG_PREFS_NAME 106
-#define MSG_PREFS_COMPANY 107
-#define MSG_PREFS_EMAIL 108
-#define MSG_PREFS_COMPILER 109
-#define MSG_PREFS_CPU 110
-#define MSG_PREFS_FPU 111
-#define MSG_PREFS_OPTIMISE 112
-#define MSG_PREFS_OPT0 113
-#define MSG_PREFS_OPT1 114
-#define MSG_PREFS_OPT2 115
-#define MSG_PREFS_DIALECT 116
-#define MSG_PREFS_DIALECT_AUTO 117
-#define MSG_PREFS_FILES 118
-#define MSG_PREFS_PATH 119
-#define MSG_PREFS_SAVE 120
-#define MSG_PREFS_USE 121
-#define MSG_PREFS_CANCEL 122
-#define MSG_COMMANDS_TITLE 123
-#define MSG_COMMANDS_FILTER 124
-#define MSG_COMMANDS_HINT 125
-#define MSG_COMMANDS_FILE 126
-#define MSG_TEMPLATE_AUTHOR 127
-#define MSG_TEMPLATE_DATE 128
-#define MSG_TEMPLATE_TARGET 129
-#define MSG_E_NONE 130
-#define MSG_E_MEMORY 131
-#define MSG_E_SYNTAX 132
-#define MSG_E_EXPRESSION 133
-#define MSG_E_EXPECTED 134
-#define MSG_E_NO_END 135
-#define MSG_E_NO_START 136
-#define MSG_E_NESTING 137
-#define MSG_E_TYPE 138
-#define MSG_E_LABEL_UNKNOWN 139
-#define MSG_E_LABEL_TWICE 140
-#define MSG_E_NAME_UNKNOWN 141
-#define MSG_E_NAME_TWICE 142
-#define MSG_E_ARGUMENTS 143
-#define MSG_E_NOT_CALLABLE 144
-#define MSG_E_TYPE_UNKNOWN 145
-#define MSG_E_NOT_A_CLASS 146
-#define MSG_E_COMBINATION 147
+#define MSG_MENU_STOP 22
+#define MSG_MENU_DIRECT 23
+#define MSG_MENU_TOOLS 24
+#define MSG_MENU_FDCONVERT 25
+#define MSG_MENU_MUIGUI 26
+#define MSG_MENU_REACTION 27
+#define MSG_MENU_GADTOOLS 28
+#define MSG_MENU_PREFS 29
+#define MSG_MENU_PREFERENCES 30
+#define MSG_MENU_PREFS_SAVE 31
+#define MSG_MENU_PREFS_SAVEAS 32
+#define MSG_MENU_PREFS_LOAD 33
+#define MSG_MENU_PREFS_MUI 34
+#define MSG_MENU_HELP 35
+#define MSG_MENU_MANUAL 36
+#define MSG_MENU_COMMANDS 37
+#define MSG_MENU_ABOUT 38
+#define MSG_MENU_ABOUTMUI 39
+#define MSG_HELP_NEW 40
+#define MSG_HELP_OPEN 41
+#define MSG_HELP_SAVE 42
+#define MSG_HELP_UNDO 43
+#define MSG_HELP_REDO 44
+#define MSG_HELP_CUT 45
+#define MSG_HELP_COPY 46
+#define MSG_HELP_PASTE 47
+#define MSG_HELP_FIND 48
+#define MSG_HELP_BUILD 49
+#define MSG_HELP_RUN 50
+#define MSG_HELP_COMMANDS 51
+#define MSG_UNTITLED 52
+#define MSG_LIST_FILE 53
+#define MSG_LIST_LINE 54
+#define MSG_LIST_MESSAGE 55
+#define MSG_LIST_HELP 56
+#define MSG_STATUS_READY 57
+#define MSG_STATUS_POSITION 58
+#define MSG_STATUS_LOADED 59
+#define MSG_STATUS_DETOKENISED 60
+#define MSG_STATUS_SAVED 61
+#define MSG_STATUS_COMPILING 62
+#define MSG_STATUS_CONVERTING 63
+#define MSG_STATUS_COMPILED 64
+#define MSG_STATUS_COMPILED_MESSAGES 65
+#define MSG_STATUS_STARTED 66
+#define MSG_STATUS_FAILED 67
+#define MSG_STATUS_CONVERTED 68
+#define MSG_STATUS_BUSY 69
+#define MSG_STATUS_NOTFOUND 70
+#define MSG_STATUS_REPLACED 71
+#define MSG_STATUS_PREFS_SAVED 72
+#define MSG_ASL_OPEN 73
+#define MSG_ASL_SAVE 74
+#define MSG_ASL_FD 75
+#define MSG_ASL_PREFS_LOAD 76
+#define MSG_ASL_PREFS_SAVE 77
+#define MSG_REQ_OK 78
+#define MSG_REQ_UNSAVED 79
+#define MSG_REQ_UNSAVED_GADS 80
+#define MSG_REQ_QUIT 81
+#define MSG_REQ_QUIT_GADS 82
+#define MSG_REQ_QUIT_UNSAVED 83
+#define MSG_REQ_QUIT_UNSAVED_GADS 84
+#define MSG_REQ_OVERWRITE 85
+#define MSG_REQ_OVERWRITE_GADS 86
+#define MSG_REQ_SAVEFIRST 87
+#define MSG_REQ_NOPROGRAM 88
+#define MSG_REQ_NO68000FPU 89
+#define MSG_REQ_NOMANUAL 90
+#define MSG_REQ_NOCOMMANDS 91
+#define MSG_REQ_ABOUT 92
+#define MSG_ERR_READ 93
+#define MSG_ERR_WRITE 94
+#define MSG_ERR_DAMAGED 95
+#define MSG_ERR_MEMORY 96
+#define MSG_ERR_START 97
+#define MSG_FIND_TITLE 98
+#define MSG_FIND_TEXT 99
+#define MSG_FIND_REPLACE 100
+#define MSG_FIND_CASE 101
+#define MSG_FIND_NEXT 102
+#define MSG_FIND_REPLACE_ONE 103
+#define MSG_FIND_REPLACE_ALL 104
+#define MSG_PREFS_TITLE 105
+#define MSG_PREFS_AUTHOR 106
+#define MSG_PREFS_NAME 107
+#define MSG_PREFS_COMPANY 108
+#define MSG_PREFS_EMAIL 109
+#define MSG_PREFS_COMPILER 110
+#define MSG_PREFS_CPU 111
+#define MSG_PREFS_FPU 112
+#define MSG_PREFS_OPTIMISE 113
+#define MSG_PREFS_OPT0 114
+#define MSG_PREFS_OPT1 115
+#define MSG_PREFS_OPT2 116
+#define MSG_PREFS_DIALECT 117
+#define MSG_PREFS_DIALECT_AUTO 118
+#define MSG_PREFS_FILES 119
+#define MSG_PREFS_PATH 120
+#define MSG_PREFS_SAVE 121
+#define MSG_PREFS_USE 122
+#define MSG_PREFS_CANCEL 123
+#define MSG_COMMANDS_TITLE 124
+#define MSG_COMMANDS_FILTER 125
+#define MSG_COMMANDS_HINT 126
+#define MSG_COMMANDS_FILE 127
+#define MSG_DEBUG_TITLE 128
+#define MSG_DEBUG_IDLE 129
+#define MSG_DEBUG_RUNNING 130
+#define MSG_DEBUG_ENDED 131
+#define MSG_DEBUG_AT 132
+#define MSG_DEBUG_BREAKPOINT 133
+#define MSG_DEBUG_PAUSED 134
+#define MSG_DEBUG_STOP 135
+#define MSG_DEBUG_ERROR 136
+#define MSG_DEBUG_WINDOW 137
+#define MSG_DEBUG_GO 138
+#define MSG_DEBUG_STEP 139
+#define MSG_DEBUG_OVER 140
+#define MSG_DEBUG_OUT 141
+#define MSG_DEBUG_PAUSE 142
+#define MSG_DEBUG_END 143
+#define MSG_DEBUG_FOLLOW 144
+#define MSG_DEBUG_SUB 145
+#define MSG_DEBUG_VARIABLE 146
+#define MSG_DEBUG_VALUE 147
+#define MSG_DEBUG_CALL 148
+#define MSG_TEMPLATE_AUTHOR 149
+#define MSG_TEMPLATE_DATE 150
+#define MSG_TEMPLATE_TARGET 151
+#define MSG_E_NONE 152
+#define MSG_E_MEMORY 153
+#define MSG_E_SYNTAX 154
+#define MSG_E_EXPRESSION 155
+#define MSG_E_EXPECTED 156
+#define MSG_E_NO_END 157
+#define MSG_E_NO_START 158
+#define MSG_E_NESTING 159
+#define MSG_E_TYPE 160
+#define MSG_E_LABEL_UNKNOWN 161
+#define MSG_E_LABEL_TWICE 162
+#define MSG_E_NAME_UNKNOWN 163
+#define MSG_E_NAME_TWICE 164
+#define MSG_E_ARGUMENTS 165
+#define MSG_E_NOT_CALLABLE 166
+#define MSG_E_TYPE_UNKNOWN 167
+#define MSG_E_NOT_A_CLASS 168
+#define MSG_E_COMBINATION 169
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -230,6 +252,7 @@ extern struct Library *LocaleBase;
 #define MSG_MENU_COMPILE_STR "Compile (%s)"
 #define MSG_MENU_FPU_STR "Use FPU"
 #define MSG_MENU_DEBUG_STR "Run in debugger"
+#define MSG_MENU_STOP_STR "Breakpoint on/off"
 #define MSG_MENU_DIRECT_STR "Direct mode"
 #define MSG_MENU_TOOLS_STR "Tools"
 #define MSG_MENU_FDCONVERT_STR "FDConvert..."
@@ -335,6 +358,27 @@ extern struct Library *LocaleBase;
 #define MSG_COMMANDS_FILTER_STR "_Find"
 #define MSG_COMMANDS_HINT_STR "A click shows the syntax and what the command does."
 #define MSG_COMMANDS_FILE_STR "Help/commands.english"
+#define MSG_DEBUG_TITLE_STR "Debugger"
+#define MSG_DEBUG_IDLE_STR "No program is running."
+#define MSG_DEBUG_RUNNING_STR "The program is running."
+#define MSG_DEBUG_ENDED_STR "The program has ended."
+#define MSG_DEBUG_AT_STR "Line %ld of %s%s"
+#define MSG_DEBUG_BREAKPOINT_STR "Breakpoint in line %ld of %s%s"
+#define MSG_DEBUG_PAUSED_STR "Paused in line %ld of %s%s"
+#define MSG_DEBUG_STOP_STR "STOP in line %ld of %s%s"
+#define MSG_DEBUG_ERROR_STR "Error in line %ld of %s: %s"
+#define MSG_DEBUG_WINDOW_STR "The last program has not ended yet. Close its window first."
+#define MSG_DEBUG_GO_STR "_Run"
+#define MSG_DEBUG_STEP_STR "_Step"
+#define MSG_DEBUG_OVER_STR "Step _over"
+#define MSG_DEBUG_OUT_STR "Step o_ut"
+#define MSG_DEBUG_PAUSE_STR "_Pause"
+#define MSG_DEBUG_END_STR "_End"
+#define MSG_DEBUG_FOLLOW_STR "Follow every line"
+#define MSG_DEBUG_SUB_STR "SUB"
+#define MSG_DEBUG_VARIABLE_STR "Variable"
+#define MSG_DEBUG_VALUE_STR "Value"
+#define MSG_DEBUG_CALL_STR "Called by"
 #define MSG_TEMPLATE_AUTHOR_STR "Author: %s"
 #define MSG_TEMPLATE_DATE_STR "Date:   %s"
 #define MSG_TEMPLATE_TARGET_STR "System: AmigaOS %s or newer"
@@ -395,6 +439,7 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_MENU_COMPILE, (STRPTR)MSG_MENU_COMPILE_STR },
     { MSG_MENU_FPU, (STRPTR)MSG_MENU_FPU_STR },
     { MSG_MENU_DEBUG, (STRPTR)MSG_MENU_DEBUG_STR },
+    { MSG_MENU_STOP, (STRPTR)MSG_MENU_STOP_STR },
     { MSG_MENU_DIRECT, (STRPTR)MSG_MENU_DIRECT_STR },
     { MSG_MENU_TOOLS, (STRPTR)MSG_MENU_TOOLS_STR },
     { MSG_MENU_FDCONVERT, (STRPTR)MSG_MENU_FDCONVERT_STR },
@@ -500,6 +545,27 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_COMMANDS_FILTER, (STRPTR)MSG_COMMANDS_FILTER_STR },
     { MSG_COMMANDS_HINT, (STRPTR)MSG_COMMANDS_HINT_STR },
     { MSG_COMMANDS_FILE, (STRPTR)MSG_COMMANDS_FILE_STR },
+    { MSG_DEBUG_TITLE, (STRPTR)MSG_DEBUG_TITLE_STR },
+    { MSG_DEBUG_IDLE, (STRPTR)MSG_DEBUG_IDLE_STR },
+    { MSG_DEBUG_RUNNING, (STRPTR)MSG_DEBUG_RUNNING_STR },
+    { MSG_DEBUG_ENDED, (STRPTR)MSG_DEBUG_ENDED_STR },
+    { MSG_DEBUG_AT, (STRPTR)MSG_DEBUG_AT_STR },
+    { MSG_DEBUG_BREAKPOINT, (STRPTR)MSG_DEBUG_BREAKPOINT_STR },
+    { MSG_DEBUG_PAUSED, (STRPTR)MSG_DEBUG_PAUSED_STR },
+    { MSG_DEBUG_STOP, (STRPTR)MSG_DEBUG_STOP_STR },
+    { MSG_DEBUG_ERROR, (STRPTR)MSG_DEBUG_ERROR_STR },
+    { MSG_DEBUG_WINDOW, (STRPTR)MSG_DEBUG_WINDOW_STR },
+    { MSG_DEBUG_GO, (STRPTR)MSG_DEBUG_GO_STR },
+    { MSG_DEBUG_STEP, (STRPTR)MSG_DEBUG_STEP_STR },
+    { MSG_DEBUG_OVER, (STRPTR)MSG_DEBUG_OVER_STR },
+    { MSG_DEBUG_OUT, (STRPTR)MSG_DEBUG_OUT_STR },
+    { MSG_DEBUG_PAUSE, (STRPTR)MSG_DEBUG_PAUSE_STR },
+    { MSG_DEBUG_END, (STRPTR)MSG_DEBUG_END_STR },
+    { MSG_DEBUG_FOLLOW, (STRPTR)MSG_DEBUG_FOLLOW_STR },
+    { MSG_DEBUG_SUB, (STRPTR)MSG_DEBUG_SUB_STR },
+    { MSG_DEBUG_VARIABLE, (STRPTR)MSG_DEBUG_VARIABLE_STR },
+    { MSG_DEBUG_VALUE, (STRPTR)MSG_DEBUG_VALUE_STR },
+    { MSG_DEBUG_CALL, (STRPTR)MSG_DEBUG_CALL_STR },
     { MSG_TEMPLATE_AUTHOR, (STRPTR)MSG_TEMPLATE_AUTHOR_STR },
     { MSG_TEMPLATE_DATE, (STRPTR)MSG_TEMPLATE_DATE_STR },
     { MSG_TEMPLATE_TARGET, (STRPTR)MSG_TEMPLATE_TARGET_STR },
@@ -579,257 +645,301 @@ static const char MUIBasic5_Block[] =
     MSG_MENU_FPU_STR "\x00"
      "\x00\x00\x00\x15" "\x00\x10"
     MSG_MENU_DEBUG_STR "\x00"
-     "\x00\x00\x00\x16" "\x00\x0c"
+     "\x00\x00\x00\x16" "\x00\x12"
+    MSG_MENU_STOP_STR "\x00"
+     "\x00\x00\x00\x17" "\x00\x0c"
     MSG_MENU_DIRECT_STR "\x00"
-     "\x00\x00\x00\x17" "\x00\x06"
+     "\x00\x00\x00\x18" "\x00\x06"
     MSG_MENU_TOOLS_STR "\x00"
-     "\x00\x00\x00\x18" "\x00\x0c"
+     "\x00\x00\x00\x19" "\x00\x0c"
     MSG_MENU_FDCONVERT_STR ""
-     "\x00\x00\x00\x19" "\x00\x10"
+     "\x00\x00\x00\x1a" "\x00\x10"
     MSG_MENU_MUIGUI_STR "\x00"
-     "\x00\x00\x00\x1a" "\x00\x14"
-    MSG_MENU_REACTION_STR ""
      "\x00\x00\x00\x1b" "\x00\x14"
+    MSG_MENU_REACTION_STR ""
+     "\x00\x00\x00\x1c" "\x00\x14"
     MSG_MENU_GADTOOLS_STR ""
-     "\x00\x00\x00\x1c" "\x00\x06"
+     "\x00\x00\x00\x1d" "\x00\x06"
     MSG_MENU_PREFS_STR "\x00"
-     "\x00\x00\x00\x1d" "\x00\x0e"
+     "\x00\x00\x00\x1e" "\x00\x0e"
     MSG_MENU_PREFERENCES_STR ""
-     "\x00\x00\x00\x1e" "\x00\x0a"
+     "\x00\x00\x00\x1f" "\x00\x0a"
     MSG_MENU_PREFS_SAVE_STR ""
-     "\x00\x00\x00\x1f" "\x00\x10"
+     "\x00\x00\x00\x20" "\x00\x10"
     MSG_MENU_PREFS_SAVEAS_STR ""
-     "\x00\x00\x00\x20" "\x00\x0e"
+     "\x00\x00\x00\x21" "\x00\x0e"
     MSG_MENU_PREFS_LOAD_STR "\x00"
-     "\x00\x00\x00\x21" "\x00\x0c"
+     "\x00\x00\x00\x22" "\x00\x0c"
     MSG_MENU_PREFS_MUI_STR ""
-     "\x00\x00\x00\x22" "\x00\x04"
+     "\x00\x00\x00\x23" "\x00\x04"
     MSG_MENU_HELP_STR ""
-     "\x00\x00\x00\x23" "\x00\x0a"
+     "\x00\x00\x00\x24" "\x00\x0a"
     MSG_MENU_MANUAL_STR "\x00"
-     "\x00\x00\x00\x24" "\x00\x0c"
+     "\x00\x00\x00\x25" "\x00\x0c"
     MSG_MENU_COMMANDS_STR "\x00"
-     "\x00\x00\x00\x25" "\x00\x12"
+     "\x00\x00\x00\x26" "\x00\x12"
     MSG_MENU_ABOUT_STR ""
-     "\x00\x00\x00\x26" "\x00\x0c"
+     "\x00\x00\x00\x27" "\x00\x0c"
     MSG_MENU_ABOUTMUI_STR ""
-     "\x00\x00\x00\x27" "\x00\x10"
+     "\x00\x00\x00\x28" "\x00\x10"
     MSG_HELP_NEW_STR ""
-     "\x00\x00\x00\x28" "\x00\x14"
+     "\x00\x00\x00\x29" "\x00\x14"
     MSG_HELP_OPEN_STR "\x00"
-     "\x00\x00\x00\x29" "\x00\x16"
+     "\x00\x00\x00\x2a" "\x00\x16"
     MSG_HELP_SAVE_STR "\x00"
-     "\x00\x00\x00\x2a" "\x00\x14"
+     "\x00\x00\x00\x2b" "\x00\x14"
     MSG_HELP_UNDO_STR ""
-     "\x00\x00\x00\x2b" "\x00\x10"
+     "\x00\x00\x00\x2c" "\x00\x10"
     MSG_HELP_REDO_STR "\x00"
-     "\x00\x00\x00\x2c" "\x00\x18"
+     "\x00\x00\x00\x2d" "\x00\x18"
     MSG_HELP_CUT_STR "\x00"
-     "\x00\x00\x00\x2d" "\x00\x14"
+     "\x00\x00\x00\x2e" "\x00\x14"
     MSG_HELP_COPY_STR ""
-     "\x00\x00\x00\x2e" "\x00\x1a"
+     "\x00\x00\x00\x2f" "\x00\x1a"
     MSG_HELP_PASTE_STR "\x00"
-     "\x00\x00\x00\x2f" "\x00\x10"
+     "\x00\x00\x00\x30" "\x00\x10"
     MSG_HELP_FIND_STR ""
-     "\x00\x00\x00\x30" "\x00\x14"
+     "\x00\x00\x00\x31" "\x00\x14"
     MSG_HELP_BUILD_STR "\x00"
-     "\x00\x00\x00\x31" "\x00\x1c"
+     "\x00\x00\x00\x32" "\x00\x1c"
     MSG_HELP_RUN_STR "\x00"
-     "\x00\x00\x00\x32" "\x00\x14"
+     "\x00\x00\x00\x33" "\x00\x14"
     MSG_HELP_COMMANDS_STR ""
-     "\x00\x00\x00\x33" "\x00\x0c"
+     "\x00\x00\x00\x34" "\x00\x0c"
     MSG_UNTITLED_STR ""
-     "\x00\x00\x00\x34" "\x00\x04"
-    MSG_LIST_FILE_STR ""
      "\x00\x00\x00\x35" "\x00\x04"
+    MSG_LIST_FILE_STR ""
+     "\x00\x00\x00\x36" "\x00\x04"
     MSG_LIST_LINE_STR ""
-     "\x00\x00\x00\x36" "\x00\x08"
+     "\x00\x00\x00\x37" "\x00\x08"
     MSG_LIST_MESSAGE_STR "\x00"
-     "\x00\x00\x00\x37" "\x00\x2e"
+     "\x00\x00\x00\x38" "\x00\x2e"
     MSG_LIST_HELP_STR "\x00"
-     "\x00\x00\x00\x38" "\x00\x06"
+     "\x00\x00\x00\x39" "\x00\x06"
     MSG_STATUS_READY_STR ""
-     "\x00\x00\x00\x39" "\x00\x14"
+     "\x00\x00\x00\x3a" "\x00\x14"
     MSG_STATUS_POSITION_STR ""
-     "\x00\x00\x00\x3a" "\x00\x0a"
+     "\x00\x00\x00\x3b" "\x00\x0a"
     MSG_STATUS_LOADED_STR ""
-     "\x00\x00\x00\x3b" "\x00\x26"
+     "\x00\x00\x00\x3c" "\x00\x26"
     MSG_STATUS_DETOKENISED_STR "\x00"
-     "\x00\x00\x00\x3c" "\x00\x0a"
+     "\x00\x00\x00\x3d" "\x00\x0a"
     MSG_STATUS_SAVED_STR "\x00"
-     "\x00\x00\x00\x3d" "\x00\x10"
-    MSG_STATUS_COMPILING_STR "\x00"
      "\x00\x00\x00\x3e" "\x00\x10"
+    MSG_STATUS_COMPILING_STR "\x00"
+     "\x00\x00\x00\x3f" "\x00\x10"
     MSG_STATUS_CONVERTING_STR ""
-     "\x00\x00\x00\x3f" "\x00\x0c"
+     "\x00\x00\x00\x40" "\x00\x0c"
     MSG_STATUS_COMPILED_STR "\x00"
-     "\x00\x00\x00\x40" "\x00\x1e"
+     "\x00\x00\x00\x41" "\x00\x1e"
     MSG_STATUS_COMPILED_MESSAGES_STR "\x00"
-     "\x00\x00\x00\x41" "\x00\x0c"
+     "\x00\x00\x00\x42" "\x00\x0c"
     MSG_STATUS_STARTED_STR "\x00"
-     "\x00\x00\x00\x42" "\x00\x20"
+     "\x00\x00\x00\x43" "\x00\x20"
     MSG_STATUS_FAILED_STR "\x00"
-     "\x00\x00\x00\x43" "\x00\x14"
+     "\x00\x00\x00\x44" "\x00\x14"
     MSG_STATUS_CONVERTED_STR ""
-     "\x00\x00\x00\x44" "\x00\x1e"
+     "\x00\x00\x00\x45" "\x00\x1e"
     MSG_STATUS_BUSY_STR ""
-     "\x00\x00\x00\x45" "\x00\x0e"
+     "\x00\x00\x00\x46" "\x00\x0e"
     MSG_STATUS_NOTFOUND_STR "\x00"
-     "\x00\x00\x00\x46" "\x00\x14"
+     "\x00\x00\x00\x47" "\x00\x14"
     MSG_STATUS_REPLACED_STR "\x00"
-     "\x00\x00\x00\x47" "\x00\x12"
-    MSG_STATUS_PREFS_SAVED_STR ""
      "\x00\x00\x00\x48" "\x00\x12"
+    MSG_STATUS_PREFS_SAVED_STR ""
+     "\x00\x00\x00\x49" "\x00\x12"
     MSG_ASL_OPEN_STR "\x00"
-     "\x00\x00\x00\x49" "\x00\x14"
+     "\x00\x00\x00\x4a" "\x00\x14"
     MSG_ASL_SAVE_STR ""
-     "\x00\x00\x00\x4a" "\x00\x10"
-    MSG_ASL_FD_STR "\x00"
      "\x00\x00\x00\x4b" "\x00\x10"
+    MSG_ASL_FD_STR "\x00"
+     "\x00\x00\x00\x4c" "\x00\x10"
     MSG_ASL_PREFS_LOAD_STR ""
-     "\x00\x00\x00\x4c" "\x00\x14"
+     "\x00\x00\x00\x4d" "\x00\x14"
     MSG_ASL_PREFS_SAVE_STR "\x00"
-     "\x00\x00\x00\x4d" "\x00\x04"
+     "\x00\x00\x00\x4e" "\x00\x04"
     MSG_REQ_OK_STR ""
-     "\x00\x00\x00\x4e" "\x00\x22"
+     "\x00\x00\x00\x4f" "\x00\x22"
     MSG_REQ_UNSAVED_STR "\x00"
-     "\x00\x00\x00\x4f" "\x00\x1c"
+     "\x00\x00\x00\x50" "\x00\x1c"
     MSG_REQ_UNSAVED_GADS_STR "\x00"
-     "\x00\x00\x00\x50" "\x00\x10"
+     "\x00\x00\x00\x51" "\x00\x10"
     MSG_REQ_QUIT_STR "\x00"
-     "\x00\x00\x00\x51" "\x00\x0e"
+     "\x00\x00\x00\x52" "\x00\x0e"
     MSG_REQ_QUIT_GADS_STR ""
-     "\x00\x00\x00\x52" "\x00\x2e"
+     "\x00\x00\x00\x53" "\x00\x2e"
     MSG_REQ_QUIT_UNSAVED_STR ""
-     "\x00\x00\x00\x53" "\x00\x28"
+     "\x00\x00\x00\x54" "\x00\x28"
     MSG_REQ_QUIT_UNSAVED_GADS_STR "\x00"
-     "\x00\x00\x00\x54" "\x00\x22"
+     "\x00\x00\x00\x55" "\x00\x22"
     MSG_REQ_OVERWRITE_STR ""
-     "\x00\x00\x00\x55" "\x00\x12"
+     "\x00\x00\x00\x56" "\x00\x12"
     MSG_REQ_OVERWRITE_GADS_STR "\x00"
-     "\x00\x00\x00\x56" "\x00\x36"
+     "\x00\x00\x00\x57" "\x00\x36"
     MSG_REQ_SAVEFIRST_STR ""
-     "\x00\x00\x00\x57" "\x00\x26"
+     "\x00\x00\x00\x58" "\x00\x26"
     MSG_REQ_NOPROGRAM_STR "\x00"
-     "\x00\x00\x00\x58" "\x00\x5a"
+     "\x00\x00\x00\x59" "\x00\x5a"
     MSG_REQ_NO68000FPU_STR "\x00"
-     "\x00\x00\x00\x59" "\x00\x1c"
+     "\x00\x00\x00\x5a" "\x00\x1c"
     MSG_REQ_NOMANUAL_STR ""
-     "\x00\x00\x00\x5a" "\x00\x0e"
+     "\x00\x00\x00\x5b" "\x00\x0e"
     MSG_REQ_NOCOMMANDS_STR ""
-     "\x00\x00\x00\x5b" "\x00\xf6"
+     "\x00\x00\x00\x5c" "\x00\xf6"
     MSG_REQ_ABOUT_STR "\x00"
-     "\x00\x00\x00\x5c" "\x00\x10"
-    MSG_ERR_READ_STR "\x00"
      "\x00\x00\x00\x5d" "\x00\x10"
+    MSG_ERR_READ_STR "\x00"
+     "\x00\x00\x00\x5e" "\x00\x10"
     MSG_ERR_WRITE_STR ""
-     "\x00\x00\x00\x5e" "\x00\x1a"
+     "\x00\x00\x00\x5f" "\x00\x1a"
     MSG_ERR_DAMAGED_STR "\x00"
-     "\x00\x00\x00\x5f" "\x00\x12"
+     "\x00\x00\x00\x60" "\x00\x12"
     MSG_ERR_MEMORY_STR ""
-     "\x00\x00\x00\x60" "\x00\x10"
-    MSG_ERR_START_STR ""
      "\x00\x00\x00\x61" "\x00\x10"
+    MSG_ERR_START_STR ""
+     "\x00\x00\x00\x62" "\x00\x10"
     MSG_FIND_TITLE_STR ""
-     "\x00\x00\x00\x62" "\x00\x06"
+     "\x00\x00\x00\x63" "\x00\x06"
     MSG_FIND_TEXT_STR "\x00"
-     "\x00\x00\x00\x63" "\x00\x0e"
+     "\x00\x00\x00\x64" "\x00\x0e"
     MSG_FIND_REPLACE_STR "\x00"
-     "\x00\x00\x00\x64" "\x00\x1c"
+     "\x00\x00\x00\x65" "\x00\x1c"
     MSG_FIND_CASE_STR "\x00"
-     "\x00\x00\x00\x65" "\x00\x0a"
+     "\x00\x00\x00\x66" "\x00\x0a"
     MSG_FIND_NEXT_STR ""
-     "\x00\x00\x00\x66" "\x00\x08"
+     "\x00\x00\x00\x67" "\x00\x08"
     MSG_FIND_REPLACE_ONE_STR ""
-     "\x00\x00\x00\x67" "\x00\x0c"
-    MSG_FIND_REPLACE_ALL_STR ""
      "\x00\x00\x00\x68" "\x00\x0c"
+    MSG_FIND_REPLACE_ALL_STR ""
+     "\x00\x00\x00\x69" "\x00\x0c"
     MSG_PREFS_TITLE_STR "\x00"
-     "\x00\x00\x00\x69" "\x00\x16"
+     "\x00\x00\x00\x6a" "\x00\x16"
     MSG_PREFS_AUTHOR_STR ""
-     "\x00\x00\x00\x6a" "\x00\x06"
+     "\x00\x00\x00\x6b" "\x00\x06"
     MSG_PREFS_NAME_STR "\x00"
-     "\x00\x00\x00\x6b" "\x00\x08"
-    MSG_PREFS_COMPANY_STR ""
      "\x00\x00\x00\x6c" "\x00\x08"
-    MSG_PREFS_EMAIL_STR "\x00"
+    MSG_PREFS_COMPANY_STR ""
      "\x00\x00\x00\x6d" "\x00\x08"
+    MSG_PREFS_EMAIL_STR "\x00"
+     "\x00\x00\x00\x6e" "\x00\x08"
     MSG_PREFS_COMPILER_STR ""
-     "\x00\x00\x00\x6e" "\x00\x0a"
+     "\x00\x00\x00\x6f" "\x00\x0a"
     MSG_PREFS_CPU_STR ""
-     "\x00\x00\x00\x6f" "\x00\x08"
+     "\x00\x00\x00\x70" "\x00\x08"
     MSG_PREFS_FPU_STR ""
-     "\x00\x00\x00\x70" "\x00\x0e"
+     "\x00\x00\x00\x71" "\x00\x0e"
     MSG_PREFS_OPTIMISE_STR "\x00"
-     "\x00\x00\x00\x71" "\x00\x04"
+     "\x00\x00\x00\x72" "\x00\x04"
     MSG_PREFS_OPT0_STR ""
-     "\x00\x00\x00\x72" "\x00\x06"
-    MSG_PREFS_OPT1_STR ""
      "\x00\x00\x00\x73" "\x00\x06"
+    MSG_PREFS_OPT1_STR ""
+     "\x00\x00\x00\x74" "\x00\x06"
     MSG_PREFS_OPT2_STR ""
-     "\x00\x00\x00\x74" "\x00\x0a"
+     "\x00\x00\x00\x75" "\x00\x0a"
     MSG_PREFS_DIALECT_STR "\x00"
-     "\x00\x00\x00\x75" "\x00\x16"
+     "\x00\x00\x00\x76" "\x00\x16"
     MSG_PREFS_DIALECT_AUTO_STR ""
-     "\x00\x00\x00\x76" "\x00\x06"
+     "\x00\x00\x00\x77" "\x00\x06"
     MSG_PREFS_FILES_STR "\x00"
-     "\x00\x00\x00\x77" "\x00\x0a"
+     "\x00\x00\x00\x78" "\x00\x0a"
     MSG_PREFS_PATH_STR "\x00"
-     "\x00\x00\x00\x78" "\x00\x06"
+     "\x00\x00\x00\x79" "\x00\x06"
     MSG_PREFS_SAVE_STR "\x00"
-     "\x00\x00\x00\x79" "\x00\x04"
+     "\x00\x00\x00\x7a" "\x00\x04"
     MSG_PREFS_USE_STR ""
-     "\x00\x00\x00\x7a" "\x00\x08"
-    MSG_PREFS_CANCEL_STR "\x00"
      "\x00\x00\x00\x7b" "\x00\x08"
+    MSG_PREFS_CANCEL_STR "\x00"
+     "\x00\x00\x00\x7c" "\x00\x08"
     MSG_COMMANDS_TITLE_STR ""
-     "\x00\x00\x00\x7c" "\x00\x06"
+     "\x00\x00\x00\x7d" "\x00\x06"
     MSG_COMMANDS_FILTER_STR "\x00"
-     "\x00\x00\x00\x7d" "\x00\x34"
+     "\x00\x00\x00\x7e" "\x00\x34"
     MSG_COMMANDS_HINT_STR "\x00"
-     "\x00\x00\x00\x7e" "\x00\x16"
+     "\x00\x00\x00\x7f" "\x00\x16"
     MSG_COMMANDS_FILE_STR "\x00"
-     "\x00\x00\x00\x7f" "\x00\x0a"
-    MSG_TEMPLATE_AUTHOR_STR ""
-     "\x00\x00\x00\x80" "\x00\x0a"
-    MSG_TEMPLATE_DATE_STR ""
-     "\x00\x00\x00\x81" "\x00\x1c"
-    MSG_TEMPLATE_TARGET_STR "\x00"
-     "\x00\x00\x00\x82" "\x00\x08"
-    MSG_E_NONE_STR ""
-     "\x00\x00\x00\x83" "\x00\x0e"
-    MSG_E_MEMORY_STR "\x00"
+     "\x00\x00\x00\x80" "\x00\x08"
+    MSG_DEBUG_TITLE_STR ""
+     "\x00\x00\x00\x81" "\x00\x16"
+    MSG_DEBUG_IDLE_STR ""
+     "\x00\x00\x00\x82" "\x00\x18"
+    MSG_DEBUG_RUNNING_STR "\x00"
+     "\x00\x00\x00\x83" "\x00\x16"
+    MSG_DEBUG_ENDED_STR ""
      "\x00\x00\x00\x84" "\x00\x10"
+    MSG_DEBUG_AT_STR ""
+     "\x00\x00\x00\x85" "\x00\x1e"
+    MSG_DEBUG_BREAKPOINT_STR ""
+     "\x00\x00\x00\x86" "\x00\x1a"
+    MSG_DEBUG_PAUSED_STR ""
+     "\x00\x00\x00\x87" "\x00\x18"
+    MSG_DEBUG_STOP_STR ""
+     "\x00\x00\x00\x88" "\x00\x1c"
+    MSG_DEBUG_ERROR_STR "\x00"
+     "\x00\x00\x00\x89" "\x00\x3c"
+    MSG_DEBUG_WINDOW_STR "\x00"
+     "\x00\x00\x00\x8a" "\x00\x04"
+    MSG_DEBUG_GO_STR ""
+     "\x00\x00\x00\x8b" "\x00\x06"
+    MSG_DEBUG_STEP_STR "\x00"
+     "\x00\x00\x00\x8c" "\x00\x0a"
+    MSG_DEBUG_OVER_STR ""
+     "\x00\x00\x00\x8d" "\x00\x0a"
+    MSG_DEBUG_OUT_STR "\x00"
+     "\x00\x00\x00\x8e" "\x00\x06"
+    MSG_DEBUG_PAUSE_STR ""
+     "\x00\x00\x00\x8f" "\x00\x04"
+    MSG_DEBUG_END_STR ""
+     "\x00\x00\x00\x90" "\x00\x12"
+    MSG_DEBUG_FOLLOW_STR "\x00"
+     "\x00\x00\x00\x91" "\x00\x04"
+    MSG_DEBUG_SUB_STR "\x00"
+     "\x00\x00\x00\x92" "\x00\x08"
+    MSG_DEBUG_VARIABLE_STR ""
+     "\x00\x00\x00\x93" "\x00\x06"
+    MSG_DEBUG_VALUE_STR "\x00"
+     "\x00\x00\x00\x94" "\x00\x0a"
+    MSG_DEBUG_CALL_STR "\x00"
+     "\x00\x00\x00\x95" "\x00\x0a"
+    MSG_TEMPLATE_AUTHOR_STR ""
+     "\x00\x00\x00\x96" "\x00\x0a"
+    MSG_TEMPLATE_DATE_STR ""
+     "\x00\x00\x00\x97" "\x00\x1c"
+    MSG_TEMPLATE_TARGET_STR "\x00"
+     "\x00\x00\x00\x98" "\x00\x08"
+    MSG_E_NONE_STR ""
+     "\x00\x00\x00\x99" "\x00\x0e"
+    MSG_E_MEMORY_STR "\x00"
+     "\x00\x00\x00\x9a" "\x00\x10"
     MSG_E_SYNTAX_STR "\x00"
-     "\x00\x00\x00\x85" "\x00\x16"
+     "\x00\x00\x00\x9b" "\x00\x16"
     MSG_E_EXPRESSION_STR ""
-     "\x00\x00\x00\x86" "\x00\x0a"
+     "\x00\x00\x00\x9c" "\x00\x0a"
     MSG_E_EXPECTED_STR "\x00"
-     "\x00\x00\x00\x87" "\x00\x12"
+     "\x00\x00\x00\x9d" "\x00\x12"
     MSG_E_NO_END_STR ""
-     "\x00\x00\x00\x88" "\x00\x12"
+     "\x00\x00\x00\x9e" "\x00\x12"
     MSG_E_NO_START_STR ""
-     "\x00\x00\x00\x89" "\x00\x10"
+     "\x00\x00\x00\x9f" "\x00\x10"
     MSG_E_NESTING_STR "\x00"
-     "\x00\x00\x00\x8a" "\x00\x0e"
+     "\x00\x00\x00\xa0" "\x00\x0e"
     MSG_E_TYPE_STR ""
-     "\x00\x00\x00\x8b" "\x00\x10"
+     "\x00\x00\x00\xa1" "\x00\x10"
     MSG_E_LABEL_UNKNOWN_STR ""
-     "\x00\x00\x00\x8c" "\x00\x14"
+     "\x00\x00\x00\xa2" "\x00\x14"
     MSG_E_LABEL_TWICE_STR ""
-     "\x00\x00\x00\x8d" "\x00\x0e"
+     "\x00\x00\x00\xa3" "\x00\x0e"
     MSG_E_NAME_UNKNOWN_STR "\x00"
-     "\x00\x00\x00\x8e" "\x00\x14"
+     "\x00\x00\x00\xa4" "\x00\x14"
     MSG_E_NAME_TWICE_STR "\x00"
-     "\x00\x00\x00\x8f" "\x00\x1a"
+     "\x00\x00\x00\xa5" "\x00\x1a"
     MSG_E_ARGUMENTS_STR ""
-     "\x00\x00\x00\x90" "\x00\x1c"
+     "\x00\x00\x00\xa6" "\x00\x1c"
     MSG_E_NOT_CALLABLE_STR ""
-     "\x00\x00\x00\x91" "\x00\x0e"
+     "\x00\x00\x00\xa7" "\x00\x0e"
     MSG_E_TYPE_UNKNOWN_STR "\x00"
-     "\x00\x00\x00\x92" "\x00\x0c"
+     "\x00\x00\x00\xa8" "\x00\x0c"
     MSG_E_NOT_A_CLASS_STR ""
-     "\x00\x00\x00\x93" "\x00\x1e"
+     "\x00\x00\x00\xa9" "\x00\x1e"
     MSG_E_COMBINATION_STR "\x00"
 
 };

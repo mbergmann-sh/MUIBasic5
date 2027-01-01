@@ -155,7 +155,7 @@ BOOL doc_changed(const struct doc *d)
 }
 
 /* Called by notifications: 0 the cursor has moved, 1 another page,
- * 2 and an editor: its text was changed or saved. */
+ * 2 and an editor: its text was changed or saved, 3 breakpoints. */
 static ULONG changed(struct Hook *h __asm__("a0"), Object *o __asm__("a2"),
                      IPTR *what __asm__("a1"))
 {
@@ -163,6 +163,10 @@ static ULONG changed(struct Hook *h __asm__("a0"), Object *o __asm__("a2"),
 
     (void)h;
     (void)o;
+    if (what[0] == 3) {
+        debug_stops();
+        return 0;
+    }
     if (what[0] == 1) {
         if ((d = doc_current()))
             set(win, MUIA_Window_ActiveObject, d->editor);
@@ -244,6 +248,8 @@ struct doc *doc_add(const char *path, const char *text, BOOL tokenised)
              (IPTR)app, 3, MUIM_CallHook, (IPTR)&docs_changed, 0);
     DoMethod(d->editor, MUIM_Notify, MUIA_MB5Editor_Modified, MUIV_EveryTime,
              (IPTR)app, 4, MUIM_CallHook, (IPTR)&docs_changed, 2, (IPTR)d->editor);
+    DoMethod(d->editor, MUIM_Notify, MUIA_MB5Editor_Marks, MUIV_EveryTime,
+             (IPTR)app, 3, MUIM_CallHook, (IPTR)&docs_changed, 3);
     doc_show(d);
     return d;
 }
@@ -526,6 +532,27 @@ BOOL docs_may_quit(void)
                 return FALSE;
         }
     return TRUE;
+}
+
+void docs_no_line(void)
+{
+    struct doc *d;
+
+    EACH(d)
+        if (value(d->editor, MUIA_MB5Editor_Current))
+            set(d->editor, MUIA_MB5Editor_Current, 0);
+}
+
+LONG docs_stops(void (*stop)(struct doc *d, LONG line))
+{
+    struct doc *d;
+    LONG line, count = 0;
+
+    EACH(d)
+        for (line = 0; (line = DoMethod(d->editor, MUIM_MB5Editor_NextStop, line)); count++)
+            if (stop)
+                stop(d, line);
+    return count;
 }
 
 /* With mark the whole line is marked. */

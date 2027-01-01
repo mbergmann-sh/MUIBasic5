@@ -218,6 +218,15 @@ Vorläufig, von Michael noch nicht bestätigt.
 - **„Programm starten“** übersetzt eine Kopie des Textes nach `T:`. Man muss vorher nicht speichern. „Kompilieren“ schreibt das Programm neben den Quelltext, ohne `.bas` oder `.b`; andere Namen bekommen `.exe`. Ersetzt werden nur Dateien, die schon ein Programm sind.
 - **Tokenisierte Dateien** werden beim Öffnen zu lesbarem Text. Speichern fragt dann nach einem Namen, damit das Original nicht ohne Nachfrage ersetzt wird.
 - **Dialekt:** `.b` ist ACE, alles andere AmigaBASIC; in den Voreinstellungen lässt er sich fest wählen.
-- **Zusätzlich zu `GUI.md`:** Wiederherstellen, Weitersuchen, Direktmodus. Debugger und GUI-Builder sind da, aber abgeschaltet.
+- **Zusätzlich zu `GUI.md`:** Wiederherstellen, Weitersuchen, Direktmodus. Der GUI-Builder steht im Menü, ist aber abgeschaltet.
 - **Toolbar** aus `Pixmap.mui` und eigenen Bildern (`tools/make_toolbar.py`), keine neue Abhängigkeit wie TheBar.
 - **ARexx:** Kein Befehl außer `MENU` öffnet eine Rückfrage, damit Skripte nicht hängen bleiben.
+
+## 2027-01-02: Debugger (M7)
+Vorläufig, von Michael noch nicht bestätigt.
+- **Das Programm läuft im Interpreter, als eigener Prozess** (`mb5 --debugger PORT --run`). Vor jeder Anweisung, an der es halten soll, schickt es eine Nachricht an den Port der Oberfläche und wartet auf die Antwort (`runtime/include/mb5_debug.h`). So bleibt die Oberfläche bedienbar, und ein hängendes Programm hält sie nicht auf. Auf dem PC geht dasselbe über Dateien, für die Tests.
+- **Anhalten mit Ctrl-D**, nicht mit Ctrl-E: Dieses Signal weckt die Laufzeit für Fenster und Ereignisse. Im ersten Lauf blieb „Anhalten“ damit ohne Wirkung.
+- **Haltepunkte gehören zum Text im Editor** und wandern mit ihrer Zeile. Gesetzt werden sie mit einem Klick auf die Zeilennummer oder mit Amiga+1. Sie werden nicht gespeichert. Auf einer Zeile ohne Anweisung gilt die nächste mit einer Anweisung.
+- **Ohne Haltepunkt im gestarteten Text** hält das Programm vor der ersten Anweisung, sonst läuft es bis zum Haltepunkt.
+- **Zeilennummern:** `NEXT` und `END SUB` haben jetzt ihre eigene Zeile. Das gilt auch für Fehlermeldungen; vorher nannten sie bei `NEXT` die Zeile von `FOR`.
+- **`TRON`** zeigt im Debugger die laufende Zeile. Ohne Debugger hat es keine Wirkung.

@@ -81,6 +81,9 @@ BOOL build_init(void)
     snprintf(scratch, sizeof scratch, "T:MUIBasic5-%08lx", (unsigned long)main_task);
     if ((lock = CreateDir((CONST_STRPTR)scratch)))
         UnLock(lock);
+    snprintf(job.errors, sizeof job.errors, "%s/build", scratch);
+    if ((lock = CreateDir((CONST_STRPTR)job.errors)))
+        UnLock(lock);
     snprintf(job.errors, sizeof job.errors, "%s/.errors", scratch);
     snprintf(job.output, sizeof job.output, "%s/.output", scratch);
     return bit >= 0;
@@ -99,7 +102,13 @@ static void forget_waiting(void)
 }
 
 /* The directory of scratch files: only what is in there, then itself. */
-static void clean(void)
+void build_scratch(char *path, const char *name)
+{
+    snprintf(path, PATH_SIZE, "%s/%s", scratch, name);
+}
+
+/* Deletes a directory and the files in it. */
+static void clean(const char *directory)
 {
     struct AnchorPath *a = AllocVec(sizeof *a + PATH_SIZE, MEMF_ANY | MEMF_CLEAR);
     char pattern[48], name[PATH_SIZE];
@@ -107,27 +116,31 @@ static void clean(void)
 
     if (!a)
         return;
-    snprintf(pattern, sizeof pattern, "%s/#?", scratch);
+    snprintf(pattern, sizeof pattern, "%s/#?", directory);
     for (tries = 0; tries < 200; tries++) {
         a->ap_Strlen = PATH_SIZE;
         error = MatchFirst((CONST_STRPTR)pattern, a);
-        snprintf(name, sizeof name, "%s/%s", scratch, a->ap_Info.fib_FileName);
+        snprintf(name, sizeof name, "%s/%s", directory, a->ap_Info.fib_FileName);
         MatchEnd(a);
         if (error || !DeleteFile((CONST_STRPTR)name))
             break;
     }
     FreeVec(a);
-    DeleteFile((CONST_STRPTR)scratch);
+    DeleteFile((CONST_STRPTR)directory);
 }
 
 void build_exit(void)
 {
+    char path[PATH_SIZE];
+
     if (working)
         Wait(1UL << bit);
     working = FALSE;
     if (bit >= 0) {
         forget_waiting();
-        clean();
+        build_scratch(path, "build");
+        clean(path);
+        clean(scratch);
         FreeSignal(bit);
     }
     bit = -1;
@@ -202,7 +215,7 @@ BOOL build_compile(struct doc *d, const char *to)
     job.kind = to ? COMPILE : RUN;
     snprintf(job.name, sizeof job.name, "%s", d->name);
     /* The name shows in the title of the program and in its messages. */
-    snprintf(job.source, sizeof job.source, "%s/%s", scratch, d->name);
+    snprintf(job.source, sizeof job.source, "%s/build/%s", scratch, d->name);
     if (to)
         snprintf(job.to, sizeof job.to, "%s", to);
     else
@@ -284,7 +297,7 @@ static const char *translated(const struct message *m, long *length)
     return "";
 }
 
-static void show_messages(const char *file)
+void build_show(const char *file, const char *source, const char *shown)
 {
     LONG size;
     char *data = read_file(file, &size);
@@ -295,9 +308,9 @@ static void show_messages(const char *file)
     long skip;
 
     while (data && message_next(&at, &m)) {
-        if (m.file && m.file_length == (long)strlen(job.source) &&
-            !memcmp(m.file, job.source, (size_t)m.file_length))
-            snprintf(name, sizeof name, "%s", job.name);
+        if (m.file && m.file_length == (long)strlen(source) &&
+            !memcmp(m.file, source, (size_t)m.file_length))
+            snprintf(name, sizeof name, "%s", shown);
         else if (m.file)
             snprintf(name, sizeof name, "%.*s", (int)m.file_length, m.file);
         else
@@ -413,9 +426,9 @@ void build_done(void)
         return;
     working = FALSE;
     result = job.code;
-    show_messages(job.errors);
+    build_show(job.errors, job.source, job.name);
     if (job.kind == CONVERT) {
-        show_messages(job.output);
+        build_show(job.output, job.source, job.name);
         converted += !result;
         if (!convert_next())
             gui_status(txt(MSG_STATUS_CONVERTED), converted);

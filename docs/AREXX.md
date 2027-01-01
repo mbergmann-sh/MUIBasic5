@@ -22,9 +22,16 @@ Apart from `MENU` none of them opens a requester. Return code 0 is good, 5 means
 | `BUSY`, `RESULT` | 1 while the compiler works; its return code, -1 before |
 | `MESSAGES`, `MESSAGE NUMBER/A/N` | number of messages; one as `file\|line:column\|text` |
 | `JUMP NUMBER/A/N` | goes to the place of a message and marks the line |
+| `BREAK LINE/N` | sets a breakpoint in this line or takes it away; the answer is all lines that have one |
+| `DEBUG ACTION/A` | `START`, `GO`, `STEP`, `OVER`, `OUT`, `PAUSE`, `END` |
+| `WHERE` | empty: no program; `running`; `end`; or why and where it stands: `breakpoint 12 name`, also `start`, `step`, `pause`, `stop`, `error` |
+| `VARIABLE NAME/A` | value of a variable while the program stands still |
+| `CALLS` | one line for each call, the last one first: `NAME line file` |
 | `CONVERT FILE/A` | makes a `.bmap` from an FD file |
-| `MENU ITEM/A` | `FIND`, `PREFERENCES`, `COMMANDS`, `SHOWCOMMAND`, `DIRECT`, `ABOUT`, `OPEN`, `SAVEAS`, `FDCONVERT`, `SAVEPREFS`, `MUIPREFS`, `ABOUTMUI`: as if chosen from the menu |
+| `MENU ITEM/A` | `FIND`, `PREFERENCES`, `COMMANDS`, `SHOWCOMMAND`, `DIRECT`, `ABOUT`, `OPEN`, `SAVEAS`, `FDCONVERT`, `DEBUG`, `SAVEPREFS`, `MUIPREFS`, `ABOUTMUI`: as if chosen from the menu |
 | `QUIT FORCE/S` | ends the IDE; without `FORCE` it asks |
 
 `COMPILE` and `RUN` come back at once. Wait until `BUSY` answers 0, then ask for
 `RESULT` and `MESSAGES`. See `tests/emu/ide/ide.rexx`.
+`DEBUG` comes back at once, too: ask `WHERE` until it is not `running`. See
+`tests/emu/idedebug/debug.rexx`.

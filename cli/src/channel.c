@@ -45,12 +45,14 @@ const char *channel_ask(const char *question)
         return NULL;
     WaitPort(reply);
     GetMsg(reply);
+    SetSignal(0, SIGBREAKF_CTRL_D);              /* a pause that came too late */
     return m.answer ? m.answer : "go";
 }
 
+/* Not CTRL_E: that one wakes the runtime for windows and events. */
 int channel_pause(void)
 {
-    return (SetSignal(0, SIGBREAKF_CTRL_E) & SIGBREAKF_CTRL_E) != 0;
+    return (SetSignal(0, SIGBREAKF_CTRL_D) & SIGBREAKF_CTRL_D) != 0;
 }
 
 void channel_wait(void) { Delay(5); }

@@ -32,7 +32,9 @@ enum {                              /* menu items, buttons and other events */
     ID_FDCONVERT, ID_MUIGUI, ID_REACTION, ID_GADTOOLS,
     ID_PREFS, ID_PREFS_SAVE, ID_PREFS_SAVEAS, ID_PREFS_LOAD, ID_PREFS_MUI,
     ID_MANUAL, ID_COMMANDS, ID_ABOUT, ID_ABOUTMUI,
-    ID_COMPILE, ID_NEW, ID_JUMP,
+    ID_COMPILE, ID_NEW, ID_JUMP, ID_STOP,
+    ID_DEBUG_GO, ID_DEBUG_STEP, ID_DEBUG_OVER, ID_DEBUG_OUT, ID_DEBUG_PAUSE,
+    ID_DEBUG_END, ID_DEBUG_JUMP,
     ID_FIND_NEXT, ID_FIND_REPLACE, ID_FIND_ALL,
     ID_PREFS_WIN_SAVE, ID_PREFS_WIN_USE, ID_PREFS_WIN_CANCEL,
     ID_COMMANDS_FILTER, ID_COMMANDS_SHOW
@@ -93,6 +95,9 @@ struct doc *docs_named(const char *name);           /* as on the tab, or NULL */
 void        docs_dialect(void);                     /* colours after a change */
 void        doc_directory(const struct doc *d, char *path);
 BOOL        docs_may_quit(void);
+void        docs_no_line(void);          /* no line is marked as the current one */
+/* Calls stop() for every breakpoint, if it is not NULL; returns their number. */
+LONG        docs_stops(void (*stop)(struct doc *d, LONG line));
 char       *doc_text(struct doc *d);               /* FreeVec() it */
 char       *read_file(const char *path, LONG *size);   /* FreeVec() it */
 BOOL        write_file(const char *path, const char *text);
@@ -113,6 +118,26 @@ LONG  build_messages(void);
 BOOL  build_message(LONG n, char *buffer, LONG size);
 void  build_jump(LONG n);           /* message n, -1 the active one */
 void  run_program(const char *command, const char *title, const char *directory);
+
+/* Lists the messages in a file and deletes it; source is the copy of name. */
+void  build_show(const char *file, const char *source, const char *name);
+void  build_scratch(char *path, const char *name);      /* a file in T: */
+
+/* ---- debug.c */
+Object *debug_window(void);
+BOOL    debug_init(void);
+void    debug_exit(void);
+ULONG   debug_signal(void);
+void    debug_event(ULONG signals); /* after Wait() */
+void    debug_open(void);
+BOOL    debug_run(struct doc *d);   /* starts it, or lets it go on */
+BOOL    debug_command(ULONG id);    /* ID_DEBUG_...; FALSE: not now */
+void    debug_jump(void);
+void    debug_stops(void);          /* breakpoints have changed */
+BOOL    debug_may_quit(void);       /* ends the program */
+const char *debug_where(void);      /* "", "running", "end", "step 12 name" ... */
+const char *debug_variable(const char *name);
+void    debug_calls(char *to, LONG size);
 
 /* ---- find.c */
 Object *find_window(void);

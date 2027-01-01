@@ -146,6 +146,22 @@ void handle(ULONG id)
     case ID_ABOUT:      ask(MSG_REQ_OK, txt(MSG_REQ_ABOUT), MB5_VERSION, MB5_DATE); break;
     case ID_ABOUTMUI:   DoMethod(app, MUIM_Application_AboutMUI, (IPTR)win); break;
     case ID_JUMP:       build_jump(-1); break;
+    case ID_STOP:
+        DoMethod(d->editor, MUIM_MB5Editor_ToggleStop,
+                 value(d->editor, MUIA_TextEditor_CursorY) + 1);
+        break;
+    case ID_DEBUG:
+        debug_open();
+        if (!debug_run(d))
+            ask(MSG_REQ_OK, "%s", gui_status_text());
+        break;
+    case ID_DEBUG_GO:
+        if (!debug_run(d))
+            ask(MSG_REQ_OK, "%s", gui_status_text());
+        break;
+    case ID_DEBUG_STEP: case ID_DEBUG_OVER: case ID_DEBUG_OUT: case ID_DEBUG_PAUSE:
+    case ID_DEBUG_END:  debug_command(id); break;
+    case ID_DEBUG_JUMP: debug_jump(); break;
     }
 }
 
@@ -175,15 +191,22 @@ static void loop(void)
     for (;;) {
         id = DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs);
         if (id == MUIV_Application_ReturnID_Quit || id == ID_QUIT) {
-            if (value(app, MUIA_Application_ForceQuit) || docs_may_quit())
+            if (value(app, MUIA_Application_ForceQuit))
                 return;
+            if (docs_may_quit()) {
+                if (debug_may_quit())
+                    return;
+                ask(MSG_REQ_OK, "%s", gui_status_text());
+            }
         } else if (id > 0) {
             handle(id);
         }
         if (sigs) {
-            sigs = Wait(sigs | SIGBREAKF_CTRL_C | build_signal());
+            sigs = Wait(sigs | SIGBREAKF_CTRL_C | build_signal() | debug_signal());
             if (sigs & build_signal())
                 build_done();
+            if (sigs & debug_signal())
+                debug_event(sigs);
             if (sigs & SIGBREAKF_CTRL_C)
                 return;
         }
@@ -203,7 +226,7 @@ int main(int argc, char **argv)
     locale_open();
     own_path(path, MB5_NAME);
     icon = GetDiskObject((STRPTR)path);
-    if (mb5editor_init() && docs_init() && build_init()) {
+    if (mb5editor_init() && docs_init() && build_init() && debug_init()) {
         app = ApplicationObject,
             MUIA_Application_Title,       (Tag)MB5_NAME,
             MUIA_Application_Version,     (Tag)version,
@@ -230,6 +253,7 @@ int main(int argc, char **argv)
         if (app)
             MUI_DisposeObject(app);
     }
+    debug_exit();
     build_exit();
     commands_exit();
     rexx_exit();

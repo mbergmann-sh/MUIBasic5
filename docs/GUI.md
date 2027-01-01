@@ -21,6 +21,7 @@ Vorgabe von Michael vom 1.1.2027 (Skizze und Nachricht). Gebaut wird die IDE in 
 | | Compile (MC68000), (MC68020), (MC68030), (MC68040), (MC68060) | genau einer ist mit Häkchen gewählt (Mutual Exclude); übersetzt optimiert für diesen Prozessor |
 | | Use FPU | Häkchen „FPU verwenden“, unter den Prozessoren |
 | | Run in Debugger | im Debugger starten |
+| | Breakpoint on/off | Haltepunkt in der Zeile des Cursors; zusätzlich zu Michaels Vorgabe |
 | **Tools** | FDConvert | FD-Dateien in `.bmap` umwandeln |
 | | MUI GUI-Builder | |
 | | ReAction GUI-Builder | kommt später |

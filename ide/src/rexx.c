@@ -174,7 +174,7 @@ COMMAND(rx_menu)
         {"FIND", ID_FIND}, {"PREFERENCES", ID_PREFS}, {"COMMANDS", ID_COMMANDS},
         {"SHOWCOMMAND", ID_COMMANDS_SHOW}, {"DIRECT", ID_DIRECT}, {"ABOUT", ID_ABOUT},
         {"OPEN", ID_OPEN}, {"SAVEAS", ID_SAVEAS}, {"FDCONVERT", ID_FDCONVERT},
-        {"SAVEPREFS", ID_PREFS_SAVE}, {"MUIPREFS", ID_PREFS_MUI}, {"ABOUTMUI", ID_ABOUTMUI}
+        {"DEBUG", ID_DEBUG}, {"SAVEPREFS", ID_PREFS_SAVE}, {"MUIPREFS", ID_PREFS_MUI}, {"ABOUTMUI", ID_ABOUTMUI}
     };
     ULONG i;
 
@@ -190,6 +190,54 @@ void rexx_exit(void)
 {
     FreeVec(long_answer);
     long_answer = NULL;
+}
+
+/* START, GO, STEP, OVER, OUT, PAUSE, END; then WHERE tells how it stands. */
+COMMAND(rx_debug)
+{
+    static const struct { const char *name; ULONG id; } what[] = {
+        {"GO", ID_DEBUG_GO}, {"STEP", ID_DEBUG_STEP}, {"OVER", ID_DEBUG_OVER},
+        {"OUT", ID_DEBUG_OUT}, {"PAUSE", ID_DEBUG_PAUSE}, {"END", ID_DEBUG_END}
+    };
+    ULONG i;
+
+    if (!Stricmp((CONST_STRPTR)"START", (CONST_STRPTR)arg[0]))
+        return RESULT(!*debug_where() && debug_run(doc_current()));
+    for (i = 0; i < sizeof what / sizeof *what; i++)
+        if (!Stricmp((CONST_STRPTR)what[i].name, (CONST_STRPTR)arg[0]))
+            return RESULT(debug_command(what[i].id));
+    return RETURN_WARN;
+}
+
+COMMAND(rx_where) { return reply(debug_where()); }
+
+COMMAND(rx_variable)
+{
+    const char *v = debug_variable((char *)arg[0]);
+
+    return v ? reply(v) : RETURN_WARN;
+}
+
+COMMAND(rx_calls)
+{
+    debug_calls(answer, sizeof answer);
+    return reply(answer);
+}
+
+/* With a line: sets a breakpoint there or takes it away. Answers all lines
+ * of this text that have one. */
+COMMAND(rx_break)
+{
+    Object *e = doc_current()->editor;
+    LONG line = 0, n;
+
+    if (arg[0])
+        DoMethod(e, MUIM_MB5Editor_ToggleStop, *(LONG *)arg[0]);
+    *answer = '\0';
+    while ((line = DoMethod(e, MUIM_MB5Editor_NextStop, line)) &&
+           (n = strlen(answer)) < (LONG)sizeof answer - 12)
+        snprintf(answer + n, sizeof answer - n, "%s%ld", n ? " " : "", (long)line);
+    return reply(answer);
 }
 
 #define LINE(name, template, count, hook) \
@@ -223,5 +271,10 @@ const struct MUI_Command rexx_commands[] = {
     LINE("STATUS",   NULL,                   0, rx_status),
     LINE("CONVERT",  "FILE/A",               1, rx_convert),
     LINE("MENU",     "ITEM/A",               1, rx_menu),
+    LINE("DEBUG",    "ACTION/A",             1, rx_debug),
+    LINE("WHERE",    NULL,                   0, rx_where),
+    LINE("VARIABLE", "NAME/A",               1, rx_variable),
+    LINE("CALLS",    NULL,                   0, rx_calls),
+    LINE("BREAK",    "LINE/N",               1, rx_break),
     {NULL, NULL, 0, NULL, {0, 0, 0, 0, 0}}
 };

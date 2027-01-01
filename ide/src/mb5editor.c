@@ -57,6 +57,10 @@ struct Data {
     LONG  tick_pause;                /* ticks since the last change */
     BOOL  setup, ticking;
     struct MUI_InputHandlerNode tick;
+    LONG *stop;               /* breakpoints, lines from 1, in order */
+    LONG  stops, stop_room;
+    LONG  current;            /* line of the debugger */
+    ULONG marks;
     char  text[MAX_COLUMNS];
     UBYTE have[MAX_COLUMNS], want[MAX_COLUMNS];
 };
@@ -283,6 +287,83 @@ static void tick(struct IClass *cl, Object *obj)
     d->busy = FALSE;
 }
 
+/* ---- breakpoints */
+
+static void marks_changed(Object *obj, struct Data *d)
+{
+    d->marks++;
+    set(obj, MUIA_MB5Editor_Marks, d->marks);    /* for the line numbers */
+}
+
+static void toggle_stop(Object *obj, struct Data *d, LONG line)
+{
+    LONG i, k, *more;
+
+    if (line < 1 || line > d->lines)
+        return;
+    for (i = 0; i < d->stops && d->stop[i] < line; i++)
+        ;
+    if (i < d->stops && d->stop[i] == line) {
+        for (d->stops--; i < d->stops; i++)
+            d->stop[i] = d->stop[i + 1];
+    } else {
+        if (d->stops == d->stop_room) {
+            more = AllocVec((d->stop_room + 16) * sizeof *more, MEMF_ANY);
+            if (!more)
+                return;
+            if (d->stop)
+                CopyMem(d->stop, more, d->stops * sizeof *more);
+            FreeVec(d->stop);
+            d->stop = more;
+            d->stop_room += 16;
+        }
+        for (k = d->stops++; k > i; k--)
+            d->stop[k] = d->stop[k - 1];
+        d->stop[i] = line;
+    }
+    marks_changed(obj, d);
+}
+
+static LONG next_stop(const struct Data *d, LONG line)
+{
+    LONG i;
+
+    for (i = 0; i < d->stops; i++)
+        if (d->stop[i] > line)
+            return d->stop[i];
+    return 0;
+}
+
+/* So many lines were added, or deleted if it is less than 0, above or below the
+ * cursor in line y, from 0. Breakpoints in deleted lines are gone. */
+static void move_stops(struct IClass *cl, Object *obj, struct Data *d, LONG y, LONG added)
+{
+    LONG i, k = 0, line, first = added > 0 ? y - added + 1 : y + 1;
+
+    if (!d->stops || !added)
+        return;
+    /* RETURN at the beginning of a line moves that line too */
+    if (added > 0 && !super_get(cl, obj, MUIA_TextEditor_CursorX)) {
+        STRPTR s = (STRPTR)DoSuperMethod(cl, obj, MUIM_TextEditor_ExportBlock,
+            MUIF_TextEditor_ExportBlock_FullLines |
+            MUIF_TextEditor_ExportBlock_TakeBlock, 0, y - added, 0, y - added);
+        if (s && (!*s || *s == '\n'))
+            first--;
+        FreeVec(s);
+    }
+    for (i = 0; i < d->stops; i++) {
+        line = d->stop[i];
+        if (line > first) {
+            if (added < 0 && line <= first - added)
+                continue;
+            line += added;
+        }
+        d->stop[k++] = line;
+    }
+    d->stops = k;
+    marks_changed(obj, d);
+}
+
 /* The text has changed somewhere around the cursor. */
 static void text_changed(struct IClass *cl, Object *obj)
 {
@@ -295,6 +376,7 @@ static void text_changed(struct IClass *cl, Object *obj)
     super_set(cl, obj, MUIA_TextEditor_ContentsChanged, FALSE);
     d->busy = FALSE;
     d->lines = lines;
+    move_stops(cl, obj, d, y, added);
     d->edits++;
     if (!d->modified)
         set(obj, MUIA_MB5Editor_Modified, TRUE);
@@ -373,6 +455,7 @@ static ULONG set_text(struct IClass *cl, Object *obj, CONST_STRPTR text)
     super_set(cl, obj, MUIA_TextEditor_ContentsChanged, FALSE);
     d->lines = super_get(cl, obj, MUIA_TextEditor_Prop_Entries);
     d->busy = FALSE;
+    d->stops = d->current = 0;
     dirty_none(d);
     tick_stop(obj, d);
     set(obj, MUIA_MB5Editor_Modified, FALSE);
@@ -453,6 +536,13 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
         case OM_NEW:
             return editor_new(cl, obj, (struct opSet *)msg);
 
+        case OM_DISPOSE:
+            d = INST_DATA(cl, obj);
+            FreeVec(d->stop);
+            d->stop = NULL;
+            d->stops = 0;
+            break;
+
         case OM_SET: {
             struct TagItem *list = ((struct opSet *)msg)->ops_AttrList, *t;
             d = INST_DATA(cl, obj);
@@ -469,6 +559,11 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
             }
             if ((t = FindTagItem(MUIA_MB5Editor_Modified, list)))
                 d->modified = t->ti_Data != 0;
+            if ((t = FindTagItem(MUIA_MB5Editor_Current, list)) &&
+                d->current != (LONG)t->ti_Data) {
+                d->current = t->ti_Data;
+                marks_changed(obj, d);
+            }
             if ((t = FindTagItem(MUIA_MB5Editor_Dialect, list)) &&
                 d->dialect != (LONG)t->ti_Data) {
                 d->dialect = t->ti_Data;
@@ -491,6 +586,10 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
                 case MUIA_MB5Editor_Highlight: *g->opg_Storage = d->highlight; return TRUE;
                 case MUIA_MB5Editor_Modified:  *g->opg_Storage = d->modified;  return TRUE;
                 case MUIA_MB5Editor_Dialect:   *g->opg_Storage = d->dialect;   return TRUE;
+                case MUIA_MB5Editor_Current:   *g->opg_Storage = d->current;   return TRUE;
+                case MUIA_MB5Editor_Marks:     *g->opg_Storage = d->marks;     return TRUE;
+                case MUIA_MB5Editor_StopPen:   *g->opg_Storage = d->pens[C_STRING - 1]; return TRUE;
+                case MUIA_MB5Editor_CurrentPen: *g->opg_Storage = d->pens[C_KEYWORD - 1]; return TRUE;
                 case MUIA_MB5Editor_Edits:     *g->opg_Storage = d->edits;     return TRUE;
                 case MUIA_MB5Editor_Blocks:    *g->opg_Storage = d->blocks;    return TRUE;
                 case MUIA_MB5Editor_Lines:     *g->opg_Storage = d->lines;     return TRUE;
@@ -535,6 +634,14 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
         case MUIM_MB5Editor_SetText:
             return set_text(cl, obj, ((struct MUIP_MB5Editor_SetText *)msg)->text);
 
+        case MUIM_MB5Editor_ToggleStop:
+            toggle_stop(obj, INST_DATA(cl, obj),
+                        ((struct MUIP_MB5Editor_ToggleStop *)msg)->line);
+            return 0;
+
+        case MUIM_MB5Editor_NextStop:
+            return next_stop(INST_DATA(cl, obj), ((struct MUIP_MB5Editor_NextStop *)msg)->line);
+
         case MUIM_MB5Editor_GetText:
             return get_text(cl, obj);
 
@@ -561,6 +668,8 @@ struct LnData {
     Object *editor, *slider;
     LONG first;       /* first visible pixel row of the text */
     LONG lines;
+    ULONG marks;
+    struct MUI_EventHandlerNode events;
     BOOL drawn;       /* before the first full redraw updates are useless */
 };
 
@@ -574,6 +683,21 @@ static void numbers_read(struct LnData *d)
     d->first = (LONG)v;
     get(d->editor, MUIA_TextEditor_Prop_Entries, &v);
     d->lines = (LONG)v;
+    get(d->editor, MUIA_MB5Editor_Marks, &v);
+    d->marks = v;
+}
+
+/* A click into a line: breakpoint. */
+static void numbers_click(Object *obj, struct LnData *d, LONG my)
+{
+    IPTR v = 0;
+    LONG height, line;
+
+    get(d->editor, MUIA_TextEditor_Prop_DeltaFactor, &v);
+    height = (LONG)v > 0 ? (LONG)v : _font(obj)->tf_YSize;
+    line = (d->first + my - _mtop(d->editor)) / height + 1;
+    if (my >= _mtop(d->editor) && line <= d->lines)
+        DoMethod(d->editor, MUIM_MB5Editor_ToggleStop, line);
 }
 
 static void numbers_draw(Object *obj, struct LnData *d)
@@ -581,7 +705,7 @@ static void numbers_draw(Object *obj, struct LnData *d)
     struct RastPort *rp = _rp(obj);
     struct TextFont *font = _font(obj);
     IPTR v = 0;
-    LONG height, line, y, x = _mleft(obj) + 2;
+    LONG height, line, y, x = _mleft(obj) + 2, stop, current, pen;
     /* The rows of the text count: the distance between the frame and the text
        depends on the version and settings of TextEditor.mcc. */
     LONG top = _mtop(d->editor), bottom = _mbottom(d->editor);
@@ -601,11 +725,28 @@ static void numbers_draw(Object *obj, struct LnData *d)
     SetFont(rp, font);
     SetABPenDrMd(rp, MUIPEN(_pens(obj)[MPEN_SHADOW]),
                  MUIPEN(_pens(obj)[MPEN_BACKGROUND]), JAM2);
+    get(d->editor, MUIA_MB5Editor_Current, &v);
+    current = (LONG)v;
+    stop = DoMethod(d->editor, MUIM_MB5Editor_NextStop, line);
     for (; y <= bottom && line < d->lines; y += height) {
         char buf[DIGITS];
         LONG n = ++line, i;
         for (i = DIGITS - 1; i >= 0; i--, n /= 10)
             buf[i] = n ? '0' + n % 10 : ' ';
+        pen = -1;
+        if (line == stop) {
+            buf[0] = '*';                        /* without colours, too */
+            get(d->editor, MUIA_MB5Editor_StopPen, &v);
+            pen = (LONG)v;
+            stop = DoMethod(d->editor, MUIM_MB5Editor_NextStop, line);
+        }
+        if (line == current) {
+            buf[buf[0] == '*'] = '>';
+            get(d->editor, MUIA_MB5Editor_CurrentPen, &v);
+            pen = (LONG)v;
+        }
+        SetABPenDrMd(rp, MUIPEN(_pens(obj)[pen < 0 ? MPEN_SHADOW : MPEN_SHINE]),
+                     pen < 0 ? MUIPEN(_pens(obj)[MPEN_BACKGROUND]) : MUIPEN(pen), JAM2);
         Move(rp, x, y + font->tf_Baseline);
         Text(rp, (CONST_STRPTR)buf, DIGITS);
     }
@@ -627,7 +768,8 @@ static IPTR numbers_dispatcher(struct IClass *cl __asm__("a0"),
         case OM_NEW: {
             struct TagItem *list = ((struct opSet *)msg)->ops_AttrList;
             static const ULONG attr[] = { MUIA_TextEditor_Prop_First,
-                                          MUIA_TextEditor_Prop_Entries };
+                                          MUIA_TextEditor_Prop_Entries,
+                                          MUIA_MB5Editor_Marks };
             static const struct TagItem inner[] = {
                 { MUIA_InnerTop, 0 }, { MUIA_InnerBottom, 0 },
                 { TAG_MORE, 0 }
@@ -650,7 +792,7 @@ static IPTR numbers_dispatcher(struct IClass *cl __asm__("a0"),
             }
             /* The editor and its slider inform each other without
                notification, so both have to be watched. */
-            for (i = 0; i < 2; i++)
+            for (i = 0; i < 3; i++)
                 DoMethod(d->editor, MUIM_Notify, attr[i], MUIV_EveryTime,
                          (IPTR)obj, 1, MUIM_MB5LineNumbers_Update);
             DoMethod(d->slider, MUIM_Notify, MUIA_Prop_First, MUIV_EveryTime,
@@ -683,18 +825,43 @@ static IPTR numbers_dispatcher(struct IClass *cl __asm__("a0"),
                 numbers_draw(obj, d);
             return 0;
 
+        /* Not in MUIM_Setup: pages that are hidden must not get clicks. */
+        case MUIM_Show:
+            if (!DoSuperMethodA(cl, obj, msg))
+                return FALSE;
+            d = INST_DATA(cl, obj);
+            d->events.ehn_Object = obj;
+            d->events.ehn_Class = cl;
+            d->events.ehn_Events = IDCMP_MOUSEBUTTONS;
+            DoMethod(_win(obj), MUIM_Window_AddEventHandler, (IPTR)&d->events);
+            return TRUE;
+
         case MUIM_Hide:
             d = INST_DATA(cl, obj);
             d->drawn = FALSE;
+            DoMethod(_win(obj), MUIM_Window_RemEventHandler, (IPTR)&d->events);
             break;
+
+        case MUIM_HandleEvent: {
+            struct IntuiMessage *im = ((struct MUIP_HandleEvent *)msg)->imsg;
+            if (im && im->Class == IDCMP_MOUSEBUTTONS && im->Code == SELECTDOWN &&
+                im->MouseX >= _left(obj) && im->MouseX <= _right(obj) &&
+                im->MouseY >= _mtop(obj) && im->MouseY <= _mbottom(obj)) {
+                numbers_click(obj, INST_DATA(cl, obj), im->MouseY);
+                return MUI_EventHandlerRC_Eat;
+            }
+            return 0;
+        }
 
         case MUIM_MB5LineNumbers_Update: {
             LONG first, lines;
+            ULONG marks;
             d = INST_DATA(cl, obj);
             first = d->first;
             lines = d->lines;
+            marks = d->marks;
             numbers_read(d);
-            if (d->drawn && (first != d->first || lines != d->lines))
+            if (d->drawn && (first != d->first || lines != d->lines || marks != d->marks))
                 MUI_Redraw(obj, MADF_DRAWUPDATE);
             return 0;
         }
