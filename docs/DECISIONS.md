@@ -125,4 +125,13 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 - **Ungeprüft:** `SAVE …,P`, `DELETE` in `CHAIN MERGE`, das Aussehen der Ausgabe von `FILES`.
 - **Matrix:** Spalten `interpreter` und `compiler` mit `compared` (Ausgabe gleich wie im Original), `tested` (eigener Test), `untested`, `open`.
 - **Mathematik auf dem Amiga:** `-lm` der Toolchain. Sie rechnet mit den mathieee-Bibliotheken des Systems. Unter AmigaOS 3.2 auf dem 68040 stand die FPU beim Programmstart auf SINGLE (FPCR `$40`, gemessen mit `tests/emu/fpcr.c`), `1#/3` war dadurch 0.3333333432674408. Vermutlich stellt das Öffnen von `mathieeesingbas.library` sie um. `sys_start()` in `runtime/amiga/sys.c` stellt sie auf DOUBLE (`$80`). Jede Laufzeit für kompilierte Programme (M4) muss das auch tun. vamos zeigt solche Fehler nicht.
-- **Offen für M4:** Auf dem 68040 weicht `LOG(10#)` in der letzten Ziffer ab. Gleiche letzte Ziffern auf allen Prozessoren gibt es nur mit eigenen Routinen.
+- **Offen für M4:** Auf dem 68040 weicht `LOG(10#)` in der letzten Ziffer ab. Gleiche letzte Ziffern auf allen Prozessoren gibt es nur mit eigenen Routinen. (Erledigt, siehe M4.)
+
+## 2027-01-01 – M4: Compiler
+- **Eine Laufzeit:** Kompilierte Programme benutzen dieselben Routinen wie der Interpreter (`mb5_vm.c`). Der Zwischencode bleibt im Programm; zu jeder Operation gehört 68k-Code. Operationen ohne eigenen Code rufen `mb5_vm_step()` auf. So verhalten sich beide gleich, und der Optimierer kann Operation für Operation dazukommen (`core/include/mb5_native.h`).
+- **Ohne Assembler und Linker:** Der Compiler schreibt Maschinencode direkt und hängt ihn als letzten Hunk an eine fertige Laufzeitdatei (`mb5rt.000`, `.020`, `.020fpu`, `.040fpu`, `.060fpu`). Anders als im Plan sind vasm und vlink dafür nicht nötig; es gibt keine neue Abhängigkeit, und der Compiler läuft allein auf dem Amiga.
+- **Startprüfung:** Code für den 68000 (`start.s`, `cpu.c`) läuft vor der C-Bibliothek.
+- **FPU:** `-m68040` und `-m68060` allein rechnen mit dieser Toolchain in Software. Erst `-m68881` dazu nutzt die FPU. `printf()` der C-Bibliothek bringt `fmovecr` und `fintrz` mit, die 68040 und 68060 emulieren; die Laufzeit benutzt es deshalb nicht.
+- **Eigene mathematische Funktionen:** `SIN(i)*SQR(i)`, aufsummiert für 1 bis 3000, ergab auf dem emulierten 68040 2,2E38 statt 55,5. Die Werte kamen aus `mathieeedoubtrans.library`; ob die Bibliothek, 68040.library oder WinUAE schuld ist, ist nicht geklärt. `mb5_math.c` rechnet nur mit den Grundrechenarten und ist auf allen Prozessoren gleich. Die Konstanten stammen aus `tools/math-constants.py`, kein fremder Code. Preis: etwa 15 KB je Programm.
+- **`RANDOMIZE TIMER`** ist eine eigene Form, wie im Handbuch (8-121). Als Ausdruck wäre `TIMER` ab 9:06 Uhr zu groß. Der genaue Startwert im Original ist ungeprüft.
+- **`RUN "datei"` und `CHAIN`** in kompilierten Programmen: Fehler 53, wenn die Datei fehlt, sonst 73. Vorläufig.

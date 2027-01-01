@@ -1,12 +1,25 @@
 # Status
 
-Stand: 1. Januar 2027 · M0, M1 und M2 sind in `main`. M3 (Interpreter) läuft auf Zweig `m3-vm`.
+Stand: 1. Januar 2027 · M0 bis M3 sind in `main`. M4 (Compiler) läuft auf Zweig `m4-compiler`.
+
+## M4: Compiler
+- `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.
+- Noch ohne Optimierung: `-O1` und `-O2` werden angenommen, ändern aber nichts.
+- vamos (`tests/run/compiled.py`): 15 Programme für 68000 und 68020, 30 Läufe, 0 falsch. vamos kann keine FPU.
+- WinUAE (A4000, 68040, OS 3.2; `tests/emu/compiled.script`): 15 Programme auf 4 Zielen (68000, 68020, 68020 mit FPU, 68040 mit FPU), 60 Läufe, 0 falsch. Der Compiler lief dort auch selbst.
+- Startprüfung: 68020-Programm auf dem 68000 (vamos) und 68060-Programm auf dem 68040 (WinUAE) enden mit Meldung und Code 20. Die Meldung beim Start von der Workbench ist nicht getestet.
+- Eigene mathematische Funktionen (`core/src/mb5_math.c`), größter Fehler 0,88 Einheiten der letzten Stelle (`tests/core/test_math.c`).
+- `tests/run/instructions.py`: keine emulierten FPU-Befehle in den Laufzeitdateien für 68040 und 68060.
+- Nicht getestet: 68060, emulierter A500, echte Hardware, `CHAIN` in kompilierten Programmen.
+- Nächster Schritt: Optimierer (`-O1`), danach Messwerte gegen ACE 3.0.1 und der Lauf auf einem emulierten A500. Die Spalte `compiler` der Matrix ist noch nicht gefüllt.
+- Offene Fragen an Michael: Präprozessor von ACE (`#include`, `#define`); was `RUN "datei"` und `CHAIN` in kompilierten Programmen tun sollen (jetzt Fehler 73); `RANDOMIZE` ohne Wert nimmt die Uhr, das Original fragt nach einer Zahl.
+- Lauffähige Zwischenstände liegen in `local/Workbench/MUIBasic-Dev` (nicht im Repo).
 
 ## M3: Interpreter
 - `mb5 --run DATEI` führt ein Programm aus, `mb5` allein startet den Direktmodus, `mb5 --code` zeigt den Zwischencode.
 - `wsl make test-host`: Vergleich mit dem Original: 16 Programme, 654 Ausgabezeilen, 13 absichtlich anders, 0 falsch; Direktmodus 14 Abläufe, 0 falsch. Die Tests aus M2 bestehen weiter.
-- Im Emulator (A4000, 68040, OS 3.2; `tests/emu/interpreter.script`): 16 von 17 Programmen geben dasselbe aus wie auf dem PC. In `format` ist die letzte Ziffer von `LOG(10#)` anders. Cursor, `FILES` und `INKEY$` im Shell-Fenster am Screenshot und an der Ausgabe geprüft. Unter vamos ist alles gleich.
-- Nicht dabei, kommt in M5: Grafik, Ton, Menüs, `PEEK`/`POKE`, `LIBRARY`, Ereignisse. Solche Befehle beenden das Programm mit „not available in the interpreter yet“.
+- Im Emulator (A4000, 68040, OS 3.2; `tests/emu/interpreter.script`): 16 von 17 Programmen geben dasselbe aus wie auf dem PC. In `format` war die letzte Ziffer von `LOG(10#)` anders; seit den eigenen Funktionen aus M4 ist sie gleich. Cursor, `FILES` und `INKEY$` im Shell-Fenster am Screenshot und an der Ausgabe geprüft. Unter vamos ist alles gleich.
+- Nicht dabei, kommt in M5: Grafik, Ton, Menüs, `PEEK`/`POKE`, `LIBRARY`, Ereignisse. Solche Befehle beenden das Programm mit „not available yet“.
 - Matrix, Interpreter: 131 Wörter mit dem Original verglichen, 11 selbst getestet, 3 ungetestet (`BEEP`, `COLOR`, `SLEEP`), 138 offen.
 
 ## Abnahme M3
