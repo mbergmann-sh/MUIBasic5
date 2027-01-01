@@ -29,14 +29,15 @@ Vorgabe von Michael vom 1.1.2027 (Skizze und Nachricht). Gebaut wird die IDE in 
 | | Save Prefs as... | als `.prefs`-Datei mit eigenem Namen speichern |
 | | Load Prefs... | `.prefs`-Datei laden und anwenden |
 | | MUI Prefs... | MUI-Einstellungen öffnen |
-| **Help** | Commands... | scrollbare Liste aller Befehle; ein Klick öffnet ein Fenster mit Syntax und Verwendung |
+| **Help** | Manual... („Handbuch“) | an erster Stelle; öffnet das Handbuch als AmigaGuide-Datei, standardmäßig mit MultiView. Das Handbuch selbst entsteht in M9. |
+| | Commands... | scrollbare Liste aller Befehle; ein Klick öffnet ein Fenster mit Syntax und Verwendung |
 | | About MUIBasic5... | Version, Autor, Danksagungen, Lizenz |
 | | About MUI... | About-Fenster von MUI |
 
 In der Skizze steht „Save...“ zweimal, in der Beschreibung einmal. Hier einmal übernommen.
 
 ## Entschieden am 1.1.2027
-- **Kein Ziel AmigaOS 1.3.** Erzeugte Programme laufen ab AmigaOS 2.0. Die Skizze nannte 1.3 oder 3.x; die Auswahl unter „New...“ heißt deshalb „AmigaOS 2.x“ oder „AmigaOS 3.x“ (Ableitung, von Michael noch nicht ausdrücklich bestätigt). FDConvert unterstützt weiterhin die FD-Dateien von 1.3.
+- **Kein Ziel AmigaOS 1.3.** Erzeugte Programme laufen ab AmigaOS 2.0. Die Skizze nannte 1.3 oder 3.x; die Auswahl unter „New...“ heißt deshalb „AmigaOS 2.x“ oder „AmigaOS 3.x“. FDConvert unterstützt weiterhin die FD-Dateien von 1.3.
 - **Menü „Edit“** und das Häkchen **„FPU verwenden“** ergänzt, beides fehlte in der Skizze. Michael ist einverstanden.
 
 ## Offen
