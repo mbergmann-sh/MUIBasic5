@@ -46,10 +46,14 @@ Ruft eine Routine auf, wenn der Benutzer das Programm abbrechen will. ON schalte
 >CALL address&(a%, b&)
 Ruft ein SUB, eine Funktion einer Library oder Maschinencode auf. Ohne CALL stehen keine Klammern.
 @CASE
+>SELECT CASE value
+>CASE value, value TO value, IS < value
+>CASE ELSE
+>END SELECT
 >CASE
 >condition : statements
 >END CASE
-Führt die Anweisungen hinter der ersten wahren Bedingung aus. Nur ACE.
+Führt die Anweisungen hinter dem ersten passenden Fall aus. SELECT CASE: nur MB5. CASE mit Bedingungen: ACE und MB5.
 @CDBL
 >CDBL(number)
 Wandelt die Zahl in DOUBLE um, mit 16 Stellen.
@@ -187,6 +191,13 @@ Direktmodus: Löscht Zeilen. Auch Teil von CHAIN MERGE.
 @DIM
 >DIM [SHARED] a(n[,m ...]), b$(k)
 Legt Felder mit den Indizes 0 bis n an. Ohne DIM ist der höchste Index 10. SHARED macht sie in allen SUBs bekannt.
+@DO
+>DO
+>DO WHILE condition
+>DO UNTIL condition
+>statements
+>LOOP
+Wiederholt die Anweisungen. Ohne Bedingung bis EXIT DO. Nur MB5.
 @ELSE
 >IF condition THEN ... ELSE ...
 Teil von IF: was geschieht, wenn die Bedingung falsch ist.
@@ -223,7 +234,8 @@ ON ERROR leitet Fehler zu einer Routine, die mit RESUME endet. GOTO 0 schaltet d
 >EXIT FOR
 >EXIT WHILE
 >EXIT REPEAT
-Verlässt eine SUB oder eine Schleife vor dem Ende. Schleifen: nur ACE.
+>EXIT DO
+Verlässt eine SUB oder eine Schleife vor dem Ende. Schleifen: ACE und MB5, DO: nur MB5.
 @EXP
 >EXP(number)
 e hoch diese Zahl. Umgekehrt arbeitet LOG.
@@ -339,6 +351,11 @@ Der natürliche Logarithmus. LOG(x)/LOG(10) ist der Zehnerlogarithmus.
 @LONGINT
 >LONGINT name, name = number
 Ganze Zahlen bis 2147483647; der Name braucht dann kein &. Nur ACE.
+@LOOP
+>LOOP
+>LOOP WHILE condition
+>LOOP UNTIL condition
+Ende einer Schleife, die mit DO beginnt. Nur MB5.
 @LPOS
 >LPOS(0)
 Die Spalte des Druckers.
@@ -635,6 +652,12 @@ Spricht. Die Lautschrift macht TRANSLATE$. Braucht narrator.device, das bei Amig
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
+@SELECT
+>SELECT CASE value
+>CASE value, value TO value, IS < value
+>CASE ELSE
+>END SELECT
+Führt die Anweisungen hinter dem ersten CASE aus, das zum Wert passt. Nur MB5.
 @SGN
 >SGN(number)
 -1, 0 oder 1: negativ, null, positiv.

@@ -82,7 +82,7 @@ struct parser {
     int              depth;
     int              single;       /* inside IF ... THEN ... on one line */
     int              next_pending; /* NEXT i,j: the NEXT for j is to come */
-    int              in_typecase;  /* the next CASE ends the block */
+    int              in_typecase;  /* or in SELECT: the next CASE ends the block */
 };
 
 #define ACE(p) ((p)->dialect != MB5_AMIGABASIC)
@@ -848,7 +848,7 @@ static int ender(const struct parser *p)
         return 0;
     switch (p->at.tok.keyword) {
     case MB5_K_NEXT: case MB5_K_WEND: case MB5_K_ELSE: case MB5_K_ELSEIF:
-    case MB5_K_UNTIL:
+    case MB5_K_UNTIL: case MB5_K_LOOP:
         return p->at.tok.keyword;
     case MB5_K_CASE:
         return p->in_typecase ? MB5_K_CASE : 0;
@@ -859,7 +859,7 @@ static int ender(const struct parser *p)
         switch (q.at.tok.keyword) {
         case MB5_K_IF: case MB5_K_SUB: case MB5_K_CASE: case MB5_K_BLOCK:
         case MB5_K_METHOD: case MB5_K_TYPECASE: case MB5_K_STRUCT:
-        case MB5_K_CLASS: case MB5_K_GENERIC:
+        case MB5_K_CLASS: case MB5_K_GENERIC: case MB5_K_SELECT:
             return -q.at.tok.keyword;
         }
     }
@@ -1069,6 +1069,117 @@ static struct mb5_node *loop_statement(struct parser *p)
             add(n, value(p, 'n'));
         add(n, b);
     }
+    return n;
+}
+
+/* [WHILE|UNTIL condition] of a DO loop; UNTIL x becomes x = 0. */
+static struct mb5_node *loop_condition(struct parser *p)
+{
+    struct mb5_node *n, *zero;
+    int until = is_key(p, MB5_K_UNTIL);
+
+    if (!until && !is_key(p, MB5_K_WHILE))
+        return empty(p);
+    advance(p);
+    if (!until)
+        return value(p, 'n');
+    n = node(p, MB5_N_BINARY, SIGN('='));
+    zero = node(p, MB5_N_NUMBER, -1);
+    zero->text = "0";
+    zero->length = 1;
+    add(n, value(p, 'n'));
+    add(n, zero);
+    return n;
+}
+
+/* MB5: DO ... LOOP as in QBasic */
+static struct mb5_node *do_statement(struct parser *p)
+{
+    struct mb5_node *n = node(p, MB5_N_LOOP, MB5_K_DO), *b;
+
+    advance(p);
+    add(n, loop_condition(p));
+    if (!p->failed && !statement_ends(p))
+        error(p, MB5_E_SYNTAX, NULL);
+    recover(p);
+    b = block_until(p, n, MB5_K_LOOP, MB5_K_DO);
+    add(n, p->failed ? empty(p) : loop_condition(p));
+    add(n, b);
+    return n;
+}
+
+/* One entry behind CASE: value, value TO value, IS < value */
+static struct mb5_node *select_entry(struct parser *p)
+{
+    struct mb5_node *n, *w;
+    int first, second;
+
+    if (is_word(p, "IS", 2) && p->at.tok.cls == MB5_T_NAME) {
+        struct parser q = peek(p);
+        first = is_op(&q, '<') ? '<' : is_op(&q, '>') ? '>' : is_op(&q, '=') ? '=' : 0;
+        if (first) {
+            advance(p);
+            advance(p);
+            second = is_op(p, '<') ? '<' : is_op(p, '>') ? '>' : is_op(p, '=') ? '=' : 0;
+            n = node(p, MB5_N_WORD, SIGN(first));
+            if (second && second != first) {
+                n->op = first + second == '<' + '=' ? MB5_OP_LE
+                      : first + second == '>' + '=' ? MB5_OP_GE : MB5_OP_NE;
+                advance(p);
+            }
+            add(n, value(p, 'x'));
+            return n;
+        }
+    }
+    n = value(p, 'x');
+    if (!accept_key(p, MB5_K_TO))
+        return n;
+    w = node(p, MB5_N_WORD, MB5_K_TO);
+    add(w, n);
+    add(w, value(p, 'x'));
+    return w;
+}
+
+/* MB5: SELECT CASE as in QBasic */
+static struct mb5_node *select_statement(struct parser *p)
+{
+    struct mb5_node *n = node(p, MB5_N_CASE, MB5_K_SELECT), *w;
+    int old = p->in_typecase, single = p->single;
+
+    advance(p);
+    expect_key(p, MB5_K_CASE);
+    add(n, value(p, 'x'));
+    recover(p);
+    p->single = 0;
+    while (!p->failed && !p->fatal) {
+        if (accept_op(p, ':'))
+            continue;
+        if (at_end(p)) {
+            if (!next_line(p))
+                break;
+            continue;
+        }
+        if (ender(p) == -MB5_K_SELECT) {
+            accept_end(p, -MB5_K_SELECT);
+            p->single = single;
+            return n;
+        }
+        w = node(p, MB5_N_WORD, MB5_K_CASE);
+        expect_key(p, MB5_K_CASE);
+        if (!accept_key(p, MB5_K_ELSE))
+            do {
+                add(w, select_entry(p));
+            } while (!p->failed && accept_op(p, ','));
+        if (!p->failed && !statement_ends(p))
+            error(p, MB5_E_SYNTAX, NULL);
+        recover(p);
+        add(n, w);
+        p->in_typecase = 1;
+        add(n, block(p));
+        p->in_typecase = old;
+    }
+    p->single = single;
+    no_end(p, n, MB5_K_SELECT);
     return n;
 }
 
@@ -1839,6 +1950,10 @@ static struct mb5_node *statement(struct parser *p)
         return for_statement(p);
     case MB5_K_WHILE: case MB5_K_REPEAT:
         return loop_statement(p);
+    case MB5_K_DO:
+        return do_statement(p);
+    case MB5_K_SELECT:
+        return select_statement(p);
     case MB5_K_CASE: case MB5_K_TYPECASE:
         return case_statement(p);
     case MB5_K_BLOCK:

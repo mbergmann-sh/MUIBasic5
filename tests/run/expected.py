@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Programs of ACE in the interpreter: PROGRAM.b has to print PROGRAM.b.expected.
+"""Programs of ACE and MB5 in the interpreter: PROGRAM.b has to print PROGRAM.b.expected.
    python3 tests/run/expected.py build/mb5.host"""
 import glob, os, subprocess, sys
 
 tool, good, wrong = os.path.abspath(sys.argv[1]), 0, 0
-for path in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '*.b'))):
+here = os.path.dirname(os.path.abspath(__file__))
+for path in sorted(glob.glob(here + '/*.b')) + sorted(glob.glob(here + '/mb5/*.bas')):
     if os.path.basename(path) == 'library.b':    # tests/run/library.py
         continue
-    got = subprocess.run([tool, '--dialect', 'ace', '--run', path], capture_output=True,
+    got = subprocess.run([tool, '--dialect', 'ace' if path.endswith('.b') else 'mb5',
+                          '--run', path], capture_output=True,
                          text=True, timeout=60)
     got = (got.stdout + got.stderr).splitlines()
     with open(path + '.expected', encoding='latin-1') as f:

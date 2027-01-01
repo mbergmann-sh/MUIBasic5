@@ -34,7 +34,7 @@ struct typed {                     /* SHORTINT a: the name alone has this type *
 };
 
 struct loop {                      /* the loops around a statement */
-    int          op;               /* FOR, WHILE, REPEAT */
+    int          op;               /* FOR, WHILE, REPEAT, DO */
     long         leave;            /* last EXIT; its place names the one before */
     struct loop *up;
 };
@@ -1151,25 +1151,107 @@ static void exit_loop(struct gen *g, const struct mb5_node *n, int op)
     l->leave = at;
 }
 
+/* Ends of the blocks of CASE and SELECT: a chain as in exit_loop(). */
+static void block_ends(struct gen *g, long *end)
+{
+    emit1(g, MB5_C_JUMP, (int32_t)*end);
+    *end = g->p->size - 1;
+}
+
+static void patch_ends(struct gen *g, long end)
+{
+    long before;
+
+    for (; end >= 0 && !g->failed; end = before) {
+        before = g->p->code[end];
+        patch(g, end);
+    }
+}
+
+/* Type of a value that is good enough to keep it: DOUBLE for all numbers
+ * that are not just a variable. */
+static int kept_type(const struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *c;
+    int type = '#';
+
+    switch (n->kind) {
+    case MB5_N_STRING:
+        return '$';
+    case MB5_N_NAME: case MB5_N_INDEX:
+        if ((c = constant(g, n)) != NULL && g->depth < 20)
+            return kept_type(g, c->child);
+        type = type_of(g, n);
+        break;
+    case MB5_N_FUNCTION:
+        type = mb5_function_type(n->op) == '$' ? '$' : '#';
+        break;
+    case MB5_N_BINARY:
+        if (n->op == MB5_OP_SIGN + '+' && kept_type(g, n->child) == '$')
+            type = '$';
+        break;
+    }
+    return type == '$' || type == '%' || type == '&' || type == '!' ? type : '#';
+}
+
+/* MB5: SELECT CASE. The value goes into a hidden variable. */
+static void select_statement(struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *v = n->child, *w, *e;
+    long end = -1, other, next = start(g, n);
+    int i = new_var(g, NULL, kept_type(g, v), 0, g->scope), more;
+
+    expression(g, v);
+    emit1(g, MB5_C_STORE, i);
+    patch(g, next);
+    for (w = v->next; w && w->next && !g->failed; w = w->next->next) {
+        if (!w->child) {                         /* ELSE */
+            block(g, w->next->child);
+            break;
+        }
+        patch(g, start(g, w));
+        for (e = w->child, more = 0; e; e = e->next, more = 1) {
+            emit1(g, MB5_C_LOAD, i);
+            if (is_word(e, MB5_K_TO)) {
+                expression(g, e->child);
+                emit(g, MB5_C_GE);
+                emit1(g, MB5_C_LOAD, i);
+                expression(g, e->child->next);
+                emit(g, MB5_C_LE);
+                emit(g, MB5_C_AND);
+            } else if (e->kind == MB5_N_WORD) {
+                expression(g, e->child);
+                emit(g, binary_op(e->op));
+            } else {
+                expression(g, e);
+                emit(g, MB5_C_EQ);
+            }
+            if (more)
+                emit(g, MB5_C_OR);
+        }
+        other = hole(g, MB5_C_JFALSE);
+        block(g, w->next->child);
+        block_ends(g, &end);
+        patch(g, other);
+    }
+    patch_ends(g, end);
+}
+
 /* ACE: the first condition that is true. */
 static void case_statement(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v;
-    long end = -1, before, other;
+    long end = -1, other;
 
     for (v = n->child; v && v->next && !g->failed; v = v->next->next) {
         patch(g, start(g, v));
         expression(g, v);
         other = hole(g, MB5_C_JFALSE);
         block(g, v->next->child);
-        emit1(g, MB5_C_JUMP, (int32_t)end);
-        end = g->p->size - 1;
+        block_ends(g, &end);
         patch(g, other);
     }
-    for (; end >= 0 && !g->failed; end = before) {
-        before = g->p->code[end];
-        patch(g, end);
-    }
+    patch_ends(g, end);
 }
 
 static void for_statement(struct gen *g, const struct mb5_node *n, long next)
@@ -1206,6 +1288,32 @@ static void for_statement(struct gen *g, const struct mb5_node *n, long next)
     emit(g, (int32_t)top);
     patch(g, next);
     patch(g, leave);
+    end_loop(g, &l);
+}
+
+static void do_statement(struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *before = n->child, *behind = before->next;
+    long top = g->p->size, next = start(g, n), leave = -1, end = -1;
+    struct loop l;
+
+    if (before->kind != MB5_N_EMPTY) {
+        expression(g, before);
+        leave = hole(g, MB5_C_JFALSE);
+    }
+    patch(g, next);
+    loop_block(g, &l, MB5_K_DO, behind->next->child);
+    next = start_line(g, behind->next->length);  /* LOOP */
+    if (behind->kind != MB5_N_EMPTY) {
+        expression(g, behind);
+        end = hole(g, MB5_C_JFALSE);
+    }
+    emit1(g, MB5_C_JUMP, (int32_t)top);
+    patch(g, next);
+    if (leave >= 0)
+        patch(g, leave);
+    if (end >= 0)
+        patch(g, end);
     end_loop(g, &l);
 }
 
@@ -1606,7 +1714,7 @@ static void command(struct gen *g, const struct mb5_node *n)
         if (is_word(v, MB5_K_SUB) && g->scope)
             emit(g, MB5_C_ENDSUB);
         else if (is_word(v, MB5_K_FOR) || is_word(v, MB5_K_WHILE) ||
-                 is_word(v, MB5_K_REPEAT))
+                 is_word(v, MB5_K_REPEAT) || is_word(v, MB5_K_DO))
             exit_loop(g, n, v->op);
         else
             unsupported(g, n->op);
@@ -1727,12 +1835,18 @@ static void block(struct gen *g, const struct mb5_node *n)
             data_statement(g, n);
             continue;
         case MB5_N_LOOP:
-            loop_statement(g, n);
+            if (n->op == MB5_K_DO)
+                do_statement(g, n);
+            else
+                loop_statement(g, n);
             continue;
         case MB5_N_CASE:
-            if (n->op != MB5_K_CASE)
+            if (n->op == MB5_K_SELECT)
+                select_statement(g, n);
+            else if (n->op == MB5_K_CASE)
+                case_statement(g, n);
+            else
                 break;
-            case_statement(g, n);
             continue;
         }
         next = start(g, n);

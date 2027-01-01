@@ -19,6 +19,7 @@
  */
 #define A  MB5_AMIGABASIC
 #define C  MB5_ACE
+#define M  MB5_MB5     /* in front of the others */
 #define AC (MB5_AMIGABASIC | MB5_ACE)
 
 struct syntax {
@@ -52,6 +53,7 @@ static const struct syntax commands[] = {
     {MB5_K_ERASE,      A,  0, "a{,a}"},
     {MB5_K_ERROR,      C,  0, "<ON|OFF|STOP>/n"},
     {MB5_K_ERROR,      A,  0, "n"},
+    {MB5_K_EXIT,       M,  0, "<SUB|FOR|DO|WHILE|REPEAT|FUNCTION|METHOD>"},
     {MB5_K_EXIT,       C,  0, "<SUB|FOR|WHILE|REPEAT|METHOD>"},
     {MB5_K_EXIT,       A,  0, "<SUB>"},
     {MB5_K_FIELD,      AC, 0, "f,n<AS>v{,n<AS>v}"},
@@ -276,4 +278,5 @@ static const struct syntax functions[] = {
 
 #undef A
 #undef C
+#undef M
 #undef AC

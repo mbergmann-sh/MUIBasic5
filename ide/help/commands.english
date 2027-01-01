@@ -46,10 +46,14 @@ Calls a routine when the user wants to stop the program. ON switches it on, OFF 
 >CALL address&(a%, b&)
 Calls a SUB, a function of a library or machine code. Without CALL there are no parentheses.
 @CASE
+>SELECT CASE value
+>CASE value, value TO value, IS < value
+>CASE ELSE
+>END SELECT
 >CASE
 >condition : statements
 >END CASE
-Runs the statements behind the first condition that is true. ACE only.
+Runs the statements behind the first case that fits. SELECT CASE: MB5 only. CASE with conditions: ACE and MB5.
 @CDBL
 >CDBL(number)
 Turns the number into DOUBLE, with 16 digits.
@@ -187,6 +191,13 @@ Direct mode: deletes lines. Also part of CHAIN MERGE.
 @DIM
 >DIM [SHARED] a(n[,m ...]), b$(k)
 Makes arrays with the indexes 0 to n. Without DIM the highest index is 10. SHARED makes them known in all SUBs.
+@DO
+>DO
+>DO WHILE condition
+>DO UNTIL condition
+>statements
+>LOOP
+Repeats the statements. Without a condition until EXIT DO. MB5 only.
 @ELSE
 >IF condition THEN ... ELSE ...
 Part of IF: what happens if the condition is false.
@@ -223,7 +234,8 @@ ON ERROR sends errors to a routine that ends with RESUME. GOTO 0 switches it off
 >EXIT FOR
 >EXIT WHILE
 >EXIT REPEAT
-Leaves a SUB or a loop before its end. Loops: ACE only.
+>EXIT DO
+Leaves a SUB or a loop before its end. Loops: ACE and MB5, DO: MB5 only.
 @EXP
 >EXP(number)
 e raised to this power. LOG is the other way round.
@@ -339,6 +351,11 @@ The natural logarithm. LOG(x)/LOG(10) is the common one.
 @LONGINT
 >LONGINT name, name = number
 Whole numbers up to 2147483647; the name needs no & then. ACE only.
+@LOOP
+>LOOP
+>LOOP WHILE condition
+>LOOP UNTIL condition
+End of a loop that starts with DO. MB5 only.
 @LPOS
 >LPOS(0)
 The column of the printer.
@@ -635,6 +652,12 @@ Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is low, 2 
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Moves a part of the picture, right and down if positive.
+@SELECT
+>SELECT CASE value
+>CASE value, value TO value, IS < value
+>CASE ELSE
+>END SELECT
+Runs the statements behind the first CASE that fits the value. MB5 only.
 @SGN
 >SGN(number)
 -1, 0 or 1: negative, zero, positive.

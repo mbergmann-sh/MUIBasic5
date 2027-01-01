@@ -34,9 +34,14 @@ enum mb5_kind {
     MB5_N_CALL,         /* name, index or INVOKE */
     MB5_N_IF,           /* condition, block, [block] */
     MB5_N_FOR,          /* variable, from, to, step or empty, block */
-    MB5_N_LOOP,         /* op WHILE or REPEAT: condition, block */
+    MB5_N_LOOP,         /* op WHILE or REPEAT: condition, block;
+                           op DO: condition in front or empty, condition behind
+                           or empty, block */
     MB5_N_CASE,         /* op CASE: pairs of condition and block;
-                           op TYPECASE: variable, pairs of class and block */
+                           op TYPECASE: variable, pairs of class and block;
+                           op SELECT: value, pairs of a word CASE and block.
+                           Below CASE, nothing for ELSE: values, words TO with
+                           two, words with a comparison and one */
     MB5_N_ON,           /* op GOTO, GOSUB, CALL: event or value, targets */
     MB5_N_DATA,         /* one word for each value, text without blanks */
     MB5_N_DIM,          /* op DIM, SHARED, CONST, LONGINT, ...: variables */

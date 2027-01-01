@@ -70,13 +70,15 @@ def main():
         ROOT + '/tests/amigabasic/%s.bas' % n for n in ('first', 'arith', 'format')] + [
         ROOT + '/tests/emu/functions.bas', ROOT + '/tests/emu/whole.bas', ROOT + '/tests/emu/real.bas',
         ROOT + '/tests/emu/rest.bas'] + [p for p in sorted(glob.glob(ROOT + '/tests/run/*.b'))
-                                         if not p.endswith('library.b')]
+                                         if not p.endswith('library.b')] + sorted(
+                                             glob.glob(ROOT + '/tests/run/mb5/*.bas'))
     good = wrong = 0
     for path in programs:
         name = os.path.basename(path)
         if name[:-4] in SKIP:
             continue
-        dialect = ['--dialect', 'ace'] if name.endswith('.b') else []
+        dialect = ['--dialect', 'ace'] if name.endswith('.b') else \
+                  ['--dialect', 'mb5'] if '/mb5/' in path else []
         with open(path, 'rb') as f:
             text = f.read()
         more = MORE.get(name[:-4], [])
