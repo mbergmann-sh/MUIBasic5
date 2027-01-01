@@ -3,6 +3,7 @@
  *
  *   mb5 --list FILE    print a program as text, tokenised or not
  *   mb5 --tok FILE TO  save a program tokenised, for AmigaBASIC
+ *   mb5 --pre FILE     print what the preprocessor makes of an ACE program
  *   mb5 --check FILE   look for errors
  *   mb5 --tree FILE    the same, and print the syntax tree
  *   mb5 --code FILE    print the intermediate code
@@ -16,6 +17,8 @@
  * calculates with the FPU, not for the 68000), -O0 to -O2 (default -O1) and --runtime
  * DIRECTORY in front are for --compile. The files mb5rt.* of the
  * runtime are expected where this tool is.
+ * -I DIRECTORY (for #include) and -D NAME or -D NAME=VALUE (like #define) in
+ * front are for the preprocessor of ACE programs.
  * --dialect amigabasic|ace|mb5 may stand in front. Without it, files that end
  * with .b are ACE and all others AmigaBASIC.
  *
@@ -29,6 +32,7 @@
 #include "mb5_tok.h"
 #include "mb5_host.h"
 #include "exe.h"
+#include "pre.h"
 #include "run.h"
 
 #ifdef __amigaos__
@@ -150,7 +154,7 @@ static void print_text(const char *before, const char *s, long length)
 
 void report_error(void *ctx, const struct mb5_error *e)
 {
-    printf("%s:%ld:%ld: %s", (const char *)ctx, e->line, e->column,
+    printf("%s:%ld:%ld: %s", pre_file(ctx, e->line), MB5_LINE(e->line), e->column,
            mb5_error_text(e->code));
     if (e->detail)
         print_text(" ", e->detail, e->length);
@@ -234,22 +238,58 @@ static void print_tree(const struct mb5_node *n, int depth)
 static int parse(const char *name, int dialect, int want_tree)
 {
     struct mb5_tree tree;
-    struct source text;
+    struct source text, ready;
+    struct mb5_pre pre;
+    struct where where;
     int result = source_load(&text, name);
     long errors;
 
     if (result)
         return result;
-    mb5_parse(&tree, text.s, text.length, source_dialect(name, dialect),
-              report_error, (void *)name);
+    dialect = source_dialect(name, dialect);
+    if (!pre_source(&ready, &pre, &text, name, dialect)) {
+        mb5_pre_free(&pre);
+        free(text.s);
+        return 10;
+    }
+    where.name = name;
+    where.pre = &pre;
+    mb5_parse(&tree, ready.s, ready.length, dialect, report_error, &where);
     if (!tree.errors)
-        mb5_check(&tree, report_error, (void *)name);
+        mb5_check(&tree, report_error, &where);
     if (tree.root && want_tree)
         print_tree(tree.root, 0);
     errors = tree.errors;
     mb5_tree_free(&tree);
+    mb5_pre_free(&pre);
     free(text.s);
     return errors ? 10 : 0;
+}
+
+/* Prints the text behind the preprocessor; a blank line stands for a jump. */
+static int preprocess(const char *name, int dialect)
+{
+    struct source text, ready;
+    struct mb5_pre pre;
+    int result = source_load(&text, name);
+    long at, end;
+
+    if (result)
+        return result;
+    if (!pre_source(&ready, &pre, &text, name, source_dialect(name, dialect)))
+        result = 10;
+    for (at = 0; !result && at < ready.length; at = end) {
+        for (end = at; end < ready.length && ready.s[end] != '\n'; end++)
+            ;
+        end += end < ready.length;
+        if (ready.s[at] == MB5_LINE_MARK)
+            putchar('\n');
+        else
+            fwrite(ready.s + at, 1, (size_t)(end - at), stdout);
+    }
+    mb5_pre_free(&pre);
+    free(text.s);
+    return result;
 }
 
 /* Where the runtime is: in the directory of this tool. */
@@ -269,7 +309,7 @@ static const char *own_directory(const char *tool)
 #endif
 }
 
-/* Takes an option for --compile. Returns the number of words, 0 if it is none
+/* Takes an option for the preprocessor or --compile. Returns the number of words, 0 if it is none
  * and -1 if it is wrong. */
 static int target_option(struct mb5_target *target, const char **directory,
                          int argc, char **argv)
@@ -281,6 +321,10 @@ static int target_option(struct mb5_target *target, const char **directory,
         target->level = argv[1][2] - '0';
         return target->level >= 0 && target->level <= 2 && !argv[1][3] ? 1 : -1;
     }
+    if (argc >= 3 && !strcmp(argv[1], "-I"))
+        return pre_directory(argv[2]) ? 2 : -1;
+    if (argc >= 3 && !strcmp(argv[1], "-D"))
+        return pre_define(argv[2]) ? 2 : -1;
     if (!strcmp(argv[1], "--fpu")) {
         target->fpu = 1;
         return 1;
@@ -336,6 +380,8 @@ int main(int argc, char **argv)
             return list(argv[2]);
         if (!strcmp(argv[1], "--check") || !strcmp(argv[1], "--tree"))
             return parse(argv[2], dialect, argv[1][2] == 't');
+        if (!strcmp(argv[1], "--pre"))
+            return preprocess(argv[2], dialect);
         if (!strcmp(argv[1], "--code"))
             return run_code(argv[2], dialect);
         if (!strcmp(argv[1], "--run"))
@@ -346,7 +392,8 @@ int main(int argc, char **argv)
     if (argc == 1 && dialect >= 0)
         return run_direct(NULL, dialect);
     fprintf(stderr, "usage: mb5 [--printer FILE] [--dialect amigabasic|ace|mb5] "
-                    "--list|--check|--tree|--code|--run|--direct FILE\n"
+                    "[-I DIRECTORY] [-D NAME[=VALUE]] "
+                    "--list|--pre|--check|--tree|--code|--run|--direct FILE\n"
                     "       mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] [-O0|-O1|-O2] "
                     "[--runtime DIRECTORY] --compile FILE TO\n"
                     "       mb5 --tok FILE TO\n");

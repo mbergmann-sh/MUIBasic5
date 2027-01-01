@@ -7,6 +7,7 @@
 #include "mb5_host.h"
 #include "mb5_tok.h"
 #include "exe.h"
+#include "pre.h"
 #include "run.h"
 
 /* A program with all that belongs to it. The code needs neither tree nor text,
@@ -55,10 +56,9 @@ static int set_name(struct session *s, const char *name)
     return 1;
 }
 
-static void warn(void *name, const struct mb5_error *e)
+static void warn(void *ctx, const struct mb5_error *e)
 {
-    fprintf(stderr, "%s:%ld:%ld: %s ",
-            *(const char *)name ? (const char *)name : "program", e->line, e->column,
+    fprintf(stderr, "%s:%ld:%ld: %s ", pre_file(ctx, e->line), MB5_LINE(e->line), e->column,
             mb5_error_text(e->code));
     if (e->detail)
         fwrite(e->detail, 1, (size_t)e->length, stderr);
@@ -74,10 +74,19 @@ static int compile(struct loaded *p, const char *name, int dialect,
     mb5_report report = direct ? NULL : warn;
     struct mb5_tree tree, line;
     struct mb5_node *n;
+    struct source ready;
+    struct mb5_pre pre;
+    struct where where;
     int good;
 
     mb5_program_free(&p->code);
-    mb5_parse(&tree, p->text.s, p->text.length, dialect, report, (void *)name);
+    if (!pre_source(&ready, &pre, &p->text, name, dialect)) {
+        mb5_pre_free(&pre);
+        return 10;
+    }
+    where.name = name;
+    where.pre = &pre;
+    mb5_parse(&tree, ready.s, ready.length, dialect, report, &where);
     memset(&line, 0, sizeof line);
     if (direct && tree.root) {
         mb5_parse(&line, direct, (long)strlen(direct), dialect, NULL, NULL);
@@ -90,11 +99,13 @@ static int compile(struct loaded *p, const char *name, int dialect,
         }
     }
     if (tree.root && !tree.hard)
-        mb5_check(&tree, report, (void *)name);
+        mb5_check(&tree, report, &where);
     good = tree.root && !tree.hard &&
-           mb5_generate(&p->code, &tree, line.root, before, report, (void *)name);
+           mb5_generate(&p->code, &tree, line.root, before, report, &where) &&
+           mb5_program_files(&p->code, pre.file, pre.files);
     mb5_tree_free(&line);
     mb5_tree_free(&tree);
+    mb5_pre_free(&pre);
     return good ? 0 : 10;
 }
 
@@ -514,13 +525,14 @@ static int go(struct session *s, int *leave)
 static void direct_line(struct session *s, const char *line, int *leave)
 {
     int dialect = source_dialect(s->name, s->dialect), wrong;
+    static struct where line_name = {"line", NULL};
     struct mb5_tree tree;
     struct loaded *p;
 
     mb5_parse(&tree, line, (long)strlen(line), dialect, NULL, NULL);
     if (tree.root && tree.hard) {
         mb5_tree_free(&tree);
-        mb5_parse(&tree, line, (long)strlen(line), dialect, warn, "line");
+        mb5_parse(&tree, line, (long)strlen(line), dialect, warn, &line_name);
         mb5_tree_free(&tree);
         return;
     }

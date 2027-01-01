@@ -26,6 +26,9 @@ long sys_memory(long which);
 /* Seconds since midnight; the date if year is not NULL. */
 double sys_clock(int *year, int *month, int *day);
 
+/* Is there such an assign or volume (name without colon)? Asks nobody for it. */
+int  sys_assign(const char *name);
+
 /* File name of the printer, or NULL. */
 extern const char *const sys_printer;
 

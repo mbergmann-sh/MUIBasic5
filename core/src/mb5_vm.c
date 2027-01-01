@@ -15,6 +15,7 @@
 #include "mb5_math.h"
 #include "mb5_native.h"
 #include "mb5_num.h"
+#include "mb5_pre.h"
 #include "mb5_using.h"
 
 #define STACK      256
@@ -2489,6 +2490,14 @@ const struct mb5_chain *mb5_vm_chain(const struct mb5_vm *vm) { return &vm->chai
 long mb5_vm_line(const struct mb5_vm *vm)
 {
     return vm->hot.stmt < vm->p->entry ? vm->p->code[vm->hot.stmt + 1] : 0;
+}
+
+const char *mb5_vm_file(const struct mb5_vm *vm)
+{
+    long file = MB5_LINE_FILE(mb5_vm_line(vm));
+
+    return file > 0 && file <= vm->p->files
+         ? vm->p->text[vm->p->texts - vm->p->files + file - 1].s : NULL;
 }
 
 /* --------------------------------------------------------- main loop --- */

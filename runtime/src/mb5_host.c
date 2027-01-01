@@ -9,6 +9,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "mb5_host.h"
+#include "mb5_pre.h"
 #include "mb5_sys.h"
 
 const char *host_printer;
@@ -241,7 +242,10 @@ int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
                const char *name)
 {
     int keyword = mb5_vm_keyword(vm);
-    long line = mb5_vm_line(vm);
+    long line = MB5_LINE(mb5_vm_line(vm));
+
+    if (mb5_vm_file(vm))
+        name = mb5_vm_file(vm);
 
     fflush(stdout);
     if (status == MB5_VM_END || status == MB5_VM_SYSTEM)

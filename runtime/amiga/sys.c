@@ -103,3 +103,12 @@ double sys_clock(int *year, int *month, int *day)
     }
     return now.ds_Minute * 60.0 + now.ds_Tick / TICKS_PER_SECOND;
 }
+
+int sys_assign(const char *name)
+{
+    struct DosList *list = LockDosList(LDF_ASSIGNS | LDF_VOLUMES | LDF_READ);
+    int found = FindDosEntry(list, (CONST_STRPTR)name, LDF_ASSIGNS | LDF_VOLUMES) != NULL;
+
+    UnLockDosList(LDF_ASSIGNS | LDF_VOLUMES | LDF_READ);
+    return found;
+}

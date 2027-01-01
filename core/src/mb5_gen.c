@@ -1293,6 +1293,31 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
     return !g.failed;
 }
 
+int mb5_program_files(struct mb5_program *p, char *const *file, int count)
+{
+    struct mb5_string *more;
+    int i;
+
+    if (count < 2)
+        return 1;
+    more = realloc(p->text, (size_t)(p->texts + count) * sizeof *more);
+    if (!more)
+        return 0;
+    p->text = more;
+    for (i = 1; i < count; i++) {
+        more = &p->text[p->texts];
+        more->refs = 1;
+        more->length = (long)strlen(file[i]);
+        more->s = malloc((size_t)more->length + 1);
+        if (!more->s)
+            return 0;
+        strcpy(more->s, file[i]);
+        p->texts++;
+        p->files++;
+    }
+    return 1;
+}
+
 void mb5_program_free(struct mb5_program *p)
 {
     int i;

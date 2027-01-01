@@ -67,6 +67,7 @@ struct mb5_program {
     int                datas;
     struct mb5_string *text;     /* constants */
     int                texts;
+    int                files;    /* so many at the end: names of included files */
     struct mb5_number *number;
     int                numbers;
     long               room[6];  /* allocated entries of the tables above */
@@ -90,6 +91,9 @@ struct mb5_string {
 int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
                  const struct mb5_node *direct,
                  const struct mb5_program *before, mb5_report report, void *ctx);
+/* Notes the names of included files, file[1] to file[count - 1], for messages.
+ * Returns 0 without memory. */
+int mb5_program_files(struct mb5_program *program, char *const *file, int count);
 void mb5_program_free(struct mb5_program *program);
 
 /* Prints the code, for tests and for the curious. */

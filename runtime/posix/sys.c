@@ -93,3 +93,9 @@ double sys_clock(int *year, int *month, int *day)
     }
     return t->tm_hour * 3600.0 + t->tm_min * 60.0 + t->tm_sec;
 }
+
+int sys_assign(const char *name)
+{
+    (void)name;
+    return 0;
+}

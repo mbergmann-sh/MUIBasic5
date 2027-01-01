@@ -19,7 +19,8 @@ int source_load(struct source *to, const char *name);
 /* dialect 0: from the name of the file */
 int source_dialect(const char *name, int dialect);
 
-void report_error(void *name, const struct mb5_error *e);
+/* ctx is a struct where, see pre.h. */
+void report_error(void *ctx, const struct mb5_error *e);
 
 int run_program(const char *name, int dialect);
 int run_code(const char *name, int dialect);       /* prints the code */

@@ -4,7 +4,8 @@
  * All numbers have 32 bits, high byte first, places count from the start of
  * the block. Header (HEADER words): magic, version, size, variables, SUBs, DATA
  * values, texts, line numbers, words of code, place of the tables, of the
- * code, of the 68k code, processor (1: 68020 or better). Tables in that order: variables (type array common
+ * code, of the 68k code, processor (1: 68020 or better),
+ * names of files at the end of the texts. Tables in that order: variables (type array common
  * shared, scope, name), SUBs (type fn suffix 0, params, first, pc, end, name),
  * DATA (text, length, quoted, line), texts (text, length), numbers (number,
  * pc). Names and texts end with a 0.
@@ -14,8 +15,8 @@
 #include "mb5_image.h"
 
 #define MAGIC   0x4D423550L      /* MB5P */
-#define VERSION 4
-#define HEADER  13
+#define VERSION 5
+#define HEADER  14
 
 void mb5_image_bytes(struct mb5_image *m, const void *s, long length)
 {
@@ -93,6 +94,7 @@ long mb5_image_start(struct mb5_image *m, const struct mb5_program *p, int cpu)
     mb5_image_long(m, 0);
     mb5_image_long(m, 0);
     mb5_image_long(m, cpu);
+    mb5_image_long(m, p->files);
     tables = m->size;
     for (i = 0; i < p->vars; i++) {
         four[0] = p->var[i].type;
@@ -194,6 +196,7 @@ int mb5_image_open(struct mb5_program *p, const unsigned char **native,
     p->datas = (int)w[5];
     p->texts = (int)w[6];
     p->numbers = (int)w[7];
+    p->files = (int)w[13];
     p->size = p->entry = w[8];
     p->code = (int32_t *)(w + w[10] / 4);
     *native = data + w[11];
