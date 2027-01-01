@@ -8,6 +8,9 @@
 /* To be called first. */
 void sys_start(void);
 
+/* True if Ctrl-C has been pressed since the last call. */
+int  sys_break(void);
+
 /* A key from the terminal, or -1. Without wait it returns at once. -2: the
  * input is no terminal. The terminal stays in raw mode until sys_cooked(). */
 int  sys_key(int wait);

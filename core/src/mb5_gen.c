@@ -1108,7 +1108,10 @@ static void command(struct gen *g, const struct mb5_node *n)
         emit1(g, MB5_C_CLEAR, count);
         break;
     case MB5_K_RANDOMIZE:
-        count = arguments(g, v);
+        /* RANDOMIZE TIMER has a form of its own in the manual: as an
+         * expression it would be too large from 9:06 on */
+        count = v && !v->next && v->kind == MB5_N_FUNCTION &&
+                v->op == MB5_K_TIMER && !v->child ? 0 : arguments(g, v);
         emit1(g, MB5_C_RANDOMIZE, count);
         break;
     case MB5_K_OPTION:

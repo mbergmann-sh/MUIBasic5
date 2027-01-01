@@ -22,7 +22,7 @@
 #include <string.h>
 #include "mb5_parse.h"
 #include "mb5_tok.h"
-#include "host.h"
+#include "mb5_host.h"
 #include "run.h"
 
 #ifdef __amigaos__

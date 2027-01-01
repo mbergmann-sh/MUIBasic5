@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "host.h"
+#include "mb5_host.h"
 #include "mb5_tok.h"
 #include "run.h"
 
@@ -95,33 +95,6 @@ static int compile(struct loaded *p, const char *name, int dialect,
     mb5_tree_free(&line);
     mb5_tree_free(&tree);
     return good ? 0 : 10;
-}
-
-/* Prints why the program has stopped. Returns an exit code. */
-static int ended(const struct mb5_vm *vm, enum mb5_vm_status status,
-                 const char *name)
-{
-    int keyword = mb5_vm_keyword(vm);
-    long line = mb5_vm_line(vm);
-
-    fflush(stdout);
-    if (status == MB5_VM_END || status == MB5_VM_SYSTEM)
-        return 0;
-    if (line)
-        fprintf(stderr, "%s:%ld: ", *name ? name : "program", line);
-    switch (status) {
-    case MB5_VM_ERROR:
-        fprintf(stderr, "error %d: %s\n", mb5_vm_error(vm),
-                mb5_runtime_text(mb5_vm_error(vm)));
-        return 10;
-    case MB5_VM_UNSUPPORTED:
-        fprintf(stderr, "not available in the interpreter yet: %s\n",
-                keyword < 0 ? "this statement" : mb5_keyword(keyword));
-        return 10;
-    default:
-        fputs(status == MB5_VM_STOP ? "STOP\n" : "Break\n", stderr);
-        return 5;
-    }
 }
 
 int run_code(const char *name, int dialect)
@@ -504,7 +477,7 @@ static int go(struct session *s, int *leave)
         }
     }
     *leave = status == MB5_VM_SYSTEM;
-    return ended(s->vm, status, s->name);
+    return host_ended(s->vm, status, s->name);
 }
 
 static void direct_line(struct session *s, const char *line, int *leave)

@@ -1,5 +1,5 @@
 /*
- * MUIBasic5 - command line tool: screen, files and clock for the interpreter.
+ * MUIBasic5 - runtime: screen, files and clock for the interpreter.
  * Only the C library and mb5_sys.h, so it works on the Amiga and elsewhere.
  */
 #include <errno.h>
@@ -9,7 +9,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-#include "host.h"
+#include "mb5_host.h"
 #include "mb5_sys.h"
 
 const char *host_printer;
@@ -41,7 +41,7 @@ void host_done(void)
 
 int host_break(void)
 {
-    int was = pressed;
+    int was = pressed | sys_break();
 
     pressed = 0;
     return was;
@@ -232,6 +232,33 @@ static long memory(void *ctx, long which)
 {
     (void)ctx;
     return sys_memory(which);
+}
+
+/* Prints why the program has stopped. Returns an exit code. */
+int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
+               const char *name)
+{
+    int keyword = mb5_vm_keyword(vm);
+    long line = mb5_vm_line(vm);
+
+    fflush(stdout);
+    if (status == MB5_VM_END || status == MB5_VM_SYSTEM)
+        return 0;
+    if (line)
+        fprintf(stderr, "%s:%ld: ", *name ? name : "program", line);
+    switch (status) {
+    case MB5_VM_ERROR:
+        fprintf(stderr, "error %d: %s\n", mb5_vm_error(vm),
+                mb5_runtime_text(mb5_vm_error(vm)));
+        return 10;
+    case MB5_VM_UNSUPPORTED:
+        fprintf(stderr, "not available in the interpreter yet: %s\n",
+                keyword < 0 ? "this statement" : mb5_keyword(keyword));
+        return 10;
+    default:
+        fputs(status == MB5_VM_STOP ? "STOP\n" : "Break\n", stderr);
+        return 5;
+    }
 }
 
 const struct mb5_host host_stdio = {

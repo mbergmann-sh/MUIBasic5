@@ -23,6 +23,11 @@ void sys_start(void)
         __asm__ volatile (".word 0xf23c,0x9000,0,0x0080");  /* fmove.l #$80,fpcr */
 }
 
+int sys_break(void)
+{
+    return (SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) != 0;
+}
+
 int sys_key(int wait)
 {
     BPTR in = Input();

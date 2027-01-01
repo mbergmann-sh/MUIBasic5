@@ -17,6 +17,8 @@ static int raw;
 
 void sys_start(void) { }
 
+int sys_break(void) { return 0; }
+
 int sys_key(int wait)
 {
     struct pollfd in = {0, POLLIN, 0};
