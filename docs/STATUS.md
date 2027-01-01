@@ -64,4 +64,4 @@ Zweig `m1-editor` nach Michaels Zustimmung nach `main` mergen. Danach M2 (Fronte
 - WinUAE-Fenster am 1.1.2027: 12 von 15 hat das Testskript selbst hart beendet, 3 endeten früh mit Exitcode 0 (Michael hat einige Fenster geschlossen). Kein Absturz in Ereignisanzeige, WER oder WinUAE-Ordner nachweisbar. Ein weiterer Lauf mit normalem Schließen verlief ohne Auffälligkeit.
 - Im Testsystem ist TextEditor.mcc 15.55 installiert. `MUIM_TextEditor_TestPos` gibt es laut Projektbeschreibung erst ab 15.56.
 - Lizenz der ACE-Laufzeit: Stand in `PROVENANCE.md`. Davids Antwort und Manfreds Termin für die neue Lizenz stehen aus (nötig vor der ersten Veröffentlichung).
-- Gewünschte Oberfläche der IDE: Beschreibung von Michael folgt.
+- Oberfläche der IDE: Vorgabe in `GUI.md`. Offen sind dort Tastenkürzel, Statusleiste und Toolbar.

@@ -88,3 +88,12 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 - **Gemessen:** siehe `NUMBERS.md`. AmigaBASIC rechnet mit IEEE-Zahlen, 32 und 64 Bit.
 - **Entscheidung:** SINGLE und DOUBLE werden IEEE 32 und 64 Bit, auf allen Zielen. Im Dialekt `AMIGABASIC` gelten Ausgabeformat, Rundung zur geraden Zahl, Vergrößern statt Überlauf bei Ganzzahlen und Fehlernummern wie gemessen.
 - **Tests:** `tests/amigabasic/original/arith.out` und `format.out` sind die Vergleichswerte für VM und Laufzeit (M3).
+
+## 2027-01-01 – Zielsystem und Menüs der IDE
+- **Entscheidung (Michael):** Erzeugte Programme laufen ab AmigaOS 2.0, kein Ziel AmigaOS 1.3. Die IDE bekommt ein Menü „Edit“ und im Menü „Build“ das Häkchen „FPU verwenden“.
+- **Grund:** Für 1.3 müsste die Laufzeit ohne alle Funktionen ab 2.0 auskommen, und MUI gibt es dort nicht.
+- Einzelheiten in `GUI.md`.
+
+## 2027-01-01 – Zahlen selbst in Text umwandeln
+- **Entscheidung:** `core/src/mb5_num.c` wandelt Gleitkommazahlen mit Ganzzahlrechnung um, nicht mit `printf`.
+- **Grund:** Das Ergebnis ist exakt und auf jedem System und mit jeder C-Bibliothek gleich.

@@ -1,6 +1,7 @@
 # MUIBasic5 - cross build with m68k-amigaos-gcc 16.x (AmigaPorts)
 #
 #   make                 build the IDE
+#   make mb5             build the command line tool build/mb5
 #   make editbench       build the editor test program build/editbench
 #   make test-host       unit tests of core/ with the compiler of the host
 #   make check           show which toolchain is used
@@ -96,6 +97,13 @@ $(foreach s,$(SOURCES),$(eval $(call COMPILE,$(s))))
 $(BUILD):
 	$(MKBUILD)
 
+# Command line tool, for the Amiga.
+.PHONY: mb5
+mb5: check-toolchain $(BUILD)/mb5
+$(BUILD)/mb5: $(BUILD)/cli_src_mb5.o $(filter $(BUILD)/core_%,$(OBJECTS))
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+$(eval $(call COMPILE,cli/src/mb5.c))
+
 # Test program for the editor; uses everything of the IDE but its main().
 .PHONY: editbench
 editbench: check-toolchain $(BUILD)/editbench
@@ -105,12 +113,18 @@ $(eval $(call COMPILE,tests/ide/editbench.c))
 
 # Needs a native compiler, so Linux, WSL or MSYS2 (Windows: wsl make test-host).
 HOSTCC ?= cc
+HOSTFLAGS := -std=c99 -pedantic -Wall -Wextra -g -fsanitize=address,undefined -Icore/include
+# The second directory is not in the repository: programs of the Extras disk.
+TOKPAIRS := $(basename $(wildcard tests/amigabasic/original/*.tok local/test/tokpairs/*.tok))
 .PHONY: test-host
 test-host: | $(BUILD)
-	$(HOSTCC) -std=c99 -pedantic -Wall -Wextra -Icore/include -o $(BUILD)/test_lex.host core/src/mb5_lex.c tests/core/test_lex.c
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_lex.host core/src/mb5_lex.c tests/core/test_lex.c
 	$(BUILD)/test_lex.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
+	$(BUILD)/test_tok.host $(TOKPAIRS)
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/mb5.host cli/src/mb5.c $(wildcard core/src/*.c)
 
 clean:
 	-$(RMBUILD)
 
--include $(OBJECTS:.o=.d) $(BUILD)/tests_ide_editbench.d
+-include $(OBJECTS:.o=.d) $(BUILD)/tests_ide_editbench.d $(BUILD)/cli_src_mb5.d

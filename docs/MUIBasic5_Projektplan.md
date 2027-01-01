@@ -72,6 +72,7 @@ Vier kleine Prototypen, jeder mit Ergebnis in `DECISIONS.md`:
 **Abnahme:** Grafikausgaben stimmen im Bildvergleich mit dem Original überein. Die Beispielprogramme der Extras-Diskette laufen oder ihre Abweichung ist begründet.
 
 ## M6 – IDE
+- Aufbau und Menüs nach `GUI.md` (Vorgabe von Michael)
 - Tokenisierte AmigaBASIC-Dateien im Editor öffnen und als ASCII speichern (Leser aus M2)
 - MUI-Anwendung mit `MB5Editor` aus M1, Syntaxfarben, Projekten, Fehlerliste mit Sprung, Direktmodus, ARexx-Port, deutschem Katalog
 
