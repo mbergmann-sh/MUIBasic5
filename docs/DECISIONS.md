@@ -83,3 +83,8 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 - **Ergebnis:** Format vollständig genug bestimmt, um Programme zu lesen, siehe `TOKENFORMAT.md`.
 - **Entscheidung:** Der Leser kommt in M2 nach `core/`. Die Dateipaare in `tests/amigabasic/original/` sind seine Tests.
 - **Abweichung vom Original:** Beim Umwandeln nach ASCII bleiben alle Zeichen erhalten, auch das `ü` in Kommentaren.
+
+## 2027-01-01 – M1, Punkt 4: Zahlen
+- **Gemessen:** siehe `NUMBERS.md`. AmigaBASIC rechnet mit IEEE-Zahlen, 32 und 64 Bit.
+- **Entscheidung:** SINGLE und DOUBLE werden IEEE 32 und 64 Bit, auf allen Zielen. Im Dialekt `AMIGABASIC` gelten Ausgabeformat, Rundung zur geraden Zahl, Vergrößern statt Überlauf bei Ganzzahlen und Fehlernummern wie gemessen.
+- **Tests:** `tests/amigabasic/original/arith.out` und `format.out` sind die Vergleichswerte für VM und Laufzeit (M3).

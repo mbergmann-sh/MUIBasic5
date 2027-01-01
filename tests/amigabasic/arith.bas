@@ -1,0 +1,227 @@
+REM arith: written by hand as a list of expressions, one result per line
+ON ERROR GOTO fail
+OPEN "arith.out" FOR OUTPUT AS #1
+i%=32767
+j%=-32768
+l&=2147483647
+m&=-2147483647-1
+PRINT #1,"i% =>";
+PRINT #1,i%
+PRINT #1,"j% =>";
+PRINT #1,j%
+PRINT #1,"l& =>";
+PRINT #1,l&
+PRINT #1,"m& =>";
+PRINT #1,m&
+PRINT #1,"i%+1 =>";
+PRINT #1,i%+1
+PRINT #1,"j%-1 =>";
+PRINT #1,j%-1
+PRINT #1,"i%*2 =>";
+PRINT #1,i%*2
+PRINT #1,"i%*i% =>";
+PRINT #1,i%*i%
+PRINT #1,"-j% =>";
+PRINT #1,-j%
+PRINT #1,"ABS(j%) =>";
+PRINT #1,ABS(j%)
+PRINT #1,"l&+1 =>";
+PRINT #1,l&+1
+PRINT #1,"m&-1 =>";
+PRINT #1,m&-1
+PRINT #1,"l&*2 =>";
+PRINT #1,l&*2
+PRINT #1,"-m& =>";
+PRINT #1,-m&
+PRINT #1,"100000*100000 =>";
+PRINT #1,100000*100000
+PRINT #1,"300*300 =>";
+PRINT #1,300*300
+PRINT #1,"32767+1 =>";
+PRINT #1,32767+1
+k%=40000
+k%=32767.4
+PRINT #1,"k% =>";
+PRINT #1,k%
+k%=32767.5
+k%=-32768.5
+k&=2147483647#+1#
+PRINT #1,"7/2 =>";
+PRINT #1,7/2
+PRINT #1,"1/3 =>";
+PRINT #1,1/3
+PRINT #1,"1#/3 =>";
+PRINT #1,1#/3
+PRINT #1,"1/3# =>";
+PRINT #1,1/3#
+PRINT #1,"2^10 =>";
+PRINT #1,2^10
+PRINT #1,"2^.5 =>";
+PRINT #1,2^.5
+PRINT #1,"2^-1 =>";
+PRINT #1,2^-1
+PRINT #1,"2#^.5# =>";
+PRINT #1,2#^.5#
+PRINT #1,"(-2)^3 =>";
+PRINT #1,(-2)^3
+PRINT #1,"(-2)^.5 =>";
+PRINT #1,(-2)^.5
+PRINT #1,"0^0 =>";
+PRINT #1,0^0
+PRINT #1,"0^-1 =>";
+PRINT #1,0^-1
+PRINT #1,"-2^2 =>";
+PRINT #1,-2^2
+PRINT #1,"7\2 =>";
+PRINT #1,7\2
+PRINT #1,"-7\2 =>";
+PRINT #1,-7\2
+PRINT #1,"7\-2 =>";
+PRINT #1,7\-2
+PRINT #1,"7.5\2 =>";
+PRINT #1,7.5\2
+PRINT #1,"6.5\2 =>";
+PRINT #1,6.5\2
+PRINT #1,"100000\3 =>";
+PRINT #1,100000\3
+PRINT #1,"7 MOD 3 =>";
+PRINT #1,7 MOD 3
+PRINT #1,"-7 MOD 3 =>";
+PRINT #1,-7 MOD 3
+PRINT #1,"7 MOD -3 =>";
+PRINT #1,7 MOD -3
+PRINT #1,"7.5 MOD 3 =>";
+PRINT #1,7.5 MOD 3
+PRINT #1,"6.5 MOD 4 =>";
+PRINT #1,6.5 MOD 4
+PRINT #1,"100000 MOD 7 =>";
+PRINT #1,100000 MOD 7
+PRINT #1,"3000000000# MOD 7 =>";
+PRINT #1,3000000000# MOD 7
+PRINT #1,"1/0 =>";
+PRINT #1,1/0
+PRINT #1,"-1/0 =>";
+PRINT #1,-1/0
+PRINT #1,"0/0 =>";
+PRINT #1,0/0
+PRINT #1,"1#/0# =>";
+PRINT #1,1#/0#
+PRINT #1,"1\0 =>";
+PRINT #1,1\0
+PRINT #1,"1 MOD 0 =>";
+PRINT #1,1 MOD 0
+PRINT #1,"1E38*10 =>";
+PRINT #1,1E38*10
+PRINT #1,"1D308*10 =>";
+PRINT #1,1D308*10
+PRINT #1,"1E-38/1E10 =>";
+PRINT #1,1E-38/1E10
+PRINT #1,"1D-308/1D10 =>";
+PRINT #1,1D-308/1D10
+PRINT #1,"NOT 0 =>";
+PRINT #1,NOT 0
+PRINT #1,"NOT 5 =>";
+PRINT #1,NOT 5
+PRINT #1,"NOT 1.5 =>";
+PRINT #1,NOT 1.5
+PRINT #1,"5 AND 3 =>";
+PRINT #1,5 AND 3
+PRINT #1,"5 OR 3 =>";
+PRINT #1,5 OR 3
+PRINT #1,"5 XOR 3 =>";
+PRINT #1,5 XOR 3
+PRINT #1,"5 EQV 3 =>";
+PRINT #1,5 EQV 3
+PRINT #1,"5 IMP 3 =>";
+PRINT #1,5 IMP 3
+PRINT #1,"100000 AND 65535 =>";
+PRINT #1,100000 AND 65535
+PRINT #1,"1.5 AND 3 =>";
+PRINT #1,1.5 AND 3
+PRINT #1,"3000000000# AND 1 =>";
+PRINT #1,3000000000# AND 1
+PRINT #1,"5>3 =>";
+PRINT #1,5>3
+PRINT #1,"1=1# =>";
+PRINT #1,1=1#
+PRINT #1,".1=.1# =>";
+PRINT #1,.1=.1#
+PRINT #1,"'a'='A' =>";
+PRINT #1,"a"="A"
+PRINT #1,"'abc'<'abd' =>";
+PRINT #1,"abc"<"abd"
+PRINT #1,"'a'<'ab' =>";
+PRINT #1,"a"<"ab"
+PRINT #1,"CINT(.5) =>";
+PRINT #1,CINT(.5)
+PRINT #1,"CINT(1.5) =>";
+PRINT #1,CINT(1.5)
+PRINT #1,"CINT(2.5) =>";
+PRINT #1,CINT(2.5)
+PRINT #1,"CINT(-.5) =>";
+PRINT #1,CINT(-.5)
+PRINT #1,"CINT(-1.5) =>";
+PRINT #1,CINT(-1.5)
+PRINT #1,"CINT(-2.5) =>";
+PRINT #1,CINT(-2.5)
+PRINT #1,"CINT(2.5#) =>";
+PRINT #1,CINT(2.5#)
+PRINT #1,"CINT(40000) =>";
+PRINT #1,CINT(40000)
+PRINT #1,"CLNG(2.5) =>";
+PRINT #1,CLNG(2.5)
+PRINT #1,"CLNG(3.5#) =>";
+PRINT #1,CLNG(3.5#)
+PRINT #1,"CLNG(3000000000#) =>";
+PRINT #1,CLNG(3000000000#)
+PRINT #1,"INT(-1.5) =>";
+PRINT #1,INT(-1.5)
+PRINT #1,"INT(1.5) =>";
+PRINT #1,INT(1.5)
+PRINT #1,"INT(1E10) =>";
+PRINT #1,INT(1E10)
+PRINT #1,"INT(-.1) =>";
+PRINT #1,INT(-.1)
+PRINT #1,"FIX(-1.5) =>";
+PRINT #1,FIX(-1.5)
+PRINT #1,"FIX(1E10) =>";
+PRINT #1,FIX(1E10)
+PRINT #1,"SGN(-3.5) =>";
+PRINT #1,SGN(-3.5)
+PRINT #1,"ABS(-3.5) =>";
+PRINT #1,ABS(-3.5)
+PRINT #1,"CSNG(1#/3#) =>";
+PRINT #1,CSNG(1#/3#)
+PRINT #1,"CSNG(16777217#) =>";
+PRINT #1,CSNG(16777217#)
+PRINT #1,"CDBL(.1) =>";
+PRINT #1,CDBL(.1)
+PRINT #1,"CDBL(1/3) =>";
+PRINT #1,CDBL(1/3)
+PRINT #1,".1+.2 =>";
+PRINT #1,.1+.2
+PRINT #1,".1#+.2# =>";
+PRINT #1,.1#+.2#
+PRINT #1,"1E7+1 =>";
+PRINT #1,1E7+1
+PRINT #1,"16777216!+1 =>";
+PRINT #1,16777216!+1
+PRINT #1,"1!*3# =>";
+PRINT #1,1!*3#
+PRINT #1,"i%*1! =>";
+PRINT #1,i%*1!
+PRINT #1,"i%*1# =>";
+PRINT #1,i%*1#
+PRINT #1,"l&*1! =>";
+PRINT #1,l&*1!
+PRINT #1,"l&*1# =>";
+PRINT #1,l&*1#
+PRINT #1,"l&/1 =>";
+PRINT #1,l&/1
+PRINT #1,"LEN(STR$(5)) =>";
+PRINT #1,LEN(STR$(5))
+CLOSE #1
+SYSTEM
+fail:
+PRINT #1," error";ERR
+RESUME NEXT

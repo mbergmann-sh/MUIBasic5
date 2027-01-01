@@ -6,3 +6,4 @@
 *.tok binary
 *.asc -text
 *.bas -text
+*.out -text

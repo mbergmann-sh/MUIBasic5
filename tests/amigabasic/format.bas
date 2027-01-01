@@ -1,0 +1,295 @@
+REM format: written by hand as a list of expressions, one result per line
+ON ERROR GOTO fail
+OPEN "format.out" FOR OUTPUT AS #1
+PRINT #1,"0 =>";
+PRINT #1,0
+PRINT #1,"-0! =>";
+PRINT #1,-0!
+PRINT #1,"1 =>";
+PRINT #1,1
+PRINT #1,"-1 =>";
+PRINT #1,-1
+PRINT #1,"1! =>";
+PRINT #1,1!
+PRINT #1,"10000000! =>";
+PRINT #1,10000000!
+PRINT #1,"9999999! =>";
+PRINT #1,9999999!
+PRINT #1,"12345678! =>";
+PRINT #1,12345678!
+PRINT #1,".1 =>";
+PRINT #1,.1
+PRINT #1,"-.1 =>";
+PRINT #1,-.1
+PRINT #1,".01 =>";
+PRINT #1,.01
+PRINT #1,".0123456 =>";
+PRINT #1,.0123456
+PRINT #1,".01234567 =>";
+PRINT #1,.01234567
+PRINT #1,".001234567 =>";
+PRINT #1,.001234567
+PRINT #1,".0000001 =>";
+PRINT #1,.0000001
+PRINT #1,".00000001 =>";
+PRINT #1,.00000001
+PRINT #1,".00000012 =>";
+PRINT #1,.00000012
+PRINT #1,"1E-10 =>";
+PRINT #1,1E-10
+PRINT #1,"1.5E-7 =>";
+PRINT #1,1.5E-7
+PRINT #1,"123456.7 =>";
+PRINT #1,123456.7
+PRINT #1,"1234567! =>";
+PRINT #1,1234567!
+PRINT #1,".9999999 =>";
+PRINT #1,.9999999
+PRINT #1,".99999999 =>";
+PRINT #1,.99999999
+PRINT #1,"1E15 =>";
+PRINT #1,1E15
+PRINT #1,"1.5E20 =>";
+PRINT #1,1.5E20
+PRINT #1,"3.4E38 =>";
+PRINT #1,3.4E38
+PRINT #1,"1# =>";
+PRINT #1,1#
+PRINT #1,"1/3 =>";
+PRINT #1,1/3
+PRINT #1,"2/3 =>";
+PRINT #1,2/3
+PRINT #1,"10/3 =>";
+PRINT #1,10/3
+PRINT #1,"100/3 =>";
+PRINT #1,100/3
+PRINT #1,"1000000/3 =>";
+PRINT #1,1000000/3
+PRINT #1,"10000000/3 =>";
+PRINT #1,10000000/3
+PRINT #1,"1#/3 =>";
+PRINT #1,1#/3
+PRINT #1,"2#/3 =>";
+PRINT #1,2#/3
+PRINT #1,"10#/3 =>";
+PRINT #1,10#/3
+PRINT #1,"1000000000000000# =>";
+PRINT #1,1000000000000000#
+PRINT #1,"1234567890123456# =>";
+PRINT #1,1234567890123456#
+PRINT #1,"12345678901234567# =>";
+PRINT #1,12345678901234567#
+PRINT #1,"1D16 =>";
+PRINT #1,1D16
+PRINT #1,".01#/3 =>";
+PRINT #1,.01#/3
+PRINT #1,"1D-15 =>";
+PRINT #1,1D-15
+PRINT #1,"1D-16 =>";
+PRINT #1,1D-16
+PRINT #1,"1D-17 =>";
+PRINT #1,1D-17
+PRINT #1,"1.5D-10 =>";
+PRINT #1,1.5D-10
+PRINT #1,".1# =>";
+PRINT #1,.1#
+PRINT #1,"SQR(2) =>";
+PRINT #1,SQR(2)
+PRINT #1,"SQR(2#) =>";
+PRINT #1,SQR(2#)
+PRINT #1,"SQR(4) =>";
+PRINT #1,SQR(4)
+PRINT #1,"SQR(-1) =>";
+PRINT #1,SQR(-1)
+PRINT #1,"EXP(1) =>";
+PRINT #1,EXP(1)
+PRINT #1,"EXP(1#) =>";
+PRINT #1,EXP(1#)
+PRINT #1,"EXP(88) =>";
+PRINT #1,EXP(88)
+PRINT #1,"EXP(89) =>";
+PRINT #1,EXP(89)
+PRINT #1,"LOG(10) =>";
+PRINT #1,LOG(10)
+PRINT #1,"LOG(10#) =>";
+PRINT #1,LOG(10#)
+PRINT #1,"LOG(0) =>";
+PRINT #1,LOG(0)
+PRINT #1,"LOG(-1) =>";
+PRINT #1,LOG(-1)
+PRINT #1,"SIN(1) =>";
+PRINT #1,SIN(1)
+PRINT #1,"SIN(1#) =>";
+PRINT #1,SIN(1#)
+PRINT #1,"COS(1) =>";
+PRINT #1,COS(1)
+PRINT #1,"COS(1#) =>";
+PRINT #1,COS(1#)
+PRINT #1,"TAN(1) =>";
+PRINT #1,TAN(1)
+PRINT #1,"TAN(1#) =>";
+PRINT #1,TAN(1#)
+PRINT #1,"ATN(1) =>";
+PRINT #1,ATN(1)
+PRINT #1,"ATN(1#) =>";
+PRINT #1,ATN(1#)
+PRINT #1,"4*ATN(1) =>";
+PRINT #1,4*ATN(1)
+PRINT #1,"SIN(3.141593) =>";
+PRINT #1,SIN(3.141593)
+PRINT #1,"SIN(1E6) =>";
+PRINT #1,SIN(1E6)
+PRINT #1,"SIN(1E10) =>";
+PRINT #1,SIN(1E10)
+PRINT #1,"STR$(5) =>";
+PRINT #1,STR$(5)
+PRINT #1,"STR$(-5) =>";
+PRINT #1,STR$(-5)
+PRINT #1,"STR$(.5) =>";
+PRINT #1,STR$(.5)
+PRINT #1,"STR$(1/3) =>";
+PRINT #1,STR$(1/3)
+PRINT #1,"HEX$(255) =>";
+PRINT #1,HEX$(255)
+PRINT #1,"HEX$(-1) =>";
+PRINT #1,HEX$(-1)
+PRINT #1,"HEX$(32768) =>";
+PRINT #1,HEX$(32768)
+PRINT #1,"HEX$(65535) =>";
+PRINT #1,HEX$(65535)
+PRINT #1,"HEX$(65536) =>";
+PRINT #1,HEX$(65536)
+PRINT #1,"HEX$(-32768) =>";
+PRINT #1,HEX$(-32768)
+PRINT #1,"HEX$(-100000) =>";
+PRINT #1,HEX$(-100000)
+PRINT #1,"HEX$(1.5) =>";
+PRINT #1,HEX$(1.5)
+PRINT #1,"HEX$(2.5) =>";
+PRINT #1,HEX$(2.5)
+PRINT #1,"OCT$(8) =>";
+PRINT #1,OCT$(8)
+PRINT #1,"OCT$(-1) =>";
+PRINT #1,OCT$(-1)
+PRINT #1,"OCT$(65536) =>";
+PRINT #1,OCT$(65536)
+PRINT #1,"VAL('12abc') =>";
+PRINT #1,VAL("12abc")
+PRINT #1,"VAL(' 12') =>";
+PRINT #1,VAL(" 12")
+PRINT #1,"VAL('1 2') =>";
+PRINT #1,VAL("1 2")
+PRINT #1,"VAL('&HFF') =>";
+PRINT #1,VAL("&HFF")
+PRINT #1,"VAL('&HFFFF') =>";
+PRINT #1,VAL("&HFFFF")
+PRINT #1,"VAL('&O17') =>";
+PRINT #1,VAL("&O17")
+PRINT #1,"VAL('1E3') =>";
+PRINT #1,VAL("1E3")
+PRINT #1,"VAL('1D3') =>";
+PRINT #1,VAL("1D3")
+PRINT #1,"VAL('1.5E+2x') =>";
+PRINT #1,VAL("1.5E+2x")
+PRINT #1,"VAL('-5') =>";
+PRINT #1,VAL("-5")
+PRINT #1,"VAL('- 5') =>";
+PRINT #1,VAL("- 5")
+PRINT #1,"VAL('+5') =>";
+PRINT #1,VAL("+5")
+PRINT #1,"VAL('') =>";
+PRINT #1,VAL("")
+PRINT #1,"VAL('abc') =>";
+PRINT #1,VAL("abc")
+PRINT #1,"VAL('.5') =>";
+PRINT #1,VAL(".5")
+PRINT #1,"VAL('1%') =>";
+PRINT #1,VAL("1%")
+PRINT #1,"VAL('123456789') =>";
+PRINT #1,VAL("123456789")
+PRINT #1,"VAL('1E400') =>";
+PRINT #1,VAL("1E400")
+PRINT #1,"VAL('3000000000') =>";
+PRINT #1,VAL("3000000000")
+PRINT #1,"VAL('.1') =>";
+PRINT #1,VAL(".1")
+PRINT #1,"1;2;-3;4 =>";
+PRINT #1,1;2;-3;4
+PRINT #1,"'a';1;'b';-1;'c' =>";
+PRINT #1,"a";1;"b";-1;"c"
+PRINT #1,"'a',1,'b' =>";
+PRINT #1,"a",1,"b"
+PRINT #1,"1,2,3 =>";
+PRINT #1,1,2,3
+PRINT #1,"1; =>";
+PRINT #1,1;
+PRINT #1,
+PRINT #1,"TAB(5);'x';TAB(10);'y' =>";
+PRINT #1,TAB(5);"x";TAB(10);"y"
+PRINT #1,"'a';SPC(3);'b' =>";
+PRINT #1,"a";SPC(3);"b"
+PRINT #1,"USING '###.##';3.14159 =>";
+PRINT #1,USING "###.##";3.14159
+PRINT #1,"USING '###.##';-3.145 =>";
+PRINT #1,USING "###.##";-3.145
+PRINT #1,"USING '##';123 =>";
+PRINT #1,USING "##";123
+PRINT #1,"USING '+##.#';1.25 =>";
+PRINT #1,USING "+##.#";1.25
+PRINT #1,"USING '##.#-';-1.25 =>";
+PRINT #1,USING "##.#-";-1.25
+PRINT #1,"USING '**##.#';1.25 =>";
+PRINT #1,USING "**##.#";1.25
+PRINT #1,"USING '$$##.#';1.25 =>";
+PRINT #1,USING "$$##.#";1.25
+PRINT #1,"USING '**$##.#';1.25 =>";
+PRINT #1,USING "**$##.#";1.25
+PRINT #1,"USING '#,###,###.##';1234567.891# =>";
+PRINT #1,USING "#,###,###.##";1234567.891#
+PRINT #1,"USING '######,.##';123456.7 =>";
+PRINT #1,USING "######,.##";123456.7
+PRINT #1,"USING '##.##^^^^';12345 =>";
+PRINT #1,USING "##.##^^^^";12345
+PRINT #1,"USING '!';'abc' =>";
+PRINT #1,USING "!";"abc"
+PRINT #1,"USING '\  \';'abcdef' =>";
+PRINT #1,USING "\  \";"abcdef"
+PRINT #1,"USING '&';'abc' =>";
+PRINT #1,USING "&";"abc"
+PRINT #1,"USING 'a_#b #';5 =>";
+PRINT #1,USING "a_#b #";5
+PRINT #1,"USING '## ';1;2;3 =>";
+PRINT #1,USING "## ";1;2;3
+PRINT #1,"USING '#.#';.05 =>";
+PRINT #1,USING "#.#";.05
+PRINT #1,"USING '#.#';.15 =>";
+PRINT #1,USING "#.#";.15
+PRINT #1,"USING '#.#';.25 =>";
+PRINT #1,USING "#.#";.25
+PRINT #1,"USING '#';.5 =>";
+PRINT #1,USING "#";.5
+PRINT #1,"USING '#';1.5 =>";
+PRINT #1,USING "#";1.5
+PRINT #1,"USING '#';2.5 =>";
+PRINT #1,USING "#";2.5
+PRINT #1,"USING '##.##';.005 =>";
+PRINT #1,USING "##.##";.005
+PRINT #1,"CVI(MKI$(-2)) =>";
+PRINT #1,CVI(MKI$(-2))
+PRINT #1,"CVL(MKL$(-2)) =>";
+PRINT #1,CVL(MKL$(-2))
+PRINT #1,"CVS(MKS$(.1)) =>";
+PRINT #1,CVS(MKS$(.1))
+PRINT #1,"CVD(MKD$(.1#)) =>";
+PRINT #1,CVD(MKD$(.1#))
+PRINT #1,"ASC(MKS$(1!)) =>";
+PRINT #1,ASC(MKS$(1!))
+PRINT #1,"ASC(MKD$(1#)) =>";
+PRINT #1,ASC(MKD$(1#))
+PRINT #1,"ASC(MID$(MKD$(1#),2,1)) =>";
+PRINT #1,ASC(MID$(MKD$(1#),2,1))
+CLOSE #1
+SYSTEM
+fail:
+PRINT #1," error";ERR
+RESUME NEXT

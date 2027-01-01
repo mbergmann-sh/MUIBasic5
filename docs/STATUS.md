@@ -11,9 +11,15 @@ Stand: 1. Januar 2027 · Meilenstein M1 (Risiken klären), Zweig `m1-editor`. M0
 - Nicht geklärt: In einem Lauf auf dem 68040 meldete `editbench` dreimal eine andere Zahl von Textänderungen als Tasten. Im nächsten Lauf trat das nicht mehr auf. Tritt es wieder auf, gibt das Programm die Anzahl und die betroffene Zeile aus.
 
 ## M1, Punkt 2 und 3: AmigaBASIC und Tokenformat
-- `tools/run-amigabasic.ps1` startet AmigaBASIC unter Kickstart 1.3 und holt die Ausgaben nach `build/amigabasic/<Name>/`. 6 Läufe: 3 vollständig, 3 endeten an Fehlern in den Testprogrammen (korrigiert).
+- `tools/run-amigabasic.ps1` startet AmigaBASIC unter Kickstart 1.3 und holt die Ausgaben nach `build/amigabasic/<Name>/`. 7 Läufe: 4 vollständig, 3 endeten an Fehlern in den Testprogrammen (korrigiert).
 - Tokenformat bestimmt (`docs/TOKENFORMAT.md`), Prototyp `tests/amigabasic/tokfile.py`. Gleich wie das Original: 11 von 11 Beispielen (2490 Zeilen) und 7 von 7 eigenen Programmen; 3 Zeilen weichen absichtlich ab, weil das Original dort vier Zeichen verliert.
 - Vorschlag an amiga-mui/texteditor: Entwurf in `local/texteditor-src/proposal-amiga-mui.txt`, nicht abgeschickt. Wartet auf Michael.
+
+## M1, Punkt 4: Zahlen
+- Rund 230 Ausdrücke im Original gemessen, Regeln in `docs/NUMBERS.md`, Vergleichswerte in `tests/amigabasic/original/`.
+
+## Abnahme M1
+Für alle vier Punkte ist der Weg entschieden (`DECISIONS.md`). Der Editor erreicht das Ziel auf dem 68030/50 nur mit den zwei Änderungen an TextEditor.mcc. Ob sie an amiga-mui gehen, entscheidet Michael.
 
 ## Erledigt in M0
 - `make` baut `build/MUIBasic5` unter Windows (`cmd.exe`, `C:\amiga-gcc`, gcc 16.2.0b) ohne Warnungen.
@@ -31,7 +37,7 @@ Stand: 1. Januar 2027 · Meilenstein M1 (Risiken klären), Zweig `m1-editor`. M0
 - Aussagekraft der ACE-Testreihe: 28 Fehlertests gelten auch dann als bestanden, wenn der Compiler gar nicht arbeitet. 12 Oberflächentests werden nur übersetzt. Nur 4 Tests vergleichen die Ausgabe mit einer Datei, die übrigen prüfen mit `ASSERT`.
 - `C:/amiga-gcc/.../ndk-include/devices/timer.h` enthält anonyme Unions, die vbcc verwirft; Strukturen mit `timeval` werden dadurch falsch. Für vbcc die Header aus `NDK3.2/Include_H` nehmen.
 - ACE läuft nicht unter vamos: `AllocRemember` (intuition.library) fehlt dort. ACE-Tests brauchen den Emulator.
-- ACE 3.0.1 gibt `PRINT 1/4` als ` 0.25 ` aus. Mit AmigaBASIC vergleichen (M1, Punkt 4).
+- ACE 3.0.1 gibt `PRINT 1/4` als ` 0.25 ` aus, AmigaBASIC als ` .25 `.
 
 ## Abnahme M0
 | Punkt | Stand |
@@ -42,7 +48,7 @@ Stand: 1. Januar 2027 · Meilenstein M1 (Risiken klären), Zweig `m1-editor`. M0
 | ACE-„Hallo“ gibt den erwarteten Text aus | erfüllt (ACE 3.0.1, 68020- und 68000-Code, beide auf dem 68040 ausgeführt) |
 
 ## Nächster Schritt
-M1, Punkt 4: Bereich, Genauigkeit, Rundung und Ausgabeformat der Zahlen in AmigaBASIC messen. Erste Werte in `tests/amigabasic/original/first.out`.
+Zweig `m1-editor` nach Michaels Zustimmung nach `main` mergen. Danach M2 (Frontend): Lexer und Parser mit drei Dialekten, Leser für tokenisierte Dateien in `core/`.
 
 ## Nicht getestet
 - `MUIBasic5` nach der geänderten Linkzeile: übersetzt ohne Warnung, `tests/emu/muiwindow.script` noch nicht wiederholt
