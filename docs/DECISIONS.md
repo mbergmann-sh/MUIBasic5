@@ -149,4 +149,4 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
   - Eine fehlende Datei und unbekannte `#`-Zeilen wie `#if` sind Fehler. YAP meldet die fehlende Datei nur und macht weiter.
 - **Strichpunkt am Ende einer Zuweisung** (`x=x*2;`): ACE 3.0.1 nimmt ihn an (gemessen), ACEs eigene Datei `Julian.h` braucht ihn. Gilt nur im Dialekt `ACE`.
 - **`ENDIF`, `ENDWHILE`, `SETXY`, `Class` als Name in `STRUCT`, `SUB LTRIM$`:** ACE 3.0.1 lehnt alles ab (gemessen). Beispiele aus dem ACE-Paket, die das benutzen, laufen dort auch nicht; wir lehnen sie ebenfalls ab. Über `intuition.h` stolpert ACE 3.0.1 also selbst.
-- **Laufzeit für 68020 mit FPU:** wird ohne `fmovecr` und `fintrz` übersetzt (`-m68020-60`), weil 68040 und 68060 diese Befehle nur emulieren. Anlass: Auf dem emulierten 68040 lieferten `SQR(0#)` und Unterläufe -0 statt 0; auf dem 68030 nicht.
+- **Laufzeit für 68020 mit FPU:** wird ohne `fmovecr` und `fintrz` übersetzt (`-m68020-60`), weil 68040 und 68060 diese Befehle nur emulieren. Anlass: Auf dem emulierten 68040 lieferten `SQR(0#)` und Unterläufe -0 statt 0; auf dem 68030 nicht. Mit der neuen Fassung stimmen dort alle Vergleiche.

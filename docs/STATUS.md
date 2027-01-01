@@ -21,16 +21,26 @@ Stand: 1. Januar 2027 · M0 bis M3 sind in `main`. M4 (Compiler) läuft auf Zwei
 - `wsl make test-host`: alles bestanden (Präprozessor 33, Direktmodus 15, 16 Programme mit 654 Zeilen, Matrix 283 Wörter).
 - vamos (`tests/run/compiled.py`): 19 Programme für 68000 und 68020, `-O0` und `-O1`, 76 Läufe, 0 falsch. vamos kann keine FPU und rechnet mit der des PC, wenn ein Programm die mathieee-Bibliotheken benutzt.
 - Emulierter A500 (68000, 7 MHz, Kickstart 47.115, `tools/run-a500.ps1`): 18 von 18 Programmen richtig, 68020-Programm wird abgelehnt. Eine Runde der Messprogramme: 1 s, Text 3 s.
-- WinUAE, 68030/50 mit 68882: 17 Programme auf 3 Zielen mit `-O1`, 51 Läufe, 0 falsch. 68040: 15 Programme auf 4 Zielen nur mit `-O0`, 60 Läufe, 0 falsch. Beides vor den letzten Änderungen.
+- WinUAE, 68040 mit OS 3.2 (`tests/emu/compiled-040.script`, 30 s): 19 Programme auf 4 Zielen (68000, 68020, 68020 mit FPU, 68040 mit FPU) mit `-O1`, dazu 2 weitere Vergleiche: 78 von 78 richtig. Der Compiler lief dort auch selbst, auch über den Pfad aus einem anderen Verzeichnis.
+- WinUAE, 68030/50 mit 68882: 17 Programme auf 3 Zielen mit `-O1`, 51 Läufe, 0 falsch. Stand vor den letzten Änderungen.
 - DOUBLE und SINGLE ohne FPU: 200.000 Zufallsrunden für 68000 und 68020 gleich wie auf dem PC (`make soft-test`, `tests/run/soft.sh`).
-- ACE-Quelltexte mit Präprozessor: 268 von 294 Beispielen und Hilfsprogrammen angenommen. Ohne ihn waren es 275, weil `#`-Zeilen übersprungen und unbekannte Namen geduldet wurden. Die 26 übrigen sind noch nicht alle einzeln geklärt.
+- ACE-Quelltexte mit Präprozessor: 269 von 294 Beispielen und Hilfsprogrammen angenommen. Ohne ihn waren es 275, weil `#`-Zeilen übersprungen und unbekannte Namen geduldet wurden. Von den 25 übrigen sind die häufigsten Gründe am Original geklärt (`DECISIONS.md`), die anderen nicht.
 - Startprüfung: Programme für einen besseren Prozessor enden mit Meldung und Code 20. Die Meldung beim Start von der Workbench ist nicht getestet.
 - Matrix, Compiler: 134 Wörter gleich wie im Interpreter, 8 brauchen den Programmtext, 3 ungetestet, 138 offen (M5).
-- Nicht getestet: 68040 mit FPU und `-O1`, 68060, echte Hardware, Vergleich des Präprozessors mit YAP.
-- **WinUAE-Fenster am 1.1.2027, 18:10 Uhr:** Michael sah das Testfenster immer wieder auf- und zugehen. Es war ein einziger Start. Sehr wahrscheinliche Ursache: `Shield` in `tools/uae-window.ps1` minimierte und zeigte das Fenster mehrmals je Sekunde. Jetzt höchstens einmal je Lauf, noch nicht im Lauf erprobt.
-- Nächster Schritt: nach Michaels Zustimmung ein Lauf auf dem 68040 (`-O1`, FPU, YAP-Vergleich), dann neuer Zwischenstand und Abnahme M4.
+- Nicht getestet: 68060, echte Hardware, `CHAIN` mit allen Zielen außer im Programm `link`, Start von der Workbench.
+- Fensterflackern vom 1.1.2027, 18:10 Uhr: `Shield` in `tools/uae-window.ps1` legt das Fenster jetzt höchstens einmal je Lauf nach hinten. In drei Läufen seither je einmal gezählt.
+- Nächster Schritt: Michael entscheidet über den Merge von `m4-compiler` nach `main`. Danach M5, erst nach Rücksprache.
 - Offene Fragen an Michael: Präprozessor und `CHAIN` so in Ordnung? `RANDOMIZE` ohne Wert nimmt die Uhr, das Original fragt nach einer Zahl.
 - Lauffähige Zwischenstände liegen in `local/Workbench/MUIBasic-Dev` (nicht im Repo).
+
+## Abnahme M4
+| Punkt | Stand |
+|---|---|
+| VM und alle Compilerziele liefern gleiche Ergebnisse | erfüllt für 68000, 68020, 68020 mit FPU und 68040 mit FPU. 68060: nur übersetzt, nicht ausgeführt. |
+| Ein 68000-Programm läuft auf einem emulierten A500 | erfüllt, 18 von 18 Programmen |
+| Messwerte gegen ACE 3.0.1 | liegen vor (Tabelle oben). Schneller bei Ganzzahlen, langsamer bei `SIN`, `SQR` und Text. |
+| Startprüfung auf CPU und FPU | erfüllt; Meldung beim Start von der Workbench nicht getestet |
+| Optimierer stufenweise | `-O0` und `-O1`. `-O2` ist gleich `-O1`, `-Os` und einzeln abschaltbare Prüfungen und Optimierungen (Projektbeschreibung, Abschnitt 5) fehlen noch. |
 
 ## M3: Interpreter
 - `mb5 --run DATEI` führt ein Programm aus, `mb5` allein startet den Direktmodus, `mb5 --code` zeigt den Zwischencode.
