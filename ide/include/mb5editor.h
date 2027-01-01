@@ -6,6 +6,9 @@
  *   editor = MB5EditorObject, MUIA_TextEditor_Slider, slider, End;
  *   column = MB5LineNumbersObject, MUIA_MB5LineNumbers_Editor, editor,
  *                                  MUIA_MB5LineNumbers_Slider, slider, End;
+ *
+ * The column must not get a frame: it would hide a part of the first number
+ * if the text begins higher than the inside of that frame.
  */
 #ifndef MB5EDITOR_H
 #define MB5EDITOR_H
@@ -26,8 +29,10 @@
 #define MUIA_MB5Editor_Edits         MB5_TAG(0x02) /* ..G ULONG, text changes */
 #define MUIA_MB5Editor_Blocks        MB5_TAG(0x03) /* ..G ULONG, SetBlock calls */
 #define MUIA_MB5Editor_Lines         MB5_TAG(0x04) /* ..G LONG */
+#define MUIA_MB5Editor_Pending       MB5_TAG(0x05) /* ..G BOOL, lines wait for colours */
 #define MUIM_MB5Editor_SetText       MB5_TAG(0x10) /* load a whole program */
-#define MUIM_MB5Editor_ColourLines   MB5_TAG(0x11) /* returns wrong columns found */
+#define MUIM_MB5Editor_ColourLines   MB5_TAG(0x11) /* at once; returns wrong columns found */
+#define MUIM_MB5Editor_Tick          MB5_TAG(0x12) /* private: timer */
 
 struct MUIP_MB5Editor_SetText     { ULONG MethodID; CONST_STRPTR text; };
 struct MUIP_MB5Editor_ColourLines { ULONG MethodID; LONG first; LONG last; };

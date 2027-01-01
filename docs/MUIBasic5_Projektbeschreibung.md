@@ -179,4 +179,6 @@ Neue Ideen hier eintragen. Sie werden erst mit einem Meilenstein im Projektplan 
 | Eigener Assembler/Linker-Ausgang | schneller, keine Fremdwerkzeuge | Codegenerator | Idee |
 | `.MUIB`-Import | alte Oberflächen weiterverwenden | GUI-Builder | Idee |
 | CubicIDE-Anbindung | vorhandene ACE-Dateien nutzen | Sprache stabil | Idee |
+| Mitgeliefertes Werkzeug „FD-Creator“ (Wunsch von Michael, 1.1.2027): erzeugt wie `ConvertFD` aus FD-Dateien die `.bmap`-Dateien für `LIBRARY`, für AmigaOS 1.3, 3.1 und 3.2 | Systembibliotheken aus BASIC nutzen | `LIBRARY` (M5) | vorgesehen |
+| Der GUI-Builder legt Oberflächen für MUI und ReAction als MUIBasic5-Quelltext ab (Wunsch von Michael, 1.1.2027) | Oberflächen ohne Handarbeit | GUI-Builder (M8), ReAction-Ausgabe | vorgesehen |
 | | | | |

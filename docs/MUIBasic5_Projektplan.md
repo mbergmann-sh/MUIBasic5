@@ -67,6 +67,7 @@ Vier kleine Prototypen, jeder mit Ergebnis in `DECISIONS.md`:
 - `MENU`, `MOUSE`, `TIMER`, `BREAK`, `ON … GOSUB`
 - `SOUND`, `WAVE`, `OBJECT.*`, `COLLISION`
 - `LIBRARY` mit `.bmap`, `CALL` von Maschinencode
+- Werkzeug „FD-Creator“: erzeugt wie `ConvertFD` aus FD-Dateien die `.bmap`-Dateien, für AmigaOS 1.3, 3.1 und 3.2
 
 **Abnahme:** Grafikausgaben stimmen im Bildvergleich mit dem Original überein. Die Beispielprogramme der Extras-Diskette laufen oder ihre Abweichung ist begründet.
 

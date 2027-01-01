@@ -2,11 +2,12 @@
  * MUIBasic5 - try and measure the source editor.
  *
  *   editbench [FILE name] [LINES n] [GOTO line] [BENCH] [VERBOSE]
- *             [PLAIN] [NOCOLUMN] [CLOSE]
+ *             [PLAIN] [NOCOLUMN] [CLOSE] [WIDE]
  *
  * Without BENCH the window stays open until it is closed or Ctrl-C arrives.
  * VERBOSE prints each step of the start. PLAIN uses TextEditor.mcc itself,
  * NOCOLUMN leaves the line numbers out. CLOSE ends at once.
+ * WIDE inserts a long line and scrolls 80 pixels to the right.
  * With BENCH real key events go through input.device, so the window has to
  * stay active. A time runs from sending the key until MUI has finished with it.
  */
@@ -15,6 +16,7 @@
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
+#include <proto/graphics.h>
 #include <proto/keymap.h>
 #include <proto/timer.h>
 #include <proto/muimaster.h>
@@ -31,7 +33,7 @@ struct Library *MUIMasterBase, *KeymapBase;
 struct Device *TimerBase;
 unsigned long __stack = 65536;
 
-static Object *app, *win, *editor, *slider;
+static Object *app, *win, *editor, *slider, *column;
 static struct MsgPort *port;
 static struct timerequest *timer;
 static struct IOStdReq *input;
@@ -119,6 +121,100 @@ static void settle(void)
     }
 }
 
+/* Waits until the colours have followed. Prints the time if name is given. */
+static void colours(const char *name)
+{
+    ULONG t = now(), worst = 0;
+
+    while (value(editor, MUIA_MB5Editor_Pending)) {
+        ULONG one = now();
+        DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs);
+        one = now() - one;
+        if (one > worst)
+            worst = one;
+        if (now() - t > 60 * efreq) {
+            printf("FAIL: lines still wait for their colours after 60 s\n");
+            failures++;
+            return;
+        }
+        if (sigs && !(SetSignal(0, 0) & sigs))
+            Wait(sigs);
+    }
+    if (name) {
+        print_ms(name, micros(now() - t));
+        print_ms("  longest piece of work", micros(worst));
+    }
+}
+
+/* Private to TextEditor.mcc (private.h): width of the longest line. */
+#define MUIA_TextEditor_HSlider_Ent 0xad000049UL
+
+static const char extra[] =
+    "0123456789012345678901234567890123456789012345678901234567890123456789"
+    "0123456789012345678901234567890123456789012345678901234567890123456789";
+
+static void widths(void)
+{
+    LONG before, longer, undone, fresh;
+
+    set(editor, MUIA_TextEditor_CursorY, 1000);
+    set(editor, MUIA_TextEditor_CursorX, 0);
+    settle();
+    before = value(editor, MUIA_TextEditor_HSlider_Ent);
+    DoMethod(editor, MUIM_TextEditor_InsertText, (IPTR)extra,
+             MUIV_TextEditor_InsertText_Cursor);
+    settle();
+    longer = value(editor, MUIA_TextEditor_HSlider_Ent);
+    DoMethod(editor, MUIM_TextEditor_ARexxCmd, (IPTR)"UNDO");
+    settle();
+    undone = value(editor, MUIA_TextEditor_HSlider_Ent);
+    /* Another tab size makes the class measure everything again. */
+    set(editor, MUIA_TextEditor_TabSize, 7);
+    set(editor, MUIA_TextEditor_TabSize, 4);
+    settle();
+    fresh = value(editor, MUIA_TextEditor_HSlider_Ent);
+    printf("longest line: %ld, with a longer line %ld, after undo %ld, measured again %ld\n",
+           before, longer, undone, fresh);
+    if (longer <= before || undone != before || fresh != before) {
+        printf("FAIL: the width of the longest line is wrong\n");
+        failures++;
+    }
+}
+
+/* First row with something drawn on the background, counted from y. */
+static LONG first_ink(LONG x, LONG width, LONG y, LONG height)
+{
+    struct RastPort *rp = _window(editor)->RPort;
+    LONG i, row, back = ReadPixel(rp, x + width, y);
+
+    for (row = 0; row < height; row++)
+        for (i = 0; i < width; i++)
+            if ((LONG)ReadPixel(rp, x + i, y + row) != back)
+                return row;
+    return -1;
+}
+
+/* A line number has to be as high as its line, also between two lines. */
+static void alignment(void)
+{
+    LONG height = value(editor, MUIA_TextEditor_Prop_DeltaFactor), i;
+    LONG top = _mtop(editor), line = 991;      /* "FOR": as high as digits */
+
+    for (i = 0; i < 2; i++) {
+        LONG text, number;
+        set(slider, MUIA_Prop_First, line * height - (i ? 3 : 0));
+        settle();
+        /* The line above is a comment; skip what is left of it. */
+        text = first_ink(_mleft(editor), 24, top + (i ? 3 : 0), 2 * height);
+        number = first_ink(_mright(column) - 24, 22, top + (i ? 3 : 0), 2 * height);
+        printf("alignment: text in row %ld, number in row %ld\n", text, number);
+        if (text < 0 || text != number) {
+            printf("FAIL: the line numbers are not beside their lines\n");
+            failures++;
+        }
+    }
+}
+
 static void send_key(UWORD code, UWORD qualifier)
 {
     struct InputEvent ev;
@@ -199,10 +295,18 @@ static void type(const char *name, LONG line, const char *text)
     printf("  %lu keys, %lu SetBlock calls\n", count,
            value(editor, MUIA_MB5Editor_Blocks) - blocks);
     if (value(editor, MUIA_MB5Editor_Edits) - edits != count) {
-        printf("FAIL: somebody else has typed, the times are worthless\n");
+        LONG y = value(editor, MUIA_TextEditor_CursorY);
+        STRPTR got = (STRPTR)DoMethod(editor, MUIM_TextEditor_ExportBlock,
+            MUIF_TextEditor_ExportBlock_FullLines |
+            MUIF_TextEditor_ExportBlock_TakeBlock, 0, y, 0, y);
+        printf("FAIL: %lu changes for %lu keys; line %ld is now: %s\n",
+               value(editor, MUIA_MB5Editor_Edits) - edits, count, y + 1,
+               got ? (char *)got : "?");
+        FreeVec(got);
         failures++;
     }
     if (value(editor, MUIA_MB5Editor_Highlight)) {
+        colours("  colours complete after");
         wrong = DoMethod(editor, MUIM_MB5Editor_ColourLines, line - 3, line + 3);
         if (wrong) {
             printf("FAIL: %ld columns had the wrong colour\n", wrong);
@@ -313,6 +417,7 @@ static void measure_all(const char *title)
     LONG lines = value(editor, MUIA_MB5Editor_Lines);
     printf("\n--- %s\n", title);
     parts();
+    colours(NULL);
     type("type", 1, "\nFOR i%=1 TO 9:PRINT \"abc\";i%:NEXT ' x");
     type("type", lines / 2, "\nFOR i%=1 TO 9:PRINT \"abc\";i%:NEXT ' x");
     type("type", lines - 4, "\nFOR i%=1 TO 9:PRINT \"abc\";i%:NEXT ' x");
@@ -320,7 +425,7 @@ static void measure_all(const char *title)
     fflush(stdout);
 }
 
-static void bench(const char *text)
+static void bench(void)
 {
     ULONG t, lines, blocks;
     char *block;
@@ -338,6 +443,7 @@ static void bench(const char *text)
            value(editor, MUIA_MB5Editor_Lines),
            value(editor, MUIA_TextEditor_Prop_Visible));
 
+    alignment();
     measure_all("colours on, NoWrap");
     scroll("1 line", 1, 20);
     scroll("20 lines", 20, 20);
@@ -352,6 +458,7 @@ static void bench(const char *text)
         DoMethod(editor, MUIM_TextEditor_InsertText, (IPTR)block,
                  MUIV_TextEditor_InsertText_Cursor);
         print_ms("insert 100 lines", micros(now() - t));
+        colours("  colours complete after");
         printf("  %lu SetBlock calls\n", value(editor, MUIA_MB5Editor_Blocks) - blocks);
         lines = DoMethod(editor, MUIM_MB5Editor_ColourLines, 1495, 1605);
         if (lines) {
@@ -362,18 +469,13 @@ static void bench(const char *text)
         settle();
     }
 
+    widths();
+    colours(NULL);
+
     set(editor, MUIA_MB5Editor_Highlight, FALSE);
     measure_all("colours off, NoWrap");
     set(editor, MUIA_MB5Editor_Highlight, TRUE);
 
-    /* Without NoWrap the class does not measure all lines after a change. */
-    set(editor, MUIA_TextEditor_WrapBorder, 1000);
-    set(editor, MUIA_TextEditor_WrapMode, MUIV_TextEditor_WrapMode_SoftWrap);
-    DoMethod(editor, MUIM_MB5Editor_SetText, (IPTR)text);
-    settle();
-    measure_all("colours on, SoftWrap at column 1000");
-    set(editor, MUIA_MB5Editor_Highlight, FALSE);
-    measure_all("colours off, SoftWrap at column 1000");
     printf("\n%s: %ld problems\n", failures ? "FAIL" : "OK", failures);
 }
 
@@ -476,16 +578,16 @@ static void close_devices(void)
 
 int main(void)
 {
-    struct { STRPTR file; LONG *lines; LONG *line; LONG bench; LONG verbose; LONG plain; LONG nocolumn; LONG close; } args = { 0 };
+    struct { STRPTR file; LONG *lines; LONG *line; LONG bench; LONG verbose; LONG plain; LONG nocolumn; LONG close; LONG wide; } args = { 0 };
     struct RDArgs *rd;
     char *text = NULL;
-    Object *column, *hslider;
+    Object *hslider;
     int rc = RETURN_FAIL;
     ULONG t;
 
     FindTask(NULL)->tc_TrapCode = (APTR)trap_entry;
     setvbuf(stdout, NULL, _IONBF, 0);
-    rd = ReadArgs((CONST_STRPTR)"FILE,LINES/K/N,GOTO/K/N,BENCH/S,VERBOSE/S,PLAIN/S,NOCOLUMN/S,CLOSE/S", (LONG *)&args, NULL);
+    rd = ReadArgs((CONST_STRPTR)"FILE,LINES/K/N,GOTO/K/N,BENCH/S,VERBOSE/S,PLAIN/S,NOCOLUMN/S,CLOSE/S,WIDE/S", (LONG *)&args, NULL);
     if (!rd) {
         PrintFault(IoErr(), (CONST_STRPTR)"editbench");
         return RETURN_FAIL;
@@ -520,7 +622,6 @@ int main(void)
     End;
     step(editor ? "editor created" : "no editor object");
     column = !editor ? NULL : args.plain || args.nocolumn ? HSpace(8) : MB5LineNumbersObject,
-        InputListFrame,
         MUIA_Font, MUIV_Font_Fixed,
         MUIA_MB5LineNumbers_Editor, (Tag)editor,
         MUIA_MB5LineNumbers_Slider, (Tag)slider,
@@ -572,8 +673,16 @@ int main(void)
             set(editor, MUIA_TextEditor_CursorY, *args.line - 1);
             settle();
         }
+        if (args.wide) {
+            DoMethod(editor, MUIM_TextEditor_InsertText, (IPTR)extra,
+                     MUIV_TextEditor_InsertText_Cursor);
+            settle();
+            set(hslider, MUIA_Prop_First, 80);
+            settle();
+            printf("scrolled to pixel %ld\n", value(hslider, MUIA_Prop_First));
+        }
         if (args.bench)
-            bench(text);
+            bench();
         else if (!args.close)
             while (DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs)
                    != (ULONG)MUIV_Application_ReturnID_Quit)

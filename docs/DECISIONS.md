@@ -54,3 +54,22 @@ Scrollen um eine Zeile 25 ms, um 20 Zeilen 64 ms. Laden mit Farben 2,8 s. 100 Ze
 Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kann. Das ist eine Schätzung, nicht gemessen.
 
 **Genauigkeit:** WinUAE, 68030 zyklengenau mit 50 MHz, Workbench auf der emulierten Grafikkarte. Eine Testschleife lief mit 84 ns statt der aus den Taktangaben erwarteten 160 ns. Echte Hardware kann also bis etwa doppelt so lange brauchen. Wiederholen mit `tools/run-uae.ps1 tests/emu/editbench.script -Cpu 68030-50 -Timeout 900`, auf echter Hardware mit `editbench BENCH`.
+
+## 2027-01-01 – Editor: Färben in der Tipppause, Änderung an TextEditor.mcc
+**Entscheidung:** `MB5Editor` merkt sich beim Tippen nur, welche Zeilen neue Farben brauchen. Gefärbt wird nach rund 120 ms ohne Änderung, sichtbare Zeilen zuerst, in Stücken von höchstens etwa 50 ms.
+
+**Zwei kleine Änderungen an TextEditor.mcc** sind lokal gebaut und gemessen (`local/texteditor-src/*.patch`, Stand `master` nach 15.56, LGPL). An amiga-mui gehen sie nur mit Michaels Zustimmung:
+1. Jede Zeile merkt sich ihre Breite. Nach einer Änderung wird nur die geänderte Zeile neu gemessen, nicht der ganze Text.
+2. Wird die getippte Zeile zur längsten, zeichnet die Klasse nicht mehr alle sichtbaren Zeilen neu.
+
+**Messung** (emulierter 68030/50, 3000 Zeilen, Mittel je Taste, Farben an; Grenze 50 ms):
+
+| TextEditor.mcc | Anfang | Mitte | Ende |
+|---|---|---|---|
+| 15.55, installiert | 191 ms | 98 ms | 109 ms |
+| 15.56, selbst gebaut | 174 ms | 83 ms | 94 ms |
+| mit beiden Änderungen | 14 ms | 27 ms | 40 ms |
+
+**Grenzen:** Return ganz oben braucht weiter 154 ms, weil alles darunter verschoben wird. Nach dem Einfügen von 100 Zeilen dauert es 16 s, bis alle gefärbt sind; tippen kann man währenddessen. Die Genauigkeit ist wie im vorigen Eintrag.
+
+**Folge:** Mit der heute veröffentlichten Klasse ist der Editor auf einem 68030/50 mit 3000 Zeilen nicht flüssig, auf schnelleren Rechnern schon.

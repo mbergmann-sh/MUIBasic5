@@ -1,0 +1,31 @@
+; Compares the speed of the editor with different versions of TextEditor.mcc.
+; Needs -Files with directories te56 and te57, each holding mui/TextEditor.mcc:
+; 15.56 built from the original source, 15.57 the same with the line width patch.
+Avail FLUSH >NIL:
+Echo "*N=== installed class"
+MB5TEST:build/editbench BENCH
+If WARN
+  Echo "FAIL: editbench returned an error"
+EndIf
+Assign LIBS: MB5TEST:te56 SYS:Libs SYS:Classes MUI:Libs
+Avail FLUSH >NIL:
+Echo "*N=== original source"
+MB5TEST:build/editbench BENCH
+If WARN
+  Echo "FAIL: editbench returned an error"
+EndIf
+Assign LIBS: MB5TEST:te57 SYS:Libs SYS:Classes MUI:Libs
+Avail FLUSH >NIL:
+Echo "*N=== with line width patch"
+MB5TEST:build/editbench BENCH
+If WARN
+  Echo "FAIL: editbench returned an error"
+EndIf
+; Look at it: scrolled to the right, numbers beside their lines
+Run >NIL: MB5TEST:build/editbench >MB5TEST:wide.txt GOTO 1500 WIDE
+Wait 5
+Execute MB5TEST:shot wide
+Status >ENV:mb5cli COMMAND=MB5TEST:build/editbench
+Break $mb5cli C
+Wait 3
+Type MB5TEST:wide.txt

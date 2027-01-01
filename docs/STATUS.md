@@ -6,7 +6,9 @@ Stand: 1. Januar 2027 · Meilenstein M1 (Risiken klären), Zweig `m1-editor`. M0
 - `core/`: Lexer für eine Zeile mit Test (`make test-host`, unter Windows `wsl make test-host`): 423 bestanden, 0 fehlgeschlagen.
 - `ide/src/mb5editor.c`: `MB5Editor` (Syntaxfarben) und `MB5LineNumbers`. Noch nicht ins Hauptprogramm eingebaut.
 - `make editbench` baut das Testprogramm, `tests/emu/editbench.script` prüft Anzeige, Öffnen und Schließen, Tippen, Scrollen und Einfügen. 68040 und emulierter 68030/50: durchgelaufen, 0 Fehler.
-- Auf dem 68030/50 zu langsam, Ursachen und Weg in `DECISIONS.md`.
+- Färben läuft in der Tipppause. Auf dem 68030/50 flüssig, aber nur mit zwei Änderungen an TextEditor.mcc, die bisher nur lokal existieren (siehe `DECISIONS.md`). Vergleich der Fassungen: `tests/emu/editspeed.script`.
+- Behoben: Die Zeilennummern richten sich nach dem Textbereich des Editors. Mit einer selbst gebauten TextEditor.mcc standen sie 5 Pixel tiefer. `editbench BENCH` vergleicht jetzt die Pixel. Der letzte Schritt (Spalte ohne Rahmen) ist **übersetzt, nicht getestet**.
+- Offen: Im letzten Lauf auf dem 68040 meldete `editbench` dreimal eine andere Zahl von Textänderungen als Tasten. Ursache unbekannt (fremde Eingaben oder ein Fehler); das Programm gibt jetzt Einzelheiten aus.
 
 ## Erledigt in M0
 - `make` baut `build/MUIBasic5` unter Windows (`cmd.exe`, `C:\amiga-gcc`, gcc 16.2.0b) ohne Warnungen.
@@ -35,7 +37,7 @@ Stand: 1. Januar 2027 · Meilenstein M1 (Risiken klären), Zweig `m1-editor`. M0
 | ACE-„Hallo“ gibt den erwarteten Text aus | erfüllt (ACE 3.0.1, 68020- und 68000-Code, beide auf dem 68040 ausgeführt) |
 
 ## Nächster Schritt
-Färben in die Tipppause verlegen und neu messen. Danach M1, Punkt 2: AmigaBASIC unter 1.3 automatisch starten.
+`tests/emu/editspeed.script` auf dem 68040 wiederholen. Danach M1, Punkt 2 (AmigaBASIC unter 1.3 automatisch starten) und Punkt 3 (Tokenformat, Beispiele in `local/basic`).
 
 ## Nicht getestet
 - `MUIBasic5` nach der geänderten Linkzeile: übersetzt ohne Warnung, `tests/emu/muiwindow.script` noch nicht wiederholt

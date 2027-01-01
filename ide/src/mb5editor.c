@@ -10,9 +10,16 @@
  * The colours already stored in a line are read back with the plain export
  * hook ("ESC p[n]"), and only the differing parts are changed: every
  * SetBlock walks the line list from the top and redraws the line.
+ *
+ * Even so a SetBlock takes about 15 ms on a 68030/50, so typing only notes
+ * which lines need new colours. They get them as soon as no change has come
+ * for some ticks of a timer, visible lines first. The work is cut into short
+ * pieces, because a key has to wait for the end of a piece: MUI may have
+ * taken its message from the port before it calls the timer method.
  */
 #include <string.h>
 #include <proto/exec.h>
+#include <proto/dos.h>
 #include <proto/graphics.h>
 #include <proto/intuition.h>
 #include <proto/utility.h>
@@ -23,6 +30,9 @@
 
 #define MAX_COLUMNS 1024   /* longer lines stay uncoloured behind this */
 #define ANY_COLOUR  0xff   /* blanks: the colour does not show */
+#define TICK_MS     40
+#define TICK_PAUSE  3      /* ticks without a change before colouring starts */
+#define TICK_WORK   2      /* then work 1 to 2 fiftieths of a second per tick */
 
 enum { C_NORMAL, C_KEYWORD, C_STRING, C_NUMBER, C_COMMENT, COLOURS };
 
@@ -38,6 +48,13 @@ struct Data {
     BOOL  busy;               /* ignore changes made by this class */
     LONG  lines;              /* line count after the last change */
     ULONG edits, blocks;
+    LONG  dirty_first, dirty_last;   /* lines to colour; none if last < first */
+    LONG  seen_first, seen_next;     /* progress in the visible part of them */
+    ULONG tick_edits;                /* edits at the last tick */
+    LONG  work_start;                /* of the current piece, in 1/50 s */
+    LONG  tick_pause;                /* ticks since the last change */
+    BOOL  setup, ticking;
+    struct MUI_InputHandlerNode tick;
     char  text[MAX_COLUMNS];
     UBYTE have[MAX_COLUMNS], want[MAX_COLUMNS];
 };
@@ -96,7 +113,25 @@ static LONG read_line(struct Data *d, const char *s)
     return n;
 }
 
-static ULONG colour_line(struct IClass *cl, Object *obj, struct Data *d, LONG y)
+static LONG fiftieths(void)
+{
+    struct DateStamp ds;
+    DateStamp(&ds);
+    return ds.ds_Minute * 60 * TICKS_PER_SECOND + ds.ds_Tick;
+}
+
+/* The user has done something, or this piece of work has taken long enough. */
+static BOOL must_stop(Object *obj, struct Data *d)
+{
+    struct Window *w = _window(obj);
+    if (w && w->UserPort && !IsListEmpty(&w->UserPort->mp_MsgList))
+        return TRUE;
+    return (ULONG)(fiftieths() - d->work_start) >= TICK_WORK;
+}
+
+/* With "yield" the line may stay unfinished (*done FALSE), see must_stop(). */
+static ULONG colour_line(struct IClass *cl, Object *obj, struct Data *d, LONG y,
+                         BOOL yield, BOOL *done)
 {
     struct mb5_lexer lx;
     struct mb5_token t;
@@ -106,6 +141,7 @@ static ULONG colour_line(struct IClass *cl, Object *obj, struct Data *d, LONG y)
         MUIF_TextEditor_ExportBlock_FullLines |
         MUIF_TextEditor_ExportBlock_TakeBlock, 0, y, 0, y);
 
+    *done = TRUE;
     if (!line)
         return 0;
     n = read_line(d, (const char *)line);
@@ -124,6 +160,10 @@ static ULONG colour_line(struct IClass *cl, Object *obj, struct Data *d, LONG y)
         for (j = end; j < n && (d->want[j] == c || d->want[j] == ANY_COLOUR); j++)
             if (d->want[j] == c && d->have[j] != c)
                 end = j + 1;
+        if (yield && must_stop(obj, d)) {
+            *done = FALSE;
+            break;
+        }
         wrong += end - i;
         d->blocks++;
         DoSuperMethod(cl, obj, MUIM_TextEditor_SetBlock, i, y, end, y,
@@ -135,7 +175,7 @@ static ULONG colour_line(struct IClass *cl, Object *obj, struct Data *d, LONG y)
 static ULONG colour_lines(struct IClass *cl, Object *obj, LONG first, LONG last)
 {
     struct Data *d = INST_DATA(cl, obj);
-    BOOL busy = d->busy;
+    BOOL busy = d->busy, done;
     ULONG wrong = 0;
 
     if (first < 0)
@@ -144,9 +184,100 @@ static ULONG colour_lines(struct IClass *cl, Object *obj, LONG first, LONG last)
         last = d->lines - 1;
     d->busy = TRUE;
     for (; first <= last; first++)
-        wrong += colour_line(cl, obj, d, first);
+        wrong += colour_line(cl, obj, d, first, FALSE, &done);
     d->busy = busy;
     return wrong;
+}
+
+static void tick_stop(Object *obj, struct Data *d)
+{
+    if (d->ticking)
+        DoMethod(_app(obj), MUIM_Application_RemInputHandler, (IPTR)&d->tick);
+    d->ticking = FALSE;
+}
+
+static void tick_start(Object *obj, struct Data *d)
+{
+    if (d->ticking || !d->setup || d->dirty_last < d->dirty_first)
+        return;
+    d->tick.ihn_Object = obj;
+    d->tick.ihn_Millis = TICK_MS;
+    d->tick.ihn_Flags  = MUIIHNF_TIMER;
+    d->tick.ihn_Method = MUIM_MB5Editor_Tick;
+    d->tick_edits = d->edits;
+    d->tick_pause = 0;
+    DoMethod(_app(obj), MUIM_Application_AddInputHandler, (IPTR)&d->tick);
+    d->ticking = TRUE;
+}
+
+static void dirty_none(struct Data *d)
+{
+    d->dirty_first = 0;
+    d->dirty_last = -1;
+    d->seen_first = -1;
+}
+
+static void dirty_add(struct Data *d, LONG first, LONG last)
+{
+    if (d->dirty_last < d->dirty_first) {
+        d->dirty_first = first;
+        d->dirty_last = last;
+    } else {
+        if (first < d->dirty_first)
+            d->dirty_first = first;
+        if (last > d->dirty_last)
+            d->dirty_last = last;
+    }
+    d->seen_first = -1;
+}
+
+/* Colours line after line while the user does nothing. */
+static void tick(struct IClass *cl, Object *obj)
+{
+    struct Data *d = INST_DATA(cl, obj);
+    LONG height, top, bottom;
+    BOOL done = TRUE;
+
+    if (d->tick_edits != d->edits) {      /* still typing */
+        d->tick_edits = d->edits;
+        d->tick_pause = 0;
+        return;
+    }
+    if (++d->tick_pause < TICK_PAUSE)
+        return;
+    d->work_start = fiftieths();
+    if (d->dirty_first < 0)
+        d->dirty_first = 0;
+    if (d->dirty_last >= d->lines)
+        d->dirty_last = d->lines - 1;
+    height = super_get(cl, obj, MUIA_TextEditor_Prop_DeltaFactor);
+    if (height < 1)
+        height = 1;
+    top = super_get(cl, obj, MUIA_TextEditor_Prop_First) / height;
+    bottom = top + super_get(cl, obj, MUIA_TextEditor_Prop_Visible) / height;
+    if (d->seen_first != top) {           /* new lines or scrolled */
+        d->seen_first = top;
+        d->seen_next = top > d->dirty_first ? top : d->dirty_first;
+    }
+    if (bottom > d->dirty_last)
+        bottom = d->dirty_last;
+
+    d->busy = TRUE;
+    while (done && !must_stop(obj, d)) {
+        /* Visible lines are looked at twice; that costs no SetBlock. */
+        if (d->seen_next <= bottom) {
+            colour_line(cl, obj, d, d->seen_next, TRUE, &done);
+            d->seen_next += done;
+        } else if (d->dirty_first <= d->dirty_last) {
+            colour_line(cl, obj, d, d->dirty_first, TRUE, &done);
+            d->dirty_first += done;
+        } else {
+            dirty_none(d);
+            tick_stop(obj, d);
+            break;
+        }
+    }
+    d->busy = FALSE;
 }
 
 /* The text has changed somewhere around the cursor. */
@@ -159,15 +290,24 @@ static void text_changed(struct IClass *cl, Object *obj)
 
     d->busy = TRUE;
     super_set(cl, obj, MUIA_TextEditor_ContentsChanged, FALSE);
+    d->busy = FALSE;
     d->lines = lines;
     d->edits++;
-    if (d->highlight) {
-        if (added < 0)
-            added = 0;
-        /* After undo the cursor may be in front of the lines that came back. */
-        colour_lines(cl, obj, y - added, added > 1 ? y + added : y);
+    if (!d->highlight)
+        return;
+    /* Lines that still wait may have moved by as much as was inserted or
+       deleted; a few lines too many do no harm. */
+    if (d->dirty_first <= d->dirty_last) {
+        if (added > 0)
+            d->dirty_last += added;
+        else
+            d->dirty_first += added;
     }
-    d->busy = FALSE;
+    if (added < 0)
+        added = 0;
+    /* After undo the cursor may be in front of the lines that came back. */
+    dirty_add(d, y - added, added > 1 ? y + added : y);
+    tick_start(obj, d);
 }
 
 /* Loading: put the colours into the text. Much cheaper than SetBlock. */
@@ -227,6 +367,8 @@ static ULONG set_text(struct IClass *cl, Object *obj, CONST_STRPTR text)
     super_set(cl, obj, MUIA_TextEditor_ContentsChanged, FALSE);
     d->lines = super_get(cl, obj, MUIA_TextEditor_Prop_Entries);
     d->busy = FALSE;
+    dirty_none(d);
+    tick_stop(obj, d);
     return TRUE;
 }
 
@@ -273,6 +415,7 @@ static IPTR editor_new(struct IClass *cl, Object *obj, struct opSet *msg)
     d = INST_DATA(cl, obj);
     d->highlight = GetTagData(MUIA_MB5Editor_Highlight, TRUE, msg->ops_AttrList);
     d->lines = 1;
+    dirty_none(d);
     super_set(cl, obj, MUIA_TextEditor_ColorMap, (IPTR)d->pens);
     return (IPTR)obj;
 }
@@ -290,8 +433,17 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
         case OM_SET: {
             struct TagItem *list = ((struct opSet *)msg)->ops_AttrList, *t;
             d = INST_DATA(cl, obj);
-            if ((t = FindTagItem(MUIA_MB5Editor_Highlight, list)))
-                d->highlight = t->ti_Data != 0;
+            if ((t = FindTagItem(MUIA_MB5Editor_Highlight, list))) {
+                BOOL on = t->ti_Data != 0;
+                if (on && !d->highlight) {
+                    dirty_add(d, 0, d->lines - 1);
+                    tick_start(obj, d);
+                } else if (!on) {
+                    dirty_none(d);
+                    tick_stop(obj, d);
+                }
+                d->highlight = on;
+            }
             result = DoSuperMethodA(cl, obj, msg);
             if (!d->busy &&
                 GetTagData(MUIA_TextEditor_ContentsChanged, FALSE, list))
@@ -307,6 +459,9 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
                 case MUIA_MB5Editor_Edits:     *g->opg_Storage = d->edits;     return TRUE;
                 case MUIA_MB5Editor_Blocks:    *g->opg_Storage = d->blocks;    return TRUE;
                 case MUIA_MB5Editor_Lines:     *g->opg_Storage = d->lines;     return TRUE;
+                case MUIA_MB5Editor_Pending:
+                    *g->opg_Storage = d->dirty_first <= d->dirty_last;
+                    return TRUE;
             }
             break;
         }
@@ -314,7 +469,9 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
         case MUIM_Setup:
             if (!DoSuperMethodA(cl, obj, msg))
                 return FALSE;
-            get_pens(obj, INST_DATA(cl, obj));
+            d = INST_DATA(cl, obj);
+            get_pens(obj, d);
+            d->setup = TRUE;
             return TRUE;
 
         case MUIM_Show:
@@ -322,10 +479,22 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
             result = DoSuperMethodA(cl, obj, msg);
             d = INST_DATA(cl, obj);
             d->lines = super_get(cl, obj, MUIA_TextEditor_Prop_Entries);
+            tick_start(obj, d);
             return result;
 
+        case MUIM_Hide:
+            tick_stop(obj, INST_DATA(cl, obj));
+            break;
+
+        case MUIM_MB5Editor_Tick:
+            tick(cl, obj);
+            return 0;
+
         case MUIM_Cleanup:
-            free_pens(obj, INST_DATA(cl, obj));
+            d = INST_DATA(cl, obj);
+            tick_stop(obj, d);
+            d->setup = FALSE;
+            free_pens(obj, d);
             break;
 
         case MUIM_MB5Editor_SetText:
@@ -374,16 +543,23 @@ static void numbers_draw(Object *obj, struct LnData *d)
     struct RastPort *rp = _rp(obj);
     struct TextFont *font = _font(obj);
     IPTR v = 0;
-    LONG height, line, y, x = _mleft(obj) + 2, bottom = _mbottom(obj);
+    LONG height, line, y, x = _mleft(obj) + 2;
+    /* The rows of the text count: the distance between the frame and the text
+       depends on the version and settings of TextEditor.mcc. */
+    LONG top = _mtop(d->editor), bottom = _mbottom(d->editor);
     APTR clip;
 
     get(d->editor, MUIA_TextEditor_Prop_DeltaFactor, &v);
     height = (LONG)v > 0 ? (LONG)v : font->tf_YSize;
+    if (top < _mtop(obj))
+        top = _mtop(obj);
+    if (bottom > _mbottom(obj))
+        bottom = _mbottom(obj);
     line = d->first / height;
-    y = _mtop(obj) - d->first % height;
+    y = _mtop(d->editor) - d->first % height;
 
-    clip = MUI_AddClipping(muiRenderInfo(obj), _mleft(obj), _mtop(obj),
-                           _mwidth(obj), _mheight(obj));
+    clip = MUI_AddClipping(muiRenderInfo(obj), _mleft(obj), top,
+                           _mwidth(obj), bottom - top + 1);
     SetFont(rp, font);
     SetABPenDrMd(rp, MUIPEN(_pens(obj)[MPEN_SHADOW]),
                  MUIPEN(_pens(obj)[MPEN_BACKGROUND]), JAM2);
@@ -397,7 +573,7 @@ static void numbers_draw(Object *obj, struct LnData *d)
     }
     if (y <= bottom) {
         SetAPen(rp, MUIPEN(_pens(obj)[MPEN_BACKGROUND]));
-        RectFill(rp, _mleft(obj), y < _mtop(obj) ? _mtop(obj) : y,
+        RectFill(rp, _mleft(obj), y < top ? top : y,
                  _mright(obj), bottom);
     }
     MUI_RemoveClipping(muiRenderInfo(obj), clip);
@@ -413,8 +589,17 @@ static IPTR numbers_dispatcher(struct IClass *cl __asm__("a0"),
             struct TagItem *list = ((struct opSet *)msg)->ops_AttrList;
             static const ULONG attr[] = { MUIA_TextEditor_Prop_First,
                                           MUIA_TextEditor_Prop_Entries };
+            static const struct TagItem inner[] = {
+                { MUIA_InnerTop, 0 }, { MUIA_InnerBottom, 0 },
+                { TAG_MORE, 0 }
+            };
+            struct TagItem tags[3];
+            struct opSet mine = *(struct opSet *)msg;
             int i;
-            obj = (Object *)DoSuperMethodA(cl, obj, msg);
+            CopyMem((APTR)inner, tags, sizeof tags);
+            tags[2].ti_Data = (IPTR)list;
+            mine.ops_AttrList = tags;
+            obj = (Object *)DoSuperMethodA(cl, obj, (Msg)&mine);
             if (!obj)
                 return 0;
             d = INST_DATA(cl, obj);
