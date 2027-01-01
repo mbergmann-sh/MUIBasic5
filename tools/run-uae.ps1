@@ -13,6 +13,8 @@
 #   build\*, icons\   copied from the repository
 #   extra files       given with -Files
 #   shot              "Execute MB5TEST:shot name" takes a screenshot
+# Every name.expected in the extra files is compared with the name.out that the
+# script has written next to it.
 # Results go to build\emu\<script name>\: output.txt and *.png
 # Exit code: 0 the script ran to its end and printed no line starting with FAIL,
 # 1 otherwise. Screenshots still have to be looked at.
@@ -155,6 +157,8 @@ if (Test-Path "$share\output.txt") {
     Get-Content "$share\output.txt"
 }
 if (-not $ok) { "FAILED (timeout or WinUAE ended): $result"; exit 1 }
+& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\compare-output.ps1" $share | Tee-Object "$result\compare.txt"
+if ($LASTEXITCODE -ne 0) { "FAILED (see comparison): $result"; exit 1 }
 if (Select-String -Path "$result\output.txt" -Pattern '^FAIL' -Quiet) {
     "FAILED (see output): $result"; exit 1
 }

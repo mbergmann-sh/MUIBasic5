@@ -1,0 +1,6 @@
+PRINT "Hallo von ACE"
+FOR i%=1 TO 3
+  PRINT i%*i%
+NEXT
+PRINT 1/4
+END
