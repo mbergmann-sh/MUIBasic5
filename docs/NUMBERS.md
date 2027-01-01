@@ -10,7 +10,7 @@ Gemessen am 1.1.2027 mit dem Original unter Kickstart 1.3 (emulierter 68000, `to
 | SINGLE | `!` | IEEE, 32 Bit, 7 Stellen in der Ausgabe |
 | DOUBLE | `#` | IEEE, 64 Bit, 16 Stellen in der Ausgabe |
 
-Konstanten ohne Typzeichen: Ganzzahlen werden INTEGER, LONG oder DOUBLE, je nach Größe. Kommazahlen sind SINGLE, bei mehr als 7 Ziffern DOUBLE. Nullen nach dem Komma zählen mit: `.01234567` ist DOUBLE. `&H` und `&O` gehen nur bis 16 Bit, `&HFFFF` ist -1, größere Werte ergeben beim Laden einen Überlauf.
+Konstanten ohne Typzeichen: Ganzzahlen werden INTEGER, LONG oder DOUBLE, je nach Größe. Kommazahlen sind SINGLE, bei mehr als 7 Ziffern DOUBLE. Nullen nach dem Komma und die Ziffern des Exponenten zählen mit: `.01234567` und `1.17549E-38` sind DOUBLE, `1.5E-5` ist SINGLE. `&H` und `&O` gehen nur bis 16 Bit, `&HFFFF` ist -1, größere Werte ergeben beim Laden einen Überlauf.
 
 ## Rechnen
 - Ganzzahlen laufen bei `+`, `-`, `*` nicht über. Passt das Ergebnis nicht, wird es größer: `i%+1` mit 32767 ergibt 32768, `i%*i%` ergibt `1.073676E+09` (SINGLE), LONG wird DOUBLE.
