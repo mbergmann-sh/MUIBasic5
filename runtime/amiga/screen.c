@@ -407,27 +407,30 @@ static struct win *active_win(void)
     return output;
 }
 
-#ifdef CLICKLOG
-#include <stdio.h>
-#endif
+/* DoubleClick() of AmigaOS 3.2 (intuition.library 47) was seen to leave other
+ * values in d2 and d3, which a function has to keep. The compiler must know. */
+static int double_click(ULONG secs, ULONG micros, ULONG now_secs, ULONG now_micros)
+{
+    register struct IntuitionBase *base __asm("a6") = IntuitionBase;
+    register ULONG r0 __asm("d0") = secs;
+    register ULONG r1 __asm("d1") = micros;
+    register ULONG r2 __asm("d2") = now_secs;
+    register ULONG r3 __asm("d3") = now_micros;
+
+    __asm volatile ("jsr a6@(-102:W)"
+                    : "+d"(r0), "+d"(r1), "+d"(r2), "+d"(r3)
+                    : "a"(base) : "a0", "a1", "cc", "memory");
+    return (WORD)r0 != 0;
+}
+
 static void button(const struct IntuiMessage *m)
 {
     WORD x = m->MouseX - m->IDCMPWindow->BorderLeft;
     WORD y = m->MouseY - m->IDCMPWindow->BorderTop;
 
-#ifdef CLICKLOG
-    {
-        FILE *f = fopen("click.log", "a");
-
-        fprintf(f, "code %x at %lu.%06lu before %lu.%06lu clicks %d double %d\n", m->Code,
-                m->Seconds, m->Micros, click_secs, click_micros, clicks,
-                DoubleClick(click_secs, click_micros, m->Seconds, m->Micros));
-        fclose(f);
-    }
-#endif
     if (m->Code == SELECTDOWN) {
         clicks = clicks && clicks < 3 &&
-                 DoubleClick(click_secs, click_micros, m->Seconds, m->Micros)
+                 double_click(click_secs, click_micros, m->Seconds, m->Micros)
                ? clicks + 1 : 1;
         click_secs = m->Seconds;
         click_micros = m->Micros;

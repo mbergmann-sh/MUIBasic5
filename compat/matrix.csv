@@ -22,7 +22,7 @@ BEVELBOX,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 BIN$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 BIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 BLOCK,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
-BREAK,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+BREAK,yes,yes,observed,measured,tested,tested,tests/core/events.py,original ran it
 BUTTON,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 BUTTON_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 BYTE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
@@ -42,7 +42,7 @@ CLEAR,yes,yes,observed,unverified,compared,compared,tests/run/misc.bas,token onl
 CLNG,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 CLOSE,yes,yes,observed,measured,compared,compared,tests/run/chain5.bas,original ran it
 CLS,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran it
-COLLISION,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+COLLISION,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
 COLOR,yes,yes,observed,measured,untested,compared,tests/amigabasic/syntax.py,original ran it
 COMMON,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
 CONST,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
@@ -138,7 +138,7 @@ LPOS,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran
 LPRINT,yes,yes,observed,unverified,tested,untested,tests/core/direct.py,token only
 LSET,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LTRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-MENU,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+MENU,yes,yes,observed,measured,tested,tested,tests/emu/mouse.bas,original ran it
 MERGE,yes,yes,observed,unverified,compared,no text,tests/run/chain4.bas,token only
 MESSAGE,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 METHOD,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
@@ -148,7 +148,7 @@ MKI$,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ra
 MKL$,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 MKS$,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 MOD,yes,yes,observed,measured,compared,compared,tests/amigabasic/first.bas,original ran it
-MOUSE,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+MOUSE,yes,yes,observed,measured,tested,tested,tests/emu/mouse.bas,original ran it
 MSGBOX,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 MX_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 NAME,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
@@ -156,22 +156,22 @@ NEW,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 NEXT,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 NOT,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 NUMBER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-OBJECT.AX,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.AY,yes,yes,observed,unverified,open,open,tests/amigabasic/words.bas,token only
-OBJECT.CLIP,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.CLOSE,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.HIT,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.OFF,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.ON,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.PLANES,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.PRIORITY,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.SHAPE,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.START,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.STOP,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.VX,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.VY,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs of the Extras disk
-OBJECT.X,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-OBJECT.Y,yes,yes,observed,demos,open,open,tests/core/corpus.sh,used by programs of the Extras disk
+OBJECT.AX,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.AY,yes,yes,observed,unverified,untested,untested,tests/amigabasic/mkprobe3.py,token only
+OBJECT.CLIP,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.CLOSE,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.HIT,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.OFF,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.ON,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.PLANES,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.PRIORITY,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.SHAPE,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.START,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.STOP,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.VX,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.VY,yes,yes,observed,demos,compared,compared,tests/amigabasic/mkprobe3.py,used by programs of the Extras disk
+OBJECT.X,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
+OBJECT.Y,yes,yes,observed,demos,compared,compared,tests/amigabasic/mkprobe3.py,used by programs of the Extras disk
 OCT$,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 OFF,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
 ON,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
@@ -234,7 +234,7 @@ SIN,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ra
 SINGLE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SIZE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SIZEOF,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-SLEEP,yes,yes,observed,demos,untested,untested,tests/core/corpus.sh,used by programs of the Extras disk
+SLEEP,yes,yes,observed,demos,tested,tested,tests/emu/mouse.bas,used by programs of the Extras disk
 SLIDER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SOUND,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
 SPACE$,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
@@ -243,10 +243,10 @@ SQR,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran
 STARTSWITH,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 STATIC,yes,yes,observed,measured,compared,compared,tests/run/link3.bas,original ran it
 STEP,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
-STICK,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+STICK,yes,yes,observed,measured,untested,untested,tests/amigabasic/syntax.py,original ran it
 STOP,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
 STR$,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
-STRIG,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+STRIG,yes,yes,observed,measured,untested,untested,tests/amigabasic/syntax.py,original ran it
 STRING,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 STRING$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 STRING_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
