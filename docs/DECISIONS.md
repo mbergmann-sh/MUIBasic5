@@ -171,7 +171,13 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
   - `SCREEN` mit Breite oder Höhe 0: Fehler 14. `PALETTE` über 1.0: Fehler 5.
   - `CHR$(13)` und `CHR$(10)` beginnen beide eine neue Zeile. `WIDTH 10` bricht auch mitten in einem Text um. Für Dateien ist das nicht gemessen, dort gilt es bei uns nicht.
   - `GET` lässt die Bits rechts vom Bild im Feld unverändert. `PUT` verknüpft ohne Angabe mit XOR.
-- **Workbench mit mehr als 256 Farben:** Dort gibt es keine Farbnummern, `POINT`, `GET` und `PUT` können nicht arbeiten. Das Programm bekommt dann einen eigenen Bildschirm mit 640 x 256 (NTSC 200) Punkten und den 4 Farben der Workbench 1.3. Sonst öffnen sich die Fenster auf der Workbench und benutzen deren erste 4 Farben, weil Felder für `GET` in alten Programmen nicht für mehr Farben reichen.
+- **Fenster auf der Workbench** (Vorgabe von Michael, 1.1.2027): Ohne `SCREEN` öffnen sich Fenster immer auf der Workbench, auch im RTG-Modus, mit Rahmen und Symbolen des laufenden AmigaOS. Den eigenen Bildschirm bei mehr als 256 Farben gibt es nicht mehr.
+  - Die Farbnummern 0 bis 3 zeigen die Farben der laufenden Workbench. Mehr gibt es dort nicht, weil Felder für `GET` in alten Programmen nicht für mehr Farben reichen.
+  - `PALETTE` ändert nur die Farben des eigenen Programms. Farbnummern ab 4 haben dort keine Wirkung.
+  - Bei mehr als 256 Farben, nach `PALETTE` und mit den klassischen Farben zeichnet das Programm in einen eigenen Speicher mit 2 Ebenen (`runtime/amiga/shadow.c`). Was sich geändert hat, kommt 25-mal je Sekunde ins Fenster. Nur so arbeiten `POINT`, `GET`, `PUT` und `PAINT` auf HiColor und TrueColor.
+  - Optionen für Interpreter und übersetzte Programme: `SetEnv MUIBasic5 "classic"` nimmt Blau, Weiß, Schwarz und Orange, `"rtg"` öffnet `SCREEN` auf der Grafikkarte, `"classic rtg"` beides. Später stellt das die IDE ein.
+  - `SCREEN` öffnet ohne Option die Modi des Amiga, weil alte Programme auf die Bitebenen zugreifen. Gelingt das nicht, folgt ein Modus der Grafikkarte mit höchstens 256 Farben.
+  - `WINDOW(8)` liefert den RastPort, in den gezeichnet wird. Zeigt ein Programm selbst auf `PEEKL(WINDOW(7)+50)`, umgeht es den eigenen Speicher, und das Ergebnis wird beim nächsten Zeichnen überschrieben.
 - **Füllmuster:** graphics.library 47.10 mit Picasso96 2.300 zeichnet `AreaEnd` und `Flood` mit Muster in einem Fenster nicht, auf einem Bildschirm schon (gemessen 1.1.2027 auf dem Testsystem). Gemusterte Flächen entstehen deshalb in einer Kopie im Speicher.
 - **Fenster vom Typ 16** bekommen kein `SUPER_BITMAP`, weil `GET` dort auf demselben System nur Nullen liefert. Abweichung: Was beim Verkleinern verschwindet, kommt beim Vergrößern nicht wieder.
 - **Programmende:** Nach `END` bleibt das Bild stehen, bis eine Taste oder das Schließsymbol gedrückt wird. `SYSTEM` schließt sofort. Wer das letzte Fenster schließt, bricht das Programm ab. Ausgaben ohne Fenster gehen in die Shell (nicht gemessen).
@@ -186,3 +192,9 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
   - Sprites zeichnen wir wie Bobs mit den ähnlichsten Farben des Bildschirms. `POINT` sieht sie deshalb, im Original nicht.
 - **`AREAFILL`** schneidet Formen 8 Punkte außerhalb des Fensters ab. `AreaEnd` schreibt sonst über das Ende seines Arbeitsspeichers und zerstört die Liste des freien Speichers (gefunden mit der Demo der Extras-Diskette).
 - **`DoubleClick()`** ändert unter AmigaOS 3.2 offenbar d2 und d3; wir rufen es deshalb mit eigener Anweisung an den Compiler auf.
+- **`SOUND` und `WAVE`** (`sound2.bas`): Frequenzen bis 32767 nimmt das Original an, auch 0 und negative; wir geben dann nichts aus. 14 Töne je Stimme werden vorgemerkt, der nächste wartet. `SOUND WAIT` mit sehr vielen Tönen endet im Original mit Fehler 14, bei uns erst, wenn der Speicher voll ist. Ist eine Stimme von einem anderen Programm belegt, bleibt sie stumm. Nach `END` klingen die Töne aus, `SYSTEM`, Fehler und Ctrl-C beenden sie sofort.
+- **`LIBRARY` und `CALL` am Original gemessen** (`lib1.bas` bis `lib5.bas`, `mkprobe4.py`):
+  - Fehlt die `.bmap`: Fehler 53. Mehr als 5 Bibliotheken: 67, dieselbe noch einmal zu öffnen ist erlaubt. Unbekannter Name nach `CALL`: 35, unbekannte oder noch nicht geöffnete Funktion: 5, nach `LIBRARY CLOSE`: 52.
+  - Argumente müssen INTEGER oder LONG sein, sonst 13. Der Name darf kein INTEGER sein (`CALL Move%`: 13), `Move`, `Move#` und `Move&` gehen. Groß und klein ist gleich. Zu viele Argumente werden übergangen, zu wenige bringen das Original zum Stehen.
+  - Ergebnis je nach Typ: `&` ganzes D0, `%` die unteren 16 Bit, ohne Zeichen und `!` die Bits von D0 als SINGLE, `#` D0 und D1 als DOUBLE. `$`: 13. Eine mit `DECLARE` genannte Funktion als Anweisung aufzurufen: 5.
+  - Maschinencode: Adresse in einer Variablen `&`, `!` oder `#`, nicht `%` (13). Adresse 0: 35. Alle Argumente liegen als LONG auf dem Stack.

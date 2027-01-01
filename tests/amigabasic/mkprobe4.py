@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Writes lib1.bas to lib3.bas and sound2.bas: LIBRARY, CALL of machine code and
-the queue of SOUND in the original. lib1 and lib3 need graphics.bmap and exec.bmap
+"""Writes lib1.bas to lib5.bas and sound2.bas: LIBRARY, CALL of machine code and
+the queue of SOUND in the original. All but lib2 need graphics.bmap and exec.bmap
 of the Extras disk. Each step closes the file, so that a crash leaves what was
 measured before."""
 import os
@@ -27,10 +27,7 @@ def write(name, steps, before=''):
 
 
 AT = 'POINT(10,20)'
-move = ('DECLARE FUNCTION ReadPixel&() LIBRARY\nDECLARE FUNCTION ReadPixel%() LIBRARY\n'
-        'DECLARE FUNCTION FindTask&() LIBRARY\nDECLARE FUNCTION FindTask%() LIBRARY\n'
-        'DECLARE FUNCTION FindTask!() LIBRARY\nDECLARE FUNCTION FindTask#() LIBRARY\n'
-        'DECLARE FUNCTION ReadPixel$() LIBRARY\nDECLARE FUNCTION Nowhere&() LIBRARY\n')
+move = 'DECLARE FUNCTION ReadPixel&() LIBRARY\nDECLARE FUNCTION FindTask&() LIBRARY\n'
 write('lib1', [
     ('x&=FindTask&(0)', 'x&'),                  # before LIBRARY
     'CALL Move(WINDOW(8),1,1)',
@@ -53,15 +50,10 @@ write('lib1', [
     ('CALL Move&(r&,"a",29)', 'PEEKW(r&+36);PEEKW(r&+38)'),
     ('CALL Move&(r&,40000,5)', 'PEEKW(r&+36);PEEKW(r&+38)'),
     ('CALL Move&(r&,(3+4),5)', 'PEEKW(r&+36);PEEKW(r&+38)'),
-    ('x&=ReadPixel&(r&,10,20)', 'x&'), ('x%=ReadPixel%(r&,10,20)', 'x%'),
-    ('x&=ReadPixel&(r&,-10,20)', 'x&'), ('x%=ReadPixel%(r&,-10,20)', 'x%'),
-    ('x$=ReadPixel$(r&,10,20)', 'x$'),
-    ('t&=FindTask&(0)', 't&<>0;t&>32767'), ('x%=FindTask%(0)', 'x%;PEEKW(VARPTR(t&)+2)=x%'),
-    ('x!=FindTask!(0)', 'x!=t&'), ('x#=FindTask#(0)', 'x#=t&'),
-    ('x=FindTask(0)', 'x'),
+    ('x&=ReadPixel&(r&,10,20)', 'x&'), ('x&=ReadPixel&(r&,-10,20)', 'x&'),
+    ('t&=FindTask&(0)', 't&<>0;t&>32767'),
     ('PRINT FindTask&(0)=t&;', ''),
     ('ReadPixel& r&,10,20', ''), ('CALL ReadPixel&(r&,10,20)', ''),
-    ('x&=Nowhere&(1)', 'x&'),
     'CALL Nothing&(1)', 'Nothing& 1',
     'LIBRARY CLOSE',
     ('a&=Move&', 'a&<>0'),
@@ -69,17 +61,25 @@ write('lib1', [
     ('x&=FindTask&(0)', 'x&'),
     'LIBRARY CLOSE',
 ], move)
-# Too few and too many arguments; names that are variables; many libraries.
+# The type of a function, each with a declaration of its own.
+types = ['LIBRARY "exec.library"', ('DECLARE FUNCTION FindTask&() LIBRARY:t&=FindTask&(0)', 't&<>0')]
+for c, show in (('%', 'x%;PEEKW(VARPTR(t&)+2)'), ('!', 'x!;t&'), ('#', 'x#;t&'), ('$', 'x$')):
+    types += [('DECLARE FUNCTION FindTask%s() LIBRARY' % c, ''),
+              ('x%s=FindTask%s(0)' % (c, c), show)]
+types += ['DECLARE FUNCTION FindTask() LIBRARY', ('x=FindTask(0)', 'x;t&'),
+          'DECLARE FUNCTION Nowhere&() LIBRARY', ('y&=Nowhere&(1)', 'y&'),
+          'DECLARE FUNCTION AvailMem&(a&,b) LIBRARY', ('y&=AvailMem&(2)', 'y&>1000')]
+write('lib4', types)
+# Many libraries, names that are variables.
 bmap = ('OPEN "%s.bmap" FOR OUTPUT AS #2:PRINT #2,"My%s";CHR$(0);CHR$(255);CHR$(226);CHR$(0);:'
         'CLOSE #2:LIBRARY "%s.library"')
-write('lib3', [
-    'LIBRARY "graphics.library"', ('r&=WINDOW(8)', ''),
-    ('CALL Move&(r&,10)', 'PEEKW(r&+36);PEEKW(r&+38)'),
-    ('CALL Move&(r&,10,20,30)', 'PEEKW(r&+36);PEEKW(r&+38)'),
-    ('CALL Move&', 'PEEKW(r&+36);PEEKW(r&+38)'),
-    ('Draw&=5', 'Draw&'),
-] + [(bmap % (n, n, n), '') for n in ('intuition', 'dos', 'layers', 'icon', 'diskfont', 'mathffp')],
-    'PRINT "x"\n')
+at = 'PEEKW(r&+36);PEEKW(r&+38)'
+write('lib3', ['LIBRARY "graphics.library"', 'LIBRARY "exec.library"', 'Draw&=5',
+               ('y&=Draw&', 'y&')] +
+      [(bmap % (n, n, n), '') for n in ('intuition', 'dos', 'layers', 'icon', 'diskfont')])
+# Too many and too few arguments. The last one has stopped AmigaBASIC.
+write('lib5', ['LIBRARY "graphics.library"', 'r&=WINDOW(8)',
+               ('CALL Move&(r&,10,20,30)', at), ('CALL Move&(r&,10)', at)], 'PRINT "x"\n')
 code = [0x206F, 4, 0x20AF, 8, 0x4E75]           # move.l 4(sp),a0  move.l 8(sp),(a0)  rts
 fill = ':'.join('c%%(%d)=%d' % (i, w - 65536 if w > 32767 else w) for i, w in enumerate(code))
 write('lib2', [

@@ -1,12 +1,6 @@
 ' Made by tests/amigabasic/mkprobe4.py.
 DECLARE FUNCTION ReadPixel&() LIBRARY
-DECLARE FUNCTION ReadPixel%() LIBRARY
 DECLARE FUNCTION FindTask&() LIBRARY
-DECLARE FUNCTION FindTask%() LIBRARY
-DECLARE FUNCTION FindTask!() LIBRARY
-DECLARE FUNCTION FindTask#() LIBRARY
-DECLARE FUNCTION ReadPixel$() LIBRARY
-DECLARE FUNCTION Nowhere&() LIBRARY
 ON ERROR GOTO fail
 OPEN "lib1.out" FOR OUTPUT AS #1
 e%=0:x&=FindTask&(0)
@@ -87,32 +81,11 @@ CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
 e%=0:x&=ReadPixel&(r&,10,20)
 PRINT #1,"x&=ReadPixel&(r&,10,20) =>";e%;x&
 CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
-e%=0:x%=ReadPixel%(r&,10,20)
-PRINT #1,"x%=ReadPixel%(r&,10,20) =>";e%;x%
-CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
 e%=0:x&=ReadPixel&(r&,-10,20)
 PRINT #1,"x&=ReadPixel&(r&,-10,20) =>";e%;x&
 CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
-e%=0:x%=ReadPixel%(r&,-10,20)
-PRINT #1,"x%=ReadPixel%(r&,-10,20) =>";e%;x%
-CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
-e%=0:x$=ReadPixel$(r&,10,20)
-PRINT #1,"x$=ReadPixel$(r&,10,20) =>";e%;x$
-CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
 e%=0:t&=FindTask&(0)
 PRINT #1,"t&=FindTask&(0) =>";e%;t&<>0;t&>32767
-CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
-e%=0:x%=FindTask%(0)
-PRINT #1,"x%=FindTask%(0) =>";e%;x%;PEEKW(VARPTR(t&)+2)=x%
-CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
-e%=0:x!=FindTask!(0)
-PRINT #1,"x!=FindTask!(0) =>";e%;x!=t&
-CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
-e%=0:x#=FindTask#(0)
-PRINT #1,"x#=FindTask#(0) =>";e%;x#=t&
-CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
-e%=0:x=FindTask(0)
-PRINT #1,"x=FindTask(0) =>";e%;x
 CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
 e%=0:PRINT FindTask&(0)=t&;
 PRINT #1,"PRINT FindTask&(0)=t&; =>";e%
@@ -122,9 +95,6 @@ PRINT #1,"ReadPixel& r&,10,20 =>";e%
 CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
 e%=0:CALL ReadPixel&(r&,10,20)
 PRINT #1,"CALL ReadPixel&(r&,10,20) =>";e%
-CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
-e%=0:x&=Nowhere&(1)
-PRINT #1,"x&=Nowhere&(1) =>";e%;x&
 CLOSE #1:OPEN "lib1.out" FOR APPEND AS #1
 e%=0:CALL Nothing&(1)
 PRINT #1,"CALL Nothing&(1) =>";e%

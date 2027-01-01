@@ -1,0 +1,9 @@
+LIBRARY 'graphics.library' => 0 
+LIBRARY 'exec.library' => 0 
+Draw&=5 => 0 
+y&=Draw& => 0  5 
+OPEN 'intuition.bmap' FOR OUTPUT AS #2:PRINT #2,'Myintuition';CHR$(0);CHR$(255);CHR$(226);CHR$(0);:CLOSE #2:LIBRARY 'intuition.library' => 0 
+OPEN 'dos.bmap' FOR OUTPUT AS #2:PRINT #2,'Mydos';CHR$(0);CHR$(255);CHR$(226);CHR$(0);:CLOSE #2:LIBRARY 'dos.library' => 0 
+OPEN 'layers.bmap' FOR OUTPUT AS #2:PRINT #2,'Mylayers';CHR$(0);CHR$(255);CHR$(226);CHR$(0);:CLOSE #2:LIBRARY 'layers.library' => 0 
+OPEN 'icon.bmap' FOR OUTPUT AS #2:PRINT #2,'Myicon';CHR$(0);CHR$(255);CHR$(226);CHR$(0);:CLOSE #2:LIBRARY 'icon.library' => 67 
+OPEN 'diskfont.bmap' FOR OUTPUT AS #2:PRINT #2,'Mydiskfont';CHR$(0);CHR$(255);CHR$(226);CHR$(0);:CLOSE #2:LIBRARY 'diskfont.library' => 67 

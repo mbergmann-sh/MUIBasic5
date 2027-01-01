@@ -12,7 +12,7 @@
 #include "mb5_code.h"
 #include "mb5_sound.h"
 
-#define LIMIT 32                        /* tones that wait for a voice */
+#define LIMIT 14                        /* tones of a voice, measured */
 
 struct wave {
     int   users;                        /* tones, and WAVE itself */
@@ -177,7 +177,7 @@ static int play(const struct mb5_tone *t)
             return 0;
         n = AllocMem(sizeof *n, MEMF_PUBLIC | MEMF_CLEAR);
         if (!n)
-            return 7;
+            return holds ? 14 : 7;               /* measured */
         n->io = device;
         n->io.ioa_Request.io_Command = CMD_WRITE;
         n->io.ioa_Request.io_Flags = ADIOF_PERVOL;

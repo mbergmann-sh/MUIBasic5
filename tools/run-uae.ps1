@@ -117,7 +117,7 @@ $cfg = Get-Content $base.FullName | Where-Object {
     $_ -notmatch '^(filesystem2?|uaehf\d+|use_gui|kickstart_rom_file|kickstart_rom_file_id|config_description|sound_output|win32\.start_not_captured|win32\.inactive_pause|win32\.iconified_pause)='
 }
 $cfg += 'config_description=MUIBasic5 automatic tests'
-$cfg += 'use_gui=no', 'sound_output=none', 'win32.start_not_captured=true'
+$cfg += 'use_gui=no', 'sound_output=interrupts', 'win32.start_not_captured=true'
 $cfg += 'win32.inactive_pause=false', 'win32.iconified_pause=false'
 $cfg += "kickstart_rom_file=$($rom.FullName)"
 $cfg += "filesystem2=rw,DH0:Workbench:$wb,0"

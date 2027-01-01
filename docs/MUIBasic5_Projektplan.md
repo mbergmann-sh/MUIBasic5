@@ -95,7 +95,7 @@ Vier kleine Prototypen, jeder mit Ergebnis in `DECISIONS.md`:
 **Abnahme:** Installation und erstes Programm gelingen auf einem frischen AmigaOS 3.2 nach Anleitung. **Alle Befehle von AmigaBASIC und alle Befehle von ACE laufen, im Interpreter und im Compiler** (Vorgabe von Michael, 1.1.2027). Nachweis ist `compat/matrix.csv`: kein Wort steht mehr auf `open` oder `untested`. Michael prüft zusätzlich mit den Programmen aus zwei AmigaBASIC-Büchern.
 
 ## Danach
-ReAction-Ausgabe und GadTools-Ausgabe des GUI-Builders, Debugger für kompilierte Programme, weitere Punkte aus Abschnitt 9 der Projektbeschreibung.
+ReAction-Ausgabe und GadTools-Ausgabe des GUI-Builders, Debugger für kompilierte Programme, Umwandlung alter QuickBasic- und QBasic-Programme in MUIBasic5-Programme (Wunsch von Michael, 1.1.2027; Unterlagen in `local/buecher`), weitere Punkte aus Abschnitt 9 der Projektbeschreibung.
 
 ## Risiken
 | Risiko | Folge | Gegenmaßnahme |

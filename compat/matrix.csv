@@ -236,7 +236,7 @@ SIZE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/ca
 SIZEOF,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SLEEP,yes,yes,observed,demos,tested,tested,tests/emu/mouse.bas,used by programs of the Extras disk
 SLIDER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-SOUND,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+SOUND,yes,yes,observed,measured,tested,tested,tests/emu/sound.bas,original ran it
 SPACE$,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 SPC,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 SQR,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
@@ -275,7 +275,7 @@ USING,yes,yes,observed,measured,compared,compared,tests/run/using.bas,original r
 VAL,yes,yes,observed,measured,compared,compared,tests/run/val.bas,original ran it
 VARPTR,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 WAIT,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
-WAVE,yes,yes,observed,measured,open,open,tests/amigabasic/syntax.py,original ran it
+WAVE,yes,yes,observed,measured,tested,tested,tests/emu/sound.bas,original ran it
 WEND,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 WHILE,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 WIDTH,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it

@@ -1,0 +1,16 @@
+LIBRARY 'exec.library' => 0 
+DECLARE FUNCTION FindTask&() LIBRARY:t&=FindTask&(0) => 0 -1 
+DECLARE FUNCTION FindTask%() LIBRARY => 0 
+x%=FindTask%(0) => 0  13344  13344 
+DECLARE FUNCTION FindTask!() LIBRARY => 0 
+x!=FindTask!(0) => 0  1.774295E-38  12661792 
+DECLARE FUNCTION FindTask#() LIBRARY => 0 
+x#=FindTask#(0) => 0  4.899751703549016D-305  12661792 
+DECLARE FUNCTION FindTask$() LIBRARY => 13 
+x$=FindTask$(0) => 0 
+DECLARE FUNCTION FindTask() LIBRARY => 5 
+x=FindTask(0) => 0  1.774295E-38  12661792 
+DECLARE FUNCTION Nowhere&() LIBRARY => 0 
+y&=Nowhere&(1) => 5  0 
+DECLARE FUNCTION AvailMem&(a&,b) LIBRARY => 0 
+y&=AvailMem&(2) => 0 -1 

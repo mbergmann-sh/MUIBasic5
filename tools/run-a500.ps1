@@ -41,7 +41,7 @@ Write-Amiga "$wb\S\Startup-Sequence" ("FailAt 30`nAssign ENV: RAM:`nAssign T: RA
     "Execute run.script >output.txt`nEcho >MB5TEST:done `"done`"`n")
 
 $cfg = @(
-    'config_description=MUIBasic5 A500 tests', 'use_gui=no', 'sound_output=none'
+    'config_description=MUIBasic5 A500 tests', 'use_gui=no', 'sound_output=interrupts'
     'win32.start_not_captured=true', 'win32.inactive_pause=false', 'win32.iconified_pause=false'
     "kickstart_rom_file=$rom", 'chipset=ocs', 'ntsc=false', 'cpu_model=68000', 'cpu_speed=real'
     'cpu_compatible=true', 'cpu_cycle_exact=true', 'cpu_memory_cycle_exact=true'

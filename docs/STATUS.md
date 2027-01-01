@@ -8,11 +8,13 @@ Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) läuft auf
 - Fertig: `ON TIMER/MOUSE/MENU/BREAK/COLLISION`, `MENU`, `MOUSE`, `STICK`, `STRIG`, `SLEEP`, `OBJECT.*`, `COLLISION`. Auf dem PC: `tests/core/events.py` 17, `test_object` 178, `test_area` 2000, alle richtig; übersetzte Ereignisse in vamos (`tests/run/events.py`) 4 von 4.
 - Emulierter 68040 mit OS 3.2, 1.1.2027: 62 von 62 Zeichnungen Punkt für Punkt wie im Original (Interpreter, 68000, 68020, 68040 mit FPU), Ereignisse und Objekte ebenso bis auf begründete Abweichungen, `demo.bas` der Extras-Diskette läuft.
   Wiederholen: `wsl sh tools/run-event-tests.sh`, `wsl sh tools/run-graphics-tests.sh`, dann `tools/run-uae.ps1` mit `events.script`, `objects.script`, `graphics.script` oder `mouse.script` aus `tests/emu`.
-- Doppelklick: korrigiert, noch nicht auf dem Amiga geprüft.
+- Fertig: `SOUND`, `WAVE` (audio.device). Rechnung auf dem PC (`test_sound`), Warteschlange und Dauer auf dem emulierten Amiga geprüft. Gehört hat es noch niemand, die Tests laufen stumm.
+- Fertig: Fenster auf der Workbench, auch im RTG-Modus, und `SCREEN` auf der Grafikkarte (`tests/emu/wb.script`, TrueColor-Workbench unter Picasso96). Die 62 Zeichnungen stimmen auch dort. Größe ändern von Hand nicht getestet.
+- Doppelklick geprüft. Im selben Lauf kamen im Tastaturtest andere Zeichen an als gesendet; vermutlich wurde am PC getippt. Noch einmal prüfen.
 - Nicht getestet: Joystick, Workbench mit höchstens 256 Farben, OS 2.0 und 3.1, 68060, echte Hardware.
 - Nachzumessen: Codes von `INKEY$` für Sondertasten.
 - Offen: Die Meldung „could not open commodities…“ im Testsystem. Sie kommt nicht von mb5, vermutlich von `AsyncWB`.
-- Nächster Schritt: `SOUND`, `WAVE`, danach `LIBRARY`, `CALL`, FD-Werkzeug.
+- Nächster Schritt: `LIBRARY`, `CALL`, FD-Werkzeug. Am Original gemessen, siehe `DECISIONS.md`.
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.

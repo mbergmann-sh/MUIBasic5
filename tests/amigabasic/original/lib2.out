@@ -1,0 +1,15 @@
+c%(0)=8303:c%(1)=4:c%(2)=8367:c%(3)=8:c%(4)=20085 => 0  20085 
+a&=VARPTR(c%(0)):CALL a&(VARPTR(r&),1234567&) => 0  1234567 
+r&=0:a&=VARPTR(c%(0)):CALL a&(VARPTR(r&),5) => 0  5 
+r&=0:a&=VARPTR(c%(0)):CALL a&(VARPTR(r&),-5) => 0 -5 
+r&=0:a&=VARPTR(c%(0)):i%=-7:CALL a&(VARPTR(r&),i%) => 0 -7 
+r&=0:a&=VARPTR(c%(0)):a& VARPTR(r&),6 => 0  6 
+r&=0:a&=VARPTR(c%(0)):CALL a&(VARPTR(r&),7!) => 13  0 
+r&=0:a&=VARPTR(c%(0)):CALL a&(VARPTR(r&),'a') => 13  0 
+r&=0:s!=VARPTR(c%(0)):CALL s!(VARPTR(r&),8) => 0  8 
+r&=0:d#=VARPTR(c%(0)):CALL d#(VARPTR(r&),9) => 0  9 
+k%=5:CALL k%(1) => 13 
+b&=VARPTR(c%(4)):CALL b& => 0 
+CALL b&(1,2,3) => 0 
+b& => 0 
+q&=0:CALL q&(1) => 35 

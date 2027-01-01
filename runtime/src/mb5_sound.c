@@ -17,7 +17,7 @@ int mb5_tone(struct mb5_tone *t, const struct mb5_arg *a, int form, long clock, 
     long loud = ace ? 64 : 255;
 
     if (a[1].d < 0 || a[1].d > (ace ? 999 : 77) ||
-        (ace ? a[0].n < FASTEST : a[0].d < 0) ||
+        (ace && a[0].n < FASTEST) ||
         (a[2].type && (a[2].n < 0 || a[2].n > loud)) ||
         (a[3].type && (a[3].n < 0 || a[3].n > 3)))
         return 5;

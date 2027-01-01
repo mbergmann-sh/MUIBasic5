@@ -53,6 +53,8 @@ int main(void)
     check("nothing", 0, t.cycles, 0);
     t = tone(20, .5, MB5_FORM(-1), 0);          /* a cycle has 50 ms, this 27 */
     check("one cycle", 1, t.cycles, 0);
+    t = tone(-1, 18.2, MB5_FORM(-1), 0);         /* no error, measured */
+    check("no tone", 0, t.cycles, 0);
     /* ACE: a sample of 8000 bytes at 8000 per second */
     t = tone(443, 18.2, MB5_FORM(MB5_PERIOD), 8000);
     check("sample", 1, t.cycles, 0);
