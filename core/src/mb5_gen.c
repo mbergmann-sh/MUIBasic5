@@ -31,6 +31,7 @@ struct alias {                     /* SHARED in a SUB */
 struct typed {                     /* SHORTINT a: the name alone has this type */
     const struct mb5_node *node;
     int  scope, type, shared;
+    const struct mb5_node *size;   /* STRING * size, or NULL */
 };
 
 struct loop {                      /* the loops around a statement */
@@ -184,8 +185,8 @@ static int is_array(const struct mb5_node *n)
     return (n->child && n->child->kind != MB5_N_WORD) || (n->flags & MB5_F_ARRAY);
 }
 
-/* Type of a name that was declared with a type in front of it, or 0. */
-static int declared_type(const struct gen *g, const struct mb5_node *n, int scope)
+/* The declaration of a name that has a type of its own, or NULL. */
+static const struct typed *find_typed(const struct gen *g, const struct mb5_node *n, int scope)
 {
     const struct typed *t = g->typed;
     long k;
@@ -199,9 +200,16 @@ static int declared_type(const struct gen *g, const struct mb5_node *n, int scop
                                      upper((unsigned char)t->node->text[k]); k++)
             ;
         if (k == n->length)
-            return t->type;
+            return t;
     }
-    return 0;
+    return NULL;
+}
+
+static int declared_type(const struct gen *g, const struct mb5_node *n, int scope)
+{
+    const struct typed *t = find_typed(g, n, scope);
+
+    return t ? t->type : 0;
 }
 
 static void new_type(struct gen *g, const struct mb5_node *n, int type, int scope, int shared)
@@ -216,6 +224,9 @@ static void new_type(struct gen *g, const struct mb5_node *n, int type, int scop
     t->type = type;
     t->scope = scope;
     t->shared = shared;
+    for (t->size = n->child; t->size && (t->size->kind != MB5_N_WORD ||
+                                         t->size->op != MB5_OP_SIGN + '*'); )
+        t->size = t->size->next;
 }
 
 static int type_of(const struct gen *g, const struct mb5_node *n)
@@ -332,8 +343,13 @@ static void share(struct gen *g, const struct mb5_node *list)
     int type, i;
 
     for (n = list->child; n; n = n->next) {
-        type = n->type ? 0 : declared_type(g, n, 0);
+        const struct typed *t = find_typed(g, n, 0);
+
+        type = n->type ? n->type : t ? t->type : 0;
+        i = g->typeds;
         new_type(g, n, type, g->scope, 0);
+        if (g->typeds > i && (t = find_typed(g, n, 0)) != NULL)
+            g->typed[i].size = t->size;
         if (!type)
             type = type_of(g, n);
         i = find_var(g, n, type, is_array(n), 0);
@@ -535,6 +551,53 @@ static void resolve(struct gen *g)
     }
 }
 
+/* ------------------------------------------------------- constants --- */
+
+/* A whole number that is known now; 0 and an error if it is not. */
+static long whole_constant(struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *c;
+    long a, b;
+
+    if (n->kind == MB5_N_NUMBER && number_of(n) >= 0)
+        return number_of(n);
+    if (g->depth < 20) {
+        if ((c = constant(g, n)) != NULL) {
+            g->depth++;
+            a = whole_constant(g, c->child);
+            g->depth--;
+            return a;
+        }
+        if (n->kind == MB5_N_BINARY) {
+            a = whole_constant(g, n->child);
+            b = whole_constant(g, n->child->next);
+            if (n->op == MB5_OP_SIGN + '+')
+                return a + b;
+            if (n->op == MB5_OP_SIGN + '-')
+                return a - b;
+            if (n->op == MB5_OP_SIGN + '*')
+                return a * b;
+        }
+    }
+    error(g, MB5_E_EXPECTED, n, "constant", 8);
+    return 0;
+}
+
+/* Length of a variable AS STRING * n, or -1. */
+static long fixed_size(struct gen *g, const struct mb5_node *n)
+{
+    const struct typed *t;
+    long size;
+
+    if (!g->typeds || n->suffix || (n->kind != MB5_N_NAME && n->kind != MB5_N_INDEX) ||
+        (t = find_typed(g, n, g->scope)) == NULL || !t->size)
+        return -1;
+    size = whole_constant(g, t->size->child);
+    if (size < 1 || size > 32767)
+        error(g, MB5_E_TYPE, t->size, "STRING", 6);
+    return size;
+}
+
 /* ------------------------------------------------------- expressions --- */
 
 static void expression(struct gen *g, const struct mb5_node *n);
@@ -650,6 +713,7 @@ static void reference(struct gen *g, const struct mb5_node *n)
 static void function(struct gen *g, const struct mb5_node *n)
 {
     int count;
+    long size;
 
     switch (n->op) {
     case MB5_K_LBOUND: case MB5_K_UBOUND:
@@ -663,6 +727,10 @@ static void function(struct gen *g, const struct mb5_node *n)
         emit2(g, MB5_C_FUNCTION, n->op, 1);
         return;
     default:
+        if (n->op == MB5_K_LEN && (size = fixed_size(g, n->child)) >= 0) {
+            emit1(g, MB5_C_INTEGER, (int32_t)size);
+            return;
+        }
         count = arguments(g, n->child);
         if (n->op == MB5_K_FRE && g->tree->dialect == MB5_AMIGABASIC) {
             emit1(g, MB5_C_INTEGER, 0);          /* no more than the original has */
@@ -777,6 +845,26 @@ static void channel(struct gen *g, const struct mb5_node *n)
     emit(g, MB5_C_CHANNEL);
 }
 
+/* Gives a variable AS STRING * n its length again after something else than an
+ * assignment has changed it. */
+static void fix(struct gen *g, const struct mb5_node *n)
+{
+    long size = fixed_size(g, n);
+
+    if (size < 0)
+        return;
+    if (n->kind == MB5_N_NAME) {
+        expression(g, n);
+        emit1(g, MB5_C_FIXED, (int32_t)size);
+        emit1(g, MB5_C_STORE, variable(g, n, 0));
+    } else {
+        reference(g, n);
+        expression(g, n);
+        emit1(g, MB5_C_FIXED, (int32_t)size);
+        emit(g, MB5_C_ASSIGN);
+    }
+}
+
 static void print_statement(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v = n->child;
@@ -842,7 +930,7 @@ static void write_statement(struct gen *g, const struct mb5_node *n)
 
 static void input_statement(struct gen *g, const struct mb5_node *n)
 {
-    const struct mb5_node *v = n->child;
+    const struct mb5_node *v = n->child, *w;
     int whole = n->op == MB5_K_LINE, flags = whole ? 0 : 1;
     long at;
 
@@ -851,6 +939,7 @@ static void input_statement(struct gen *g, const struct mb5_node *n)
         for (v = v->next; v; v = v->next) {
             reference(g, v);
             emit1(g, MB5_C_FILEITEM, whole);
+            fix(g, v);
         }
         return;
     }
@@ -868,10 +957,12 @@ static void input_statement(struct gen *g, const struct mb5_node *n)
         v = v->next;
     }
     emit2(g, MB5_C_INPUT, flags, whole);
-    for (; v; v = v->next) {
+    for (w = v; v; v = v->next) {
         reference(g, v);
         emit2(g, MB5_C_ITEM, !v->next, (int32_t)at);
     }
+    for (; w; w = w->next)
+        fix(g, w);
 }
 
 static void open_statement(struct gen *g, const struct mb5_node *n)
@@ -1057,7 +1148,7 @@ static void declare_statement(struct gen *g, const struct mb5_node *n)
 static void dim_statement(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v, *w;
-    int i, count;
+    int i, count, to;
 
     if (n->op == MB5_K_SHARED) {
         share(g, n);
@@ -1077,16 +1168,26 @@ static void dim_statement(struct gen *g, const struct mb5_node *n)
             g->p->var[i].common = 1;
             continue;
         }
-        count = 0;
+        count = to = 0;
         for (w = v->child; w && w->kind != MB5_N_WORD; w = w->next, count++)
-            expression(g, w);
+            to |= w->op == MB5_K_TO && w->kind == MB5_N_BINARY;
+        for (w = v->child; w && w->kind != MB5_N_WORD; w = w->next)
+            if (w->op == MB5_K_TO && w->kind == MB5_N_BINARY) {
+                expression(g, w->child);
+                expression(g, w->child->next);
+            } else {
+                if (to)
+                    emit(g, MB5_C_NONE);
+                expression(g, w);
+            }
         if (count)
-            emit2(g, MB5_C_DIM, i, count);
+            emit2(g, to ? MB5_C_DIMTO : MB5_C_DIM, i, count);
         for (; w; w = w->next) {                 /* ACE */
             if (w->op == MB5_OP_SIGN + '=' && !is_array(v)) {
                 expression(g, w->child);
                 emit1(g, MB5_C_STORE, i);
-            } else if (w->op != MB5_K_SIZE) {    /* our strings grow */
+            } else if (w->op != MB5_K_SIZE && w->op != MB5_OP_SIGN + '*') {
+                                                 /* our strings grow */
                 unsupported(g, w->op);
             }
         }
@@ -1590,6 +1691,7 @@ static void command(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v = n->child;
     int count, flags;
+    long size;
     const char *form = graphic_form(n);
 
     if (is_event(n->op) && (is_word(v, MB5_K_ON) || is_word(v, MB5_K_OFF) ||
@@ -1723,6 +1825,7 @@ static void command(struct gen *g, const struct mb5_node *n)
         for (; v; v = v->next) {
             reference(g, v);
             emit(g, MB5_C_READ);
+            fix(g, v);
         }
         break;
     case MB5_K_SWAP:
@@ -1732,11 +1835,19 @@ static void command(struct gen *g, const struct mb5_node *n)
         emit1(g, MB5_C_SWAP, v->kind == MB5_N_NAME ? variable(g, v, 0) : -1);
         break;
     case MB5_K_LSET: case MB5_K_RSET:
+        if (n->op == MB5_K_RSET)
+            fix(g, v);
         reference(g, v);
         expression(g, v->next);
+        if (n->op == MB5_K_LSET && (size = fixed_size(g, v)) >= 0) {
+            emit1(g, MB5_C_FIXED, (int32_t)size);
+            emit(g, MB5_C_ASSIGN);
+            break;
+        }
         emit1(g, MB5_C_LSET, n->op == MB5_K_RSET);
         break;
     case MB5_K_MID_S:
+        fix(g, v);
         reference(g, v);
         count = arguments(g, v->next);
         emit1(g, MB5_C_MID, count);
@@ -1818,7 +1929,7 @@ static void command(struct gen *g, const struct mb5_node *n)
 
 static void block(struct gen *g, const struct mb5_node *n)
 {
-    long next;
+    long next, size;
 
     for (; n && !g->failed; n = n->next) {
         switch (n->kind) {
@@ -1830,6 +1941,10 @@ static void block(struct gen *g, const struct mb5_node *n)
             continue;
         case MB5_N_SUB:
             sub_statement(g, n);
+            continue;
+        case MB5_N_TYPE:                         /* the parser needed it */
+            if (n->op != MB5_K_TYPE)
+                break;
             continue;
         case MB5_N_DATA:
             data_statement(g, n);
@@ -1859,10 +1974,14 @@ static void block(struct gen *g, const struct mb5_node *n)
                 unsupported(g, -1);
             } else if (n->child->kind == MB5_N_NAME) {
                 expression(g, n->child->next);
+                if ((size = fixed_size(g, n->child)) >= 0)
+                    emit1(g, MB5_C_FIXED, (int32_t)size);
                 emit1(g, MB5_C_STORE, variable(g, n->child, 0));
             } else {
                 reference(g, n->child);
                 expression(g, n->child->next);
+                if ((size = fixed_size(g, n->child)) >= 0)
+                    emit1(g, MB5_C_FIXED, (int32_t)size);
                 emit(g, MB5_C_ASSIGN);
             }
             break;

@@ -20,7 +20,8 @@ Füllt die Fläche, deren Ecken AREA gesetzt hat. Modus 0 nimmt Farbe und Muster, 
 >OPEN name$ FOR INPUT AS #n
 >FIELD #n, width AS a$
 >NAME old$ AS new$
-Teil von OPEN, FIELD und NAME.
+>DIM a AS INTEGER, b(5) AS STRING * 10
+Teil von OPEN, FIELD und NAME. In MB5 auch der Typ einer Variablen: INTEGER, LONG, SINGLE, DOUBLE, STRING, STRING * Länge oder ein TYPE.
 @ASC
 >ASC(text$)
 Code des ersten Zeichens. Ein leerer Text ergibt Fehler 5. Umgekehrt arbeitet CHR$.
@@ -190,7 +191,8 @@ Der Typ aller Namen, die mit diesen Buchstaben beginnen und kein Typzeichen habe
 Direktmodus: Löscht Zeilen. Auch Teil von CHAIN MERGE.
 @DIM
 >DIM [SHARED] a(n[,m ...]), b$(k)
-Legt Felder mit den Indizes 0 bis n an. Ohne DIM ist der höchste Index 10. SHARED macht sie in allen SUBs bekannt.
+>DIM a(1 TO n) AS type
+Legt Felder mit den Indizes 0 bis n an. Ohne DIM ist der höchste Index 10. SHARED macht sie in allen SUBs bekannt. TO und AS: nur MB5.
 @DO
 >DO
 >DO WHILE condition
@@ -760,6 +762,13 @@ Zeigen jede Zeile an, bevor sie läuft, oder beenden das.
 >TRON
 >TROFF
 Zeigen jede Zeile an, bevor sie läuft, oder beenden das.
+@TYPE
+>TYPE name
+>member AS type
+>END TYPE
+>DIM a AS name
+>a.member = value
+Macht aus mehreren Bestandteilen einen Typ. Ganze Verbunde lassen sich zuweisen, tauschen und an eine SUB übergeben. Nur MB5.
 @UBOUND
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])

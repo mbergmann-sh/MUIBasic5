@@ -24,6 +24,7 @@
 #define CHANNELS   256
 #define MAX_TEXT   32767
 #define ZONE       14
+#define MIXED      0x7FFFFFFFL   /* larger than any index: see mb5_68k.c */
 #define T_REF      'r'           /* a value that points to a variable */
 #define T_ARRAY    'A'           /* ... to an array */
 #define T_NONE     0
@@ -31,7 +32,8 @@
 struct array {
     char  type;
     int   dims;
-    long  base;
+    long  base;                  /* lowest index; MIXED: it is not the same for
+                                    all dimensions, they are behind upper */
     long *upper;                 /* highest index of every dimension */
     long  count;
     char *data;
@@ -529,6 +531,24 @@ static struct mb5_string **pop_text_ref(struct mb5_vm *vm)
     return at;
 }
 
+/* A text for a variable AS STRING * n */
+static void fixed(struct mb5_vm *vm, long length)
+{
+    struct mb5_string *t = pop_text(vm), *s;
+    long n = length_of(t);
+
+    if (vm->hot.error)
+        return;
+    s = new_text(vm, NULL, length);
+    if (s && length) {
+        memcpy(s->s, chars(t), (size_t)(n < length ? n : length));
+        if (n < length)
+            memset(s->s + n, ' ', (size_t)(length - n));
+    }
+    drop_text(t);
+    push(vm, '$')->u.s = s;
+}
+
 /* ------------------------------------------------------------ arrays --- */
 
 static void free_array(struct mb5_vm *vm, struct array *a)
@@ -547,8 +567,14 @@ static void free_array(struct mb5_vm *vm, struct array *a)
     free(a);
 }
 
+static long lowest(const struct array *a, int dimension)
+{
+    return a->base == MIXED ? a->upper[a->dims + dimension] : a->base;
+}
+
+/* lower may be NULL: OPTION BASE */
 static struct array *new_array(struct mb5_vm *vm, int type, int dims,
-                               const long *upper)
+                               const long *upper, const long *lower)
 {
     struct array *a = calloc(1, sizeof *a);
     size_t size = size_of(type);
@@ -562,15 +588,21 @@ static struct array *new_array(struct mb5_vm *vm, int type, int dims,
     a->dims = dims;
     a->base = vm->base;
     a->count = 1;
-    a->upper = malloc((size_t)dims * sizeof *upper);
+    a->upper = malloc((size_t)dims * 2 * sizeof *upper);
+    for (i = 0; a->upper && lower && i < dims; i++) {
+        a->upper[dims + i] = lower[i];
+        a->base = !i || lower[i] == a->base ? lower[i] : MIXED;
+    }
     for (i = 0; a->upper && i < dims; i++) {
+        long low = lowest(a, i);
+
         a->upper[i] = upper ? upper[i] : 10;
-        if (a->upper[i] < a->base)
-            fail(vm, a->upper[i] < 0 ? 5 : 9);
-        else if (a->upper[i] - a->base + 1 > (LONG_MAX >> 4) / a->count)
+        if (a->upper[i] < low)
+            fail(vm, a->upper[i] < 0 && !lower ? 5 : 9);
+        else if (a->upper[i] - low + 1 > (LONG_MAX >> 4) / a->count)
             fail(vm, 7);
         else
-            a->count *= a->upper[i] - a->base + 1;
+            a->count *= a->upper[i] - low + 1;
     }
     if (a->upper && !vm->hot.error)
         a->data = calloc((size_t)a->count, size);
@@ -588,13 +620,13 @@ static struct array *new_array(struct mb5_vm *vm, int type, int dims,
 static void *element(struct mb5_vm *vm, int var, int count)
 {
     struct array **at = address(vm, var), *a;
-    long index = 0, i[STACK];
+    long index = 0, i[STACK], low;
     int k;
 
     for (k = count - 1; k >= 0; k--)
         i[k] = pop_long(vm);
     if (!*at && !vm->hot.error)
-        *at = new_array(vm, vm->p->var[var].type, count, NULL);
+        *at = new_array(vm, vm->p->var[var].type, count, NULL, NULL);
     a = *at;
     if (!a || vm->hot.error)
         return NULL;
@@ -603,29 +635,39 @@ static void *element(struct mb5_vm *vm, int var, int count)
         return NULL;
     }
     for (k = count - 1; k >= 0; k--) {           /* the first one runs fastest */
-        if (i[k] < a->base || i[k] > a->upper[k]) {
-            fail(vm, i[k] < 0 ? 5 : 9);
+        low = lowest(a, k);
+        if (i[k] < low || i[k] > a->upper[k]) {
+            fail(vm, i[k] < 0 && low >= 0 && a->base != MIXED ? 5 : 9);
             return NULL;
         }
-        index = index * (a->upper[k] - a->base + 1) + i[k] - a->base;
+        index = index * (a->upper[k] - low + 1) + i[k] - low;
     }
     return a->data + (size_t)index * size_of(a->type);
 }
 
-static void dim(struct mb5_vm *vm, int var, int count)
+/* with_lower: lowest and highest index of every dimension */
+static void dim(struct mb5_vm *vm, int var, int count, int with_lower)
 {
     struct array **at = address(vm, var);
-    long upper[STACK];
+    long upper[STACK], lower[STACK];
     int k;
 
-    for (k = count - 1; k >= 0; k--)
+    for (k = count - 1; k >= 0; k--) {
         upper[k] = pop_long(vm);
+        if (!with_lower)
+            continue;
+        lower[k] = vm->base;
+        if (vm->stack[vm->top - 1].type == T_NONE)
+            pop(vm);
+        else
+            lower[k] = pop_long(vm);
+    }
     if (vm->hot.error)
         return;
     if (*at)
         fail(vm, 10);
     else
-        *at = new_array(vm, vm->p->var[var].type, count, upper);
+        *at = new_array(vm, vm->p->var[var].type, count, upper, with_lower ? lower : NULL);
 }
 
 static int any_array(const struct mb5_vm *vm)
@@ -661,7 +703,7 @@ static void bound(struct mb5_vm *vm, int upper, int var, int count)
     if (vm->hot.error)
         push_integer(vm, 0);
     else
-        push_integer(vm, upper ? a->upper[n - 1] : a->base);
+        push_integer(vm, upper ? a->upper[n - 1] : lowest(a, (int)n - 1));
 }
 
 /* -------------------------------------------------------- arithmetic --- */
@@ -3607,9 +3649,13 @@ void mb5_vm_step(struct mb5_vm *vm)
         vm->hot.pc += 3;
         bound(vm, c[0], c[1], c[2]);
         break;
-    case MB5_C_DIM:
+    case MB5_C_DIM: case MB5_C_DIMTO:
         vm->hot.pc += 2;
-        dim(vm, c[0], c[1]);
+        dim(vm, c[0], c[1], op == MB5_C_DIMTO);
+        break;
+    case MB5_C_FIXED:
+        vm->hot.pc++;
+        fixed(vm, c[0]);
         break;
     case MB5_C_ERASE:
         vm->hot.pc++;

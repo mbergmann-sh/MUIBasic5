@@ -43,6 +43,7 @@ OP(REFELEMENT, 2)  /* array, indexes; indexes -> ref */
 OP(REFARRAY, 1)    /* -> ref */
 OP(ASSIGN, 0)      /* ref, value -> */
 OP(CONVERT, 1)     /* type; value -> value */
+OP(FIXED, 1)       /* length; text -> text filled with blanks or cut */
 OP(NEG, 0)
 OP(NOT, 0)
 OP(ADD, 0)
@@ -67,6 +68,7 @@ OP(FUNCTION, 2)    /* keyword, arguments; arguments -> value */
 OP(BOUND, 3)       /* LBOUND or UBOUND, array, arguments; [dimension] -> value */
 /* arrays and variables */
 OP(DIM, 2)         /* array, dimensions; upper bounds -> */
+OP(DIMTO, 2)       /* array, dimensions; lowest (or NONE) and highest indexes -> */
 OP(ERASE, 1)
 OP(BASE, 1)
 OP(SWAP, 1)        /* second variable, -1 for an element; ref, ref -> */

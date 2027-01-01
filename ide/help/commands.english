@@ -20,7 +20,8 @@ Fills the area whose corners AREA has set. Mode 0 uses colour and pattern, mode 
 >OPEN name$ FOR INPUT AS #n
 >FIELD #n, width AS a$
 >NAME old$ AS new$
-Part of OPEN, FIELD and NAME.
+>DIM a AS INTEGER, b(5) AS STRING * 10
+Part of OPEN, FIELD and NAME. In MB5 also the type of a variable: INTEGER, LONG, SINGLE, DOUBLE, STRING, STRING * length or a TYPE.
 @ASC
 >ASC(text$)
 Code of the first character. An empty text is error 5. CHR$ is the other way round.
@@ -190,7 +191,8 @@ The type of all names that begin with these letters and have no type sign.
 Direct mode: deletes lines. Also part of CHAIN MERGE.
 @DIM
 >DIM [SHARED] a(n[,m ...]), b$(k)
-Makes arrays with the indexes 0 to n. Without DIM the highest index is 10. SHARED makes them known in all SUBs.
+>DIM a(1 TO n) AS type
+Makes arrays with the indexes 0 to n. Without DIM the highest index is 10. SHARED makes them known in all SUBs. TO and AS: MB5 only.
 @DO
 >DO
 >DO WHILE condition
@@ -760,6 +762,13 @@ Show every line before it runs, or stop that.
 >TRON
 >TROFF
 Show every line before it runs, or stop that.
+@TYPE
+>TYPE name
+>member AS type
+>END TYPE
+>DIM a AS name
+>a.member = value
+Makes a type of several members. Whole records can be assigned, swapped and passed to a SUB. MB5 only.
 @UBOUND
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])

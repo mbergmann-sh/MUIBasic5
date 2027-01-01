@@ -276,8 +276,12 @@ static int class_of_name(const struct checker *c, const struct mb5_node *n)
                 continue;
             if (e->kind == E_CONST)
                 return V_NUMBER;
-            if ((e->kind == E_VARIABLE || e->kind == E_SUB) && e->node->type)
-                return class_of_type(e->node->type);
+            if ((e->kind == E_VARIABLE || e->kind == E_SUB) && e->node->type) {
+                l = class_of_type(e->node->type);
+                /* in MB5 a SUB may have its own variable with this name */
+                return e->kind == E_VARIABLE && !scope && c->scope &&
+                       c->tree->dialect == MB5_MB5 ? V_UNKNOWN : l;
+            }
         }
         if (!scope)
             break;

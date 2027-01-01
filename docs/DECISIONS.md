@@ -239,3 +239,5 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - **`DO … LOOP` mit `WHILE` oder `UNTIL` an beiden Enden, `EXIT DO`, `SELECT CASE`** gibt es nur im Dialekt MB5. In AMIGABASIC und ACE sind `DO`, `LOOP`, `SELECT` und `TYPE` keine Wörter und dürfen Namen sein.
 - **Grund:** Umgewandelte Programme bleiben so lesbar. Umgeschrieben in `WHILE` und `GOTO` erkennt der Autor sein Programm nicht wieder.
 - `SELECT CASE` rechnet den Wert einmal aus; der erste passende Fall zählt. Zahlen, die keine einfache Variable sind, werden als DOUBLE verglichen.
+- **`TYPE … END TYPE`, `AS Typ`, `STRING * n`, `DIM a(1 TO n)`** (nur MB5): Der Parser löst jeden Verbund in einzelne Variablen auf, aus `DIM bar(9) AS Place` werden `bar.x(9)` und `bar.y(9)`. Zuweisung, `SWAP`, `LEN`, `ERASE`, `LBOUND`/`UBOUND` und SUB-Argumente gehen mit ganzen Verbunden.
+  - Abweichungen von QBasic: Ein Text mit fester Länge ist leer, solange nichts zugewiesen wurde (dort CHR$(0)). Ein Verbund liegt nicht zusammenhängend im Speicher; `GET #` und `PUT #` mit Verbunden fehlen noch.

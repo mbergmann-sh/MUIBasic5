@@ -83,6 +83,20 @@ struct parser {
     int              single;       /* inside IF ... THEN ... on one line */
     int              next_pending; /* NEXT i,j: the NEXT for j is to come */
     int              in_typecase;  /* or in SELECT: the next CASE ends the block */
+    struct mb5_node *types;        /* TYPE of MB5, the last one first */
+    struct record   *records;      /* variables of such types */
+    int              sub;          /* number of the SUB, 0 main program */
+    int              subs;
+};
+
+/* MB5: a variable with a TYPE. The tree has only its members, as variables
+ * with a point in their names: DIM bar(9) AS Place becomes bar.x(9), bar.y(9).
+ * So nothing behind the parser has to know about records. */
+struct record {
+    struct record         *next;
+    const struct mb5_node *name;
+    const struct mb5_node *type;
+    int                    sub, shared, array;
 };
 
 #define ACE(p) ((p)->dialect != MB5_AMIGABASIC)
@@ -364,6 +378,270 @@ static struct mb5_node *value(struct parser *p, int want)
     return n;
 }
 
+/* ------------------------------------------------- records of MB5 --- */
+
+static int same_text(const char *a, long la, const char *b, long lb)
+{
+    long i;
+
+    if (la != lb)
+        return 0;
+    for (i = 0; i < la; i++)
+        if (upper((unsigned char)a[i]) != upper((unsigned char)b[i]))
+            return 0;
+    return 1;
+}
+
+static const struct mb5_node *find_type(const struct parser *p, const char *name, long length)
+{
+    const struct mb5_node *t = p->types;
+
+    while (t && !same_text(t->text, t->length, name, length))
+        t = t->next;
+    return t;
+}
+
+/* The type of a variable, or NULL if it is no record. */
+static const struct mb5_node *record_type(const struct parser *p, const struct mb5_node *n)
+{
+    const struct record *r, *found = NULL;
+    int array = (n->flags & MB5_F_ARRAY) != 0;
+
+    if (n->kind != MB5_N_NAME && n->kind != MB5_N_INDEX && n->kind != MB5_N_VARIABLE)
+        return NULL;
+    for (r = p->records; r; r = r->next)
+        if (r->array == array && same_text(r->name->text, r->name->length, n->text, n->length)) {
+            if (r->sub == p->sub)
+                return r->type;
+            if (!r->sub && r->shared)
+                found = r;
+        }
+    return found ? found->type : NULL;
+}
+
+static void new_record(struct parser *p, const struct mb5_node *v, const struct mb5_node *type,
+                       int shared)
+{
+    struct record *r = mb5_tree_alloc(p->tree, sizeof *r);
+
+    if (!r) {
+        p->fatal = 1;
+        return;
+    }
+    r->name = v;
+    r->type = type;
+    r->array = (v->flags & MB5_F_ARRAY) != 0;
+    r->shared = shared;
+    r->sub = p->sub;
+    r->next = p->records;
+    p->records = r;
+}
+
+/* name becomes name.member */
+static void join(struct parser *p, struct mb5_node *n, const struct mb5_node *member)
+{
+    char *s = mb5_tree_alloc(p->tree, (unsigned long)(n->length + member->length + 2));
+
+    if (!s) {
+        p->fatal = 1;
+        return;
+    }
+    memcpy(s, n->text, (size_t)n->length);
+    s[n->length] = '.';
+    memcpy(s + n->length + 1, member->text, (size_t)member->length);
+    n->text = s;
+    n->length += member->length + 1;
+}
+
+/* The same node with the same children, but free to get more of them. */
+static struct mb5_node *twin(struct parser *p, const struct mb5_node *n)
+{
+    struct mb5_node *t = node(p, n->kind, n->op);
+    const struct mb5_node *c;
+    struct mb5_node *d;
+
+    if (t == &dummy)
+        return t;
+    *t = *n;
+    t->child = t->next = NULL;
+    for (c = n->child; c; c = c->next) {
+        d = node(p, c->kind, c->op);
+        if (d == &dummy)
+            return t;
+        *d = *c;
+        d->next = NULL;
+        add(t, d);
+    }
+    return t;
+}
+
+/* Adds all members of a record to parent; with declare they get their types. */
+static void members(struct parser *p, struct mb5_node *parent, const struct mb5_node *v,
+                    const struct mb5_node *type, int declare)
+{
+    const struct mb5_node *m, *inner;
+    struct mb5_node *t, *w;
+
+    for (m = type->child; m && !p->fatal; m = m->next) {
+        t = twin(p, v);
+        if (t == &dummy)
+            return;
+        join(p, t, m);
+        t->tname = NULL;
+        t->type = 0;
+        if (m->type == MB5_TY_OBJECT) {
+            inner = find_type(p, m->tname, m->tlength);
+            if (inner)
+                members(p, parent, t, inner, declare);
+            continue;
+        }
+        if (declare) {
+            t->type = m->type;
+            if (m->child) {                      /* STRING * n */
+                w = node(p, MB5_N_WORD, SIGN('*'));
+                *w = *m->child;
+                w->next = NULL;
+                add(t, w);
+            }
+        }
+        add(parent, t);
+    }
+}
+
+/* LBOUND, UBOUND: all members have the same bounds. */
+static struct mb5_node *first_member(struct parser *p, struct mb5_node *n)
+{
+    const struct mb5_node *type;
+    struct mb5_node *list;
+
+    n->flags |= MB5_F_ARRAY;
+    if (!p->records || (type = record_type(p, n)) == NULL)
+        return n;
+    list = node(p, MB5_N_BLOCK, -1);
+    members(p, list, n, type, 0);
+    return list->child ? list->child : n;
+}
+
+/* An argument, or all members of a record. */
+static void add_argument(struct parser *p, struct mb5_node *parent, struct mb5_node *n)
+{
+    const struct mb5_node *type = p->records ? record_type(p, n) : NULL;
+
+    if (type)
+        members(p, parent, n, type, 0);
+    else
+        add(parent, n);
+}
+
+static struct mb5_node *whole_number(struct parser *p, const char *text)
+{
+    struct mb5_node *n = node(p, MB5_N_NUMBER, -1);
+
+    n->text = text;
+    n->length = (long)strlen(text);
+    return n;
+}
+
+/* Bytes of a record as an expression; the length of a text may be a CONST. */
+static struct mb5_node *record_size(struct parser *p, const struct mb5_node *type)
+{
+    const struct mb5_node *m, *inner;
+    struct mb5_node *sum = NULL, *n, *plus;
+
+    for (m = type->child; m; m = m->next) {
+        if (m->type == MB5_TY_OBJECT) {
+            inner = find_type(p, m->tname, m->tlength);
+            n = inner ? record_size(p, inner) : whole_number(p, "0");
+        } else if (m->child) {
+            n = twin(p, m->child->child);
+        } else {
+            n = whole_number(p, m->type == MB5_TY_INTEGER ? "2" : m->type == MB5_TY_DOUBLE ? "8"
+                              : "4");
+        }
+        if (sum) {
+            plus = node(p, MB5_N_BINARY, SIGN('+'));
+            add(plus, sum);
+            add(plus, n);
+            n = plus;
+        }
+        sum = n;
+    }
+    return sum ? sum : whole_number(p, "0");
+}
+
+/* AS type behind a declared name. */
+static void as_type(struct parser *p, struct mb5_node *v)
+{
+    static const struct { const char *name; int type; } names[] = {
+        {"INTEGER", MB5_TY_INTEGER}, {"LONG", MB5_TY_LONG}, {"SINGLE", MB5_TY_SINGLE},
+        {"DOUBLE", MB5_TY_DOUBLE}, {"STRING", MB5_TY_STRING}
+    };
+    const struct mb5_token *t = &p->at.tok;
+    struct mb5_node *w;
+    int i;
+
+    if (p->dialect != MB5_MB5 || !accept_key(p, MB5_K_AS))
+        return;
+    for (i = 0; i < COUNT(names); i++)
+        if (is_word(p, names[i].name, (long)strlen(names[i].name))) {
+            v->type = (unsigned char)names[i].type;
+            advance(p);
+            if (v->type == MB5_TY_STRING && is_op(p, '*')) {
+                w = node(p, MB5_N_WORD, SIGN('*'));
+                advance(p);
+                add(w, value(p, 'n'));
+                add(v, w);
+            }
+            return;
+        }
+    if (t->cls != MB5_T_NAME || !find_type(p, p->at.line + t->start, t->length)) {
+        error(p, MB5_E_TYPE_UNKNOWN, NULL);
+        return;
+    }
+    v->type = MB5_TY_OBJECT;
+    v->tname = p->at.line + t->start;
+    v->tlength = t->length;
+    advance(p);
+}
+
+/* Adds a declared variable, or all members of a record. */
+static void add_variable(struct parser *p, struct mb5_node *parent, struct mb5_node *v,
+                         int shared)
+{
+    const struct mb5_node *type;
+
+    if (p->dialect != MB5_MB5 || v->type != MB5_TY_OBJECT || p->failed ||
+        (type = find_type(p, v->tname, v->tlength)) == NULL) {
+        add(parent, v);
+        return;
+    }
+    new_record(p, v, type, shared);
+    members(p, parent, v, type, 1);
+}
+
+/* (1 TO n) in DIM */
+static void bounds(struct parser *p, struct mb5_node *v)
+{
+    struct mb5_node *n, *to;
+
+    expect_op(p, '(');
+    v->flags |= MB5_F_ARRAY;
+    if (!is_op(p, ')')) {
+        do {
+            n = value(p, 'n');
+            if (p->dialect == MB5_MB5 && is_key(p, MB5_K_TO)) {
+                to = node(p, MB5_N_BINARY, MB5_K_TO);
+                advance(p);
+                add(to, n);
+                add(to, value(p, 'n'));
+                n = to;
+            }
+            add(v, n);
+        } while (!p->failed && accept_op(p, ','));
+    }
+    expect_op(p, ')');
+}
+
 /* (a,b,...) behind a name; () gives no children. */
 static void arguments(struct parser *p, struct mb5_node *n)
 {
@@ -371,13 +649,14 @@ static void arguments(struct parser *p, struct mb5_node *n)
     n->flags |= MB5_F_ARRAY;
     if (!is_op(p, ')')) {
         do {
-            add(n, value(p, 'x'));
+            add_argument(p, n, value(p, 'x'));
         } while (!p->failed && accept_op(p, ','));
     }
     expect_op(p, ')');
 }
 
-/* name, name(...), and for ACE ->member, ->member(...) behind it */
+/* name, name(...), for ACE ->member, ->member(...) behind it, for MB5 .member
+ * behind name(...) */
 static struct mb5_node *variable(struct parser *p)
 {
     struct mb5_node *n = take_name(p, MB5_N_NAME), *m;
@@ -385,6 +664,13 @@ static struct mb5_node *variable(struct parser *p)
     if (is_op(p, '(')) {
         n->kind = MB5_N_INDEX;
         arguments(p, n);
+        if (p->dialect == MB5_MB5 && is_op(p, '.')) {
+            advance(p);
+            if (p->at.tok.cls != MB5_T_NAME && p->at.tok.cls != MB5_T_KEYWORD)
+                error(p, MB5_E_EXPECTED, "name");
+            else
+                join(p, n, take(p, MB5_N_NAME));
+        }
     }
     while (ACE(p) && is_arrow(p) && !p->failed) {
         advance(p);
@@ -471,6 +757,17 @@ static struct mb5_node *function(struct parser *p)
     n->type = (unsigned char)s->type;
     advance(p);
     run(p, n, choose(p, s->form), 0);
+    if (p->records && !p->failed && n->child) {
+        if ((key == MB5_K_LBOUND || key == MB5_K_UBOUND)) {
+            struct mb5_node *next = n->child->next;
+
+            n->child = first_member(p, n->child);
+            n->child->next = next;
+        } else if (key == MB5_K_LEN && record_type(p, n->child)) {
+            n = record_size(p, record_type(p, n->child));
+            n->flags |= MB5_F_PAREN;
+        }
+    }
     return n;
 }
 
@@ -860,6 +1157,7 @@ static int ender(const struct parser *p)
         case MB5_K_IF: case MB5_K_SUB: case MB5_K_CASE: case MB5_K_BLOCK:
         case MB5_K_METHOD: case MB5_K_TYPECASE: case MB5_K_STRUCT:
         case MB5_K_CLASS: case MB5_K_GENERIC: case MB5_K_SELECT:
+        case MB5_K_TYPE:
             return -q.at.tok.keyword;
         }
     }
@@ -1310,7 +1608,8 @@ static struct mb5_node *parameters(struct parser *p)
             v = typed_name(p);
             if (is_op(p, '('))                   /* array: a(1) or a() */
                 arguments(p, v);
-            add(list, v);
+            as_type(p, v);
+            add_variable(p, list, v, 0);
         } while (!p->failed && accept_op(p, ','));
     }
     expect_op(p, ')');
@@ -1324,7 +1623,8 @@ static struct mb5_node *variables(struct parser *p)
     int type = type_of_keyword(n->op);
 
     advance(p);
-    if (n->op == MB5_K_DIM && accept_key(p, MB5_K_SHARED))
+    if ((n->op == MB5_K_DIM || (n->op == MB5_K_COMMON && p->dialect == MB5_MB5)) &&
+        accept_key(p, MB5_K_SHARED))
         n->flags |= MB5_F_SHARED;
     if (n->op == MB5_K_EXTERNAL)
         accept_key(p, MB5_K_FUNCTION);
@@ -1335,7 +1635,21 @@ static struct mb5_node *variables(struct parser *p)
         if (type)
             v->type = (unsigned char)type;
         if (is_op(p, '('))
-            arguments(p, v);
+            bounds(p, v);
+        as_type(p, v);
+        if (n->op == MB5_K_SHARED && !v->type && p->records && p->sub) {
+            const struct mb5_node *t;
+            int sub = p->sub;
+
+            p->sub = 0;                          /* SHARED rec without AS */
+            t = record_type(p, v);
+            p->sub = sub;
+            if (t) {
+                v->type = MB5_TY_OBJECT;
+                v->tname = t->text;
+                v->tlength = t->length;
+            }
+        }
         while (ACE(p) && !p->failed &&
                (is_key(p, MB5_K_SIZE) || is_key(p, MB5_K_ADDRESS)))
             attribute(p, v);
@@ -1345,7 +1659,7 @@ static struct mb5_node *variables(struct parser *p)
             add(w, value(p, 'x'));
             add(v, w);
         }
-        add(n, v);
+        add_variable(p, n, v, n->flags & MB5_F_SHARED);
     } while (!p->failed && accept_op(p, ','));
     return n;
 }
@@ -1398,6 +1712,7 @@ static struct mb5_node *sub_statement(struct parser *p)
     n->length = name->length;
     n->suffix = name->suffix;
     n->type = (unsigned char)(type ? type : name->type);
+    p->sub = ++p->subs;
     add(n, parameters(p));
     while (!p->failed &&
            (is_key(p, MB5_K_STATIC) ||
@@ -1411,6 +1726,7 @@ static struct mb5_node *sub_statement(struct parser *p)
         error(p, MB5_E_SYNTAX, NULL);
     recover(p);
     add(n, block_until(p, n, -key, key));
+    p->sub = 0;
     return n;
 }
 
@@ -1429,6 +1745,44 @@ static struct mb5_node *def_statement(struct parser *p)
     add(n, parameters(p));
     expect_op(p, '=');
     add(n, value(p, 'x'));
+    return n;
+}
+
+/* MB5: TYPE name, lines with "member AS type", END TYPE */
+static struct mb5_node *record_statement(struct parser *p)
+{
+    struct mb5_node *n = node(p, MB5_N_TYPE, MB5_K_TYPE), *m, *type;
+
+    advance(p);
+    m = take_name(p, MB5_N_NAME);
+    n->text = m->text;
+    n->length = m->length;
+    while (!p->failed) {
+        if (at_end(p)) {
+            if (!next_line(p))
+                break;
+            continue;
+        }
+        if (accept_op(p, ':'))
+            continue;
+        if (ender(p) == -MB5_K_TYPE) {
+            accept_end(p, -MB5_K_TYPE);
+            /* the tree may not share the node with our list */
+            type = twin(p, n);
+            type->next = p->types;
+            p->types = type;
+            return n;
+        }
+        m = p->at.tok.cls == MB5_T_KEYWORD ? take(p, MB5_N_VARIABLE)
+                                           : take_name(p, MB5_N_VARIABLE);
+        if (!is_key(p, MB5_K_AS))
+            expect_key(p, MB5_K_AS);
+        as_type(p, m);
+        add(n, m);
+        if (!p->failed && !statement_ends(p))
+            error(p, MB5_E_SYNTAX, NULL);
+    }
+    no_end(p, n, MB5_K_TYPE);
     return n;
 }
 
@@ -1834,6 +2188,38 @@ static struct mb5_node *assem_statement(struct parser *p)
     return n;
 }
 
+/* Takes a statement apart that works with whole records a and b. */
+static struct mb5_node *with_records(struct parser *p, struct mb5_node *n,
+                                     const struct mb5_node *a, const struct mb5_node *b)
+{
+    const struct mb5_node *type = record_type(p, a);
+    struct mb5_node *left, *right, *x, *y, *one, *all;
+
+    if (!type && !record_type(p, b))
+        return n;
+    if (type != record_type(p, b)) {
+        error_at(p, MB5_E_TYPE, b->line, b->column, "the same TYPE expected", 22);
+        return n;
+    }
+    left = node(p, MB5_N_BLOCK, -1);
+    right = node(p, MB5_N_BLOCK, -1);
+    all = node(p, MB5_N_BLOCK, -1);
+    members(p, left, a, type, 0);
+    members(p, right, b, type, 0);
+    for (x = left->child, y = right->child; x && y && !p->fatal; x = left->child, y = right->child) {
+        left->child = x->next;
+        right->child = y->next;
+        x->next = y->next = NULL;
+        one = node(p, n->kind, n->op);
+        one->line = n->line;
+        one->column = n->column;
+        add(one, x);
+        add(one, y);
+        add(all, one);
+    }
+    return all;
+}
+
 /* A statement that starts with a name: assignment or call. */
 static struct mb5_node *name_statement(struct parser *p)
 {
@@ -1850,6 +2236,8 @@ static struct mb5_node *name_statement(struct parser *p)
     if (accept_op(p, '=')) {
         add(n, v);
         add(n, value(p, 'x'));
+        if (p->records && !p->failed)
+            n = with_records(p, n, v, v->next);
         if (p->dialect == MB5_ACE && is_op(p, ';')) {
             q = peek(p);                 /* ACE 3.0.1 takes "x=x*2;", measured */
             if (statement_ends(&q))
@@ -1864,7 +2252,7 @@ static struct mb5_node *name_statement(struct parser *p)
         v->kind = MB5_N_INDEX;
         v->flags |= MB5_F_ARRAY;
         do {
-            add(v, value(p, 'x'));
+            add_argument(p, v, value(p, 'x'));
         } while (!p->failed && accept_op(p, ','));
     }
     return n;
@@ -1914,6 +2302,18 @@ static struct mb5_node *simple(struct parser *p, int keyword, const char *form)
     if ((*form == 'N' || *form == 'X') && statement_ends(p))
         error(p, MB5_E_EXPRESSION, NULL);    /* not all may be left out */
     run(p, n, form, 0);
+    if (keyword == MB5_K_ERASE && p->records) {
+        struct mb5_node *v = n->child, *next;
+
+        for (n->child = NULL; v; v = next) {
+            next = v->next;
+            v->next = NULL;
+            v->flags |= MB5_F_ARRAY;
+            add_argument(p, n, v);
+        }
+    }
+    if (keyword == MB5_K_SWAP && p->records && !p->failed)
+        return with_records(p, n, n->child, n->child->next);
     return n;
 }
 
@@ -1978,6 +2378,8 @@ static struct mb5_node *statement(struct parser *p)
         return variables(p);
     case MB5_K_CONST:
         return const_statement(p);
+    case MB5_K_TYPE:
+        return record_statement(p);
     case MB5_K_STRUCT: case MB5_K_CLASS:
         return type_statement(p);
     case MB5_K_GENERIC:

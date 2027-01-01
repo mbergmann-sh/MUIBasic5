@@ -270,7 +270,7 @@ TRANSLATE$,yes,yes,observed,measured,tested,compared,tests/amigabasic/say1.bas,o
 TRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 TROFF,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,shows the lines only in the debugger
 TRON,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,shows the lines only in the debugger
-TYPE,no,no,-,QBasic manual,open,open,,own word as in QBasic
+TYPE,no,no,-,QBasic manual,tested,tested,tests/run/mb5/types.bas,own word as in QBasic
 TYPECASE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 UBOUND,yes,yes,observed,measured,compared,compared,tests/run/link2.bas,original ran it
 UCASE$,yes,yes,observed,measured,compared,compared,tests/run/text.bas,original ran it
