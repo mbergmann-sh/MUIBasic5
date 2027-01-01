@@ -59,8 +59,13 @@ int main(void)
     check("DATA for,\"a:b\",12:PRINT",
           "K<DATA> N<for> O<,> S<\"a:b\"> O<,> 9<12> O<:> K<PRINT>");
     check("a=&HFF+&O17+&7", "N<a> O<=> 9<&HFF> O<+> 9<&O17> O<+> 9<&7>");
-    check("1.5 .5 1E10 1.5D-3 2e+4 5# 7& 1!",
-          "9<1.5> 9<.5> 9<1E10> 9<1.5D-3> 9<2e+4> 9<5#> 9<7&> 9<1!>");
+    check("1.5D-3 2e+4 5# 7& 1!",
+          "9<1.5D-3> 9<2e+4> 9<5#> 9<7&> 9<1!>");
+    check("1E10", "9<1E10>");
+    check("1.5 .5", "9<1.5> 9<.5>");
+    /* digits after a blank belong to the number, also behind a point: the
+     * original takes a=1.5 2 without an error (syntax.py) */
+    check("1.5 2", "9<1.5 2>");
     /* No digits behind E: the E starts a word of its own. */
     check("10 END", "9<10> K<END>");
     check("10ELSE", "9<10> K<ELSE>");

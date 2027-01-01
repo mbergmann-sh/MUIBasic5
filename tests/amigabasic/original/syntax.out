@@ -1,0 +1,416 @@
+POKEW(a&)=5 => 2
+POKEW (a&),5 => 0
+POKEW a&,5 => 0
+POKEL a&,5 => 0
+POKE a&,5 => 0
+COLOR 1 => 0
+COLOR 1,0 => 0
+COLOR ,0 => 0
+COLOR => 2
+COLOR 1,0,1 => 2
+LOCATE 1 => 0
+LOCATE 1,2 => 0
+LOCATE ,2 => 0
+LOCATE => 22
+LOCATE 1,2,3 => 2
+CLS => 0
+BEEP => 0
+PSET (1,2) => 0
+PSET (1,2),1 => 0
+PSET STEP(1,2) => 0
+PSET 1,2 => 2
+PRESET (1,2) => 0
+PRESET (1,2),1 => 0
+PSET (1,2), => 22
+LINE (1,2)-(3,4) => 0
+LINE -(3,4) => 0
+LINE (1,2)-STEP(3,4),1 => 0
+LINE STEP(1,2)-(3,4),1,b => 0
+LINE (1,2)-(3,4),,bf => 0
+LINE (1,2)-(3,4),1,bx => 2
+LINE (1,2)-(3,4),1,b,2 => 2
+LINE (1,2) => 2
+CIRCLE (50,50),9 => 0
+CIRCLE (50,50),9,1 => 0
+CIRCLE (50,50),9,,1,2 => 0
+CIRCLE (50,50),9,1,1,2,.5 => 0
+CIRCLE (50,50),9,,,,.5 => 0
+CIRCLE STEP(5,5),9 => 0
+CIRCLE (50,50) => 2
+CIRCLE (50,50),9,1,1,2,.5,1 => 2
+PAINT (50,50) => 0
+PAINT (50,50),1 => 0
+PAINT (50,50),1,1 => 0
+PAINT (50,50),,1 => 0
+PAINT STEP(5,5),1 => 0
+AREA (1,2) => 0
+AREA STEP(9,0) => 0
+AREA STEP(0,9) => 0
+AREAFILL => 0
+AREAFILL 1 => 0
+PATTERN &HFFFF => 0
+PATTERN &HFFFF,p% => 0
+PATTERN ,p% => 0
+PATTERN ,p%() => 2
+PATTERN => 22
+PALETTE 1,.5,.5,.5 => 0
+PALETTE 1,.5,.5 => 2
+GET (0,0)-(9,9),g% => 0
+GET (0,0)-(9,9),g%() => 2
+GET (0,0)-(9,9),g%(0) => 0
+GET (0,0)-STEP(9,9),g% => 0
+PUT (0,0),g% => 0
+PUT (0,0),g%(0) => 0
+PUT (0,0),g%,XOR => 0
+PUT (0,0),g%,PSET => 0
+PUT (0,0),g%,OR => 0
+PUT (0,0),g%,PRESET => 0
+PUT (0,0),g%,AND => 0
+PUT (0,0),g%,1 => 2
+PUT STEP(1,1),g% => 2
+SCROLL (0,0)-(9,9),1,1 => 0
+SCROLL (0,0)-(9,9),1 => 2
+WINDOW 2 => 0
+WINDOW 2,"a" => 0
+WINDOW 2,"a",(0,0)-(200,50) => 0
+WINDOW 2,"a",(0,0)-(200,50),15 => 0
+WINDOW 2,,(0,0)-(200,50),15,-1 => 0
+WINDOW 2,,,15 => 0
+WINDOW OUTPUT 1 => 0
+WINDOW OUTPUT 2 => 0
+WINDOW CLOSE 2 => 0
+WINDOW 1 => 0
+WINDOW CLOSE => 22
+SCREEN 1,320,200,1,1 => 0
+SCREEN CLOSE 1 => 0
+SCREEN 1,320,200,1 => 2
+MENU 1,0,1,"a" => 0
+MENU 1,1,1,"b" => 0
+MENU 1,1,0 => 0
+MENU 1,1 => 2
+MENU RESET => 0
+MENU ON => 0
+MENU OFF => 0
+MENU STOP => 0
+MENU => 0
+MOUSE ON => 0
+MOUSE OFF => 0
+TIMER ON => 0
+TIMER OFF => 0
+TIMER STOP => 0
+BREAK ON => 0
+BREAK OFF => 0
+COLLISION ON => 0
+COLLISION OFF => 0
+MOUSE => 2
+SOUND 440,1 => 0
+SOUND 440,1,9 => 0
+SOUND 440,1,,1 => 0
+SOUND 440,1,9,1 => 0
+SOUND 440 => 2
+SOUND WAIT => 0
+SOUND RESUME => 0
+WAVE 0,SIN => 0
+WAVE 0,g% => 5
+WAVE 0 => 2
+WIDTH 80 => 0
+WIDTH 80,10 => 0
+WIDTH ,10 => 0
+WIDTH #1,255 => 0
+WIDTH "SCRN:",80 => 0
+WIDTH "SCRN:",80,10 => 0
+WIDTH => 22
+OBJECT.X 1,5 => 5
+OBJECT.VX 1,5 => 5
+OBJECT.AX 1,5 => 5
+OBJECT.ON => 0
+OBJECT.ON 1 => 5
+OBJECT.ON 1,2 => 5
+OBJECT.OFF => 0
+OBJECT.START => 0
+OBJECT.STOP => 0
+OBJECT.CLOSE => 0
+OBJECT.CLOSE 1 => 5
+OBJECT.CLIP (0,0)-(50,50) => 0
+OBJECT.HIT 1,1,1 => 5
+OBJECT.HIT 1,,1 => 5
+OBJECT.HIT 1 => 2
+OBJECT.PLANES 1,1,1 => 5
+OBJECT.PLANES 1,,1 => 5
+OBJECT.PRIORITY 1,1 => 5
+OBJECT.SHAPE 1,a$ => 5
+OBJECT.SHAPE 1,2 => 5
+OBJECT.X 1 => 2
+SWAP a,b => 5
+SWAP a b => 2
+RANDOMIZE 1 => 0
+RANDOMIZE TIMER => 0
+LSET a$="b" => 0
+RSET a$="b" => 0
+LSET a$,"b" => 2
+MID$(a$,1)="b" => 0
+MID$(a$,1,1)="b" => 0
+LET a=1 => 0
+LET a$="abc" => 0
+ERASE e => 0
+ERASE e,f => 38
+ERASE g() => 38
+DIM e(5) => 0
+DIM f(5),h(2,2) => 10
+DIM k => 0
+RESTORE => 0
+READ a => 0
+READ a$,b => 0
+ERROR 5 => 5
+ERROR => 22
+CHDIR ":" => 0
+OPEN "x1" FOR OUTPUT AS 2 => 0
+CLOSE 2 => 0
+OPEN "x1" FOR INPUT AS #2 => 0
+CLOSE #2 => 0
+OPEN "x1" FOR APPEND AS #2 => 0
+CLOSE #2,#3 => 0
+OPEN "x1" FOR OUTPUT AS #2 LEN=100 => 0
+CLOSE#2 => 0
+OPEN "O",#2,"x1" => 0
+PRINT #2,1,2 => 0
+PRINT #2,USING "##";1 => 0
+PRINT #2 => 2
+PRINT #2 1 => 52
+WRITE #2,1,"a" => 0
+WRITE #2 => 2
+OPEN "O",2,"x1",100 => 0
+OPEN "R",#2,"x2",20 => 0
+FIELD #2,5 AS r$,5 AS s$ => 0
+FIELD 2,5 AS r$ => 0
+FIELD #2,5 r$ => 2
+PUT #2 => 0
+PUT #2,1 => 0
+PUT 2,1 => 0
+GET #2,1 => 0
+GET 2 => 0
+OPEN "x2" AS #2 LEN=20 => 0
+OPEN "x2" => 2
+OPEN "x1" FOR INPUT AS 2 => 0
+INPUT #2,a$ => 62
+LINE INPUT #2,a$ => 62
+INPUT #2 a$ => 2
+NAME "x1" AS "x3" => 0
+NAME "x3","x1" => 2
+KILL "x3" => 0
+KILL "x2" => 0
+PRINT 1 2 => 0
+PRINT 1,,2 => 0
+PRINT ;1 => 0
+PRINT "a""b" => 0
+PRINT USING "##";1;2 => 0
+PRINT USING "##",1 => 2
+PRINT USING "##"; => 22
+PRINT TAB(5);1 => 0
+PRINT SPC(5);1 => 0
+PRINT PTAB(50);1 => 0
+WRITE 1,2 => 0
+WRITE 1;2 => 0
+WRITE => 0
+a=(1 => 2
+a=1) => 2
+a=1+ => 22
+a=ABS 1 => 2
+a=ABS(1,2) => 2
+a=ABS() => 2
+a=RND => 0
+a=RND(1) => 0
+a=FRE(0) => 0
+a=FRE => 2
+a=FRE("") => 0
+a=POS(0) => 0
+a=POS => 2
+a=CSRLIN => 0
+a=CSRLIN(0) => 2
+a=LPOS(0) => 0
+a=TIMER => 0
+a=TIMER(0) => 2
+a=POINT(1,1) => 0
+a=POINT (1,1) => 0
+a=WINDOW(1) => 0
+a=WINDOW => 2
+a=MOUSE(0) => 0
+a=MENU(0) => 0
+a=STICK(0) => 0
+a=STRIG(0) => 0
+a=COLLISION(0) => 0
+a=ERR+ERL => 0
+a=LBOUND(g%) => 0
+a=UBOUND(g%) => 0
+a=UBOUND(g%,1) => 0
+a=UBOUND(g%()) => 2
+a=VARPTR(a) => 0
+a=VARPTR(g%(0)) => 0
+a=VARPTR(g%) => 5
+a=SADD(a$) => 0
+a=INSTR("abc","b") => 0
+a=INSTR(1,"abc","b") => 0
+a=INSTR(1,"abc","b",1) => 2
+a=INSTR("abc") => 2
+a=LEN("a") => 0
+a=EOF(1) => 54
+a=LOC(1) => 0
+a=LOF(1) => 0
+a=EOF(#1) => 2
+a=LOF(#1) => 2
+a$=MID$("abc",2) => 0
+a$=MID$("abc",2,1) => 0
+a$=LEFT$("abc",2) => 0
+a$=LEFT$("abc") => 2
+a$=STRING$(3,65) => 0
+a$=STRING$(3,"a") => 0
+a$=STRING$(3) => 2
+a$=SPACE$(3) => 0
+a$=INKEY$ => 0
+a$=INPUT$(1,#1) => 54
+a$=INPUT$(1,1) => 54
+a$=DATE$ => 0
+a$=TIME$ => 0
+TIME$="10:00:00" => 2
+DATE$="01-01-1990" => 2
+a$=UCASE$("a") => 0
+a$=CHR$(65,66) => 2
+a$=MKI$(1)+MKL$(1)+MKS$(1)+MKD$(1) => 0
+a=CVI("aa")+CVL("aaaa") => 0
+a=NOT 1 => 0
+a=NOT NOT 1 => 0
+a=1 AND NOT 1 => 0
+a=2^-1 => 0
+a=- -1 => 0
+a=+1 => 0
+a=1=<2 => 0
+a=1><2 => 0
+a=1=>2 => 0
+a$=1 => 13
+a$="a"+1 => 13
+a$="a"*2 => 13
+a$="a"-"b" => 13
+a="a"<"b" => 0
+a=NOT "a" => 13
+a=-"a" => 13
+a=color => 2
+a%=1.5 => 0
+name=1 => 2
+name%=1 => 2
+color%=1 => 2
+IF a THEN a=1 => 0
+IF a THEN a=1:b=2 ELSE b=3 => 0
+IF a THEN ELSE b=3 => 0
+IF 1 THEN a=1:ELSE a=2 => 0
+IF a a=1 => 2
+FOR i=1 TO 2:NEXT => 0
+FOR i=1 TO 2:NEXT i => 0
+FOR i=1 TO 2 STEP 1:NEXT => 0
+FOR i=1 TO 2:FOR j=1 TO 2:NEXT j,i => 0
+FOR i=1 TO 2:FOR j=1 TO 2:NEXT:NEXT => 0
+FOR i=1,2:NEXT => 2
+WHILE 0:WEND => 0
+ON 0 GOTO q,q => 0
+ON 3 GOTO q => 0
+ON 0 GOSUB q => 0
+ON TIMER(5) GOSUB q => 0
+ON TIMER GOSUB q => 2
+ON MOUSE GOSUB q => 0
+ON MENU GOSUB q => 0
+ON BREAK GOSUB q => 0
+ON COLLISION GOSUB q => 0
+ON MOUSE GOTO q => 2
+ON MOUSE GOSUB 0 => 0
+ON 1 CALL sb => 2
+GOSUB q => 0
+GOSUB q,q => 0
+CALL sb => 0
+CALL sb() => 37
+sb => 0
+sb 1 => 37
+CALL s1(1) => 13
+s1 1 => 13
+s1(1) => 13
+s1 (1) => 13
+CALL s1 1 => 2
+CALL s1(1,2) => 13
+s2 1,2 => 13
+s2 (1),2 => 13
+s2 (1),(2) => 13
+a=FNd(1) => 0
+a=FN d(1) => 0
+a=FNe => 0
+a=FNd => 2
+a=FNx(1) => 18
+DEF FNz(x)=x => 0
+DEF FN y(x)=x => 0
+DEF FNw=5 => 0
+DEF FNv => 0
+DEF FNv$(x$)=x$+"a" => 0
+DEFINT q => 0
+DEFINT q-r => 0
+DEFINT q-r,t => 0
+DEFINT qq => 0
+DEFINT 1 => 2
+OPTION BASE 0 => 0
+OPTION BASE 2 => 2
+OPTION BASE => 2
+OPTION 1 => 2
+LIBRARY CLOSE => 0
+REM x => 0
+DATA 1,2 => 0
+a=1 b=2 => 2
+a=1 'x => 0
+:::a=1 => 0
+?1 => 0
+? => 0
+q$="a'b" => 0
+COMMON a => 0
+s1 1! => 0
+s1 a => 0
+s1 a% => 13
+s1 (a%) => 13
+s1 a%+1! => 0
+s1 "a" => 13
+s2 a,1! => 0
+OBJECT.PLANES 1 => 2
+PUT (0,0)-(5,5),g% => 2
+a=LOC(#1) => 2
+ERASE p%() => 2
+LINE (1,2),1 => 2
+LINE INPUT a => 13
+GET #1 => 54
+x=1:LET x$="a" => 0
+MENU 1 => 2
+PALETTE 1 => 2
+WINDOW 2,"a",,15 => 0
+SCROLL STEP(0,0)-(9,9),1,1 => 2
+OBJECT.CLIP STEP(0,0)-(5,5) => 2
+GET STEP(0,0)-(9,9),g% => 2
+a=1==2 => 2
+a=1>=<2 => 2
+a=1 - -1 => 0
+a=1*-1 => 0
+a=&HFF AND 1 => 0
+a=&17 => 0
+a=&O17 => 0
+a=1.5 2 => 0
+a=.5 .5 => hangs
+a="a" => 13
+IF a GOTO => 0
+FOR i=1 TO 2 => start
+NEXT => start
+WHILE 0 => start
+WEND => start
+IF a THEN => start
+END IF => start
+SUB t STATIC => start
+GOTO nolabel => 8
+IF 0 THEN nolabel => 0
+SHARED a => start
+IF 1 THEN sb => 8
+IF 1 THEN sb ELSE a=1 => 8
+nosub => 35
+nosub 1 => 35
+CALL nosub => 35
+CALL nosub(1) => 35

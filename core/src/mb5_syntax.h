@@ -8,14 +8,14 @@
  *   p         [STEP](x,y)                     r   (x1,y1)-(x2,y2), R optional
  *   o         ON, OFF or a number
  *   t         type of a gadget
+ *   q         (x,y) without STEP
  *   <A|B>     one of these words              [ ] optional    { } zero or more
  *   /         separates different forms; anything else stands for itself
  *
  * A AmigaBASIC, C ACE. Where both differ, ACE comes first.
- * Sources: for ACE docs/ref.txt of ACE 3.0.1. For AmigaBASIC the example
- * programs of the Extras disk and general knowledge of the language; only the
- * words themselves were observed so far, so the forms marked A still have to
- * be compared with the original (compat/matrix.csv says which ones were).
+ * Sources: for ACE docs/ref.txt of ACE 3.0.1. For AmigaBASIC the original
+ * itself, asked with tests/amigabasic/syntax.py; compat/matrix.csv says which
+ * words were measured and which were not.
  */
 #define A  MB5_AMIGABASIC
 #define C  MB5_ACE
@@ -47,9 +47,9 @@ static const struct syntax commands[] = {
     {MB5_K_COLOR,      C,  0, "N[,N[,N]]"},
     {MB5_K_COLOR,      A,  0, "N[,N]"},
     {MB5_K_CONT,       AC, 0, ""},
-    {MB5_K_DATE_S,     A,  0, "=s"},
     {MB5_K_DELETE,     AC, 0, "[l][-[l]]"},
-    {MB5_K_ERASE,      AC, 0, "a{,a}"},
+    {MB5_K_ERASE,      C,  0, "v{,v}"},
+    {MB5_K_ERASE,      A,  0, "a{,a}"},
     {MB5_K_ERROR,      C,  0, "<ON|OFF|STOP>/n"},
     {MB5_K_ERROR,      A,  0, "n"},
     {MB5_K_EXIT,       C,  0, "<SUB|FOR|WHILE|REPEAT|METHOD>"},
@@ -62,17 +62,18 @@ static const struct syntax commands[] = {
     {MB5_K_GADGET,     C,  0, "<CLOSE|WAIT|OUTPUT>n/<ON|OFF|STOP>/<MOD>n{,X}/"
                               "<SETATTR>n{,x}/<FONT>s,n/n,o[,X[,R[,t{,X}]]]"},
     {MB5_K_GET,        C,  0, "f,x[,n]"},
-    {MB5_K_GET,        A,  0, "p-p,v/f[,n]"},
+    {MB5_K_GET,        A,  0, "q-p,a/f[,n]"},
     {MB5_K_KILL,       AC, 0, "s"},
     {MB5_K_LIBRARY,    AC, 0, "<CLOSE>[x]/x"},
-    {MB5_K_LINE,       AC, 0, "[p][-p][,N[,<B|BF>]]"},
+    {MB5_K_LINE,       C,  0, "[p][-p][,N[,<B|BF>]]"},
+    {MB5_K_LINE,       A,  0, "[p]-p[,N[,<B|BF>]]"},
     {MB5_K_LIST,       AC, 0, "[l][-[l]][,s]"},
     {MB5_K_LLIST,      AC, 0, "[l][-[l]]"},
     {MB5_K_LOAD,       AC, 0, "[s[,<R>]]"},
     {MB5_K_LOCATE,     AC, 0, "N[,N]"},
     {MB5_K_LSET,       AC, 0, "v=s"},
     {MB5_K_MENU,       C,  0, "<ON|OFF|STOP|RESET|CLEAR|WAIT>/n,n,n[,S[,s]]"},
-    {MB5_K_MENU,       A,  0, "<ON|OFF|STOP|RESET>/n,n,n[,s]"},
+    {MB5_K_MENU,       A,  0, "<ON|OFF|STOP|RESET>/n,n,n[,s]/"},
     {MB5_K_MERGE,      AC, 0, "s"},
     {MB5_K_MESSAGE,    C,  0, "<OPEN|READ|WRITE|CLEAR|CLOSE|WAIT>f{,x}"},
     {MB5_K_MID_S,      AC, 0, "(v,n[,n])=s"},
@@ -84,10 +85,12 @@ static const struct syntax commands[] = {
     {MB5_K_OBJECT_AY,       AC, 0, "n,n"},
     {MB5_K_OBJECT_CLIP,     AC, 0, "r"},
     {MB5_K_OBJECT_CLOSE,    AC, 0, "[n{,n}]"},
-    {MB5_K_OBJECT_HIT,      AC, 0, "n[,N[,N]]"},
+    {MB5_K_OBJECT_HIT,      C,  0, "n[,N[,N]]"},
+    {MB5_K_OBJECT_HIT,      A,  0, "n,N[,N]"},
     {MB5_K_OBJECT_OFF,      AC, 0, "[n{,n}]"},
     {MB5_K_OBJECT_ON,       AC, 0, "[n{,n}]"},
-    {MB5_K_OBJECT_PLANES,   AC, 0, "n[,N[,N]]"},
+    {MB5_K_OBJECT_PLANES,   C,  0, "n[,N[,N]]"},
+    {MB5_K_OBJECT_PLANES,   A,  0, "n,N[,N]"},
     {MB5_K_OBJECT_PRIORITY, AC, 0, "n,n"},
     {MB5_K_OBJECT_SHAPE,    AC, 0, "n,x"},
     {MB5_K_OBJECT_START,    AC, 0, "[n{,n}]"},
@@ -106,7 +109,7 @@ static const struct syntax commands[] = {
     {MB5_K_PRESET,     AC, 0, "p[,n]"},
     {MB5_K_PSET,       AC, 0, "p[,n]"},
     {MB5_K_PUT,        C,  0, "f,x[,n]"},
-    {MB5_K_PUT,        A,  0, "p[-p],v[,<PSET|PRESET|AND|OR|XOR>]/f[,n]"},
+    {MB5_K_PUT,        A,  0, "q,v[,<PSET|PRESET|AND|OR|XOR>]/f[,n]"},
     {MB5_K_RANDOMIZE,  AC, 0, "[n]"},
     {MB5_K_READ,       AC, 0, "v{,v}"},
     {MB5_K_RESTORE,    AC, 0, "[l]"},
@@ -128,7 +131,6 @@ static const struct syntax commands[] = {
     {MB5_K_SWAP,       AC, 0, "v,v"},
     {MB5_K_SYSTEM,     C,  0, "[x]"},
     {MB5_K_SYSTEM,     A,  0, ""},
-    {MB5_K_TIME_S,     A,  0, "=s"},
     {MB5_K_TIMER,      AC, 0, "<ON|OFF|STOP>"},
     {MB5_K_TROFF,      AC, 0, ""},
     {MB5_K_TRON,       AC, 0, ""},
@@ -170,7 +172,8 @@ static const struct syntax functions[] = {
     {MB5_K_DATE_S,      AC, '$', ""},
     {MB5_K_DAY,         C,  '%', ""},
     {MB5_K_ENDSWITH,    C,  '%', "(s,s)"},
-    {MB5_K_EOF,         AC, '%', "(f)"},
+    {MB5_K_EOF,         C,  '%', "(f)"},
+    {MB5_K_EOF,         A,  '%', "(n)"},
     {MB5_K_ERL,         AC, '&', ""},
     {MB5_K_ERR,         AC, '%', ""},
     {MB5_K_EXP,         AC, 'm', "(n)"},
@@ -193,8 +196,10 @@ static const struct syntax functions[] = {
     {MB5_K_LEFT_S,      AC, '$', "(s,n)"},
     {MB5_K_LEN,         AC, '&', "(s)"},
     {MB5_K_LISTVIEW_KIND, C, '%', ""},
-    {MB5_K_LOC,         AC, '&', "(f)"},
-    {MB5_K_LOF,         AC, '&', "(f)"},
+    {MB5_K_LOC,         C,  '&', "(f)"},
+    {MB5_K_LOC,         A,  '&', "(n)"},
+    {MB5_K_LOF,         C,  '&', "(f)"},
+    {MB5_K_LOF,         A,  '&', "(n)"},
     {MB5_K_LOG,         AC, 'm', "(n)"},
     {MB5_K_LONGINT,     C,  '&', "(x)"},
     {MB5_K_LPAD_S,      C,  '$', "(s,n,s)"},

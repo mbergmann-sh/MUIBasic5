@@ -675,6 +675,8 @@ static int starts(const struct parser *p, const char *s)
         return word_in(p, s) != 0;
     case 'p':
         return is_op(p, '(') || is_key(p, MB5_K_STEP);
+    case 'q':
+        return is_op(p, '(');
     case 'r':
         return starts_rect(p);
     case 'n': case 's': case 'x': case 'v': case 'a': case 'o':
@@ -747,6 +749,8 @@ static void run(struct parser *p, struct mb5_node *parent, const char *s,
         case 'v': case 'a':
             n = variable(p);
             n->want = 'x';
+            if (*s == 'a' && !ACE(p) && n->kind == MB5_N_INDEX && !n->child)
+                error_at(p, MB5_E_SYNTAX, n->line, n->column, "()", 2);
             if (*s == 'a')
                 n->flags |= MB5_F_ARRAY;
             add(parent, n);
@@ -776,7 +780,7 @@ static void run(struct parser *p, struct mb5_node *parent, const char *s,
         case 'l':
             add(parent, target(p));
             break;
-        case 'p':
+        case 'p': case 'q':
             add(parent, point(p));
             break;
         case 'R':
@@ -786,6 +790,8 @@ static void run(struct parser *p, struct mb5_node *parent, const char *s,
             }
             /* fall through */
         case 'r':
+            if (!ACE(p) && is_key(p, MB5_K_STEP))
+                error(p, MB5_E_SYNTAX, NULL);
             n = node(p, MB5_N_RECT, -1);
             add(n, point(p));
             expect_op(p, '-');
@@ -1454,7 +1460,7 @@ static struct mb5_node *print_statement(struct parser *p, int keyword)
     advance(p);
     if (is_op(p, '#') && keyword != MB5_K_LPRINT && keyword != MB5_K_PRINTS) {
         add(n, channel(p));
-        if (!statement_ends(p))
+        if (!ACE(p) || !statement_ends(p))
             expect_op(p, ',');
     }
     while (!p->failed && !statement_ends(p)) {
@@ -1467,6 +1473,8 @@ static struct mb5_node *print_statement(struct parser *p, int keyword)
             add(w, value(p, 's'));
             add(n, w);
             expect_op(p, ';');
+            if (!ACE(p))
+                add(n, value(p, 'x'));
         } else {
             add(n, value(p, 'x'));
         }
@@ -1577,8 +1585,13 @@ static struct mb5_node *on_statement(struct parser *p)
         if (key == MB5_K_TIMER && accept_op(p, '(')) {
             add(e, value(p, 'n'));
             expect_op(p, ')');
+        } else if (key == MB5_K_TIMER && !ACE(p)) {
+            expect_op(p, '(');
         }
         add(n, e);
+        if (!ACE(p) && !is_key(p, key == MB5_K_ERROR ? MB5_K_GOTO
+                                                     : MB5_K_GOSUB))
+            error(p, MB5_E_EXPECTED, key == MB5_K_ERROR ? "GOTO" : "GOSUB");
     } else {
         add(n, value(p, 'n'));
     }
@@ -1603,7 +1616,13 @@ static struct mb5_node *option_statement(struct parser *p)
     if (is_word(p, "DIALECT", 7)) {
         run(p, n, "<DIALECT><AMIGABASIC|ACE|MB5>", 0);
     } else if (is_key(p, MB5_K_BASE) || !ACE(p)) {
-        run(p, n, "<BASE>n", 0);
+        run(p, n, "<BASE>", 0);
+        if (!ACE(p) && p->at.tok.cls == MB5_T_NUMBER &&
+            (p->at.tok.length != 1 ||
+             (p->at.line[p->at.tok.start] != '0' &&
+              p->at.line[p->at.tok.start] != '1')))
+            error(p, MB5_E_EXPECTED, "0 or 1");
+        add(n, value(p, 'n'));
     } else {                                     /* ACE: OPTION O+,t- */
         do {
             if (p->at.tok.cls != MB5_T_NAME && p->at.tok.cls != MB5_T_NUMBER)
@@ -1719,7 +1738,10 @@ static struct mb5_node *simple(struct parser *p, int keyword, const char *form)
     struct mb5_node *n = node(p, MB5_N_COMMAND, keyword);
 
     advance(p);
-    run(p, n, choose(p, form), 0);
+    form = choose(p, form);
+    if ((*form == 'N' || *form == 'X') && statement_ends(p))
+        error(p, MB5_E_EXPRESSION, NULL);    /* not all may be left out */
+    run(p, n, form, 0);
     return n;
 }
 

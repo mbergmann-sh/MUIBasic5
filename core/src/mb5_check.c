@@ -6,6 +6,7 @@
  */
 #include <string.h>
 #include "mb5_parse.h"
+#include "mb5_num.h"
 
 enum entry_kind { E_LABEL, E_SUB, E_FN, E_TYPE, E_VARIABLE, E_CONST, E_KINDS };
 
@@ -29,6 +30,7 @@ struct checker {
     const struct mb5_node *scope;
     struct entry          *table[BUCKETS];
     unsigned char          letters[26];   /* class by DEFSTR and others */
+    int                    deftypes;      /* there is a DEFINT or the like */
     int                    open;          /* names may come from elsewhere */
     int                    old_gadgets, new_gadgets;
     int                    no_memory;
@@ -171,11 +173,15 @@ static void collect(struct checker *c, const struct mb5_node *n)
             if (n->op == MB5_K_LIBRARY || n->op == MB5_K_CHAIN ||
                 n->op == MB5_K_MERGE)
                 c->open = 1;
-            else if (n->op == MB5_K_DEFSTR)
+            else if (n->op == MB5_K_DEFSTR) {
+                c->deftypes = 1;
                 letters(c, n, V_STRING);
+            }
             else if (n->op == MB5_K_DEFINT || n->op == MB5_K_DEFLNG ||
-                     n->op == MB5_K_DEFSNG || n->op == MB5_K_DEFDBL)
+                     n->op == MB5_K_DEFSNG || n->op == MB5_K_DEFDBL) {
+                c->deftypes = 1;
                 letters(c, n, V_NUMBER);
+            }
             break;
         case MB5_N_TYPE:
             if (find_global(c, E_TYPE, n))
@@ -317,6 +323,45 @@ static void want(struct checker *c, const struct mb5_node *n, int class)
 
 /* ------------------------------------------------------------- calls --- */
 
+/* The exact type of a value where it is certain without further knowledge,
+ * otherwise 0. */
+static int exact_type(const struct checker *c, const struct mb5_node *n)
+{
+    struct mb5_constant k;
+
+    switch (n->kind) {
+    case MB5_N_NUMBER:
+        return mb5_num_constant(n->text, n->length, &k) > 0 ? k.type : 0;
+    case MB5_N_STRING:
+        return '$';
+    case MB5_N_NAME: case MB5_N_VARIABLE:
+        if (n->flags & (MB5_F_ARRAY | MB5_F_FN))
+            return 0;
+        return n->suffix ? n->suffix : c->deftypes ? 0 : '!';
+    }
+    return 0;
+}
+
+/* AmigaBASIC does not convert the arguments of a SUB: s1 1 for SUB s1(x) is
+ * a type mismatch, s1 1! is not (measured). */
+static void check_types(struct checker *c, const struct mb5_node *have,
+                        const struct mb5_node *need)
+{
+    int a, b;
+
+    for (; have && need; have = have->next, need = need->next) {
+        a = exact_type(c, have);
+        b = exact_type(c, need);
+        if (a && b && a != b) {
+            const char *s = b == '%' ? "INTEGER expected"
+                          : b == '&' ? "LONG expected"
+                          : b == '!' ? "SINGLE expected"
+                          : b == '#' ? "DOUBLE expected" : "text expected";
+            error(c, MB5_E_TYPE, have, s, (long)strlen(s));
+        }
+    }
+}
+
 static void check_call(struct checker *c, const struct mb5_node *n, int call)
 {
     const struct entry *e = find_global(c, E_SUB, n);
@@ -325,9 +370,10 @@ static void check_call(struct checker *c, const struct mb5_node *n, int call)
     long have = 0, need = 0;
 
     if (fn) {
-        if (!find_global(c, E_FN, n))
+        if (!(e = find_global(c, E_FN, n))) {
             error_name(c, MB5_E_NAME_UNKNOWN, n);
-        return;
+            return;
+        }
     }
     if (!e) {
         /* CALL address(...): the name is a variable */
@@ -338,9 +384,9 @@ static void check_call(struct checker *c, const struct mb5_node *n, int call)
         return;
     }
     s = e->node;
-    if (s->kind != MB5_N_SUB || s->op != MB5_K_SUB)
+    if (!fn && (s->kind != MB5_N_SUB || s->op != MB5_K_SUB))
         return;
-    if (!call && n->kind != MB5_N_INDEX)
+    if (!fn && !call && n->kind != MB5_N_INDEX)
         return;
     if (has_word(s, MB5_K_CALLBACK) || has_word(s, MB5_K_TASKPROC)) {
         error_name(c, MB5_E_NOT_CALLABLE, n);
@@ -352,6 +398,8 @@ static void check_call(struct checker *c, const struct mb5_node *n, int call)
         need++;
     if (have != need)
         error_name(c, MB5_E_ARGUMENTS, n);
+    else if (!fn && c->tree->dialect == MB5_AMIGABASIC)
+        check_types(c, n->child, s->child->child);
 }
 
 /* A label anywhere in the program. */
@@ -529,12 +577,16 @@ static void walk(struct checker *c, struct mb5_node *n)
                 want(c, n->child->next, class_of(c, n->child));
             break;
         case MB5_N_CALL:
-            if ((n->flags & MB5_F_JUMP) && is_label(c, n->child) &&
-                !find_global(c, E_SUB, n->child)) {
+            /* for AmigaBASIC a name behind THEN is always a label */
+            if ((n->flags & MB5_F_JUMP) &&
+                (c->tree->dialect == MB5_AMIGABASIC ||
+                 (is_label(c, n->child) &&
+                  !find_global(c, E_SUB, n->child)))) {
                 n->kind = MB5_N_COMMAND;
                 n->op = MB5_K_GOTO;
                 n->flags = 0;
                 n->child->kind = MB5_N_TARGET;
+                check_target(c, n->child);
                 continue;
             }
             if (n->child->kind == MB5_N_NAME || n->child->kind == MB5_N_INDEX) {
@@ -545,6 +597,12 @@ static void walk(struct checker *c, struct mb5_node *n)
             break;
         case MB5_N_TARGET:
             check_target(c, n);
+            break;
+        case MB5_N_DIM:
+            /* the original refuses this before it starts the program */
+            if (!c->scope && c->tree->dialect == MB5_AMIGABASIC &&
+                (n->op == MB5_K_SHARED || n->op == MB5_K_STATIC))
+                error(c, MB5_E_SYNTAX, n, mb5_keyword(n->op), 6);
             break;
         case MB5_N_VARIABLE:
             check_variable_type(c, n);

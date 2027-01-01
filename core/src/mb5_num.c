@@ -319,9 +319,7 @@ long mb5_num_constant(const char *s, long length, struct mb5_constant *c)
         return p;
     }
     for (;;) {
-        q = p;
-        if (!point)
-            BLANKS(p)                            /* "1 2" is 12 */
+        BLANKS(p)                                /* "1 2" is 12 */
         ch = AT(q);
         if (is_digit(ch)) {
             count++;

@@ -126,6 +126,8 @@ test-host: | $(BUILD)
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_parse.host $(wildcard core/src/*.c) tests/core/test_parse.c
 	$(BUILD)/test_parse.host $(TOKPAIRS)
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/mb5.host cli/src/mb5.c $(wildcard core/src/*.c)
+	python3 tests/amigabasic/syntax.py compare tests/amigabasic/original/syntax.out
+	python3 tests/core/check_matrix.py
 
 clean:
 	-$(RMBUILD)

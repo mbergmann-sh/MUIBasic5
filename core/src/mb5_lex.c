@@ -96,8 +96,8 @@ static long scan_number(const struct mb5_lexer *lx, long p)
         int point = 0;
         for (;;) {
             e = p;
-            /* AmigaBASIC reads "1 2" as 12; behind a point not tested */
-            while (lx->dialect == MB5_AMIGABASIC && !point && is_blank(at(lx, e)))
+            /* AmigaBASIC reads "1 2" as 12 and takes "1.5 2" */
+            while (lx->dialect == MB5_AMIGABASIC && is_blank(at(lx, e)))
                 e++;
             if (at(lx, e) == '.' && !point)
                 point = 1;
