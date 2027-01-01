@@ -13,7 +13,7 @@
  *
  * --printer FILE in front takes what LPRINT and LLIST print.
  * --cpu 68000|68020|68030|68040|68060 (default 68000), --fpu (the program
- * calculates with the FPU, not for the 68000), -O0 to -O2 and --runtime
+ * calculates with the FPU, not for the 68000), -O0 to -O2 (default -O1) and --runtime
  * DIRECTORY in front are for --compile. The files mb5rt.* of the
  * runtime are expected where this tool is.
  * --dialect amigabasic|ace|mb5 may stand in front. Without it, files that end
@@ -301,7 +301,7 @@ static int target_option(struct mb5_target *target, const char **directory,
 
 int main(int argc, char **argv)
 {
-    struct mb5_target target = {MB5_68000, 0, 0};
+    struct mb5_target target = {MB5_68000, 0, 1};
     const char *directory = own_directory(argc ? argv[0] : "");
     int dialect = 0, words;
 

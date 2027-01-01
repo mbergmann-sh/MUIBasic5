@@ -14,7 +14,7 @@ make_target() {
     mkdir -p "$to"
     cd "$to"
     : >all.script
-    for t in control text subs files maths limits logic using misc val more first arith format functions; do
+    for t in control text subs files maths limits logic using misc val more first arith format functions whole; do
         from=$root/tests/run/$t.bas
         [ -f "$from" ] || from=$root/tests/amigabasic/$t.bas
         [ -f "$from" ] || from=$root/tests/emu/$t.bas
@@ -30,6 +30,15 @@ make_target c000 --cpu 68000
 make_target c020 --cpu 68020
 make_target f020 --cpu 68020 --fpu
 make_target f040 --cpu 68040 --fpu
+mkdir -p build/emu-run/bench
+cp tests/emu/bench.b build/emu-run/bench/one.b
+sed 's/^n%=1$/n%=20/' tests/emu/bench.b >build/emu-run/bench/many.b
+cd build/emu-run/bench
+"$tool" --dialect amigabasic -O0 --compile one.b b000slow
+"$tool" --dialect amigabasic --compile many.b b000
+"$tool" --dialect amigabasic --cpu 68020 --compile many.b b020
+"$tool" --dialect amigabasic --cpu 68020 --fpu --compile many.b b020f
+cd "$root"
 mkdir -p build/emu-run/extra
 cd build/emu-run/extra
 cp "$root/tests/emu/speed.bas" "$root/tests/emu/functions.bas" .

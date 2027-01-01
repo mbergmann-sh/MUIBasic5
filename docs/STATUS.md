@@ -4,14 +4,23 @@ Stand: 1. Januar 2027 · M0 bis M3 sind in `main`. M4 (Compiler) läuft auf Zwei
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.
-- Noch ohne Optimierung: `-O1` und `-O2` werden angenommen, ändern aber nichts.
-- vamos (`tests/run/compiled.py`): 15 Programme für 68000 und 68020, 30 Läufe, 0 falsch. vamos kann keine FPU.
-- WinUAE (A4000, 68040, OS 3.2; `tests/emu/compiled.script`): 15 Programme auf 4 Zielen (68000, 68020, 68020 mit FPU, 68040 mit FPU), 60 Läufe, 0 falsch. Der Compiler lief dort auch selbst.
+- `-O1` (Voreinstellung): Ganzzahlen, Vergleiche, Schleifen und eindimensionale Ganzzahlfelder als direkter 68k-Code. `-O2` ist noch wie `-O1`.
+- Messwerte, emulierter 68030/50 mit 68882, OS 3.2, 20 Runden in Sekunden (`tests/emu/bench.script`; `TIMER` zählt bei uns nur ganze Sekunden):
+
+| | Interpreter (hochgerechnet aus 1 Runde) | 68000 `-O1` | 68020 `-O1` | 68020 FPU `-O1` | ACE 3.0.1 |
+|---|---|---|---|---|---|
+| Zählschleife | 120 | 0 | 1 | 1 | 0,8 |
+| Sieb | 200 | 2 | 1 | 1 | 4,2 |
+| SINGLE | etwa 20 | 6 | 6 | 5 | 0,6 |
+| `SIN`, `SQR` | unter 20 | 4 | 4 | 1 | 0,1 |
+| Text | etwa 20 | 5 | 5 | 4 | 0,4 |
+- vamos (`tests/run/compiled.py`): 16 Programme für 68000 und 68020, `-O0` und `-O1`, 64 Läufe, 0 falsch. vamos kann keine FPU.
+- WinUAE (A4000, 68040, OS 3.2; `tests/emu/compiled.script`): 15 Programme auf 4 Zielen (68000, 68020, 68020 mit FPU, 68040 mit FPU), 60 Läufe mit `-O0`, 0 falsch. Der Compiler lief dort auch selbst. Auf dem emulierten 68030/50 mit 68882: 16 Programme auf 3 Zielen mit `-O1`, 48 Läufe, 0 falsch. 68040 mit FPU und `-O1` ist noch nicht gelaufen.
 - Startprüfung: 68020-Programm auf dem 68000 (vamos) und 68060-Programm auf dem 68040 (WinUAE) enden mit Meldung und Code 20. Die Meldung beim Start von der Workbench ist nicht getestet.
 - Eigene mathematische Funktionen (`core/src/mb5_math.c`), größter Fehler 0,88 Einheiten der letzten Stelle (`tests/core/test_math.c`).
 - `tests/run/instructions.py`: keine emulierten FPU-Befehle in den Laufzeitdateien für 68040 und 68060.
 - Nicht getestet: 68060, emulierter A500, echte Hardware, `CHAIN` in kompilierten Programmen.
-- Nächster Schritt: Optimierer (`-O1`), danach Messwerte gegen ACE 3.0.1 und der Lauf auf einem emulierten A500. Die Spalte `compiler` der Matrix ist noch nicht gefüllt.
+- Nächster Schritt: SINGLE und DOUBLE direkt rechnen, dann Text, dann der Lauf auf einem emulierten A500. Danach Präprozessor von ACE und `CHAIN` (vorläufig so entschieden, Michael kann es ändern). Die Spalte `compiler` der Matrix ist noch nicht gefüllt.
 - Offene Fragen an Michael: Präprozessor von ACE (`#include`, `#define`); was `RUN "datei"` und `CHAIN` in kompilierten Programmen tun sollen (jetzt Fehler 73); `RANDOMIZE` ohne Wert nimmt die Uhr, das Original fragt nach einer Zahl.
 - Lauffähige Zwischenstände liegen in `local/Workbench/MUIBasic-Dev` (nicht im Repo).
 
