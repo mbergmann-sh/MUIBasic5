@@ -1,6 +1,8 @@
 # Status
 
-Stand: 2. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) ist fertig auf Zweig `m5-runtime` und wartet auf Michaels Zustimmung zum Merge. M6 (Oberfläche) und M7 (Debugger) sind auf Zweig `m6-ide`.
+Stand: 2. Januar 2027 · M0 bis M5 sind in `main`. M6 (Oberfläche) und M7 (Debugger) sind fertig auf Zweig `m6-ide` und warten auf Michaels Zustimmung zum Merge. Der QBasic-Umwandler entsteht auf `qbasic-converter`.
+
+**Achtung:** In `main` und `m6-ide` steckt noch ein Fehler des Compilers (`-O1`: Sprünge an falsche Stellen, abhängig von der Programmgröße). Behoben in Commit 535dab3 auf `qbasic-converter`, Test `tests/run/mb5/jumps.bas`.
 
 ## M7: Debugger
 - Fertig: Haltepunkte, Schritt, Überspringen, Heraus, Anhalten, Variablen, Aufrufliste, `STOP`, `TRON`. Das Programm läuft im Interpreter (`mb5 --debugger`), die Oberfläche bleibt bedienbar. Aufbau: `DECISIONS.md`, ARexx-Befehle: `AREXX.md`.
@@ -11,9 +13,12 @@ Stand: 2. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) ist fertig
 - Nächster Schritt: Umwandler für QBasic, er hat nach Michaels Wunsch Vorrang vor den GUI-Buildern (M8).
 
 ## QBasic-Umwandler (Zweig `qbasic-converter`)
-- Erledigt: Bestandsaufnahme von `SORTDEMO.BAS` und die Wörter aus ACE, die es dafür braucht (`DECISIONS.md`). `make test-host` ohne Fehler, `tests/run/compiled.py` 96 richtig, 0 falsch. Nicht im Emulator gelaufen.
-- Für `SORTDEMO.BAS` fehlen noch: `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, SUBs, die sich selbst aufrufen, Textbildschirm mit 16 Farben und 43 Zeilen, Rahmenzeichen von DOS, `INPUT$(1)` von der Tastatur prüfen.
-- Offene Frage an Michael: Soll der Dialekt MB5 `DO … LOOP`, `SELECT CASE` und `TYPE` bekommen, oder schreibt der Umwandler sie in vorhandene Befehle um?
+- Fertig: `mb5 --qbasic ALT NEU`, die Sprachteile dafür im Dialekt MB5, der Textbildschirm eines PC, `REM $DIALECT` in Shell und Oberfläche (`DECISIONS.md`).
+- PC: `make test-host` ohne Fehler, `tests/qbasic/convert.py` 56 richtig, `SORTDEMO.BAS` mit allen sechs Verfahren richtig. vamos: `tests/run/compiled.py` 120 richtig, 0 falsch.
+- Emulierter 68040, OS 3.2 (`tests/emu/pc.script`): Zeichen, Farben, Tasten, 50 Zeilen, Pausen mit `SOUND`; `SORTDEMO.BAS` mit Quicksort, interpretiert und kompiliert. `tests/emu/idedebug.script`: Der Lauf meldete eine falsche Erwartung im Test (`start` statt `breakpoint`); sie ist berichtigt, die Ausgabe dieses Laufs stimmt mit ihr überein.
+- Nicht getestet: DOS-Bildschirm auf der Grafikkarte und mit Screenmode-Requester, andere Prozessoren, echte Hardware.
+- Fehlt für `GORILLA.BAS` und `NIBBLES.BAS`: `DECLARE … AS ANY`, `PLAY`, `VIEW PRINT`, `PALETTE` mit zwei Werten, Grafik im PC-Bildschirm (`GET`/`PUT`-Format, Seitenverhältnis von `CIRCLE`). Menüpunkt zum Umwandeln in der Oberfläche.
+- Offene Frage an Michael: Der Dialekt MB5 kennt jetzt vorläufig `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, `REDIM` und `SCREEN` mit ein bis vier Zahlen. Soll das so bleiben?
 
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).
