@@ -2061,6 +2061,12 @@ int mb5_assemble(struct mb5_machine *m, const struct mb5_asm_text *text, int tex
                 e = memchr(s, '\n', (size_t)(end - s));
                 if (!e)
                     e = end;
+                if (*s == '\001') {              /* a mark of the preprocessor */
+                    for (a.line = 0, s++; s < e; s++)
+                        a.line = a.line * 10 + *s - '0';
+                    a.line--;
+                    continue;
+                }
                 line(&a, s, e);
             }
             if (!a.failed && a.ifs) {

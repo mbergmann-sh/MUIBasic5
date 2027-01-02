@@ -6,7 +6,7 @@
  * values, texts, line numbers, words of code, place of the tables, of the
  * code, of the 68k code, processor (1: 68020 or better),
  * names of files at the end of the texts, machine code of the program: its place, size,
- * place and number of its relocations, 1 for Chip RAM, three places for libraries. Tables in that order: variables (type array common
+ * place and number of its relocations, 1 for Chip RAM, four places for libraries and Output(). Tables in that order: variables (type array common
  * shared, scope, name, local), SUBs (type fn suffix again, params, first, pc,
  * end, name, result, from, to, locals),
  * DATA (text, length, quoted, line), texts (text, length), numbers (number,
@@ -18,7 +18,7 @@
 
 #define MAGIC   0x4D423550L      /* MB5P */
 #define VERSION 12
-#define HEADER  22
+#define HEADER  23
 
 void mb5_image_bytes(struct mb5_image *m, const void *s, long length)
 {

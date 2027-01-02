@@ -1,0 +1,27 @@
+; ASSEM and EXTERNAL with a processor that has caches: interpreted, and compiled for every
+; processor. machine/040 has mb5'040 of "make cpu040", machine/amiga.lib is that of ACE.
+;   tools\run-uae.ps1 tests\emu\machine.script -Timeout 240 -Files build\machine\emu
+FailAt 30
+Stack 65536
+CD MB5TEST:emu
+Copy MB5TEST:emu/040/#? MB5TEST:build/
+Echo "interpreted"
+MB5TEST:build/mb5 --dialect ace --run calls.b
+Copy machine.out calls1.out
+MB5TEST:build/mb5'040 --dialect ace --run calls.b
+Copy machine.out calls2.out
+MB5TEST:build/mb5 --dialect ace --run lib.b
+MB5TEST:build/mb5 --dialect ace --run lib.b
+Echo "compiled"
+MB5TEST:build/mb5 --dialect ace --runtime MB5TEST:build --cpu 68000 --compile calls.b RAM:c000
+RAM:c000
+Copy machine.out calls3.out
+MB5TEST:build/mb5 --dialect ace --runtime MB5TEST:build --cpu 68020 --compile calls.b RAM:c020
+RAM:c020
+Copy machine.out calls4.out
+MB5TEST:build/mb5'040 --dialect ace --runtime MB5TEST:build --cpu 68040 --fpu --compile calls.b RAM:c040
+RAM:c040
+Copy machine.out calls5.out
+MB5TEST:build/mb5'040 --dialect ace --runtime MB5TEST:build --cpu 68040 --fpu --compile lib.b RAM:l040
+RAM:l040
+Echo "end"

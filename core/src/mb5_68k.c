@@ -1676,6 +1676,10 @@ static void look(struct comp *c)
         case MB5_C_REF:
             writes[code[1]] = 2;
             break;
+        case MB5_C_ASSEM:
+            for (i = 3; i < code[1]; i += 3)
+                writes[code[i + 2]] = 2;
+            break;
         case MB5_C_REFARRAY:
             c->var[code[1]] |= CHECK_DIMS;
             break;

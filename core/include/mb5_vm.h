@@ -19,7 +19,6 @@ struct mb5_arg {
 };
 
 #define MB5_ARGS 12
-#define MB5_OUTSIDE 32                  /* arguments for outside() */
 
 enum {
     MB5_ON_BREAK = 1, MB5_ON_TIMER = 2, MB5_ON_MENU = 4, MB5_ON_MOUSE = 8,

@@ -123,8 +123,8 @@ int nat_machine(void *ctx, struct mb5_jump *j)
     (void)ctx;
     switch (j->kind) {
     case MB5_J_BASE:
-        j->result[0] = (long)(j->bytes == 0 ? (void *)DOSBase : j->bytes == 1 ? (void *)GfxBase
-                                                              : (void *)IntuitionBase);
+        j->result[0] = j->bytes == 0 ? (long)DOSBase : j->bytes == 1 ? (long)GfxBase
+                     : j->bytes == 2 ? (long)IntuitionBase : (long)Output();
         break;
     case MB5_J_WRITTEN:
         if (SysBase->LibNode.lib_Version >= 37)

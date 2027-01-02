@@ -593,6 +593,9 @@ Buchstabe erwartet bei
 MSG_E_RECORDS
 Strukturen mit verschiedenem Typ:
 ;
+MSG_E_MACHINE
+Maschinencode:
+;
 MSG_LINE_END
 Zeilenende
 ;

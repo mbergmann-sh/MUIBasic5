@@ -12,7 +12,8 @@
 #include <stdint.h>
 #include "mb5_parse.h"
 
-#define MB5_BASES   3
+#define MB5_OUTSIDE 32                  /* arguments for outside() */
+#define MB5_BASES   4
 #define MB5_NOWHERE (-9)     /* a jump to a label that does not exist */
 
 #define OP(name, operands) MB5_C_##name,
@@ -89,7 +90,8 @@ struct mb5_native_block {
     int            relocs;
     int            chip;                         /* has to be in Chip RAM */
     long           base[MB5_BASES];              /* 1 + place for the address of dos,
-                                                    graphics, intuition.library, or 0 */
+                                                    graphics, intuition.library and for
+                                                    Output(), or 0 */
 };
 
 #define MB5_BY_GOTO 0x4000                       /* see ONEVENT in mb5_ops.def */

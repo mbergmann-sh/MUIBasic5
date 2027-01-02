@@ -24,6 +24,11 @@ int pre_define(const char *name);
 int pre_source(struct source *to, struct mb5_pre *p, const struct source *from,
                const char *name, int dialect);
 
+/* The object files and libraries of REM #using. Returns 0 after printing an error.
+ * Call pre_objects_free() in any case. */
+int  pre_objects(struct mb5_machine_files *to, const struct source *text, const char *name);
+void pre_objects_free(struct mb5_machine_files *files);
+
 /* The file a line number belongs to. */
 const char *pre_file(const struct where *w, long line);
 

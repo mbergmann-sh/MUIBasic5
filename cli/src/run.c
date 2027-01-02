@@ -74,8 +74,11 @@ static void warn(void *ctx, const struct mb5_error *e)
  * most errors count only when their line is reached; a warning comes now,
  * unless there is a direct line. Returns an exit code. */
 static int compile(struct loaded *p, const char *name, int dialect,
-                   const char *direct, const struct mb5_program *before)
+                   const char *direct, const struct mb5_program *before,
+                   const struct mb5_target *target)
 {
+    static const int cpu[] = {0, 20, 30, 40, 60};
+    struct mb5_machine_files files;
     mb5_report report = direct ? NULL : warn;
     struct mb5_tree tree, line;
     struct mb5_node *n;
@@ -91,6 +94,14 @@ static int compile(struct loaded *p, const char *name, int dialect,
     }
     where.name = name;
     where.pre = &pre;
+    memset(&files, 0, sizeof files);
+    files.cpu = target ? cpu[target->cpu] : 60;
+    files.fpu = !target || target->fpu;
+    if (dialect != MB5_AMIGABASIC && !pre_objects(&files, &p->text, name)) {
+        pre_objects_free(&files);
+        mb5_pre_free(&pre);
+        return 10;
+    }
     mb5_parse(&tree, ready.s, ready.length, dialect, report, &where);
     memset(&line, 0, sizeof line);
     if (direct && tree.root) {
@@ -103,6 +114,7 @@ static int compile(struct loaded *p, const char *name, int dialect,
             n->next = line.root;
         }
     }
+    tree.machine = &files;
     if (tree.root && !tree.hard)
         mb5_check(&tree, report, &where);
     good = tree.root && !tree.hard &&
@@ -111,6 +123,7 @@ static int compile(struct loaded *p, const char *name, int dialect,
     mb5_tree_free(&line);
     mb5_tree_free(&tree);
     mb5_pre_free(&pre);
+    pre_objects_free(&files);
     return good ? 0 : 10;
 }
 
@@ -120,7 +133,7 @@ int run_code(const char *name, int dialect)
     int result = p ? source_load(&p->text, name) : 20;
 
     if (!result)
-        result = compile(p, name, source_dialect(name, dialect), NULL, NULL);
+        result = compile(p, name, source_dialect(name, dialect), NULL, NULL, NULL);
     if (!result)
         mb5_program_dump(&p->code, to_stdout, NULL);
     unload(p);
@@ -138,7 +151,7 @@ int run_compile(const char *name, int dialect, const struct mb5_target *target,
     int result = p && runtime ? source_load(&p->text, name) : 20;
 
     if (!result)
-        result = compile(p, name, source_dialect(name, dialect), NULL, NULL);
+        result = compile(p, name, source_dialect(name, dialect), NULL, NULL, target);
     if (!result) {
         strcpy(runtime, directory);
         if (length && directory[length - 1] != '/' && directory[length - 1] != ':')
@@ -292,7 +305,7 @@ static int follow(struct session *s)
     }
     free(add.s);
     if (!result)
-        result = compile(p, name, source_dialect(name, s->dialect), NULL, NULL);
+        result = compile(p, name, source_dialect(name, s->dialect), NULL, NULL, NULL);
     if (!result) {
         error = mb5_vm_load(s->vm, &p->code);
         if (error) {
@@ -351,13 +364,13 @@ static void renew(struct session *s)
         return;
     }
     mb5_program_free(&p->code);
-    compile(p, s->name, source_dialect(s->name, s->dialect), "", NULL);
+    compile(p, s->name, source_dialect(s->name, s->dialect), "", NULL, NULL);
     if (!p->code.code) {
         struct source keep = p->text;
 
         memset(&p->text, 0, sizeof p->text);
         p->text.s = "";
-        compile(p, "", source_dialect(s->name, s->dialect), "", NULL);
+        compile(p, "", source_dialect(s->name, s->dialect), "", NULL, NULL);
         p->text = keep;
     }
     mb5_vm_load(s->vm, &p->code);
@@ -554,13 +567,13 @@ static void direct_line(struct session *s, const char *line, int *leave)
         unload(p);
         return;
     }
-    if (compile(p, s->name, dialect, line, &s->now->code)) {
+    if (compile(p, s->name, dialect, line, &s->now->code, NULL)) {
         /* the program has errors: the line alone */
         struct source keep = p->text;
 
         p->text.s = "";
         p->text.length = 0;
-        wrong = compile(p, "", dialect, line, &s->now->code);
+        wrong = compile(p, "", dialect, line, &s->now->code, NULL);
         p->text = keep;
         if (wrong) {
             fputs("error 2: Syntax error\n", stderr);
@@ -587,7 +600,7 @@ int run_program(const char *name, int dialect)
         free(s.now->text.s);
         result = source_load(&s.now->text, name);
         if (!result)
-            result = compile(s.now, name, source_dialect(name, dialect), NULL, NULL);
+            result = compile(s.now, name, source_dialect(name, dialect), NULL, NULL, NULL);
         if (!result) {
             debug_start(s.vm, &s.name);
             result = mb5_vm_load(s.vm, &s.now->code) ? 20 : go(&s, &leave);
