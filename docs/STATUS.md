@@ -6,10 +6,10 @@ Mit Michaels Zustimmung in `main` (Zweig `help-key`): Die Help-Taste im Hauptfen
 
 Mit Michaels Zustimmung in `main` (Zweig `help-ok`): „OK“ unter der Erklärung eines Befehls, Verhalten in `GUI.md`, im Emulator geprüft (`tests/emu/idehelpok.script`, 4 Fälle). Dazu behoben: Seit „Gehe zu Zeile“ (29d6444) fehlte das Debuggerfenster; `tests/emu/idedebug.script` bestanden.
 
-## GUI-Builder nach Michaels Test (Zweig `gui-groups`)
+## GUI-Builder nach Michaels Test (Zweig `gui-groups`, mit Michaels Zustimmung in `main`)
 - „Vertikal“ und „Horizontal“, „In Gruppe setzen“, „Gruppe auflösen“, Meldungen mit dem Namen des Objekts und dem nächsten Schritt.
 - PC: `make test-host` ohne Fehler, `test_gui` 92 richtig. Emulierter 68040 (`tests/emu/idegroups.script`): mit `MUIBasic5` und `MUIBasic5'040` bestanden.
-- Zeilen im Baum mit der Maus ziehen: eingebaut, **nicht getestet**. Im Testaufbau startet auch beim Beispiel `DragnDrop` von MUI kein Ziehen mit erzeugten Mausbewegungen; das muss Michael mit der Hand prüfen. Dasselbe Verschieben über `BUILDER DROP` ist geprüft.
+- Zeilen im Baum mit der Maus ziehen: von Michael am 2. Januar 2027 mit der Hand geprüft. Im eigenen Testaufbau startet kein Ziehen mit erzeugten Mausbewegungen, auch nicht beim Beispiel `DragnDrop` von MUI; dort ist dasselbe Verschieben über `BUILDER DROP` geprüft.
 
 ## M8: MUI-GUI-Builder (mit Michaels Zustimmung in `main`)
 - Fertig: Modell, Dateien `.mbgui`, erzeugtes Programm, Fenster mit Baum, Eigenschaften, Vorschau und Menüs. Beschreibung: `GUIBUILDER.md`.
