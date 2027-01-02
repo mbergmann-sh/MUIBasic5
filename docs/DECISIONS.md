@@ -246,7 +246,7 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
   - Umsetzung: Ruft sich eine SUB selbst auf, legt die Laufzeit ihre Variablen beiseite und holt sie danach zurück. Zeiger darauf ziehen mit um. Nur dieser Fall kostet Zeit, übersetzte Programme greifen weiter direkt auf die Variablen zu. Höchstens 20000 Aufrufe ineinander, sonst Fehler 7.
 - **`CONST` in einer SUB** gilt in MB5 nur dort.
 
-## 2027-01-02: QBasic-Umwandler (vorläufig, Michael muss noch zustimmen)
+## 2027-01-02: QBasic-Umwandler (Spracherweiterungen von Michael am selben Tag bestätigt)
 - **Wenig umschreiben, viel verstehen.** Der Dialekt MB5 kann fast die ganze Sprache von QBasic. `mb5 --qbasic ALT NEU` (`core/src/mb5_qbasic.c`) setzt deshalb nur `REM $DIALECT MB5` und `SCREEN 0` davor, benennt Namen um, die in MUIBasic5 reserviert sind, setzt `CALL` hinter `THEN` und `ELSE` ein und lässt Zugriffe auf PC-Hardware weg (`DEF SEG`, `POKE`, `OUT`; `PEEK` und `INP` werden 0). Zu jeder Änderung gibt es eine Meldung mit Zeile. Ein vorhandenes Programm überschreibt er nicht.
 - **Bildschirm des PC:** `SCREEN` mit ein bis vier Zahlen schaltet ihn in MB5 ein. AmigaBASIC verlangt dort fünf, es gibt also keinen Konflikt. Zeichen sind die der Codeseite 437, `INKEY$` liefert für Sondertasten zwei Zeichen, `WIDTH 80,43` stellt Zeilen ein, `LOCATE` hinter der letzten Zeile ist Fehler 5.
   - Die Logik steht ohne AmigaOS-Aufrufe in `runtime/src/mb5_pc.c`. Auf dem PC wird am Programmende gedruckt, was auf dem Bildschirm steht; das prüfen die Tests.

@@ -1,8 +1,6 @@
 # Status
 
-Stand: 2. Januar 2027 · M0 bis M5 sind in `main`. M6 (Oberfläche) und M7 (Debugger) sind fertig auf Zweig `m6-ide` und warten auf Michaels Zustimmung zum Merge. Der QBasic-Umwandler entsteht auf `qbasic-converter`.
-
-**Achtung:** In `main` und `m6-ide` steckt noch ein Fehler des Compilers (`-O1`: Sprünge an falsche Stellen, abhängig von der Programmgröße). Behoben in Commit 535dab3 auf `qbasic-converter`, Test `tests/run/mb5/jumps.bas`.
+Stand: 2. Januar 2027 · M0 bis M7 sind in `main`. Der QBasic-Umwandler ist auf Zweig `qbasic-converter`, weitere ACE-Befehle sind auf `ace-words`; beide sind noch nicht in `main`.
 
 ## M7: Debugger
 - Fertig: Haltepunkte, Schritt, Überspringen, Heraus, Anhalten, Variablen, Aufrufliste, `STOP`, `TRON`. Das Programm läuft im Interpreter (`mb5 --debugger`), die Oberfläche bleibt bedienbar. Aufbau: `DECISIONS.md`, ARexx-Befehle: `AREXX.md`.
@@ -23,8 +21,8 @@ Stand: 2. Januar 2027 · M0 bis M5 sind in `main`. M6 (Oberfläche) und M7 (Debu
 - Fehlt noch: die Farben 32 bis 255 von `SCREEN 13`; `X` und `=` in `DRAW`, die `VARPTR$` brauchen (Fehler 5).
 - Menüpunkt „QBasic-Programm umwandeln...“ (Amiga+5, ARexx `QBASIC`): Das Ergebnis ist ein neuer, ungespeicherter Text, die alte Datei bleibt; die Änderungen stehen mit der Zeile im neuen Text in den Meldungen. Emulierter 68040 (`tests/emu/qbasic.script`): Menü, Dateiauswahl, Meldungen, Start des neuen Programms, Ablehnen einer Datei, die kein Text ist. Bestanden. Nicht getestet: mehrere Dateien auf einmal, Doppelklick auf eine dieser Meldungen.
 - Nicht mit einem PC verglichen: welche Punkte ein Kreis hat (nach einer Explosion in `GORILLA.BAS` bleiben einzelne Punkte stehen), negatives Seitenverhältnis bei `CIRCLE`.
-- Behoben: `DEF FNname` ergab in den Dialekten ACE und MB5 immer 0 (Commit 6294a1a, Test `tests/run/deffn.b`). In `main` und `m6-ide` steckt der Fehler noch.
-- Offene Frage an Michael: Der Dialekt MB5 kennt jetzt vorläufig `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, `REDIM`, `SCREEN` mit ein bis vier Zahlen, `DRAW`, `PMAP` sowie `VIEW` und `WINDOW` für Grafik. Soll das so bleiben?
+- Behoben: `DEF FNname` ergab in den Dialekten ACE und MB5 immer 0 (Commit 6294a1a, Test `tests/run/deffn.b`).
+- Von Michael am 2. Januar 2027 bestätigt: Der Dialekt MB5 kennt fest `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, `REDIM`, `SCREEN` mit ein bis vier Zahlen, `DRAW`, `PMAP` sowie `VIEW` und `WINDOW` für Grafik.
 
 ## Fehlende ACE-Befehle (Zweig `ace-words`, baut auf `qbasic-converter` auf)
 - Fertig: `STARTSWITH`, `ENDSWITH`, `RINSTR`, `LPAD$`, `RPAD$`, `REPEAT$`, `REVERSE$`, `REPLACE$`, `BIN$`, `FMT$`, `SHL`, `SHR`, `ASSERT`, `DAY`, `ARG$`, `ARGCOUNT`, `SIZEOF` (Typen und einfache Variablen). `OPTION` mit den Schaltern von ACE wird angenommen und hat keine Wirkung, auch `t+` nicht. Argumente für ein Programm: `mb5 --run DATEI ARGUMENT...`.
