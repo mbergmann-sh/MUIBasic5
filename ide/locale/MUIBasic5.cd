@@ -1,0 +1,516 @@
+#version 1
+#language english
+#header MUIBASIC5
+;
+; Texts of the IDE, in English. Translations: *.ct. After a change: make locale
+;
+MSG_MENU_PROJECT (0//)
+Project
+;
+MSG_MENU_NEW (1//)
+New
+;
+MSG_MENU_NEW3 (2//)
+Project for AmigaOS 3.x
+;
+MSG_MENU_NEW2 (3//)
+Project for AmigaOS 2.x
+;
+MSG_MENU_OPEN (4//)
+Open...
+;
+MSG_MENU_SAVE (5//)
+Save
+;
+MSG_MENU_SAVEAS (6//)
+Save as...
+;
+MSG_MENU_QUIT (7//)
+Quit
+;
+MSG_MENU_EDIT (8//)
+Edit
+;
+MSG_MENU_UNDO (9//)
+Undo
+;
+MSG_MENU_REDO (10//)
+Redo
+;
+MSG_MENU_CUT (11//)
+Cut
+;
+MSG_MENU_COPY (12//)
+Copy
+;
+MSG_MENU_PASTE (13//)
+Paste
+;
+MSG_MENU_FIND (14//)
+Find...
+;
+MSG_MENU_FINDNEXT (15//)
+Find next
+;
+MSG_MENU_REPLACE (16//)
+Replace...
+;
+MSG_MENU_BUILD (17//)
+Build
+;
+MSG_MENU_RUN (18//)
+Run program
+;
+MSG_MENU_COMPILE (19//)
+Compile (%s)
+;
+MSG_MENU_FPU (20//)
+Use FPU
+;
+MSG_MENU_DEBUG (21//)
+Run in debugger
+;
+MSG_MENU_STOP (22//)
+Breakpoint on/off
+;
+MSG_MENU_DIRECT (23//)
+Direct mode
+;
+MSG_MENU_TOOLS (24//)
+Tools
+;
+MSG_MENU_FDCONVERT (25//)
+FDConvert...
+;
+MSG_MENU_MUIGUI (26//)
+MUI GUI builder
+;
+MSG_MENU_REACTION (27//)
+ReAction GUI builder
+;
+MSG_MENU_GADTOOLS (28//)
+GadTools GUI builder
+;
+MSG_MENU_PREFS (29//)
+Prefs
+;
+MSG_MENU_PREFERENCES (30//)
+Preferences...
+;
+MSG_MENU_PREFS_SAVE (31//)
+Save prefs
+;
+MSG_MENU_PREFS_SAVEAS (32//)
+Save prefs as...
+;
+MSG_MENU_PREFS_LOAD (33//)
+Load prefs...
+;
+MSG_MENU_PREFS_MUI (34//)
+MUI prefs...
+;
+MSG_MENU_HELP (35//)
+Help
+;
+MSG_MENU_MANUAL (36//)
+Manual...
+;
+MSG_MENU_COMMANDS (37//)
+Commands...
+;
+MSG_MENU_ABOUT (38//)
+About MUIBasic5...
+;
+MSG_MENU_ABOUTMUI (39//)
+About MUI...
+;
+MSG_HELP_NEW (40//)
+New program text
+;
+MSG_HELP_OPEN (41//)
+Open a program text
+;
+MSG_HELP_SAVE (42//)
+Save the program text
+;
+MSG_HELP_UNDO (43//)
+Undo the last change
+;
+MSG_HELP_REDO (44//)
+Redo the change
+;
+MSG_HELP_CUT (45//)
+Cut out the marked text
+;
+MSG_HELP_COPY (46//)
+Copy the marked text
+;
+MSG_HELP_PASTE (47//)
+Insert from the clipboard
+;
+MSG_HELP_FIND (48//)
+Find and replace
+;
+MSG_HELP_BUILD (49//)
+Compile the program
+;
+MSG_HELP_RUN (50//)
+Compile and run the program
+;
+MSG_HELP_COMMANDS (51//)
+List of all commands
+;
+MSG_UNTITLED (52//)
+untitled %ld
+;
+MSG_LIST_FILE (53//)
+File
+;
+MSG_LIST_LINE (54//)
+Line
+;
+MSG_LIST_MESSAGE (55//)
+Message
+;
+MSG_LIST_HELP (56//)
+A double click goes to the place in the text.
+;
+MSG_STATUS_READY (57//)
+Ready.
+;
+MSG_STATUS_POSITION (58//)
+Line %ld, column %ld
+;
+MSG_STATUS_LOADED (59//)
+%s loaded.
+;
+MSG_STATUS_DETOKENISED (60//)
+%s loaded and turned into plain text.
+;
+MSG_STATUS_SAVED (61//)
+%s saved.
+;
+MSG_STATUS_COMPILING (62//)
+Compiling %s...
+;
+MSG_STATUS_CONVERTING (63//)
+Converting %s...
+;
+MSG_STATUS_COMPILED (64//)
+%s written.
+;
+MSG_STATUS_COMPILED_MESSAGES (65//)
+%s written, see the messages.
+;
+MSG_STATUS_STARTED (66//)
+%s started.
+;
+MSG_STATUS_FAILED (67//)
+Not compiled, see the messages.
+;
+MSG_STATUS_CONVERTED (68//)
+%ld files converted.
+;
+MSG_STATUS_BUSY (69//)
+The compiler is still working.
+;
+MSG_STATUS_NOTFOUND (70//)
+Not found: %s
+;
+MSG_STATUS_REPLACED (71//)
+%ld times replaced.
+;
+MSG_STATUS_PREFS_SAVED (72//)
+Preferences saved.
+;
+MSG_ASL_OPEN (73//)
+Open program text
+;
+MSG_ASL_SAVE (74//)
+Save program text as
+;
+MSG_ASL_FD (75//)
+Choose FD files
+;
+MSG_ASL_PREFS_LOAD (76//)
+Load preferences
+;
+MSG_ASL_PREFS_SAVE (77//)
+Save preferences as
+;
+MSG_REQ_OK (78//)
+*_OK
+;
+MSG_REQ_UNSAVED (79//)
+\033b%s\033n has been changed.\nSave it?
+;
+MSG_REQ_UNSAVED_GADS (80//)
+*_Save|_Do not save|_Cancel
+;
+MSG_REQ_QUIT (81//)
+Quit MUIBasic5?
+;
+MSG_REQ_QUIT_GADS (82//)
+*_Quit|_Cancel
+;
+MSG_REQ_QUIT_UNSAVED (83//)
+These texts are not saved:\n\n%s\nQuit MUIBasic5?
+;
+MSG_REQ_QUIT_UNSAVED_GADS (84//)
+*_Save all|_Quit without saving|_Cancel
+;
+MSG_REQ_OVERWRITE (85//)
+\033b%s\033n exists already.\nReplace it?
+;
+MSG_REQ_OVERWRITE_GADS (86//)
+*_Replace|_Cancel
+;
+MSG_REQ_SAVEFIRST (87//)
+Save the text first. The program is written beside it.
+;
+MSG_REQ_NOPROGRAM (88//)
+%s is no program and is not replaced.
+;
+MSG_REQ_NO68000FPU (89//)
+There is no program for a 68000 with FPU. Choose another processor or switch the FPU off.
+;
+MSG_REQ_NOMANUAL (90//)
+The manual is not there yet.
+;
+MSG_REQ_NOCOMMANDS (91//)
+%s is missing.
+;
+MSG_REQ_ABOUT (92//)
+\033c\033bMUIBasic5 %s\033n (%s)\n\nBASIC for AmigaOS, compatible with AmigaBASIC\n\nby Michael Bergmann\n\nThanks to David Benn and Manfred Bergmann for ACE BASIC,\nStefan Stuntz and the MUI team for MUI,\nand the authors of TextEditor.mcc.\n\nLicence: Apache 2.0
+;
+MSG_ERR_READ (93//)
+Cannot read %s.
+;
+MSG_ERR_WRITE (94//)
+Cannot write %s.
+;
+MSG_ERR_DAMAGED (95//)
+%s is damaged (line %ld).
+;
+MSG_ERR_MEMORY (96//)
+Not enough memory.
+;
+MSG_ERR_START (97//)
+Cannot start %s.
+;
+MSG_FIND_TITLE (98//)
+Find and replace
+;
+MSG_FIND_TEXT (99//)
+_Find
+;
+MSG_FIND_REPLACE (100//)
+Replace _with
+;
+MSG_FIND_CASE (101//)
+_Upper and lower case count
+;
+MSG_FIND_NEXT (102//)
+Find _next
+;
+MSG_FIND_REPLACE_ONE (103//)
+_Replace
+;
+MSG_FIND_REPLACE_ALL (104//)
+Replace _all
+;
+MSG_PREFS_TITLE (105//)
+Preferences
+;
+MSG_PREFS_AUTHOR (106//)
+Author of the programs
+;
+MSG_PREFS_NAME (107//)
+_Name
+;
+MSG_PREFS_COMPANY (108//)
+_Company
+;
+MSG_PREFS_EMAIL (109//)
+_E-mail
+;
+MSG_PREFS_COMPILER (110//)
+Compiler
+;
+MSG_PREFS_CPU (111//)
+_Processor
+;
+MSG_PREFS_FPU (112//)
+_Use FPU
+;
+MSG_PREFS_OPTIMISE (113//)
+_Optimisation
+;
+MSG_PREFS_OPT0 (114//)
+none
+;
+MSG_PREFS_OPT1 (115//)
+normal
+;
+MSG_PREFS_OPT2 (116//)
+strong
+;
+MSG_PREFS_DIALECT (117//)
+_Language
+;
+MSG_PREFS_DIALECT_AUTO (118//)
+by file name (.b: ACE)
+;
+MSG_PREFS_FILES (119//)
+Files
+;
+MSG_PREFS_PATH (120//)
+P_rojects
+;
+MSG_PREFS_SAVE (121//)
+_Save
+;
+MSG_PREFS_USE (122//)
+_Use
+;
+MSG_PREFS_CANCEL (123//)
+_Cancel
+;
+MSG_COMMANDS_TITLE (124//)
+Commands
+;
+MSG_COMMANDS_FILTER (125//)
+_Find
+;
+MSG_COMMANDS_HINT (126//)
+A click shows the syntax and what the command does.
+;
+MSG_COMMANDS_FILE (127//)
+Help/commands.english
+;
+MSG_DEBUG_TITLE (128//)
+Debugger
+;
+MSG_DEBUG_IDLE (129//)
+No program is running.
+;
+MSG_DEBUG_RUNNING (130//)
+The program is running.
+;
+MSG_DEBUG_ENDED (131//)
+The program has ended.
+;
+MSG_DEBUG_AT (132//)
+Line %ld of %s%s
+;
+MSG_DEBUG_BREAKPOINT (133//)
+Breakpoint in line %ld of %s%s
+;
+MSG_DEBUG_PAUSED (134//)
+Paused in line %ld of %s%s
+;
+MSG_DEBUG_STOP (135//)
+STOP in line %ld of %s%s
+;
+MSG_DEBUG_ERROR (136//)
+Error in line %ld of %s: %s
+;
+MSG_DEBUG_WINDOW (137//)
+The last program has not ended yet. Close its window first.
+;
+MSG_DEBUG_GO (138//)
+_Run
+;
+MSG_DEBUG_STEP (139//)
+_Step
+;
+MSG_DEBUG_OVER (140//)
+Step _over
+;
+MSG_DEBUG_OUT (141//)
+Step o_ut
+;
+MSG_DEBUG_PAUSE (142//)
+_Pause
+;
+MSG_DEBUG_END (143//)
+_End
+;
+MSG_DEBUG_FOLLOW (144//)
+Follow every line
+;
+MSG_DEBUG_SUB (145//)
+SUB
+;
+MSG_DEBUG_VARIABLE (146//)
+Variable
+;
+MSG_DEBUG_VALUE (147//)
+Value
+;
+MSG_DEBUG_CALL (148//)
+Called by
+;
+MSG_TEMPLATE_AUTHOR (149//)
+Author: %s
+;
+MSG_TEMPLATE_DATE (150//)
+Date:   %s
+;
+MSG_TEMPLATE_TARGET (151//)
+System: AmigaOS %s or newer
+;
+MSG_E_NONE (152//)
+no error
+;
+MSG_E_MEMORY (153//)
+out of memory
+;
+MSG_E_SYNTAX (154//)
+syntax error at
+;
+MSG_E_EXPRESSION (155//)
+expression expected at
+;
+MSG_E_EXPECTED (156//)
+expected:
+;
+MSG_E_NO_END (157//)
+block without end:
+;
+MSG_E_NO_START (158//)
+end without block:
+;
+MSG_E_NESTING (159//)
+nested too deep
+;
+MSG_E_TYPE (160//)
+type mismatch:
+;
+MSG_E_LABEL_UNKNOWN (161//)
+label not found:
+;
+MSG_E_LABEL_TWICE (162//)
+label defined twice:
+;
+MSG_E_NAME_UNKNOWN (163//)
+unknown name:
+;
+MSG_E_NAME_TWICE (164//)
+name defined twice:
+;
+MSG_E_ARGUMENTS (165//)
+wrong number of arguments:
+;
+MSG_E_NOT_CALLABLE (166//)
+cannot be called from BASIC:
+;
+MSG_E_TYPE_UNKNOWN (167//)
+unknown type:
+;
+MSG_E_NOT_A_CLASS (168//)
+not a class:
+;
+MSG_E_COMBINATION (169//)
+arguments do not go together:
+;

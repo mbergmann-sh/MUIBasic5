@@ -90,7 +90,7 @@ struct mb5_node {
     long             line;     /* from 1 */
     long             column;   /* from 1 */
     const char      *text;     /* in the source; name without type character */
-    long             length;
+    long             length;   /* MB5_N_BLOCK: line of the word that ends it */
     const char      *tname;    /* name of a STRUCT or CLASS type */
     long             tlength;
     struct mb5_node *child, *next;

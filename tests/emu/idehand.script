@@ -1,0 +1,11 @@
+; M6: the IDE with mouse and keyboard; for looking at, coordinates fit the test
+; system (1024 x 768, font topaz 8).
+;   tools\run-uae.ps1 tests\emu\idehand.script -Timeout 300
+;       -Files tests\emu\idehand,build\Catalogs,ide\help
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Stack 65536
+Rx MB5TEST:idehand/hand.rexx >MB5TEST:idehand/hand.out
+Type MB5TEST:idehand/hand.out

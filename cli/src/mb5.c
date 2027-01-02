@@ -12,7 +12,8 @@
  *   mb5                direct mode
  *   mb5 --direct FILE  load a program and go to direct mode
  *
- * --printer FILE in front takes what LPRINT and LLIST print.
+ * --printer FILE in front takes what LPRINT and LLIST print, --errors FILE the
+ * messages. --debugger WHERE before --run is for the IDE, see mb5_debug.h.
  * --cpu 68000|68020|68030|68040|68060 (default 68000), --fpu (the program
  * calculates with the FPU, not for the 68000), -O0 to -O2 (default -O1) and --runtime
  * DIRECTORY in front are for --compile. The files mb5rt.* of the
@@ -29,6 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "bmap.h"
+#include "debug.h"
 #include "mb5_parse.h"
 #include "mb5_tok.h"
 #include "mb5_host.h"
@@ -409,6 +411,20 @@ int main(int argc, char **argv)
         argv += 2;
         argc -= 2;
     }
+    if (argc >= 3 && !strcmp(argv[1], "--errors")) {
+        if (!freopen(argv[2], "w", stderr))
+            return 20;
+        argv += 2;
+        argc -= 2;
+    }
+    if (argc >= 3 && !strcmp(argv[1], "--debugger")) {
+        if (!debug_open(argv[2])) {
+            fprintf(stderr, "mb5: there is no debugger %s\n", argv[2]);
+            return 20;
+        }
+        argv += 2;
+        argc -= 2;
+    }
     if (argc >= 3 && !strcmp(argv[1], "--dialect")) {
         dialect = !strcmp(argv[2], "amigabasic") ? MB5_AMIGABASIC
                 : !strcmp(argv[2], "ace") ? MB5_ACE
@@ -458,7 +474,7 @@ int main(int argc, char **argv)
     }
     if (argc == 1 && dialect >= 0)
         return run_direct(NULL, dialect);
-    fprintf(stderr, "usage: mb5 [--printer FILE] [--dialect amigabasic|ace|mb5] "
+    fprintf(stderr, "usage: mb5 [--printer FILE] [--errors FILE] [--dialect amigabasic|ace|mb5] "
                     "[-I DIRECTORY] [-D NAME[=VALUE]] "
                     "--list|--pre|--check|--tree|--code|--run|--direct FILE\n"
                     "       mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] [-O0|-O1|-O2] "

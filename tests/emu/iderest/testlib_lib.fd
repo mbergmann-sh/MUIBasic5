@@ -1,0 +1,6 @@
+##base _TestBase
+##bias 30
+##public
+TestOne(number,text)(d0/a0)
+TestTwo()()
+##end

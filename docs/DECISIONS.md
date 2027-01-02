@@ -211,3 +211,22 @@ Die SoftWrap-Werte ohne Farben zeigen, was beides zusammen ungefähr bringen kan
 - **Demo der Extras-Diskette:** Sie endet im Original nicht, wenn alle Fenster zu sind. `wins` ist in den SUBs lokal, dazu kommt der Tippfehler `winds`. Mit `DIM SHARED wins` und berichtigtem Namen endet sie (geprüft, Interpreter und 68040).
 - **FD-Werkzeug:** `mb5 --bmap DATEI.fd [DATEI.bmap]` (`core/src/mb5_fd.c`), ohne zweiten Namen wird aus `exec_lib.fd` die Datei `exec.bmap` im aktuellen Verzeichnis. Die Namen `abs`, `close`, `exit`, `input`, `open`, `output`, `read`, `tan`, `translate`, `wait`, `write` bekommen wie bei `ConvertFD` ein `x` davor; in den FD-Dateien von 1.3 und 3.2 kollidieren keine weiteren mit AmigaBASIC. Routinen mit A5, A6 oder Registerpaaren werden ausgelassen und genannt.
   - Vergleich mit der Extras-Diskette: `dos.bmap` ist Byte für Byte gleich. In `exec.bmap` unterscheiden sich `FindSemaphore`, `AddSemaphore`, `RemSemaphore` (bei uns A1, dort A0), in `graphics.bmap` `CopySBitMap` (bei uns A0, dort A0 und A1). Unsere Werte stehen so in den FD-Dateien von 1.3 und 3.2; die alten `.bmap` stammen offenbar aus früheren FD-Dateien.
+
+## 2027-01-01: Aufbau der Oberfläche (M6)
+Vorläufig, von Michael noch nicht bestätigt.
+- **Übersetzt wird mit dem Programm `mb5`**, das neben `MUIBasic5` liegt. Es läuft in einem eigenen Prozess; ein Absturz des Compilers nimmt so keinen ungesicherten Text mit, und das Fenster bleibt bedienbar. Die Meldungen kommen über die neue Option `mb5 --errors DATEI`.
+- **„Programm starten“** übersetzt eine Kopie des Textes nach `T:`. Man muss vorher nicht speichern. „Kompilieren“ schreibt das Programm neben den Quelltext, ohne `.bas` oder `.b`; andere Namen bekommen `.exe`. Ersetzt werden nur Dateien, die schon ein Programm sind.
+- **Tokenisierte Dateien** werden beim Öffnen zu lesbarem Text. Speichern fragt dann nach einem Namen, damit das Original nicht ohne Nachfrage ersetzt wird.
+- **Dialekt:** `.b` ist ACE, alles andere AmigaBASIC; in den Voreinstellungen lässt er sich fest wählen.
+- **Zusätzlich zu `GUI.md`:** Wiederherstellen, Weitersuchen, Direktmodus. Der GUI-Builder steht im Menü, ist aber abgeschaltet.
+- **Toolbar** aus `Pixmap.mui` und eigenen Bildern (`tools/make_toolbar.py`), keine neue Abhängigkeit wie TheBar.
+- **ARexx:** Kein Befehl außer `MENU` öffnet eine Rückfrage, damit Skripte nicht hängen bleiben.
+
+## 2027-01-02: Debugger (M7)
+Vorläufig, von Michael noch nicht bestätigt.
+- **Das Programm läuft im Interpreter, als eigener Prozess** (`mb5 --debugger PORT --run`). Vor jeder Anweisung, an der es halten soll, schickt es eine Nachricht an den Port der Oberfläche und wartet auf die Antwort (`runtime/include/mb5_debug.h`). So bleibt die Oberfläche bedienbar, und ein hängendes Programm hält sie nicht auf. Auf dem PC geht dasselbe über Dateien, für die Tests.
+- **Anhalten mit Ctrl-D**, nicht mit Ctrl-E: Dieses Signal weckt die Laufzeit für Fenster und Ereignisse. Im ersten Lauf blieb „Anhalten“ damit ohne Wirkung.
+- **Haltepunkte gehören zum Text im Editor** und wandern mit ihrer Zeile. Gesetzt werden sie mit einem Klick auf die Zeilennummer oder mit Amiga+1. Sie werden nicht gespeichert. Auf einer Zeile ohne Anweisung gilt die nächste mit einer Anweisung.
+- **Ohne Haltepunkt im gestarteten Text** hält das Programm vor der ersten Anweisung, sonst läuft es bis zum Haltepunkt.
+- **Zeilennummern:** `NEXT` und `END SUB` haben jetzt ihre eigene Zeile. Das gilt auch für Fehlermeldungen; vorher nannten sie bei `NEXT` die Zeile von `FOR`.
+- **`TRON`** zeigt im Debugger die laufende Zeile. Ohne Debugger hat es keine Wirkung.

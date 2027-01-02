@@ -114,4 +114,5 @@ OP(GRAPHIC, 3)     /* keyword, form, arguments; arguments (NONE for those left
 OP(OUTSIDE, 4)     /* name as text, variable with an address or -1, MB5_OUT_...,
                       arguments; arguments -> [value of a function] */
 OP(SAVE, 2)        /* letter A B P, or 0; 1 with a name; [name] -> */
+OP(TRACE, 1)       /* 1 TRON, 0 TROFF: only for a debugger */
 

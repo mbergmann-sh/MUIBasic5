@@ -1,6 +1,25 @@
 # Status
 
-Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) läuft auf Zweig `m5-runtime`.
+Stand: 2. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) ist fertig auf Zweig `m5-runtime` und wartet auf Michaels Zustimmung zum Merge. M6 (Oberfläche) und M7 (Debugger) sind auf Zweig `m6-ide`.
+
+## M7: Debugger
+- Fertig: Haltepunkte, Schritt, Überspringen, Heraus, Anhalten, Variablen, Aufrufliste, `STOP`, `TRON`. Das Programm läuft im Interpreter (`mb5 --debugger`), die Oberfläche bleibt bedienbar. Aufbau: `DECISIONS.md`, ARexx-Befehle: `AREXX.md`.
+- PC: `tests/core/debug.py` 28 richtig, `make test-host` ohne Fehler. vamos: `tests/run/compiled.py` 92 richtig, 0 falsch.
+- Emulierter 68040, OS 3.2 (`tests/emu/idedebug.script`): bestanden. Ein Tippfehler in einer SUB wird nur mit dem Debugger gefunden und behoben; während ein Programm läuft, wird ein zweites geschrieben und übersetzt; dazu Anhalten, neuer Haltepunkt im laufenden Programm, Haltepunkt mit der Maus, Laufzeitfehler, Beenden bei laufendem Programm.
+- Nicht getestet: „Jede Zeile verfolgen“ und `TRON` in der Oberfläche, Doppelklick in der Aufrufliste, `#include`-Dateien, Programme mit Fenstern und Ereignissen im Debugger.
+- Grenzen: Variablen lassen sich nur ansehen, nicht ändern. Wartet ein Programm auf eine Eingabe, wirkt „Anhalten“ erst danach. Übersetzte Programme kann der Debugger nicht verfolgen.
+- Nächster Schritt: M8 (GUI-Builder).
+
+## M6: Oberfläche
+- Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).
+- `tests/emu/ide.script`: Ein Programm wird über ARexx geschrieben, übersetzt, berichtigt und gestartet; dazu 50 Start/Ende-Zyklen. Bestanden. `tests/emu/idehand.script`: dasselbe mit Maus und Tastatur, mit Bildern. Bestanden.
+- Auf dem PC in `make test-host`: `test_messages` 10, `check_texts.py` (Katalog, Hilfe, Fehlertexte) 0 falsch.
+- Speicher: MUI 5 selbst verliert je Anwendung rund 200, je Fenster und je Bild rund 310 Bytes (`make leak`, `tests/ide/leak.c`, ohne unseren Code). Die Oberfläche verliert je Start 5546 Bytes, ein gleich aufgebautes reines MUI-Programm 5617.
+- `tests/emu/iderest.script`: Start über das Icon, Voreinstellungen speichern und beim nächsten Start laden, Dateiauswahl, FDConvert, Direktmodus, „Über MUI“. Bestanden.
+- Nicht getestet: Voreinstellungen unter eigenem Namen, MUI-Einstellungen, mehrere FD-Dateien auf einmal, Workbench mit 256 oder weniger Farben, OS 3.1, 68060.
+- Fehlt noch: Handbuch, Projektdatei (Format mit Michael klären), GUI-Builder (M8). Einzelheiten hinter Meldungen wie „text expected“ sind nur englisch.
+
+Offene Fragen an Michael: Format der Projektdatei; Dialekt für neue Texte (zurzeit AmigaBASIC); ob die Wahl eines Prozessors sofort übersetzen soll (zurzeit ja, das Programm landet neben dem Quelltext); die zusätzlichen Menüpunkte Wiederherstellen, Weitersuchen und Direktmodus.
 
 ## M5: Amiga-Befehle
 - Fertig: `PEEK`, `PEEKW`, `PEEKL`, `POKE`, `POKEW`, `POKEL`, `VARPTR`, `SADD`. `tests/run/memory.py`: Interpreter und 4 Compilerziele in vamos richtig.
@@ -33,7 +52,7 @@ Emulierter 68040 mit OS 3.2, 1.1.2027, `wsl sh tools/run-extras-tests.sh`, dann 
 
 - `PTAB` auf dem emulierten 68040: 25 von 25 Zeilen wie im Original, Interpreter und übersetzt (`tests/emu/ptab.script`).
 - Alle Wörter von AmigaBASIC sind eingebaut. Die 84 offenen Zeilen der Matrix gibt es nur in ACE.
-- Nächster Schritt: Abnahme von M5 durch Michael. Danach M6.
+- Nächster Schritt: Abnahme von M5 durch Michael.
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.
@@ -134,7 +153,7 @@ Für alle vier Punkte ist der Weg entschieden (`DECISIONS.md`). Der Editor errei
 - MUI 5: `MinMaxInfo` in `MUIM_AskMinMax` ist vor dem Aufruf der Superklasse 0. Erst danach lesen, sonst wird Adresse 4 (ExecBase) überschrieben.
 - TextEditor.mcc meldet `MUIM_HandleEvent` nur an sich selbst (`ehn_Class`). Eine Unterklasse erfährt Änderungen über `OM_SET` mit `MUIA_TextEditor_ContentsChanged`. Die Zeilenzahl ist vor `MUIM_Show` 0.
 - `Run >datei programm` fängt nur die Ausgabe von `Run`. Richtig: `Run >NIL: programm >datei`.
-- `editbench` verliert je Öffnen und Schließen rund 1200 Bytes, auch mit reinem TextEditor.mcc ohne unsere Klassen. Ursache offen, vor M6 klären.
+- `editbench` verliert je Öffnen und Schließen rund 1200 Bytes, auch mit reinem TextEditor.mcc ohne unsere Klassen. Ursache geklärt: Das verliert MUI 5 selbst (siehe M6).
 - Aussagekraft der ACE-Testreihe: 28 Fehlertests gelten auch dann als bestanden, wenn der Compiler gar nicht arbeitet. 12 Oberflächentests werden nur übersetzt. Nur 4 Tests vergleichen die Ausgabe mit einer Datei, die übrigen prüfen mit `ASSERT`.
 - `C:/amiga-gcc/.../ndk-include/devices/timer.h` enthält anonyme Unions, die vbcc verwirft; Strukturen mit `timeval` werden dadurch falsch. Für vbcc die Header aus `NDK3.2/Include_H` nehmen.
 - ACE läuft nicht unter vamos: `AllocRemember` (intuition.library) fehlt dort. ACE-Tests brauchen den Emulator.

@@ -9,6 +9,7 @@
 #include <limits.h>
 #include <math.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "mb5_vm.h"
@@ -148,6 +149,9 @@ struct mb5_vm {
     int                       breath;     /* see events() */
     struct mb5_string        *held[HELD]; /* texts SADD gave an address of */
     int                       holds;
+    int                       trace;      /* TRON */
+    mb5_watch                 watch;
+    void                     *watcher;
 };
 
 #ifdef MB5_COMPILED
@@ -3061,18 +3065,148 @@ void mb5_vm_raise(struct mb5_vm *vm, int error) { vm->hot.error = error; }
 int mb5_vm_error(const struct mb5_vm *vm) { return vm->err; }
 int mb5_vm_keyword(const struct mb5_vm *vm) { return vm->keyword; }
 const struct mb5_chain *mb5_vm_chain(const struct mb5_vm *vm) { return &vm->chain; }
-long mb5_vm_line(const struct mb5_vm *vm)
+static long line_at(const struct mb5_vm *vm, long stmt)
 {
-    return vm->hot.stmt < vm->p->entry ? vm->p->code[vm->hot.stmt + 1] : 0;
+    return stmt < vm->p->entry ? vm->p->code[stmt + 1] : 0;
 }
 
-const char *mb5_vm_file(const struct mb5_vm *vm)
+static const char *file_of(const struct mb5_vm *vm, long line)
 {
-    long file = MB5_LINE_FILE(mb5_vm_line(vm));
+    long file = MB5_LINE_FILE(line);
 
     return file > 0 && file <= vm->p->files
          ? vm->p->text[vm->p->texts - vm->p->files + file - 1].s : NULL;
 }
+
+long mb5_vm_line(const struct mb5_vm *vm) { return line_at(vm, vm->hot.stmt); }
+
+const char *mb5_vm_file(const struct mb5_vm *vm)
+{
+    return file_of(vm, mb5_vm_line(vm));
+}
+
+/* ---------------------------------------------------------- debugger --- */
+
+static void look(struct mb5_vm *vm, enum mb5_why why)
+{
+    if (vm->hot.status < 0 && !vm->watch(vm->watcher, vm, why))
+        vm->hot.status = MB5_VM_SYSTEM;
+}
+
+#ifndef MB5_COMPILED
+void mb5_vm_watch(struct mb5_vm *vm, mb5_watch watch, void *ctx)
+{
+    vm->watch = watch;
+    vm->watcher = ctx;
+}
+
+const struct mb5_program *mb5_vm_program(const struct mb5_vm *vm) { return vm->p; }
+long mb5_vm_place(const struct mb5_vm *vm) { return vm->hot.stmt; }
+int  mb5_vm_trace(const struct mb5_vm *vm) { return vm->trace; }
+int  mb5_vm_depth(const struct mb5_vm *vm) { return vm->frames; }
+
+int mb5_vm_call(const struct mb5_vm *vm, int n, struct mb5_call *call)
+{
+    static const char *const event[MB5_EVENTS] = {
+        "BREAK", "TIMER", "MENU", "MOUSE", "COLLISION"
+    };
+    const struct frame *f;
+
+    if (n < 0 || n >= vm->frames)
+        return 0;
+    f = &vm->frame[vm->frames - 1 - n];
+    call->kind = f->event ? 3 : (int)f->kind;
+    call->name = f->event ? event[f->event - 1]
+               : f->kind == F_GOSUB ? NULL : vm->p->sub[f->sub].name;
+    call->line = line_at(vm, f->stmt);
+    call->file = file_of(vm, call->line);
+    return 1;
+}
+
+int mb5_vm_scope(const struct mb5_vm *vm)
+{
+    int i;
+
+    for (i = vm->frames - 1; i >= 0; i--)
+        if (vm->frame[i].kind == F_SUB)
+            return vm->frame[i].sub + 1;
+    return 0;
+}
+
+/* Text that is cut at the end of its room. */
+struct shown {
+    char *s;
+    long  used, size;
+};
+
+static void show(struct shown *to, const char *s, long length)
+{
+    for (; length > 0 && to->used < to->size - 1; length--, s++)
+        to->s[to->used++] = (*s & 127) < 32 ? '.' : *s;
+    to->s[to->used] = '\0';
+}
+
+static void show_value(struct shown *to, int type, const void *at)
+{
+    const struct mb5_string *t;
+    struct value v;
+    char number[64];
+
+    if (type == '$') {
+        t = *(struct mb5_string *const *)at;
+        show(to, "\"", 1);
+        if (t)
+            show(to, t->s, t->length);
+        show(to, "\"", 1);
+        return;
+    }
+    memset(&v, 0, sizeof v);
+    v.type = (char)type;
+    switch (type) {
+    case '%': v.u.i = *(const int16_t *)at; break;
+    case '&': v.u.i = *(const int32_t *)at; break;
+    case '!': v.u.f = *(const float *)at; break;
+    default:  memcpy(&v.u.d, at, sizeof v.u.d);
+    }
+    show(to, number, number_text(NULL, &v, number));
+}
+
+void mb5_vm_show(const struct mb5_vm *vm, int var, char *name, long name_size,
+                 char *value, long value_size)
+{
+    const struct mb5_var *v = &vm->p->var[var];
+    struct shown n = {NULL, 0, 0}, to = {NULL, 0, 0};
+    const struct array *a;
+    char number[24], type = v->type;
+    const void *at = address(vm, var);
+    long i;
+
+    n.s = name;
+    n.size = name_size;
+    to.s = value;
+    to.size = value_size;
+    show(&n, v->name, (long)strlen(v->name));
+    if (type != '!')
+        show(&n, &type, 1);
+    *value = '\0';
+    if (!v->array) {
+        show_value(&to, type, at);
+        return;
+    }
+    a = *(struct array *const *)at;
+    show(&n, "(", 1);
+    for (i = 0; a && i < a->dims; i++) {
+        sprintf(number, i ? ",%ld" : "%ld", a->upper[i]);
+        show(&n, number, (long)strlen(number));
+    }
+    show(&n, ")", 1);
+    for (i = 0; a && i < a->count && to.used < to.size - 1; i++) {
+        if (i)
+            show(&to, ", ", 2);
+        show_value(&to, type, a->data + (size_t)i * size_of(type));
+    }
+}
+#endif
 
 /* --------------------------------------------------------- main loop --- */
 
@@ -3252,6 +3386,13 @@ void mb5_vm_step(struct mb5_vm *vm)
         a = vm->host.poll(vm->host.ctx);
         if (a || vm->waiting)
             events(vm, (int)a);
+        /* unless the routine of an event comes first */
+        if (vm->watch && vm->hot.pc == vm->hot.stmt + 3)
+            look(vm, MB5_AT_STATEMENT);
+        break;
+    case MB5_C_TRACE:
+        vm->hot.pc++;
+        vm->trace = c[0];
         break;
     case MB5_C_JUMP:
         jump(vm, c[0]);
@@ -3301,7 +3442,10 @@ void mb5_vm_step(struct mb5_vm *vm)
         fail(vm, a < 0 ? 5 : a ? (int)a : -1);       /* measured */
         break;
     case MB5_C_STOP:
-        vm->hot.status = MB5_VM_STOP;
+        if (vm->watch)
+            look(vm, MB5_AT_STOP);
+        else
+            vm->hot.status = MB5_VM_STOP;
         break;
     case MB5_C_CONT:
         if (vm->cont < 0)
@@ -3680,6 +3824,9 @@ enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm)
         if (vm->hot.error && vm->hot.status < 0)
             handle_error(vm);
     }
+    if (vm->watch && (vm->hot.status == MB5_VM_ERROR ||
+                      vm->hot.status == MB5_VM_UNSUPPORTED))
+        vm->watch(vm->watcher, vm, MB5_AT_ERROR);
     vm->hot.error = 0;
     if (vm->hot.stmt < vm->p->entry)
         vm->cont = vm->hot.status == MB5_VM_STOP ? vm->hot.pc

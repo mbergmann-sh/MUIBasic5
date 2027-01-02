@@ -123,6 +123,33 @@ const struct mb5_chain *mb5_vm_chain(const struct mb5_vm *vm);
 long        mb5_vm_line(const struct mb5_vm *vm);    /* of the source, from 1;
                                                         0 the direct line */
 
+/* ---- for a debugger; compiled programs have none of it */
+
+enum mb5_why { MB5_AT_STATEMENT, MB5_AT_STOP, MB5_AT_ERROR };
+
+/* Is called before every statement, at STOP (the program goes on behind it)
+ * and when an error ends the program, mb5_vm_error(). The variables may be
+ * looked at. Returns 0 to end the program as SYSTEM does. */
+typedef int (*mb5_watch)(void *ctx, struct mb5_vm *vm, enum mb5_why why);
+void mb5_vm_watch(struct mb5_vm *vm, mb5_watch watch, void *ctx);
+
+struct mb5_call {
+    int         kind;       /* 0 GOSUB, 1 SUB, 2 DEF FN, 3 ON TIMER and others */
+    const char *name;       /* of the SUB, function or event, or NULL */
+    long        line;       /* of the statement that has called */
+    const char *file;       /* like mb5_vm_file() */
+};
+const struct mb5_program *mb5_vm_program(const struct mb5_vm *vm);
+long mb5_vm_place(const struct mb5_vm *vm);          /* of the statement */
+int  mb5_vm_trace(const struct mb5_vm *vm);          /* after TRON */
+int  mb5_vm_depth(const struct mb5_vm *vm);          /* number of calls */
+/* Call n, 0 is the last one. Returns 0 if there are not so many. */
+int  mb5_vm_call(const struct mb5_vm *vm, int n, struct mb5_call *call);
+int  mb5_vm_scope(const struct mb5_vm *vm);          /* see struct mb5_var */
+/* Name with its type, and value of a variable, cut to what fits. */
+void mb5_vm_show(const struct mb5_vm *vm, int var, char *name, long name_size,
+                 char *value, long value_size);
+
 /* English text of an error number. */
 const char *mb5_runtime_text(int error);
 

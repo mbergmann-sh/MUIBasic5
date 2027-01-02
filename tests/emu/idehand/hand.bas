@@ -1,0 +1,6 @@
+PRINT "Hallo"
+FOR i=1 TO 3
+  PRINT i
+NEXT i
+x$=5
+WHILE INKEY$="":WEND

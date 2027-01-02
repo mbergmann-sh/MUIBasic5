@@ -7,6 +7,7 @@
 #include "mb5_host.h"
 #include "mb5_screen.h"
 #include "mb5_tok.h"
+#include "debug.h"
 #include "exe.h"
 #include "pre.h"
 #include "run.h"
@@ -254,11 +255,16 @@ static int follow(struct session *s)
     struct loaded *p = calloc(1, sizeof *p);
     struct source add = {NULL, 0};
     const char *name = c->name ? c->name : s->name;
+    char *copy = malloc(strlen(name) + 1);       /* loading forgets c->name */
     long from, to;
-    int result = 0, merge = c->merge || !c->name, error;
+    int result = 0, merge = c->merge || !c->name, other = c->name && !merge, error;
 
-    if (!p)
+    if (!p || !copy) {
+        free(p);
+        free(copy);
         return 20;
+    }
+    name = strcpy(copy, name);
     if (c->name)
         result = source_load(merge ? &add : &p->text, name);
     if (!result && merge) {
@@ -292,14 +298,16 @@ static int follow(struct session *s)
             result = 10;
         }
         if (error != 7) {
-            if (c->name && !merge)
+            if (other)
                 set_name(s, name);
             unload(s->now);
             s->now = p;
+            free(copy);
             return result;
         }
     }
     unload(p);
+    free(copy);
     return result;
 }
 
@@ -577,9 +585,12 @@ int run_program(const char *name, int dialect)
         result = source_load(&s.now->text, name);
         if (!result)
             result = compile(s.now, name, source_dialect(name, dialect), NULL, NULL);
-        if (!result)
+        if (!result) {
+            debug_start(s.vm, &s.name);
             result = mb5_vm_load(s.vm, &s.now->code) ? 20 : go(&s, &leave);
+        }
     }
+    debug_close();
     close_session(&s);
     return result;
 }

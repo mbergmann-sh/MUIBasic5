@@ -1,0 +1,514 @@
+## version $VER: MUIBasic5.catalog 0.1 (01.01.2027)
+## language deutsch
+## codeset 0
+;
+MSG_MENU_PROJECT
+Projekt
+;
+MSG_MENU_NEW
+Neu
+;
+MSG_MENU_NEW3
+Projekt für AmigaOS 3.x
+;
+MSG_MENU_NEW2
+Projekt für AmigaOS 2.x
+;
+MSG_MENU_OPEN
+Öffnen...
+;
+MSG_MENU_SAVE
+Speichern
+;
+MSG_MENU_SAVEAS
+Speichern als...
+;
+MSG_MENU_QUIT
+Beenden
+;
+MSG_MENU_EDIT
+Bearbeiten
+;
+MSG_MENU_UNDO
+Rückgängig
+;
+MSG_MENU_REDO
+Wiederherstellen
+;
+MSG_MENU_CUT
+Ausschneiden
+;
+MSG_MENU_COPY
+Kopieren
+;
+MSG_MENU_PASTE
+Einfügen
+;
+MSG_MENU_FIND
+Suchen...
+;
+MSG_MENU_FINDNEXT
+Weitersuchen
+;
+MSG_MENU_REPLACE
+Ersetzen...
+;
+MSG_MENU_BUILD
+Erstellen
+;
+MSG_MENU_RUN
+Programm starten
+;
+MSG_MENU_COMPILE
+Kompilieren (%s)
+;
+MSG_MENU_FPU
+FPU verwenden
+;
+MSG_MENU_DEBUG
+Im Debugger starten
+;
+MSG_MENU_STOP
+Haltepunkt ein/aus
+;
+MSG_MENU_DIRECT
+Direktmodus
+;
+MSG_MENU_TOOLS
+Werkzeuge
+;
+MSG_MENU_FDCONVERT
+FDConvert...
+;
+MSG_MENU_MUIGUI
+MUI-GUI-Builder
+;
+MSG_MENU_REACTION
+ReAction-GUI-Builder
+;
+MSG_MENU_GADTOOLS
+GadTools-GUI-Builder
+;
+MSG_MENU_PREFS
+Einstellungen
+;
+MSG_MENU_PREFERENCES
+Voreinstellungen...
+;
+MSG_MENU_PREFS_SAVE
+Voreinstellungen speichern
+;
+MSG_MENU_PREFS_SAVEAS
+Voreinstellungen speichern als...
+;
+MSG_MENU_PREFS_LOAD
+Voreinstellungen laden...
+;
+MSG_MENU_PREFS_MUI
+MUI-Einstellungen...
+;
+MSG_MENU_HELP
+Hilfe
+;
+MSG_MENU_MANUAL
+Handbuch...
+;
+MSG_MENU_COMMANDS
+Befehle...
+;
+MSG_MENU_ABOUT
+Über MUIBasic5...
+;
+MSG_MENU_ABOUTMUI
+Über MUI...
+;
+MSG_HELP_NEW
+Neuer Programmtext
+;
+MSG_HELP_OPEN
+Programmtext öffnen
+;
+MSG_HELP_SAVE
+Programmtext speichern
+;
+MSG_HELP_UNDO
+Letzte Änderung rückgängig machen
+;
+MSG_HELP_REDO
+Änderung wiederherstellen
+;
+MSG_HELP_CUT
+Markierten Text ausschneiden
+;
+MSG_HELP_COPY
+Markierten Text kopieren
+;
+MSG_HELP_PASTE
+Aus der Zwischenablage einfügen
+;
+MSG_HELP_FIND
+Suchen und Ersetzen
+;
+MSG_HELP_BUILD
+Programm kompilieren
+;
+MSG_HELP_RUN
+Programm kompilieren und starten
+;
+MSG_HELP_COMMANDS
+Liste aller Befehle
+;
+MSG_UNTITLED
+unbenannt %ld
+;
+MSG_LIST_FILE
+Datei
+;
+MSG_LIST_LINE
+Zeile
+;
+MSG_LIST_MESSAGE
+Meldung
+;
+MSG_LIST_HELP
+Ein Doppelklick springt zur Stelle im Text.
+;
+MSG_STATUS_READY
+Bereit.
+;
+MSG_STATUS_POSITION
+Zeile %ld, Spalte %ld
+;
+MSG_STATUS_LOADED
+%s geladen.
+;
+MSG_STATUS_DETOKENISED
+%s geladen und in lesbaren Text umgewandelt.
+;
+MSG_STATUS_SAVED
+%s gespeichert.
+;
+MSG_STATUS_COMPILING
+%s wird kompiliert...
+;
+MSG_STATUS_CONVERTING
+%s wird umgewandelt...
+;
+MSG_STATUS_COMPILED
+%s geschrieben.
+;
+MSG_STATUS_COMPILED_MESSAGES
+%s geschrieben, siehe Meldungen.
+;
+MSG_STATUS_STARTED
+%s gestartet.
+;
+MSG_STATUS_FAILED
+Nicht kompiliert, siehe Meldungen.
+;
+MSG_STATUS_CONVERTED
+%ld Dateien umgewandelt.
+;
+MSG_STATUS_BUSY
+Der Compiler arbeitet noch.
+;
+MSG_STATUS_NOTFOUND
+Nicht gefunden: %s
+;
+MSG_STATUS_REPLACED
+%ld-mal ersetzt.
+;
+MSG_STATUS_PREFS_SAVED
+Voreinstellungen gespeichert.
+;
+MSG_ASL_OPEN
+Programmtext öffnen
+;
+MSG_ASL_SAVE
+Programmtext speichern als
+;
+MSG_ASL_FD
+FD-Dateien auswählen
+;
+MSG_ASL_PREFS_LOAD
+Voreinstellungen laden
+;
+MSG_ASL_PREFS_SAVE
+Voreinstellungen speichern als
+;
+MSG_REQ_OK
+*_OK
+;
+MSG_REQ_UNSAVED
+\033b%s\033n wurde geändert.\nSpeichern?
+;
+MSG_REQ_UNSAVED_GADS
+*_Speichern|_Nicht speichern|_Abbrechen
+;
+MSG_REQ_QUIT
+MUIBasic5 beenden?
+;
+MSG_REQ_QUIT_GADS
+*_Beenden|_Abbrechen
+;
+MSG_REQ_QUIT_UNSAVED
+Diese Texte sind nicht gespeichert:\n\n%s\nMUIBasic5 beenden?
+;
+MSG_REQ_QUIT_UNSAVED_GADS
+*Alle _speichern|_Ohne Speichern beenden|_Abbrechen
+;
+MSG_REQ_OVERWRITE
+\033b%s\033n gibt es schon.\nErsetzen?
+;
+MSG_REQ_OVERWRITE_GADS
+*_Ersetzen|_Abbrechen
+;
+MSG_REQ_SAVEFIRST
+Bitte zuerst den Text speichern. Das Programm wird daneben geschrieben.
+;
+MSG_REQ_NOPROGRAM
+%s ist kein Programm und wird nicht ersetzt.
+;
+MSG_REQ_NO68000FPU
+Ein Programm für einen 68000 mit FPU gibt es nicht. Bitte einen anderen Prozessor wählen oder die FPU abschalten.
+;
+MSG_REQ_NOMANUAL
+Das Handbuch gibt es noch nicht.
+;
+MSG_REQ_NOCOMMANDS
+%s fehlt.
+;
+MSG_REQ_ABOUT
+\033c\033bMUIBasic5 %s\033n (%s)\n\nBASIC für AmigaOS, kompatibel zu AmigaBASIC\n\nvon Michael Bergmann\n\nDank an David Benn und Manfred Bergmann für ACE BASIC,\nStefan Stuntz und das MUI-Team für MUI\nund die Autoren von TextEditor.mcc.\n\nLizenz: Apache 2.0
+;
+MSG_ERR_READ
+%s lässt sich nicht lesen.
+;
+MSG_ERR_WRITE
+%s lässt sich nicht schreiben.
+;
+MSG_ERR_DAMAGED
+%s ist beschädigt (Zeile %ld).
+;
+MSG_ERR_MEMORY
+Nicht genug Speicher.
+;
+MSG_ERR_START
+%s lässt sich nicht starten.
+;
+MSG_FIND_TITLE
+Suchen und Ersetzen
+;
+MSG_FIND_TEXT
+_Suchen
+;
+MSG_FIND_REPLACE
+Ersetzen _durch
+;
+MSG_FIND_CASE
+_Groß- und Kleinschreibung beachten
+;
+MSG_FIND_NEXT
+_Weitersuchen
+;
+MSG_FIND_REPLACE_ONE
+_Ersetzen
+;
+MSG_FIND_REPLACE_ALL
+_Alle ersetzen
+;
+MSG_PREFS_TITLE
+Voreinstellungen
+;
+MSG_PREFS_AUTHOR
+Programmersteller
+;
+MSG_PREFS_NAME
+_Name
+;
+MSG_PREFS_COMPANY
+_Firma
+;
+MSG_PREFS_EMAIL
+_E-Mail
+;
+MSG_PREFS_COMPILER
+Compiler
+;
+MSG_PREFS_CPU
+_Prozessor
+;
+MSG_PREFS_FPU
+FPU _verwenden
+;
+MSG_PREFS_OPTIMISE
+_Optimierung
+;
+MSG_PREFS_OPT0
+keine
+;
+MSG_PREFS_OPT1
+normal
+;
+MSG_PREFS_OPT2
+stark
+;
+MSG_PREFS_DIALECT
+_Sprache
+;
+MSG_PREFS_DIALECT_AUTO
+nach dem Dateinamen (.b: ACE)
+;
+MSG_PREFS_FILES
+Dateien
+;
+MSG_PREFS_PATH
+P_rojekte
+;
+MSG_PREFS_SAVE
+_Speichern
+;
+MSG_PREFS_USE
+_Benutzen
+;
+MSG_PREFS_CANCEL
+_Abbrechen
+;
+MSG_COMMANDS_TITLE
+Befehle
+;
+MSG_COMMANDS_FILTER
+_Suchen
+;
+MSG_COMMANDS_HINT
+Ein Klick zeigt Schreibweise und Verwendung.
+;
+MSG_COMMANDS_FILE
+Help/commands.deutsch
+;
+MSG_DEBUG_TITLE
+Debugger
+;
+MSG_DEBUG_IDLE
+Es läuft kein Programm.
+;
+MSG_DEBUG_RUNNING
+Das Programm läuft.
+;
+MSG_DEBUG_ENDED
+Das Programm ist beendet.
+;
+MSG_DEBUG_AT
+Zeile %ld von %s%s
+;
+MSG_DEBUG_BREAKPOINT
+Haltepunkt in Zeile %ld von %s%s
+;
+MSG_DEBUG_PAUSED
+Angehalten in Zeile %ld von %s%s
+;
+MSG_DEBUG_STOP
+STOP in Zeile %ld von %s%s
+;
+MSG_DEBUG_ERROR
+Fehler in Zeile %ld von %s: %s
+;
+MSG_DEBUG_WINDOW
+Das letzte Programm ist noch nicht beendet. Bitte zuerst sein Fenster schließen.
+;
+MSG_DEBUG_GO
+_Weiter
+;
+MSG_DEBUG_STEP
+_Schritt
+;
+MSG_DEBUG_OVER
+_Überspringen
+;
+MSG_DEBUG_OUT
+_Heraus
+;
+MSG_DEBUG_PAUSE
+_Anhalten
+;
+MSG_DEBUG_END
+_Beenden
+;
+MSG_DEBUG_FOLLOW
+Jede Zeile verfolgen
+;
+MSG_DEBUG_SUB
+SUB
+;
+MSG_DEBUG_VARIABLE
+Variable
+;
+MSG_DEBUG_VALUE
+Wert
+;
+MSG_DEBUG_CALL
+Aufruf
+;
+MSG_TEMPLATE_AUTHOR
+Autor: %s
+;
+MSG_TEMPLATE_DATE
+Datum: %s
+;
+MSG_TEMPLATE_TARGET
+System: ab AmigaOS %s
+;
+MSG_E_NONE
+kein Fehler
+;
+MSG_E_MEMORY
+nicht genug Speicher
+;
+MSG_E_SYNTAX
+Syntaxfehler bei
+;
+MSG_E_EXPRESSION
+Ausdruck erwartet bei
+;
+MSG_E_EXPECTED
+erwartet:
+;
+MSG_E_NO_END
+Block ohne Ende:
+;
+MSG_E_NO_START
+Ende ohne Block:
+;
+MSG_E_NESTING
+zu tief verschachtelt
+;
+MSG_E_TYPE
+Typen passen nicht:
+;
+MSG_E_LABEL_UNKNOWN
+Sprungmarke fehlt:
+;
+MSG_E_LABEL_TWICE
+Sprungmarke doppelt:
+;
+MSG_E_NAME_UNKNOWN
+unbekannter Name:
+;
+MSG_E_NAME_TWICE
+Name doppelt vergeben:
+;
+MSG_E_ARGUMENTS
+falsche Zahl von Argumenten:
+;
+MSG_E_NOT_CALLABLE
+nicht aus BASIC aufrufbar:
+;
+MSG_E_TYPE_UNKNOWN
+unbekannter Typ:
+;
+MSG_E_NOT_A_CLASS
+keine Klasse:
+;
+MSG_E_COMBINATION
+Argumente passen nicht zusammen:
+;

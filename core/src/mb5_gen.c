@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "mb5_code.h"
+#include "mb5_pre.h"
 #include "mb5_num.h"
 
 enum { T_CODE, T_VAR, T_SUB, T_DATA, T_TEXT, T_NUMBER };
@@ -120,10 +121,15 @@ static void patch(struct gen *g, long at)
 }
 
 /* Start of a statement; returns the hole for the code behind it. */
+static long start_line(struct gen *g, long line)
+{
+    emit2(g, MB5_C_STMT, (int32_t)line, -1);
+    return g->p->size - 1;
+}
+
 static long start(struct gen *g, const struct mb5_node *n)
 {
-    emit2(g, MB5_C_STMT, (int32_t)n->line, -1);
-    return g->p->size - 1;
+    return start_line(g, n->line);
 }
 
 static char *copy(struct gen *g, const char *s, long length, int capitals)
@@ -982,7 +988,7 @@ static void for_statement(struct gen *g, const struct mb5_node *n, long next)
     leave = g->p->size - 1;
     patch(g, next);
     block(g, step->next->child);
-    next = start(g, n);
+    next = start_line(g, step->next->length);    /* NEXT */
     emit1(g, MB5_C_FORNEXT, v);
     emit(g, by);
     emit(g, (int32_t)top);
@@ -1020,6 +1026,8 @@ static void sub_statement(struct gen *g, const struct mb5_node *n)
         g->p->sub[sub].pc = g->p->size;
     g->scope = sub + 1;
     block(g, b ? b->child : NULL);
+    if (b)
+        patch(g, start_line(g, b->length));      /* END SUB, for breakpoints */
     emit(g, MB5_C_ENDSUB);
     if (!g->failed)
         g->p->sub[sub].end = g->p->size;
@@ -1427,6 +1435,7 @@ static void command(struct gen *g, const struct mb5_node *n)
         set_letters(g, n);
         break;
     case MB5_K_TRON: case MB5_K_TROFF:
+        emit1(g, MB5_C_TRACE, n->op == MB5_K_TRON);
         break;
     case MB5_K_CHAIN:
         flags = 0;
@@ -1652,15 +1661,35 @@ void mb5_program_free(struct mb5_program *p)
     memset(p, 0, sizeof *p);
 }
 
+#define OP(name, operands) {#name, operands},
+static const struct { const char *name; int operands; } ops[] = {
+#include "mb5_ops.def"
+};
+#undef OP
+
+long mb5_program_line(const struct mb5_program *p, long line)
+{
+    long pc, found = 0, here;
+    int count;
+
+    for (pc = 0; pc < p->entry; pc += count) {
+        if (p->code[pc] == MB5_C_STMT) {
+            here = p->code[pc + 1];
+            if (MB5_LINE_FILE(here) == MB5_LINE_FILE(line) && here >= line &&
+                (!found || here < found))
+                found = here;
+        }
+        count = ops[p->code[pc++]].operands;
+        if (count < 0)
+            count = (int)p->code[pc] + 1;
+    }
+    return found;
+}
+
 void mb5_program_dump(const struct mb5_program *p,
                       int (*put)(void *ctx, const char *text, long length),
                       void *ctx)
 {
-#define OP(name, operands) {#name, operands},
-    static const struct { const char *name; int operands; } ops[] = {
-#include "mb5_ops.def"
-    };
-#undef OP
     char line[64];
     long pc, i;
     int count;
