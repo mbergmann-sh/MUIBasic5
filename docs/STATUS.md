@@ -1,6 +1,6 @@
 # Status
 
-Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zustimmung in `main`. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 144 richtig, 0 falsch; die zusammengeführte Fassung lief noch nicht im Emulator. Weitere ACE-Befehle sind auf `ace-words`, sie sind noch nicht in `main`. Aussehen und „Neu“ (`ide-prefs`) sind seit dem 2. Januar 2027 in `main`.
+Stand: 2. Januar 2027 · Mit Michaels Zustimmung in `main`: M0 bis M7, der QBasic-Umwandler, die Wünsche zur Oberfläche und der Zweig `ace-words` mit allen ACE-Befehlen außer `ASSEM` und `EXTERNAL`, `SAYSAVE` und den Fassungen für 68040 bis 68060. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 188 richtig, 0 falsch.
 
 ## Aussehen, Syntax unter der Maus, „Neu“ (Zweig `ide-prefs`)
 - Fertig, Beschreibung in `GUI.md`: Syntaxfarben in den Voreinstellungen, Zeilennummern und Toolbar nach MUI, Syntax unter der Maus in der Statusleiste, neues Programm in AmigaBASIC, MUIBasic5, QuickBASIC oder ACE.
