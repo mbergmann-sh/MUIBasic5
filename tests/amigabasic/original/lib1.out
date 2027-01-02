@@ -1,0 +1,38 @@
+x&=FindTask&(0) => 5  0 
+CALL Move(WINDOW(8),1,1) => 35 
+LIBRARY 'nothing.library' => 53 
+LIBRARY 'graphics' => 53 
+LIBRARY 'graphics.library' => 0 
+LIBRARY 'exec.library' => 0 
+LIBRARY 'exec.library' => 0 
+a&=Move& => 0  0 
+b!=Move => 0  0 
+r&=WINDOW(8) => 0 -1 
+PSET (10,20),2:CALL Move&(r&,10,20) => 0  10  20 
+CALL Move&(r&,11&,21&) => 0  11  21 
+i%=12:j%=-22:CALL Move&(r&,i%,j%) => 0  12 -22 
+Move& r&,13,23 => 0  13  23 
+Move r&,14,24 => 0  14  24 
+CALL Move(r&,15,25) => 0  15  25 
+CALL Move#(r&,16,26) => 0  16  26 
+CALL Move%(r&,17,27) => 13  16  26 
+CALL MOVE&(r&,18,28) => 0  18  28 
+CALL Move&(r&,19!,29) => 13  18  28 
+CALL Move&(r&,19.5,29) => 13  18  28 
+CALL Move&(r&,19#,29) => 13  18  28 
+CALL Move&(r&,'a',29) => 13  18  28 
+CALL Move&(r&,40000,5) => 0 -25536  5 
+CALL Move&(r&,(3+4),5) => 0  7  5 
+x&=ReadPixel&(r&,10,20) => 0  2 
+x&=ReadPixel&(r&,-10,20) => 0 -1 
+t&=FindTask&(0) => 0 -1 -1 
+PRINT FindTask&(0)=t&; => 0 
+ReadPixel& r&,10,20 => 5 
+CALL ReadPixel&(r&,10,20) => 5 
+CALL Nothing&(1) => 35 
+Nothing& 1 => 35 
+LIBRARY CLOSE => 0 
+a&=Move& => 0 -1 
+CALL Move&(WINDOW(8),1,1) => 52 
+x&=FindTask&(0) => 52 -1 
+LIBRARY CLOSE => 0 

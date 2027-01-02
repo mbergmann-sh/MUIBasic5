@@ -1,0 +1,19 @@
+start 0  0  0  0  0  0  0  0  0  0  0  0 
+ON TIMER(0) GOSUB tick => 0 
+ON TIMER(86400) GOSUB tick => 0 
+ON TIMER(.5) GOSUB tick => 0 
+a%=MOUSE(7) => 5 
+a%=MENU(2) => 5 
+a%=STICK(4) => 5 
+a%=STRIG(4) => 5 
+MENU 0,0,1,'a' => 5 
+MENU 11,0,1,'a' => 5 
+MENU 1,20,1,'a' => 5 
+MENU 1,0,3,'a' => 5 
+MENU 1,0,1,'a' => 0 
+MENU 1,1,1,'b' => 0 
+MENU 1,1,0 => 0 
+MENU 5,3,1 => 5 
+MENU RESET => 0 
+ticks in 2.3 s at .5 5 
+stop 1  1  2 

@@ -1,0 +1,14 @@
+; What a user would do with mouse.bas; started by events.script.
+Lab again
+Wait 1
+If NOT EXISTS mouse.ready
+  Skip again BACK
+EndIf
+Delete >NIL: mouse.ready
+MB5TEST:build/hand w50 m104,60 l m154,80 L w100 l L l L w100
+MB5TEST:build/hand m10,4 r m10,36 R w20 m10,4 r m10,16
+Execute MB5TEST:shot menu
+MB5TEST:build/hand R w20 m80,4 r m80,26 R w50
+MB5TEST:build/hand k32 w20 k76 w20 k80 w20 k4 k2 k68 w20 k37 k23 k68 w50
+Execute MB5TEST:shot keys
+MB5TEST:build/hand m8,5 l L

@@ -1,0 +1,27 @@
+; M5: windows on the Workbench, and a screen on a graphics card.
+FailAt 30
+Stack 65536
+CD MB5TEST:events
+Echo "workbench"
+Run >NIL: MB5TEST:build/mb5 --run wb.bas
+Wait 7
+Execute MB5TEST:shot workbench
+Wait 12
+Rename wb.out wb_run.out
+SetEnv MUIBasic5 "classic"
+Run >NIL: wb_000
+Wait 7
+Execute MB5TEST:shot classic
+Wait 12
+Rename wb.out wb_000.out
+SetEnv MUIBasic5 "rtg"
+Echo "card"
+Run >NIL: MB5TEST:build/mb5 --run card.bas
+Wait 6
+Execute MB5TEST:shot card
+Wait 7
+Rename card.out card_rtg.out
+UnSetEnv MUIBasic5
+MB5TEST:build/mb5 --run card.bas
+Rename card.out card_run.out
+Avail CHIP

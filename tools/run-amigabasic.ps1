@@ -67,7 +67,7 @@ foreach ($p in $Programs) {
 Write-Amiga "$wb\s\startup-sequence" ($start + "Echo >MB5TEST:done `"done`"`n")
 
 $cfg = @(
-    'config_description=MUIBasic5 AmigaBASIC tests', 'use_gui=no', 'sound_output=none'
+    'config_description=MUIBasic5 AmigaBASIC tests', 'use_gui=no', 'sound_output=interrupts'
     'win32.start_not_captured=true', 'win32.inactive_pause=false', 'win32.iconified_pause=false'
     "kickstart_rom_file=$rom", 'chipset=ocs', 'ntsc=false', 'cpu_model=68000', 'cpu_speed=max'
     'cpu_compatible=false', 'cpu_cycle_exact=false', 'chipmem_size=1', 'bogomem_size=2'
@@ -102,6 +102,7 @@ try {
         if (-not $uae.WaitForExit(5000)) { Stop-Process -Id $uae.Id -Force }
     }
 }
+"Window put into the background: $([Mb5Shot]::Moves) times"
 Get-ChildItem $share -File | Where-Object Name -notin 'done', 'running' |
     Copy-Item -Destination $result -Force
 if (-not $ok) {

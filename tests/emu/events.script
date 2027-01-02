@@ -1,0 +1,25 @@
+; M5: events, mouse, menus and keys on the emulated Amiga. Needs the directory
+; events, made by tools/run-event-tests.sh.
+FailAt 30
+Stack 65536
+CD MB5TEST:events
+Echo "clicks"
+MB5TEST:build/hand o w20 m50,60 l L l L w20
+Echo "interpreter"
+MB5TEST:build/mb5 --run events.bas
+Rename events.out events_run.out
+MB5TEST:build/mb5 --run area.bas
+MB5TEST:build/mb5 --run boxes.bas
+MB5TEST:build/mb5 --run scroll.bas
+MB5TEST:build/mb5 --run closed.bas
+MB5TEST:build/mb5 --run insub.bas
+MB5TEST:build/mb5 --run zero.bas
+Echo "68000"
+events_000
+Rename events.out events_000.out
+Echo "68040 with FPU"
+events_040
+Rename events.out events_040.out
+Echo "68020"
+events_020
+Rename events.out events_020.out

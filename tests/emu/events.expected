@@ -1,0 +1,13 @@
+while 1 
+goto 1 
+stop 0  1 
+off 0 
+in a sub 0 
+behind a sub 1 
+slow 1 
+return to a label 3 
+gosub 0 0 
+error 5  0 
+error 5  0 
+error 200  0 
+after an error 1 

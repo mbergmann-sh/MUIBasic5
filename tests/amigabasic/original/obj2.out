@@ -1,0 +1,28 @@
+first 46  40  60  1  2  0 
+then 46  40  60  0  0  0 
+start 1 86  40  60  0  0  0 
+start 126  40  60  0  0  0 
+second 90  40  60  0  0  0 
+stop before 90  40  60  0  0  0 
+off before 102  40  60  0  0  0 
+ in 1  2 
+bump 1  46  40  60  0  0  0 
+ in 1  2  46 
+ in 1 -2 -2 
+ in 1  2  46 
+ in 1 -2 -2 
+ in 1  2  46 
+ in 1 -2 -2 
+ in 1  2  46 
+ in 1 -2 -2 
+ in 1  2  46 
+ in 1 -2 -2 
+ in 1  2  46 
+ in 1 -2 -2 
+ in 1  2  46 
+turn 13  6 -80  60  0  0  0 
+hit 1,2,0 OBJECT.HIT 2,0,2 46  40  60  1  2  0 
+hit 1,2,0 OBJECT.HIT 2,2,0 90  40  60  0  0  0 
+hit 1,0,2 OBJECT.HIT 2,2,0 62  40  60  2  2  0 
+hit 1,2,2 OBJECT.HIT 2,2,2 46  40  60  1  2  0 
+hit 1,2,2 OBJECT.HIT 2,4,4 90  40  60  0  0  0 

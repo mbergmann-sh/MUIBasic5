@@ -1,0 +1,8 @@
+PRINT 'ab';TAB(10) => 0  10  1 
+PRINT 'ab';SPC(3) => 0  6  1 
+PRINT 'ab';TAB(10); => 0  10  1 
+PRINT TAB(10) => 0  10  1 
+PRINT 'ab' SPC(3) => 0  6  1 
+PRINT #2,'ab';TAB(10) => 0  1  1 
+PRINT #2,'ab';SPC(3) => 0  1  1 
+PRINT #2,'end' => 0  1  1 

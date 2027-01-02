@@ -1,0 +1,14 @@
+; M5: SOUND and WAVE; files from tools/run-event-tests.sh. The last program plays
+; three seconds and ends with END, so the two dates differ by that.
+FailAt 30
+Stack 65536
+CD MB5TEST:events
+Echo "sound"
+MB5TEST:build/mb5 --run sound.bas
+Rename sound.out sound_run.out
+sound_000
+Rename sound.out sound_000.out
+Date
+MB5TEST:build/mb5 --run tone.bas
+Date
+Avail CHIP

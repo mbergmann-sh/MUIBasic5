@@ -21,6 +21,17 @@ enum mb5_op {
 };
 #undef OP
 
+/* Form of a graphics command: MB5_FORM() of the word that belongs to it (CLOSE,
+ * OUTPUT, PSET, XOR ..., MB5_BOX or MB5_BOXFILL), and STEP. MB5_PERIOD: SOUND as in
+ * ACE, which wants a period instead of a frequency. */
+enum { MB5_STEP1 = 1, MB5_STEP2 = 2, MB5_BOX = 1000, MB5_BOXFILL,
+       MB5_PERIOD };
+/* CALL of something that is no SUB: a function, rules of ACE; the type of the
+ * function is in the upper byte. */
+enum { MB5_OUT_FUNCTION = 1, MB5_OUT_ACE = 2 };
+#define MB5_FORM(word)  (((word) + 1) << 8)
+#define MB5_WORD(form)  (((form) >> 8) - 1)
+
 /* A variable, array or hidden value. Every SUB has its own ones, and they
  * keep their values between two calls (STATIC). */
 struct mb5_var {

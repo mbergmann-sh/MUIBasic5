@@ -8,6 +8,25 @@
 
 #include "mb5_code.h"
 
+/* An argument of a graphics command. */
+struct mb5_arg {
+    char        type;       /* 0 left out, 'n' number, '$' text, 'm' memory */
+    char        element;    /* memory: type of the array, % & ! # */
+    long        n;          /* whole number; length of text; bytes of memory */
+    double      d;
+    const char *s;          /* text, ends with 0 */
+    void       *p;          /* memory */
+};
+
+#define MB5_ARGS 12
+#define MB5_OUTSIDE 32                  /* arguments for outside() */
+
+enum {
+    MB5_ON_BREAK = 1, MB5_ON_TIMER = 2, MB5_ON_MENU = 4, MB5_ON_MOUSE = 8,
+    MB5_ON_COLLISION = 16
+};
+#define MB5_EVENTS 5
+
 /* Error numbers are those of AmigaBASIC; 0 means that all went well. */
 struct mb5_host {
     void *ctx;
@@ -21,6 +40,15 @@ struct mb5_host {
     /* CLS, LOCATE and so on; an argument left out is -1. Returns an error
      * number, for CSRLIN the line of the cursor. */
     int   (*console)(void *ctx, int keyword, const long *arg, int count);
+    /* PSET, WINDOW and so on. Points come as x and y, and every place has its
+     * argument, even if it was left out. A function puts its value into
+     * arg[0].n. Returns an error number, or -1 if there is no screen. */
+    int   (*graphic)(void *ctx, int keyword, int form, struct mb5_arg *arg,
+                     int count);
+    /* CALL of a routine in a library, or else of the code at address if that is
+     * not 0. flags: MB5_OUT_... Returns an error number; result has two values. */
+    int   (*outside)(void *ctx, const char *name, int flags, long address,
+                     const long *arg, int count, long *result);
     /* files; mode I, O, A or R. NULL and an error number on failure. */
     void *(*open)(void *ctx, const char *name, int mode, int *error);
     long  (*read)(void *ctx, void *file, char *buffer, long size);
@@ -35,7 +63,11 @@ struct mb5_host {
     /* seconds since midnight; the other values may be NULL */
     double (*clock)(void *ctx, int *year, int *month, int *day);
     long  (*memory)(void *ctx, long which);      /* FRE */
-    int   (*poll)(void *ctx);            /* true to break the program */
+    /* What has happened since the last call: bits MB5_ON_... */
+    int   (*poll)(void *ctx);
+    /* Keyword TIMER: report MB5_ON_TIMER every so many seconds, 0 never again.
+     * Keyword 0: poll() has to be called soon, something is waiting. */
+    void  (*event)(void *ctx, int keyword, double seconds);
 };
 
 enum mb5_vm_status {

@@ -83,6 +83,7 @@ double sys_clock(int *year, int *month, int *day)
 {
     time_t now = time(NULL);
     const struct tm *t = localtime(&now);
+    struct timespec exact;
 
     if (!t)
         return 0;
@@ -91,7 +92,9 @@ double sys_clock(int *year, int *month, int *day)
         *month = t->tm_mon + 1;
         *day = t->tm_mday;
     }
-    return t->tm_hour * 3600.0 + t->tm_min * 60.0 + t->tm_sec;
+    clock_gettime(CLOCK_REALTIME, &exact);
+    return t->tm_hour * 3600.0 + t->tm_min * 60.0 + t->tm_sec +
+           exact.tv_nsec / 20000000 / 50.0;      /* as on the Amiga */
 }
 
 int sys_assign(const char *name)

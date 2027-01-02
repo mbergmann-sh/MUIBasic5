@@ -1,6 +1,39 @@
 # Status
 
-Stand: 1. Januar 2027 · M0 bis M3 sind in `main`. M4 (Compiler) läuft auf Zweig `m4-compiler`.
+Stand: 1. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) läuft auf Zweig `m5-runtime`.
+
+## M5: Amiga-Befehle
+- Fertig: `PEEK`, `PEEKW`, `PEEKL`, `POKE`, `POKEW`, `POKEL`, `VARPTR`, `SADD`. `tests/run/memory.py`: Interpreter und 4 Compilerziele in vamos richtig.
+- Fertig: `WINDOW`, `SCREEN`, `PALETTE`, `PSET`, `PRESET`, `POINT`, `LINE`, `CIRCLE`, `PAINT`, `AREA`, `AREAFILL`, `PATTERN`, `GET`, `PUT`, `SCROLL` und Text im Fenster, in Interpreter und Compiler (`runtime/amiga/screen.c`).
+- Fertig: `ON TIMER/MOUSE/MENU/BREAK/COLLISION`, `MENU`, `MOUSE`, `STICK`, `STRIG`, `SLEEP`, `OBJECT.*`, `COLLISION`. Auf dem PC: `tests/core/events.py` 17, `test_object` 178, `test_area` 2000, alle richtig; übersetzte Ereignisse in vamos (`tests/run/events.py`) 4 von 4.
+- Emulierter 68040 mit OS 3.2, 1.1.2027: 62 von 62 Zeichnungen Punkt für Punkt wie im Original (Interpreter, 68000, 68020, 68040 mit FPU), Ereignisse und Objekte ebenso bis auf begründete Abweichungen, `demo.bas` der Extras-Diskette läuft.
+  Wiederholen: `wsl sh tools/run-event-tests.sh`, `wsl sh tools/run-graphics-tests.sh`, dann `tools/run-uae.ps1` mit `events.script`, `objects.script`, `graphics.script` oder `mouse.script` aus `tests/emu`.
+- Fertig: `SOUND`, `WAVE` (audio.device). Rechnung auf dem PC (`test_sound`), Warteschlange und Dauer auf dem emulierten Amiga geprüft. Michael hat `SOUND 440,18.2` gehört (1.1.2027).
+- Fertig: Fenster auf der Workbench, auch im RTG-Modus, und `SCREEN` auf der Grafikkarte (`tests/emu/wb.script`, TrueColor-Workbench unter Picasso96). Die 62 Zeichnungen stimmen auch dort. Größe ändern von Hand hat Michael mit der Demo geprüft.
+- Doppelklick geprüft. Ein Tastaturtest bekam einmal andere Zeichen als gesendet, vermutlich wurde am PC getippt; der nächste Lauf war richtig.
+- Nicht getestet: Joystick, Workbench mit höchstens 256 Farben, OS 2.0 und 3.1, 68060, echte Hardware.
+- Nachzumessen: Codes von `INKEY$` für Sondertasten.
+- Offen: Die Meldung „could not open commodities…“ im Testsystem. Sie kommt nicht von mb5, vermutlich von `AsyncWB`.
+- Fertig: `LIBRARY`, `DECLARE FUNCTION … LIBRARY`, `CALL` von Bibliotheken und Maschinencode. `tests/run/library.py`: PC 24, übersetzt für 68000 und 68020 in vamos 40, alle richtig; der Interpreter auf dem Amiga gibt dasselbe aus. Aufrufe, die in ein Fenster zeichnen, sind noch nicht getestet.
+- Fertig: FD-Werkzeug `mb5 --bmap`. Die 18 Dateien von 1.3 und 75 der 76 von NDK 3.2 werden umgewandelt; `cia_lib.fd` hat nur Routinen mit A6. Nicht getestet: FD-Dateien des NDK 3.1, sie liegen nicht vor.
+- Fertig: `SAY`, `TRANSLATE$` und die Geräte `SCRN:`, `KYBD:`, `LPT1:`, `COM1:`. `say.py` 15, `devices.py` 114 richtig. Nicht getestet: serielle Verbindung mit einem Gegenüber, Drucker, der Text der Meldung bei fehlendem `narrator.device`.
+
+### Programme der Extras-Diskette
+Emulierter 68040 mit OS 3.2, 1.1.2027, `wsl sh tools/run-extras-tests.sh`, dann `tests/emu/extras.script`; 4 von 4 Messprogrammen wie im Original.
+
+| Programm | Stand |
+|---|---|
+| `SaveILBM`, `LoadILBM-SaveACBM`, `LoadACBM` | laufen (Interpreter, 68000, 68040). Farben und Fensterinhalt der Dateien wie im Original, nur Titel und Rahmen des Fensters sehen unter 3.2 anders aus. |
+| `ConvertFD` | läuft, `dos.bmap` Byte für Byte gleich |
+| `Demo` | läuft; endet nur berichtigt von selbst (siehe `DECISIONS.md`) |
+| `Library`, `BitPlanes`, `Screen`, `Picture`, `Picture2`, `Music`, `Speech` | laufen, Bild angesehen, Ctrl-C beendet sie. Den Klang von `Music` und `Speech` hat niemand gehört. |
+| `ScreenPrint` | zeichnet; Drucken nicht getestet |
+| `Terminal` | startet und endet mit Ctrl-C; Übertragung nicht getestet |
+| `ObjEdit` | startet und zeigt den Editor; Zeichnen, Laden und Speichern nicht getestet |
+
+- `PTAB` auf dem emulierten 68040: 25 von 25 Zeilen wie im Original, Interpreter und übersetzt (`tests/emu/ptab.script`).
+- Alle Wörter von AmigaBASIC sind eingebaut. Die 84 offenen Zeilen der Matrix gibt es nur in ACE.
+- Nächster Schritt: Abnahme von M5 durch Michael. Danach M6.
 
 ## M4: Compiler
 - `mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] --compile DATEI ZIEL` schreibt ein Programm für den Amiga. `make mb5 runtime` baut das Werkzeug und die Laufzeitdateien `mb5rt.*`.
@@ -29,8 +62,7 @@ Stand: 1. Januar 2027 · M0 bis M3 sind in `main`. M4 (Compiler) läuft auf Zwei
 - Matrix, Compiler: 134 Wörter gleich wie im Interpreter, 8 brauchen den Programmtext, 3 ungetestet, 138 offen (M5).
 - Nicht getestet: 68060, echte Hardware, `CHAIN` mit allen Zielen außer im Programm `link`, Start von der Workbench.
 - Fensterflackern vom 1.1.2027, 18:10 Uhr: `Shield` in `tools/uae-window.ps1` legt das Fenster jetzt höchstens einmal je Lauf nach hinten. In drei Läufen seither je einmal gezählt.
-- Nächster Schritt: Michael entscheidet über den Merge von `m4-compiler` nach `main`. Danach M5, erst nach Rücksprache.
-- Offene Fragen an Michael: Präprozessor und `CHAIN` so in Ordnung? `RANDOMIZE` ohne Wert nimmt die Uhr, das Original fragt nach einer Zahl.
+- Offene Fragen an Michael: Präprozessor und `CHAIN` so in Ordnung?
 - Lauffähige Zwischenstände liegen in `local/Workbench/MUIBasic-Dev` (nicht im Repo).
 
 ## Abnahme M4

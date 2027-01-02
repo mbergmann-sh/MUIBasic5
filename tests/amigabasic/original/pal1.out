@@ -1,0 +1,71 @@
+palette 32, 33, 35: 0 0
+palette 32, 33, 35: 1 0
+palette 32, 33, 35: 2 111
+palette 32, 33, 35: 3 211
+palette 32, 33, 35: 4 222
+palette 32, 33, 35: 5 222
+palette 32, 33, 35: 6 333
+palette 32, 33, 35: 7 433
+palette 32, 33, 35: 8 444
+palette 32, 33, 35: 9 444
+palette 32, 33, 35: 10 555
+palette 32, 33, 35: 11 655
+palette 32, 33, 35: 12 665
+palette 32, 33, 35: 13 666
+palette 32, 33, 35: 14 776
+palette 32, 33, 35: 15 877
+palette 32, 33, 35: 16 887
+palette 32, 33, 35: 17 888
+palette 32, 33, 35: 18 998
+palette 32, 33, 35: 19 A99
+palette 32, 33, 35: 20 AA9
+palette 32, 33, 35: 21 AAA
+palette 32, 33, 35: 22 BBA
+palette 32, 33, 35: 23 CBB
+palette 32, 33, 35: 24 CCB
+palette 32, 33, 35: 25 CCB
+palette 32, 33, 35: 26 DDC
+palette 32, 33, 35: 27 EDC
+palette 32, 33, 35: 28 EED
+palette 32, 33, 35: 29 EED
+palette 32, 33, 35: 30 FFE
+palette 32, 33, 35: 31 FFE
+palette 32, 33, 35: 32 FFF
+palette 20: 0 0
+palette 20: 1 111
+palette 20: 2 222
+palette 20: 3 222
+palette 20: 4 333
+palette 20: 5 444
+palette 20: 6 555
+palette 20: 7 666
+palette 20: 8 666
+palette 20: 9 777
+palette 20: 10 888
+palette 20: 11 999
+palette 20: 12 AAA
+palette 20: 13 AAA
+palette 20: 14 BBB
+palette 20: 15 CCC
+palette 20: 16 DDD
+palette 20: 17 EEE
+palette 20: 18 EEE
+palette 20: 19 FFF
+palette 20: 20 FFF
+palette 15, 16: 0 0
+palette 15, 16: 1 111
+palette 15, 16: 2 222
+palette 15, 16: 3 333
+palette 15, 16: 4 444
+palette 15, 16: 5 555
+palette 15, 16: 6 666
+palette 15, 16: 7 777
+palette 15, 16: 8 989
+palette 15, 16: 9 A9A
+palette 15, 16: 10 BAB
+palette 15, 16: 11 CBC
+palette 15, 16: 12 DCD
+palette 15, 16: 13 EDE
+palette 15, 16: 14 FEF
+palette 15, 16: 15 FFF
+palette .2 .4 .8 36D

@@ -61,9 +61,11 @@ endif
 
 ifneq (,$(UNIX_SHELL))
   MKBUILD = mkdir -p $(BUILD)
+  MKBUILDVAMOS = mkdir -p $(BUILD)/vamos
   RMBUILD = rm -rf $(BUILD)
 else
   MKBUILD = if not exist $(BUILD) mkdir $(BUILD)
+  MKBUILDVAMOS = if not exist $(BUILD)\vamos mkdir $(BUILD)\vamos
   RMBUILD = if exist $(BUILD) rmdir /s /q $(BUILD)
 endif
 
@@ -108,8 +110,8 @@ $(BUILD):
 .PHONY: mb5
 mb5: check-toolchain $(BUILD)/mb5
 CLISOURCES := $(wildcard cli/src/*.c)
-SYSSOURCES := runtime/amiga/sys.c
-HOSTSOURCE := runtime/src/mb5_host.c
+SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c runtime/amiga/shadow.c runtime/amiga/sound.c runtime/amiga/library.c runtime/amiga/say.c runtime/amiga/com.c
+HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c runtime/src/mb5_sound.c runtime/src/mb5_library.c runtime/src/mb5_say.c runtime/src/mb5_com.c
 CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o) $(HOSTSOURCE:.c=.o)))
 $(BUILD)/mb5: $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
@@ -117,7 +119,7 @@ $(foreach s,$(CLISOURCES) $(SYSSOURCES) $(HOSTSOURCE),$(eval $(call COMPILE,$(s)
 
 # Runtime of compiled programs, one file for every kind of processor. First
 # comes the code that looks at the processor, then that of the C library.
-RTSOURCES := runtime/amiga/main.c runtime/amiga/sys.c $(HOSTSOURCE) \
+RTSOURCES := runtime/amiga/main.c $(SYSSOURCES) $(HOSTSOURCE) \
              core/src/mb5_vm.c core/src/mb5_image.c core/src/mb5_num.c \
              core/src/mb5_using.c core/src/mb5_lex.c core/src/mb5_math.c
 RTFLAGS   := -mcrt=nix20 -std=gnu99 $(OPT) -Wall -Wno-pointer-sign -MMD -MP \
@@ -156,6 +158,17 @@ $(call RTALL,040fpu,68040,1,-m68040 -m68881)
 $(call RTALL,060fpu,68060,1,-m68060 -m68881)
 
 # Test of the routines for DOUBLE without FPU; run it with tests/run/soft.sh.
+# Runtime without windows for tests in vamos, see tests/run/events.py.
+.PHONY: vamos-runtime
+vamos-runtime: runtime $(BUILD)/vamos/mb5rt.000 $(BUILD)/vamos/mb5rt.020
+$(BUILD)/vamos/mb5rt.%: runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c $(BUILD)/mb5rt.% | $(BUILD)/vamos
+	$(CC) -mcrt=nix20 $(OPT) -s -nostartfiles -Wl,-u,___stkinit -m68$* -msoft-float \
+	    -std=gnu99 -Wall -Wno-pointer-sign -Icore/include -Iruntime/include -DMB5_COMPILED -DMB5_VAMOS \
+	    -o $@ $(BUILD)/rt$*_start.o $(NCRT0) $(filter-out %_main.o %_screen.o %_amiga_sound.o %_amiga_shadow.o,$(RTOBJECTS_$*)) \
+	    runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c $(LDLIBS)
+$(BUILD)/vamos:
+	$(MKBUILDVAMOS)
+
 .PHONY: soft-test
 soft-test: runtime $(BUILD)/soft.68000 $(BUILD)/soft.68020
 $(BUILD)/soft.68000: tests/core/soft.c $(BUILD)/rt000_soft.o $(BUILD)/rt000_softd.o
@@ -173,9 +186,16 @@ $(eval $(call COMPILE,tests/ide/editbench.c))
 # What the system does to the FPU, for tests/emu/interpreter.script.
 .PHONY: fpcr
 fpcr: check-toolchain $(BUILD)/fpcr
-$(BUILD)/fpcr: $(BUILD)/tests_emu_fpcr.o $(SYSSOURCES:runtime/amiga/%.c=$(BUILD)/runtime_amiga_%.o)
+$(BUILD)/fpcr: $(BUILD)/tests_emu_fpcr.o $(BUILD)/runtime_amiga_sys.o
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 $(eval $(call COMPILE,tests/emu/fpcr.c))
+
+# Moves the mouse and presses keys, for tests/emu/events.script.
+.PHONY: hand
+hand: check-toolchain $(BUILD)/hand
+$(BUILD)/hand: $(BUILD)/tests_emu_hand.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+$(eval $(call COMPILE,tests/emu/hand.c))
 
 # Needs a native compiler, so Linux, WSL or MSYS2 (Windows: wsl make test-host).
 HOSTCC ?= cc
@@ -188,6 +208,14 @@ test-host: | $(BUILD)
 	$(BUILD)/test_lex.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_math.host core/src/mb5_math.c tests/core/test_math.c -lm
 	$(BUILD)/test_math.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_circle.host runtime/src/mb5_circle.c tests/core/test_circle.c -lm
+	$(BUILD)/test_circle.host tests/amigabasic/original/draw.out
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_object.host runtime/src/mb5_object.c tests/core/test_object.c
+	$(BUILD)/test_object.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_area.host runtime/src/mb5_area.c tests/core/test_area.c -lm
+	$(BUILD)/test_area.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_sound.host runtime/src/mb5_sound.c tests/core/test_sound.c -lm
+	$(BUILD)/test_sound.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
 	$(BUILD)/test_tok.host $(TOKPAIRS)
 	$(BUILD)/test_tok.host -t tests/amigabasic $(notdir $(basename $(wildcard tests/amigabasic/original/*.tok)))
@@ -198,9 +226,14 @@ test-host: | $(BUILD)
 	python3 tests/run/compare.py $(BUILD)/mb5.host
 	python3 tests/core/direct.py $(BUILD)/mb5.host
 	python3 tests/core/pre.py $(BUILD)/mb5.host
+	python3 tests/core/events.py $(BUILD)/mb5.host
+	python3 tests/run/library.py $(BUILD)/mb5.host $(BUILD)
+	python3 tests/core/fd.py $(BUILD)/mb5.host
+	python3 tests/core/say.py $(BUILD)/mb5.host
+	python3 tests/core/devices.py $(BUILD)/mb5.host
 	python3 tests/core/check_matrix.py
 
 clean:
 	-$(RMBUILD)
 
--include $(OBJECTS:.o=.d) $(BUILD)/tests_ide_editbench.d $(CLIOBJECTS:.o=.d)
+-include $(OBJECTS:.o=.d) $(BUILD)/tests_ide_editbench.d $(CLIOBJECTS:.o=.d) $(wildcard $(BUILD)/rt*.d)

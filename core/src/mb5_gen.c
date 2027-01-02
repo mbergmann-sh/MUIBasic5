@@ -27,7 +27,12 @@ struct alias {                     /* SHARED in a SUB */
     int scope, var;
 };
 
+#define MB5_DECLARED 200
+
 struct gen {
+    const struct mb5_node *declared[MB5_DECLARED];   /* functions of libraries */
+    char                   declared_type[MB5_DECLARED];
+    int                    declares;
     struct mb5_program    *p;
     const struct mb5_tree *tree;
     mb5_report             report;
@@ -299,6 +304,22 @@ static void collect(struct gen *g, const struct mb5_node *n)
             new_sub(g, n, 0);
             collect(g, n->child->next);
             break;
+        case MB5_N_DECLARE:
+            for (v = n->child; v && n->op == MB5_K_FUNCTION; v = v->next) {
+                const struct mb5_node *w = v->child;
+
+                while (w && (w->kind != MB5_N_WORD || w->op != MB5_K_LIBRARY))
+                    w = w->next;
+                if (!w)
+                    continue;
+                if (g->declares == MB5_DECLARED) {
+                    error(g, MB5_E_SYNTAX, v, v->text, v->length);
+                    return;
+                }
+                g->declared[g->declares] = v;
+                g->declared_type[g->declares++] = (char)type_of(g, v);
+            }
+            break;
         case MB5_N_DEFFN:
             if (!g->direct)
                 new_sub(g, n, 1);
@@ -470,6 +491,40 @@ static int arguments(struct gen *g, const struct mb5_node *n)
     return count;
 }
 
+/* A function of a library: DECLARE FUNCTION name LIBRARY. In ACE the type need not
+ * be written again. */
+static int declared(const struct gen *g, const struct mb5_node *n)
+{
+    int i;
+    long k;
+
+    for (i = 0; i < g->declares; i++) {
+        if (g->declared[i]->length != n->length ||
+            (type_of(g, n) != g->declared_type[i] &&
+             (g->tree->dialect == MB5_AMIGABASIC || n->suffix)))
+            continue;
+        for (k = 0; k < n->length &&
+                    upper((unsigned char)n->text[k]) ==
+                    upper((unsigned char)g->declared[i]->text[k]); k++)
+            ;
+        if (k == n->length)
+            return g->declared_type[i];
+    }
+    return 0;
+}
+
+static void outside(struct gen *g, const struct mb5_node *n, int type)
+{
+    int count = arguments(g, n->child), variables = -1;
+
+    if (!type)                                   /* a& may be an address */
+        variables = variable(g, n, 0);
+    emit2(g, MB5_C_OUTSIDE, text_constant(g, n->text, n->length), variables);
+    emit(g, (type ? MB5_OUT_FUNCTION | type << 8 : 0) |
+            (g->tree->dialect == MB5_AMIGABASIC ? 0 : MB5_OUT_ACE));
+    emit(g, count);
+}
+
 static void unsupported(struct gen *g, int keyword)
 {
     emit1(g, MB5_C_UNSUPPORTED, keyword);
@@ -508,6 +563,10 @@ static void function(struct gen *g, const struct mb5_node *n)
         return;
     default:
         count = arguments(g, n->child);
+        if (n->op == MB5_K_FRE && g->tree->dialect == MB5_AMIGABASIC) {
+            emit1(g, MB5_C_INTEGER, 0);          /* no more than the original has */
+            count++;
+        }
         emit2(g, MB5_C_FUNCTION, n->op, count);
     }
 }
@@ -556,11 +615,17 @@ static void expression(struct gen *g, const struct mb5_node *n)
         if (n->flags & MB5_F_FN) {
             sub = find_sub(g, n, 1);
             emit2(g, MB5_C_FN, sub, 0);
+        } else if ((sub = declared(g, n)) != 0) {
+            outside(g, n, sub);
         } else {
             emit1(g, MB5_C_LOAD, variable(g, n, 0));
         }
         break;
     case MB5_N_INDEX:
+        if (!(n->flags & MB5_F_FN) && (sub = declared(g, n)) != 0) {
+            outside(g, n, sub);
+            break;
+        }
         count = arguments(g, n->child);
         if (n->flags & MB5_F_FN)
             emit2(g, MB5_C_FN, find_sub(g, n, 1), count);
@@ -630,6 +695,12 @@ static void print_statement(struct gen *g, const struct mb5_node *n)
                    (v->op == MB5_K_TAB || v->op == MB5_K_SPC)) {
             expression(g, v->child);
             emit(g, v->op == MB5_K_TAB ? MB5_C_TAB : MB5_C_SPC);
+            newline = g->tree->dialect == MB5_ACE;       /* measured: tab1.bas */
+        } else if (v->kind == MB5_N_FUNCTION && v->op == MB5_K_PTAB && !using) {
+            expression(g, v->child);
+            emit2(g, MB5_C_GRAPHIC, MB5_K_PTAB, 0);
+            emit(g, 1);
+            newline = 0;                         /* measured */
         } else {
             expression(g, v);
             emit(g, using ? MB5_C_PRINTUSING : MB5_C_PRINT);
@@ -733,6 +804,21 @@ static void field_statement(struct gen *g, const struct mb5_node *n)
     }
 }
 
+static int is_event(int keyword)
+{
+    return keyword == MB5_K_BREAK || keyword == MB5_K_TIMER || keyword == MB5_K_MENU ||
+           keyword == MB5_K_MOUSE || keyword == MB5_K_COLLISION;
+}
+
+/* ACE: also without quotes. */
+static void library_name(struct gen *g, const struct mb5_node *n)
+{
+    if (n->kind == MB5_N_NAME && g->tree->dialect != MB5_AMIGABASIC && type_of(g, n) != '$')
+        emit1(g, MB5_C_TEXT, text_constant(g, n->text, n->length));
+    else
+        expression(g, n);
+}
+
 static void on_statement(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v = n->child, *t;
@@ -740,7 +826,18 @@ static void on_statement(struct gen *g, const struct mb5_node *n)
 
     if (v->kind == MB5_N_WORD) {
         if (v->op != MB5_K_ERROR) {
-            unsupported(g, v->op);
+            if (!is_event(v->op) || n->op != MB5_K_GOSUB ||
+                (v->op == MB5_K_TIMER && !v->child)) {
+                unsupported(g, v->op);
+                return;
+            }
+            if (v->child)
+                expression(g, v->child);
+            emit1(g, MB5_C_ONEVENT, v->op);
+            if (number_of(v->next) == 0)
+                emit(g, -1);
+            else
+                target(g, v->next, 0);
         } else if (number_of(v->next) == 0) {
             emit1(g, MB5_C_ONERROR, -1);
         } else {
@@ -771,6 +868,15 @@ static void call_statement(struct gen *g, const struct mb5_node *n)
         return;
     }
     sub = find_sub(g, name, 0);
+    if (sub < 0) {
+        if (declared(g, name) && g->tree->dialect == MB5_AMIGABASIC) {
+            emit1(g, MB5_C_INTEGER, 5);          /* measured */
+            emit(g, MB5_C_ERROR);
+        } else {
+            outside(g, name, 0);
+        }
+        return;
+    }
     for (v = name->child; v; v = v->next, count++)
         if ((v->kind == MB5_N_NAME || v->kind == MB5_N_INDEX) &&
             !(v->flags & (MB5_F_PAREN | MB5_F_FN)))
@@ -778,6 +884,31 @@ static void call_statement(struct gen *g, const struct mb5_node *n)
         else
             expression(g, v);
     emit2(g, MB5_C_CALL, sub, count);
+}
+
+/* Only the names count, and collect() has them. */
+static void declare_statement(struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *v, *w;
+
+    for (v = n->child; v; v = v->next) {
+        for (w = v->child; w && (w->kind != MB5_N_WORD || w->op == -1); w = w->next)
+            ;
+        if (w && w->op != MB5_K_LIBRARY) {
+            unsupported(g, w->op);
+        } else if (w && g->tree->dialect == MB5_AMIGABASIC) {
+            if (type_of(g, v) == '$') {          /* measured */
+                emit1(g, MB5_C_INTEGER, 13);
+                emit(g, MB5_C_ERROR);
+            }
+        } else if (w && w->child) {
+            library_name(g, w->child);
+            emit2(g, MB5_C_GRAPHIC, MB5_K_LIBRARY, MB5_FORM(-1) | MB5_STEP1 | MB5_STEP2);
+            emit(g, 1);
+        } else if (!w && n->op != MB5_K_SUB && n->op != MB5_K_FUNCTION) {
+            unsupported(g, MB5_K_DECLARE);
+        }
+    }
 }
 
 static void dim_statement(struct gen *g, const struct mb5_node *n)
@@ -943,6 +1074,152 @@ static void jump(struct gen *g, int op, const struct mb5_node *t)
         emit(g, op == MB5_C_RESTORE ? 0 : -1);
 }
 
+/* ---------------------------------------------------------- graphics --- */
+
+/* Arguments of graphics commands: p x and y, r two points, n a value, s text,
+ * m an array or an element of it. OBJECT.SHAPE has n or s. */
+static const struct { short keyword; const char *form; } graphics[] = {
+    {MB5_K_PSET, "pn"}, {MB5_K_PRESET, "pn"}, {MB5_K_CIRCLE, "pnnnnn"},
+    {MB5_K_PAINT, "pnn"}, {MB5_K_AREA, "p"}, {MB5_K_AREAFILL, "n"},
+    {MB5_K_PATTERN, "nm"}, {MB5_K_PALETTE, "nnnn"}, {MB5_K_GET, "ppm"},
+    {MB5_K_PUT, "pm"}, {MB5_K_SCROLL, "rnn"}, {MB5_K_WINDOW, "nsrnn"},
+    {MB5_K_SCREEN, "nnnnn"}, {MB5_K_LINE, "ppn"}, {MB5_K_MENU, "nnns"},
+    /* i: any number of objects, one operation for each, or one for all */
+    {MB5_K_OBJECT_SHAPE, "nn"}, {MB5_K_OBJECT_X, "nn"}, {MB5_K_OBJECT_Y, "nn"},
+    {MB5_K_OBJECT_VX, "nn"}, {MB5_K_OBJECT_VY, "nn"}, {MB5_K_OBJECT_AX, "nn"},
+    {MB5_K_OBJECT_AY, "nn"}, {MB5_K_OBJECT_HIT, "nnn"}, {MB5_K_OBJECT_PLANES, "nnn"},
+    {MB5_K_OBJECT_PRIORITY, "nn"}, {MB5_K_OBJECT_CLIP, "r"}, {MB5_K_OBJECT_ON, "i"},
+    {MB5_K_OBJECT_OFF, "i"}, {MB5_K_OBJECT_START, "i"}, {MB5_K_OBJECT_STOP, "i"},
+    {MB5_K_OBJECT_CLOSE, "i"}, {MB5_K_SOUND, "nnnn"}, {MB5_K_WAVE, "nm"},
+    {MB5_K_SAY, "sm"}
+};
+
+/* NULL if the statement has nothing to do with graphics. */
+static const char *graphic_form(const struct mb5_node *n)
+{
+    const struct mb5_node *v = n->child;
+    unsigned i;
+
+    if (n->kind != MB5_N_COMMAND ||
+        ((n->op == MB5_K_GET || n->op == MB5_K_PUT) && v->kind != MB5_N_POINT) ||
+        (n->op == MB5_K_LINE && v->kind != MB5_N_POINT) ||
+        (n->op == MB5_K_MENU && v->kind == MB5_N_WORD && v->op != MB5_K_RESET))
+        return NULL;
+    for (i = 0; i < sizeof graphics / sizeof *graphics; i++)
+        if (graphics[i].keyword == n->op)          /* ACE: address and length */
+            return n->op == MB5_K_WAVE && v->next && v->next->next ? "nnn"
+                                                                   : graphics[i].form;
+    return NULL;
+}
+
+static int uses_window(const struct mb5_node *n)
+{
+    for (; n; n = n->next)
+        if ((graphic_form(n) && n->op != MB5_K_SOUND && n->op != MB5_K_WAVE &&
+             n->op != MB5_K_SAY) ||
+            (n->kind == MB5_N_FUNCTION &&
+            (n->op == MB5_K_POINT || n->op == MB5_K_WINDOW ||
+             n->op == MB5_K_MENU || n->op == MB5_K_MOUSE || n->op == MB5_K_PTAB)) ||
+            uses_window(n->child))
+            return 1;
+    return 0;
+}
+
+static void point(struct gen *g, const struct mb5_node *p)
+{
+    if (p) {
+        expression(g, p->child);
+        expression(g, p->child->next);
+    } else {
+        emit(g, MB5_C_NONE);
+        emit(g, MB5_C_NONE);
+    }
+}
+
+static void graphic(struct gen *g, const struct mb5_node *n, const char *form)
+{
+    const struct mb5_node *v = n->child;
+    int count = 0, word = -1, step = 0, points = 0;
+
+    if (*form == 'i') {
+        do {
+            if (v)
+                expression(g, v);
+            emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(-1));
+            emit(g, v != NULL);
+            v = v ? v->next : NULL;
+        } while (v);
+        return;
+    }
+
+    if (v && v->kind == MB5_N_WORD) {
+        word = v->op;
+        v = v->next;
+    }
+    if (n->op == MB5_K_LINE && (!v->next || v->next->kind != MB5_N_POINT)) {
+        point(g, NULL);                          /* LINE -(x,y) */
+        count = 2;
+        points = 1;
+        form++;
+    }
+    for (; *form; form++) {
+        if (v && v->kind == MB5_N_WORD) {
+            word = v->op >= 0 ? v->op : v->length == 2 ? MB5_BOXFILL : MB5_BOX;
+            v = v->next;
+        }
+        switch (*form) {
+        case 'p':
+            if (v && v->op == MB5_K_STEP)
+                step |= 1 << points;
+            points++;
+            point(g, v);
+            count += 2;
+            break;
+        case 'r':
+            if (v && v->kind == MB5_N_RECT) {
+                if (v->child->next->op == MB5_K_STEP)
+                    step |= MB5_STEP2;
+                point(g, v->child);
+                point(g, v->child->next);
+            } else {
+                point(g, NULL);
+                point(g, NULL);
+            }
+            count += 4;
+            break;
+        case 'm':
+            if (!v) {
+                emit(g, MB5_C_NONE);
+                emit(g, MB5_C_NONE);
+            } else if (v->kind != MB5_N_NAME && v->kind != MB5_N_INDEX) {
+                unsupported(g, n->op);
+                return;
+            } else {
+                emit1(g, MB5_C_REFARRAY, variable(g, v, 1));
+                if (v->child)
+                    reference(g, v);
+                else
+                    emit(g, MB5_C_NONE);
+            }
+            count += 2;
+            break;
+        default:
+            if (v)
+                expression(g, v);
+            else
+                emit(g, MB5_C_NONE);
+            count++;
+        }
+        v = v ? v->next : NULL;
+    }
+    if (v && v->kind == MB5_N_WORD)
+        word = v->op >= 0 ? v->op : v->length == 2 ? MB5_BOXFILL : MB5_BOX;
+    if (n->op == MB5_K_SOUND && word < 0 && g->tree->dialect == MB5_ACE)
+        word = MB5_PERIOD;
+    emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(word) | step);
+    emit(g, count);
+}
+
 /* LIST and others that work with the text of the program. */
 static void program_command(struct gen *g, const struct mb5_node *n)
 {
@@ -976,8 +1253,29 @@ static void command(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v = n->child;
     int count, flags;
+    const char *form = graphic_form(n);
 
+    if (is_event(n->op) && (is_word(v, MB5_K_ON) || is_word(v, MB5_K_OFF) ||
+                            is_word(v, MB5_K_STOP))) {
+        emit2(g, MB5_C_EVENT, n->op, v->op);
+        return;
+    }
+    if (form) {
+        graphic(g, n, form);
+        return;
+    }
     switch (n->op) {
+    case MB5_K_LIBRARY:
+        flags = is_word(v, MB5_K_CLOSE);
+        if (flags)
+            v = v->next;
+        count = v && v->kind != MB5_N_EMPTY;
+        if (count)
+            library_name(g, v);
+        emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(flags ? MB5_K_CLOSE : -1) |
+              (g->tree->dialect == MB5_AMIGABASIC ? 0 : MB5_STEP1));
+        emit(g, count);
+        break;
     case MB5_K_PRINT: case MB5_K_LPRINT:
         print_statement(g, n);
         break;
@@ -1026,6 +1324,10 @@ static void command(struct gen *g, const struct mb5_node *n)
                                      v->kind == MB5_N_STRING ? v->next : v);
         }
         emit1(g, MB5_C_WIDTH, count);
+        break;
+    case MB5_K_POKE: case MB5_K_POKEW: case MB5_K_POKEL:
+        arguments(g, v);
+        emit1(g, MB5_C_POKE, n->op);
         break;
     case MB5_K_CLS: case MB5_K_LOCATE: case MB5_K_BEEP: case MB5_K_SLEEP:
     case MB5_K_COLOR:
@@ -1112,7 +1414,7 @@ static void command(struct gen *g, const struct mb5_node *n)
          * expression it would be too large from 9:06 on */
         count = v && !v->next && v->kind == MB5_N_FUNCTION &&
                 v->op == MB5_K_TIMER && !v->child ? 0 : arguments(g, v);
-        emit1(g, MB5_C_RANDOMIZE, count);
+        emit1(g, MB5_C_RANDOMIZE, v || g->tree->dialect == MB5_ACE ? count : 2);
         break;
     case MB5_K_OPTION:
         if (is_word(v, MB5_K_BASE) && v->next->kind == MB5_N_NUMBER)
@@ -1224,6 +1526,9 @@ static void block(struct gen *g, const struct mb5_node *n)
         case MB5_N_ON:
             on_statement(g, n);
             break;
+        case MB5_N_DECLARE:
+            declare_statement(g, n);
+            break;
         case MB5_N_DIM:
             dim_statement(g, n);
             break;
@@ -1263,6 +1568,14 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
     for (n = tree->root->child; n && n != direct; n = n->next)
         collect(&g, n->child);
     memset(g.letter, MB5_TY_SINGLE, sizeof g.letter);
+    /* ACE has no window until the program opens one */
+    if (tree->dialect != MB5_ACE)
+        for (n = tree->root->child; n && n != direct; n = n->next)
+            if (uses_window(n->child)) {
+                emit2(&g, MB5_C_GRAPHIC, 0, 0);
+                emit(&g, 0);
+                break;
+            }
     for (n = tree->root->child; n && n != direct; n = n->next)
         block(&g, n->child);
     emit(&g, MB5_C_END);

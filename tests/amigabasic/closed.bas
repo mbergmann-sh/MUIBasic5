@@ -1,0 +1,13 @@
+' Made by tests/amigabasic/mkprobe2.py.
+ON ERROR GOTO fail
+OPEN "closed.out" FOR OUTPUT AS #1
+WINDOW CLOSE 1:PRINT #1,"closed";e%;WINDOW(0);WINDOW(1);WINDOW(2)
+CLOSE #1:OPEN "closed.out" FOR APPEND AS #1
+e%=0:PRINT "x":PRINT #1,"PRINT";e%
+CLOSE #1:OPEN "closed.out" FOR APPEND AS #1
+e%=0:PSET (1,1):PRINT #1,"PSET";e%
+CLOSE #1:OPEN "closed.out" FOR APPEND AS #1
+e%=0:WINDOW 1:PRINT #1,"WINDOW 1";e%;WINDOW(1);WINDOW(2);WINDOW(3)
+CLOSE #1
+SYSTEM
+fail:e%=ERR:RESUME NEXT

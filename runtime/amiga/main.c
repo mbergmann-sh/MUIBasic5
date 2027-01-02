@@ -16,6 +16,7 @@
 #include "mb5_68k.h"
 #include "mb5_host.h"
 #include "mb5_native.h"
+#include "mb5_screen.h"
 
 unsigned long __stack = 65536;
 
@@ -115,6 +116,20 @@ static void unload(struct loaded *p)
     free(p);
 }
 
+#ifdef MB5_VAMOS                 /* for tests: vamos has no signals in the task */
+static const unsigned char *signals(void)
+{
+    static const unsigned char wake = 1 << MB5_WAKE_BIT;
+
+    return &wake;
+}
+#else
+static const unsigned char *signals(void)
+{
+    return (const unsigned char *)&FindTask(NULL)->tc_SigRecvd + 2;
+}
+#endif
+
 static int start(struct mb5_vm *vm, struct loaded *p, const unsigned char *data)
 {
     int error;
@@ -127,8 +142,7 @@ static int start(struct mb5_vm *vm, struct loaded *p, const unsigned char *data)
     if (error == 7)
         mb5_image_close(&p->program);
     else
-        mb5_vm_native(vm, p->native, (const unsigned char *)
-                      &FindTask(NULL)->tc_SigRecvd + 2);
+        mb5_vm_native(vm, p->native, signals());
     return error;
 }
 
@@ -170,6 +184,7 @@ int main(int argc, char **argv)
 
     host.save = cannot_save;
     host_init();
+    scr_title = argc && *argv[0] ? argv[0] : NULL;
     vm = mb5_vm_new(&host);
     now = calloc(1, sizeof *now);
     if (!vm || !now || start(vm, now, last_hunk())) {

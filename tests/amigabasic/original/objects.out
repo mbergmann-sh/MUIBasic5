@@ -1,0 +1,41 @@
+OBJECT.ON 1 => 5 
+OBJECT.X 1,5 => 5 
+a=OBJECT.X(1) => 5 
+OBJECT.SHAPE 0,a$ => 5 
+OBJECT.SHAPE 1,'abc' => 5 
+OBJECT.SHAPE 1,a$ => 0 
+OBJECT.SHAPE 2,1 => 0 
+OBJECT.SHAPE 3,9 => 5 
+OBJECT.SHAPE 2,1 => 0 
+fresh 0  0  0  0  0  0 
+OBJECT.X 1,50:OBJECT.Y 1,20 => 0 
+  then 50  20  0  0  0  0 
+OBJECT.ON 1 => 0 
+  then 50  20  0  0  3  0 
+OBJECT.VX 1,20 => 0 
+  then 50  20  20  0  3  0 
+OBJECT.START 1 => 0 
+  then 70  20  20  0  3  0 
+OBJECT.STOP 1 => 0 
+  then 70  20  20  0  3  0 
+OBJECT.AX 1,10:OBJECT.START 1 => 0 
+  then 145  20  120  0  3  0 
+OBJECT.OFF 1 => 0 
+  then 158  20  130  0  0  0 
+OBJECT.ON 1 => 0 
+  then 257  20  190  0  3  0 
+OBJECT.VX 1,100 => 0 
+  then 608  20  280  0  3  1 
+border 1  1 -4  0  0 
+two 56  40  60  1  2  0  0 
+event 0  100 
+no hits 140  60  0 
+OBJECT.PRIORITY 1,3 => 0 
+OBJECT.PLANES 1,1,2 => 0 
+OBJECT.CLIP (10,10)-(90,70) => 0 
+OBJECT.VX 1,40000 => 6 
+a=OBJECT.VX(9) => 5 
+OBJECT.CLOSE 1 => 0 
+OBJECT.X 1,1 => 5 
+OBJECT.CLOSE => 0 
+OBJECT.CLOSE 1 => 5 

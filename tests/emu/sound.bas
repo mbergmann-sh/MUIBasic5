@@ -1,0 +1,16 @@
+' The queue of SOUND; the results are 1 if all is well.
+OPEN "sound.out" FOR OUTPUT AS #1
+DEFINT a-y
+DIM w(255):FOR i=0 TO 127:w(i)=127:w(i+128)=-128:NEXT
+z=TIMER:FOR i=1 TO 10:SOUND 440,1.82:NEXT
+PRINT #1,"goes on";-(TIMER-z<.3)
+WAVE 0,w:SOUND 880,1.82:SOUND 14000,1.82,255:SOUND 25,1.82
+z=TIMER:FOR i=1 TO 24:SOUND 440,1.82,100,1:NEXT:z=TIMER-z
+PRINT #1,"waits if there are many";-(z>.6 AND z<1.6)
+SOUND WAIT:z=TIMER:FOR i=1 TO 50:SOUND 300,1.82,50,2:SOUND 200,1.82,50,3:NEXT
+PRINT #1,"collects";-(TIMER-z<.5)
+SOUND RESUME
+z=TIMER:FOR i=1 TO 3:SOUND 440,1.82,50,2:NEXT:z=TIMER-z
+PRINT #1,"then there are 50";-(z>3.4 AND z<4.6)
+CLOSE #1
+SYSTEM
