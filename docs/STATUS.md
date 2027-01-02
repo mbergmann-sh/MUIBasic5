@@ -6,6 +6,8 @@ Mit Michaels Zustimmung in `main` (Zweig `help-key`): Die Help-Taste im Hauptfen
 
 Zweig `help-ok`, wartet auf Michaels Zustimmung: „OK“ unter der Erklärung eines Befehls, Verhalten in `GUI.md`. Im Emulator (68040, OS 3.2) mit Tastatur und Maus geprüft, `tests/emu/idehelpok.script`, 4 Fälle richtig.
 
+Auf demselben Zweig behoben: Seit „Gehe zu Zeile“ (29d6444) legte `gui_open()` das Debuggerfenster nicht mehr an, „Im Debugger starten“ griff ins Leere. `tests/emu/idedebug.script` ist auf diesem Stand bestanden.
+
 ## Aussehen, Syntax unter der Maus, „Neu“ (Zweig `ide-prefs`)
 - Fertig, Beschreibung in `GUI.md`: Syntaxfarben in den Voreinstellungen, Zeilennummern und Toolbar nach MUI, Syntax unter der Maus in der Statusleiste, neues Programm in AmigaBASIC, MUIBasic5, QuickBASIC oder ACE.
 - Behoben: Nach dem Rückgängigmachen der ersten Änderung blieb die Zeile ohne Farben.

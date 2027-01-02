@@ -308,7 +308,7 @@ BOOL gui_open(void)
     DoMethod(gui_pages, MUIM_Notify, MUIA_Group_ActivePage, MUIV_EveryTime,
              (IPTR)app, 3, MUIM_CallHook, (IPTR)&docs_changed, 1);
     DoMethod(app, OM_ADDMEMBER, (IPTR)win);
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < (int)(sizeof others / sizeof *others); i++)
         if ((o = others[i]()))
             DoMethod(app, OM_ADDMEMBER, (IPTR)o);
         else
