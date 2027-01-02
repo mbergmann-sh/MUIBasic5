@@ -11,7 +11,7 @@ ARG$,no,yes,-,unverified,tested,tested,tests/core/pre.py,n out of range is an em
 ARGCOUNT,no,yes,-,unverified,tested,tested,tests/core/pre.py,documentation and tests of ACE 3.0.1; compiled by hand in vamos
 AS,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
 ASC,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-ASSEM,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
+ASSEM,no,yes,-,documentation,untested,tested,tests/run/machine.py,"ACE 3.0.1 docs/ref.txt, code of its compiler measured"
 ASSERT,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,documentation and tests of ACE 3.0.1
 ATN,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 ATOM,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
@@ -84,7 +84,7 @@ ERROR,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original
 EXIT,yes,yes,observed,demos,compared,compared,tests/run/subs.bas,used by programs of the Extras disk
 EXP,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 EXTENDS,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
-EXTERNAL,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
+EXTERNAL,no,yes,-,documentation,untested,tested,tests/run/machine.py,"ACE 3.0.1 docs/ref.txt, code of its compiler measured"
 FIELD,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 FILEBOX$,no,yes,-,unverified,tested,tested,tests/emu/acegadget/acereq.b,ACE 3.0.1 docs; seen in the emulator
 FILES,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,token only

@@ -117,7 +117,7 @@ __asm(
 int nat_machine(void *ctx, struct mb5_jump *j)
 {
 #ifdef __HAVE_68881__
-    double fp[6];
+    long fp[6 * 3];                              /* 12 bytes each in this form */
 #endif
 
     (void)ctx;

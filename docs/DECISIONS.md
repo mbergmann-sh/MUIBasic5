@@ -348,3 +348,14 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - Die Vorschau baut dieselben MUI-Objekte in C (`ide/src/preview.c`) wie das Programm in BASIC (`core/src/mb5_guibas.c`). Wer das eine ändert, ändert das andere mit.
 - Das Programm enthält seine Hilfsroutinen selbst; die nötigen Routinen von MUI, Intuition und Utility kennt die Laufzeit ohne `.bmap`.
 - „Programm“ schreibt nur die `.mbgui`, der BASIC-Text kommt ungespeichert in ein Register.
+
+## 2027-01-02: ASSEM, EXTERNAL und Objektdateien
+- Auftrag von Michael („ja, mache weiter wie vorgeschlagen“): eigener kleiner Assembler (`core/src/mb5_asm.c`) und eigenes Einbinden von Objektdateien (`core/src/mb5_hunk.c`), keine fremden Werkzeuge. Der Assembler kennt 68000 bis 68060 und FPU, keine Makros. Verglichen mit vasm: 2458 Zeilen gleich.
+- Aller Maschinencode eines Programms wird beim Übersetzen zu einem Block mit Speicher für die Variablen, die er beim Namen kennt. Interpreter und kompilierte Programme laden denselben Block. Braucht ein Teil Chip-RAM, liegt der ganze Block dort.
+- `REM #using datei` bindet Objektdateien und Bibliotheken ein, aus dem aktuellen Verzeichnis oder dem des Programms. Die Zeile wirkt überall im Programm, in `#include`-Dateien nicht. Aus Bibliotheken kommen nur die nötigen Teile; sie müssen hinter der Datei stehen, die sie braucht. Module aus ACE-Code (`submods/*.o`) brauchen die Laufzeit von ACE und gehen nicht.
+- Variablen für `ASSEM`: Das Original legt sie ab `-4(a4)` in der Reihenfolge ihres ersten Vorkommens ab, in einer SUB ab `-4(a5)` erst die Parameter (gemessen). Bei uns liegen sie woanders. Vor dem Aufruf kommen Kopien in einen solchen Rahmen, danach gehen sie zurück, aber nur, wenn der Text `a4` oder `a5` nennt. Plätze, die ACE dazwischen für Zwischenwerte vergibt, zählen wir nicht mit. Sicherer sind `GLOBAL`-Variablen, im Maschinencode `_name`.
+- Texte sehen `ASSEM` und `GLOBAL` als Zeiger auf einen Puffer von 1024 Bytes. Ein `EXTERNAL`-Text ist wie in der Beschreibung von ACE ein Feld von Zeichen.
+- Der Debugger zeigt bei Variablen, die im Block liegen, noch nicht ihren Wert von dort. `CLEAR` und `RUN` löschen sie nicht.
+- Zeilen zwischen `ASSEM` und `END ASSEM` lässt der Präprozessor, wie sie sind: `'` und `{` haben dort eine andere Bedeutung.
+- `_LVOForbid`, `_LVOPermit`, `_AbsExecBase`, `_SysBase`, `_DOSBase`, `_GfxBase`, `_IntuitionBase`, `_stdout`, `_strcpy`, `_strncpy` und `lmulu` sind ohne Datei da (eigener Code). Alles andere kommt aus einer `amiga.lib`, die wir nicht mitliefern.
+- `ASSEM` in der Direktzeile geht nicht. Auf einem PC gibt es Fehler 73, weil der Prozessor fehlt.
