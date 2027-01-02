@@ -314,6 +314,9 @@ Löscht eine Datei.
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])
 Kleinster und größter Index eines Feldes.
+@LCASE$
+>LCASE$(text$)
+Der Text mit Kleinbuchstaben a bis z (ACE, MB5).
 @LEFT$
 >LEFT$(text$, count)
 Die ersten Zeichen eines Textes.
@@ -374,6 +377,9 @@ Wie PRINT, aber auf dem Drucker.
 >LSET a$ = text$
 >RSET a$ = text$
 Setzen einen Text in eine Variable ein, ohne ihre Länge zu ändern, links- oder rechtsbündig. Nötig bei FIELD.
+@LTRIM$
+>LTRIM$(text$)
+Der Text ohne Leerzeichen und Tabulatoren am Anfang (ACE, MB5).
 @MENU
 >MENU id, item, state[, text$]
 >MENU RESET
@@ -538,7 +544,10 @@ Teil von OPEN und WINDOW.
 Füllt eine Fläche ab diesem Punkt bis zur Randfarbe.
 @PALETTE
 >PALETTE number, red, green, blue
-Mischt eine Farbe. Die Anteile sind 0 bis 1, etwa .5.
+>PALETTE number, colour
+>PALETTE USING array%
+>PALETTE
+Mischt eine Farbe. Die Anteile sind 0 bis 1, etwa .5. Nach SCREEN 1 bis 13 (MB5) ist es eine Farbe des PC: 0 bis 15, bei SCREEN 9 0 bis 63. Allein stellt es die ersten Farben wieder her.
 @PATTERN
 >PATTERN [line][, area%]
 Muster für Linien, 16 Bit, und für Flächen, ein INTEGER-Feld mit 2, 4, 8 ... Werten.
@@ -645,6 +654,9 @@ Eine Zufallszahl von 0 bis unter 1. INT(RND*6)+1 würfelt. RND(0) wiederholt die 
 >LSET a$ = text$
 >RSET a$ = text$
 Setzen einen Text in eine Variable ein, ohne ihre Länge zu ändern, links- oder rechtsbündig. Nötig bei FIELD.
+@RTRIM$
+>RTRIM$(text$)
+Der Text ohne Leerzeichen und Tabulatoren am Ende (ACE, MB5).
 @RUN
 >RUN [label]
 >RUN name$[, R]
@@ -768,6 +780,9 @@ Teil von FOR.
 @TRANSLATE$
 >TRANSLATE$(text$)
 Macht aus englischem Text Lautschrift für SAY. Braucht translator.library, die bei AmigaOS 3.2 fehlt.
+@TRIM$
+>TRIM$(text$)
+Der Text ohne Leerzeichen und Tabulatoren an beiden Enden (ACE, MB5).
 @TROFF
 >TRON
 >TROFF

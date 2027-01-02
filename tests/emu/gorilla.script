@@ -1,0 +1,20 @@
+; GORILLA.BAS of QBasic (not in the repository): copy it to build/gorilla.txt. It is
+; converted, run and compiled. Before that, graphics are compared dot by dot with
+; the PC: sed "/^OPEN .pcdraw.tmp. FOR INPUT/,/^CLOSE :/d" tests/run/mb5/pcdraw.bas > build/pcdraw.txt
+; Needs build/hand, see tools/run-event-tests.sh.
+;   tools\run-uae.ps1 tests\emu\gorilla.script -Files tests\emu\gorilla -Timeout 420
+FailAt 30
+Stack 65536
+CD MB5TEST:gorilla
+Run >NIL: Execute anykey
+MB5TEST:build/mb5 --dialect mb5 --run MB5TEST:build/pcdraw.txt
+Echo "graphics: $RC"
+Copy pcdraw.tmp pcdraw.out
+MB5TEST:build/mb5 --qbasic MB5TEST:build/gorilla.txt gor.bas
+Run >NIL: Execute gorkeys run
+MB5TEST:build/mb5 --run gor.bas
+Echo "interpreted: $RC"
+MB5TEST:build/mb5 --cpu 68040 --fpu --compile gor.bas gor040
+Run >NIL: Execute gorkeys 040
+gor040
+Echo "compiled: $RC"

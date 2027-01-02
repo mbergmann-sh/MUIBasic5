@@ -183,6 +183,8 @@ static int console(void *ctx, int keyword, const long *arg, int count)
 
 static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int count)
 {
+    int i;
+
     (void)ctx;
     if (keyword == MB5_K_SCREEN && MB5_WORD(form) == MB5_PC)
         return pc_screen(arg);
@@ -197,7 +199,9 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
     if (pc_active()) {
         if (keyword == MB5_K_SOUND && MB5_WORD(form) < 0)
             return pc_sound(form, arg, count);
-        pc_graphic();
+        i = pc_graphic(keyword, form, arg, count);
+        if (i >= 0)
+            return i;
     }
     if (keyword == MB5_K_SOUND || keyword == MB5_K_WAVE)
         return snd_play(keyword, form, arg, count);
@@ -367,6 +371,8 @@ static int command(void *ctx, int keyword, const char *a, const char *b)
 static double clock_now(void *ctx, int *year, int *month, int *day)
 {
     (void)ctx;
+    if (!year)
+        pc_hurry(sys_clock(NULL, NULL, NULL));
     return sys_clock(year, month, day);
 }
 

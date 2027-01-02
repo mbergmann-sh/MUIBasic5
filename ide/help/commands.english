@@ -314,6 +314,9 @@ Deletes a file.
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])
 Lowest and highest index of an array.
+@LCASE$
+>LCASE$(text$)
+The text with small letters a to z (ACE, MB5).
 @LEFT$
 >LEFT$(text$, count)
 The first characters of a text.
@@ -374,6 +377,9 @@ Like PRINT, but on the printer.
 >LSET a$ = text$
 >RSET a$ = text$
 Put a text into a variable without changing its length, at the left or right. Needed for FIELD.
+@LTRIM$
+>LTRIM$(text$)
+The text without spaces and tabs at its beginning (ACE, MB5).
 @MENU
 >MENU id, item, state[, text$]
 >MENU RESET
@@ -538,7 +544,10 @@ Part of OPEN and WINDOW.
 Fills an area from this point up to the border colour.
 @PALETTE
 >PALETTE number, red, green, blue
-Mixes a colour. The parts are 0 to 1, such as .5.
+>PALETTE number, colour
+>PALETTE USING array%
+>PALETTE
+Mixes a colour. The parts are 0 to 1, such as .5. After SCREEN 1 to 13 (MB5) the colour is one of a PC: 0 to 15, in SCREEN 9 0 to 63. Alone it sets the first colours again.
 @PATTERN
 >PATTERN [line][, area%]
 Pattern for lines, 16 bits, and for areas, an INTEGER array with 2, 4, 8 ... values.
@@ -645,6 +654,9 @@ A random number from 0 to below 1. INT(RND*6)+1 throws a die. RND(0) repeats the
 >LSET a$ = text$
 >RSET a$ = text$
 Put a text into a variable without changing its length, at the left or right. Needed for FIELD.
+@RTRIM$
+>RTRIM$(text$)
+The text without spaces and tabs at its end (ACE, MB5).
 @RUN
 >RUN [label]
 >RUN name$[, R]
@@ -768,6 +780,9 @@ Part of FOR.
 @TRANSLATE$
 >TRANSLATE$(text$)
 Turns English text into phonemes for SAY. Needs translator.library, which AmigaOS 3.2 does not have.
+@TRIM$
+>TRIM$(text$)
+The text without spaces and tabs at both ends (ACE, MB5).
 @TROFF
 >TRON
 >TROFF

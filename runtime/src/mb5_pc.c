@@ -8,6 +8,7 @@
 #include <string.h>
 #include "mb5_437.h"
 #include "mb5_pc.h"
+#include "mb5_pcdraw.h"
 #include "mb5_play.h"
 #include "mb5_screen.h"
 #include "mb5_sound.h"
@@ -24,6 +25,7 @@ static const struct pc_mode modes[] = {
 
 static struct pc_mode now;
 static int active, window;              /* window: there is something to see */
+static int shows;                       /* text goes to the screen, too */
 static int top, bottom;                 /* the lines that scroll */
 static int column, row;                 /* from 0 */
 static int front, back;
@@ -56,9 +58,9 @@ static void clear(void)
 
     hide();
     blank(top, bottom);
-    if (window && !top && bottom == now.rows)
+    if (shows && !top && bottom == now.rows)
         dev_clear(back);
-    else if (window)
+    else if (shows)
         for (y = top; y < bottom; y++)
             dev_text(0, y, cell[y], now.columns, front, back);
     column = 0;
@@ -77,6 +79,8 @@ static int start(const struct pc_mode *m)
     back = 0;
     active = 1;
     window = dev_open(&now);
+    shows = window || now.mode;
+    pc_draw_start(&now);
     clear();
     return 0;
 }
@@ -141,7 +145,7 @@ static void new_line(void)
         memcpy(colour[y], colour[y + 1], COLUMNS);
     }
     blank(bottom - 1, bottom);
-    if (window)
+    if (shows)
         dev_scroll(top, bottom, back);
 }
 
@@ -164,7 +168,7 @@ void pc_write(const char *text, long length)
         if (n) {
             memcpy(&cell[row][column], s, (size_t)n);
             memset(&colour[row][column], back << 4 | (front & 15), (size_t)n);
-            if (window)
+            if (shows)
                 dev_text(column, row, s, n, front & 15 & ((1 << now.depth) - 1), back);
             column += n;
             s += n;
@@ -231,13 +235,15 @@ int pc_console(int keyword, const long *arg, int count)
         break;
     case MB5_K_COLOR:
         if (now.mode == 1)                       /* background, palette */
-            return a[0] < -1 || a[0] > 255 || a[1] < -1 || a[1] > 255 ? 5 : 0;
+            return pc_ground(a[0], a[1]);
         if (a[0] < -1 || a[1] < -1 || a[0] > (now.depth == 8 ? 255 : 31) ||
-            a[1] > 15 || (now.mode && (now.depth < 2 || a[0] > (1 << now.depth) - 1)))
+            a[1] > (now.mode == 9 ? 63 : 15) || (now.mode && (now.depth < 2 || a[0] > (1 << now.depth) - 1)))
             return 5;
         if (a[0] != -1)
             front = (int)a[0];
-        if (a[1] != -1 && !now.mode)
+        if (now.mode)
+            return pc_ground(a[1], -1);
+        if (a[1] != -1)
             back = (int)a[1] & 7;
         break;
     case MB5_K_VIEW:
@@ -322,7 +328,12 @@ int pc_cell(struct mb5_arg *a, int count)
     return 0;
 }
 
-void pc_graphic(void) { hide(); }
+int pc_graphic(int keyword, int form, struct mb5_arg *a, int count)
+{
+    hide();
+    scr_graphic(0, 0, a, 0);                     /* only looks after the window */
+    return pc_draw(keyword, form, a, count, front);
+}
 
 /* On a PC a program goes on while there is a tone, but not at the next SOUND.
  * Many use SOUND with a tone nobody hears to wait. */
@@ -370,6 +381,21 @@ int pc_sleep(double seconds)
     if (owed > 0 || owed < -.1)                  /* Ctrl-C, or the clock was set */
         owed = 0;
     return 0;
+}
+
+/* Programs count how often they can ask for TIMER to find out how fast the PC is,
+ * and wait longer on a faster one. GORILLA.BAS is right with 1000 times a second. */
+void pc_hurry(double t)
+{
+    static double next;
+
+    if (!active)
+        return;
+    if (next < t || next > t + 1)
+        next = t;
+    next += .001;
+    if (next - t >= .02)
+        dev_wait(next - t);
 }
 
 static struct mb5_music music;
@@ -445,7 +471,7 @@ void pc_close(void)
     int y, n, last;
 
     hide();
-    if (active && window)
+    if (active)
         dev_close();
     if (active && !window) {
         for (last = now.rows; last; last--) {

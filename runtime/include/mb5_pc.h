@@ -35,10 +35,13 @@ int  pc_cell(struct mb5_arg *a, int count);
 int  pc_sound(int form, struct mb5_arg *a, int count);
 /* PLAY, also without this screen. */
 int  pc_play(const char *s, long length);
+/* TIMER: waits if a program asks for it all the time. */
+void pc_hurry(double time);
 /* SLEEP FOR, also without this screen. */
 int  pc_sleep(double seconds);
-/* Before graphics: the text goes on where it was. */
-void pc_graphic(void);
+/* Graphics on this screen, see mb5_pcdraw.h. Returns an error number, or -1 if
+ * the keyword is not for it. */
+int  pc_graphic(int keyword, int form, struct mb5_arg *a, int count);
 const struct pc_mode *pc_now(void);
 /* Waits for a key at the end of the program. */
 void pc_end(void);

@@ -28,7 +28,7 @@
 #include "mb5_native.h"
 #include "mb5_area.h"
 #include "mb5_object.h"
-#include "mb5_pc.h"
+#include "mb5_pcdraw.h"
 #include "mb5_screen.h"
 #include "shadow.h"
 
@@ -2389,20 +2389,6 @@ static struct Screen *pc_ask(const struct pc_mode *m)
     return s;
 }
 
-static void pc_colours(struct Screen *s, int depth)
-{
-    static const UWORD dos[] = {0x000, 0x00A, 0x0A0, 0x0AA, 0xA00, 0xA0A, 0xA50, 0xAAA,
-                                0x555, 0x55F, 0x5F5, 0x5FF, 0xF55, 0xF5F, 0xFF5, 0xFFF};
-    static const UWORD four[] = {0x000, 0x0AA, 0xA0A, 0xAAA};
-    int i, n;
-
-    for (i = 0; i < 32 && i < 1 << depth; i++) {
-        n = depth == 1 ? (i ? 0xFFF : 0) : depth == 2 ? four[i]
-          : i < 16 ? dos[i] : (i - 16) * 0x111;
-        SetRGB4(&s->ViewPort, i, n >> 8, n >> 4 & 15, n & 15);
-    }
-}
-
 int dev_open(const struct pc_mode *m)
 {
     int lines;
@@ -2429,7 +2415,6 @@ int dev_open(const struct pc_mode *m)
     }
     screens[PC] = s;
     depths[PC] = m->depth;
-    pc_colours(s, m->depth);
     ShowTitle(s, FALSE);
     pc = find(0);
     if (!pc)
@@ -2519,6 +2504,126 @@ void dev_cursor(int column, int row)
     SetDrMd(pc->rp, COMPLEMENT);
     box(pc->rp, column * 8, (row + 1) * high - high / 4, column * 8 + 7, (row + 1) * high - 1);
     SetDrMd(pc->rp, JAM2);
+}
+
+void dev_colour(int number, int red, int green, int blue)
+{
+    struct ViewPort *v;
+
+    if (!screens[PC] || number >= 1 << depths[PC])
+        return;
+    v = &screens[PC]->ViewPort;
+    if (GfxBase->LibNode.lib_Version >= 39)
+        SetRGB32(v, number, red * 0x01010101UL, green * 0x01010101UL, blue * 0x01010101UL);
+    else if (number < 32)
+        SetRGB4(v, number, red >> 4, green >> 4, blue >> 4);
+}
+
+/* The pen for graphics; 0 if there is no window. */
+static int pc_pen(int colour)
+{
+    if (!pc || !pc->w)
+        return 0;
+    SetAPen(pc->rp, colour);
+    return 1;
+}
+
+static int pc_inside(long x, long y)
+{
+    return pc && pc->w && x >= 0 && y >= 0 && x < pc->w->GZZWidth && y < pc->w->GZZHeight;
+}
+
+void dev_plot(long x, long y, int colour)
+{
+    if (pc_inside(x, y) && pc_pen(colour)) {
+        WritePixel(pc->rp, x, y);
+        SetAPen(pc->rp, pc->front);
+    }
+}
+
+void dev_line(long x1, long y1, long x2, long y2, int colour)
+{
+    if (!pc_pen(colour))
+        return;
+    Move(pc->rp, x1, y1);
+    Draw(pc->rp, x2, y2);
+    SetAPen(pc->rp, pc->front);
+}
+
+void dev_box(long x1, long y1, long x2, long y2, int colour)
+{
+    if (!pc_pen(colour))
+        return;
+    box(pc->rp, x1, y1, x2, y2);
+    SetAPen(pc->rp, pc->front);
+}
+
+int dev_paint(long x, long y, int colour, int border)
+{
+    if (!pc_inside(x, y))
+        return 1;
+    if (!fill_memory(pc, 0))
+        return 0;
+    pc_pen(colour);
+    pc->rp->AOlPen = (UBYTE)border;
+    Flood(pc->rp, 0, x, y);
+    SetAPen(pc->rp, pc->front);
+    return 1;
+}
+
+int dev_point(long x, long y)
+{
+    return pc_inside(x, y) ? (int)ReadPixel(pc->rp, x, y) & ((1 << depths[PC]) - 1) : -1;
+}
+
+int dev_get(long x, long y, long width, long height, unsigned char *to)
+{
+    struct picture p;
+    const UBYTE *from;
+    long i, k;
+    int plane;
+
+    if (!pc || !pc->w)
+        return 1;
+    if (!new_picture(&p, width, height, depths[PC]))
+        return 0;
+    ClipBlit(pc->rp, x, y, &p.rp, 0, 0, width, height, 0xC0);
+    WaitBlit();
+    for (plane = 0; plane < depths[PC]; plane++)
+        for (k = 0; k < height; k++) {
+            from = (const UBYTE *)p.bitmap.Planes[plane] + k * p.words * 2;
+            for (i = 0; i < width; i++)
+                if (from[i >> 3] & (0x80 >> (i & 7)))
+                    to[k * width + i] |= (UBYTE)(1 << plane);
+        }
+    FreeMem(p.memory, p.size);
+    return 1;
+}
+
+int dev_put(long x, long y, long width, long height, const unsigned char *from, int action)
+{
+    struct picture p;
+    UBYTE *to;
+    long i, k;
+    int plane;
+    ULONG minterm = action == MB5_K_PSET ? 0xC0 : action == MB5_K_PRESET ? 0x30
+                  : action == MB5_K_AND ? 0x80 : action == MB5_K_OR ? 0xE0 : 0x60;
+
+    if (!pc || !pc->w)
+        return 1;
+    if (!new_picture(&p, width, height, depths[PC]))
+        return 0;
+    for (plane = 0; plane < depths[PC]; plane++)
+        for (k = 0; k < height; k++) {
+            to = (UBYTE *)p.bitmap.Planes[plane] + k * p.words * 2;
+            for (i = 0; i < width; i++)
+                if (from[k * width + i] >> plane & 1)
+                    to[i >> 3] |= (UBYTE)(0x80 >> (i & 7));
+        }
+    BltBitMapRastPort(&p.bitmap, 0, 0, pc->rp, x, y, width, height, minterm);
+    WaitBlit();
+    FreeMem(p.memory, p.size);
+    return 1;
 }
 
 int  dev_key(int wait) { return scr_key(wait); }

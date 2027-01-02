@@ -381,6 +381,19 @@ static void check_types(struct checker *c, const struct mb5_node *have,
     }
 }
 
+/* DEF FN of this name; outside AmigaBASIC also DEF FNa for FN a. */
+static const struct entry *find_fn(const struct checker *c, const struct mb5_node *n)
+{
+    const struct entry *e = find_global(c, E_FN, n);
+    char name[66];
+
+    if (e || c->tree->dialect == MB5_AMIGABASIC || n->length > 64)
+        return e;
+    memcpy(name, "FN", 2);
+    memcpy(name + 2, n->text, (size_t)n->length);
+    return find(c, E_SUB, name, n->length + 2, 0, NULL);
+}
+
 static void check_call(struct checker *c, const struct mb5_node *n, int call)
 {
     const struct entry *e = find_global(c, E_SUB, n);
@@ -389,7 +402,7 @@ static void check_call(struct checker *c, const struct mb5_node *n, int call)
     long have = 0, need = 0;
 
     if (fn) {
-        if (!(e = find_global(c, E_FN, n))) {
+        if (!(e = find_fn(c, n))) {
             error_name(c, MB5_E_NAME_UNKNOWN, n);
             return;
         }

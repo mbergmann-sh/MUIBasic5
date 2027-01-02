@@ -119,7 +119,7 @@ INVOKABLE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tes
 INVOKE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 KILL,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LBOUND,yes,yes,observed,measured,compared,compared,tests/run/link2.bas,original ran it
-LCASE$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+LCASE$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,letters A to Z like UCASE$
 LEFT$,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 LEN,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LET,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
@@ -139,7 +139,7 @@ LPAD$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/c
 LPOS,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
 LPRINT,yes,yes,observed,unverified,tested,untested,tests/core/direct.py,token only
 LSET,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-LTRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+LTRIM$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,spaces and tabs as in the documentation of ACE
 MENU,yes,yes,observed,measured,tested,tested,tests/emu/mouse.bas,original ran it
 MERGE,yes,yes,observed,unverified,compared,no text,tests/run/chain4.bas,token only
 MESSAGE,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
@@ -219,7 +219,7 @@ RINSTR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/
 RND,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
 RPAD$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 RSET,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-RTRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+RTRIM$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,spaces and tabs as in the documentation of ACE
 RUN,yes,yes,observed,unverified,compared,compared,tests/run/link4.bas,token only
 SADD,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 SAVE,yes,yes,observed,measured,compared,no text,tests/amigabasic/blocks.bas,original ran it
@@ -269,7 +269,7 @@ TIME$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ra
 TIMER,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 TO,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 TRANSLATE$,yes,yes,observed,measured,tested,compared,tests/amigabasic/say1.bas,original ran it
-TRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+TRIM$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,spaces and tabs as in the documentation of ACE
 TROFF,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,shows the lines only in the debugger
 TRON,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,shows the lines only in the debugger
 TYPE,no,no,-,QBasic manual,tested,tested,tests/run/mb5/types.bas,own word as in QBasic

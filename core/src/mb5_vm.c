@@ -2442,6 +2442,29 @@ static void function(struct mb5_vm *vm, int keyword, int count)
             if (s->s[n] >= 'a' && s->s[n] <= 'z')
                 s->s[n] -= 32;
         break;
+    case MB5_K_LCASE_S:
+        s = pop_text(vm);
+        push_text(vm, chars(s), length_of(s));
+        drop_text(s);
+        s = vm->stack[vm->top - 1].u.s;
+        for (n = 0; s && n < s->length; n++)
+            if (s->s[n] >= 'A' && s->s[n] <= 'Z')
+                s->s[n] += 32;
+        break;
+    case MB5_K_LTRIM_S: case MB5_K_RTRIM_S: case MB5_K_TRIM_S: {
+        const char *from, *to;
+
+        s = pop_text(vm);
+        from = chars(s);
+        to = from + length_of(s);
+        while (keyword != MB5_K_RTRIM_S && from < to && (*from == ' ' || *from == '\t'))
+            from++;
+        while (keyword != MB5_K_LTRIM_S && from < to && (to[-1] == ' ' || to[-1] == '\t'))
+            to--;
+        push_text(vm, from, to - from);
+        drop_text(s);
+        break;
+    }
     case MB5_K_STR_S: {
         struct value *v = pop(vm);
         n = number_text(vm, v, text + 1);
