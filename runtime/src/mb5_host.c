@@ -329,6 +329,18 @@ static int outside(void *ctx, const char *name, int flags, long address, const l
     return lib_call(name, flags, address, arg, count, result);
 }
 
+static int machine(void *ctx, struct mb5_jump *j)
+{
+    int error;
+
+    if (!hook_inside())
+        fflush(stdout);
+    error = nat_machine(ctx, j);
+    if (j->kind == MB5_J_CALL || j->kind == MB5_J_BELOW)
+        scr_changed();
+    return error;
+}
+
 static void event(void *ctx, int keyword, double seconds)
 {
     (void)ctx;
@@ -611,11 +623,11 @@ static void task_event(void *ctx, int keyword, double seconds)
 const struct mb5_host host_task = {
     NULL, task_text, task_line, task_key, task_console, task_graphic, outside, task_open,
     read_file, put_file, seek_file, size_file, close_file, task_command, NULL, clock_now,
-    memory, task_poll, task_event, argument, allocate, release, handle_of, NULL
+    memory, task_poll, task_event, argument, allocate, release, handle_of, NULL, machine
 };
 
 const struct mb5_host host_stdio = {
     NULL, write_text, read_line, key, console, graphic, outside, open_file, read_file, put_file,
     seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break,
-    event, argument, allocate, release, handle_of, hook
+    event, argument, allocate, release, handle_of, hook, machine
 };

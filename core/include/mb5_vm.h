@@ -27,6 +27,19 @@ enum {
 };
 #define MB5_EVENTS 8
 
+/* What machine() does: calls code with these bytes on the stack, or (MB5_J_BELOW) 8 bytes
+ * below it, as a SUB of ACE expects them; puts the address of library number bytes into
+ * result; or is told that code was written to memory. */
+enum mb5_jump_kind { MB5_J_CALL, MB5_J_BELOW, MB5_J_BASE, MB5_J_WRITTEN };
+struct mb5_jump {
+    int32_t              kind;
+    long                 address;
+    const unsigned char *stack;
+    long                 bytes;                  /* an even number */
+    const void          *a4, *a5;
+    long                 result[2];              /* d0, d1 */
+};
+
 /* Error numbers are those of AmigaBASIC; 0 means that all went well. */
 struct mb5_vm;
 struct mb5_host {
@@ -80,6 +93,8 @@ struct mb5_host {
     /* CALLBACK, or TASKPROC with task: 68k code that calls mb5_vm_enter() for the
      * code at pc. NULL: no memory. pc < 0: none of it is needed any longer. */
     void *(*hook)(void *ctx, struct mb5_vm *vm, long pc, int task);
+    /* Code of the program itself. Returns an error number. */
+    int   (*machine)(void *ctx, struct mb5_jump *j);
 };
 
 enum mb5_vm_status {

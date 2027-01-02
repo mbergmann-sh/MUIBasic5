@@ -1645,8 +1645,11 @@ static struct mb5_node *variables(struct parser *p)
     /* These every SUB knows without SHARED. */
     if (n->op == MB5_K_GLOBAL || (n->op == MB5_K_COMMON && p->dialect == MB5_ACE))
         n->flags |= MB5_F_SHARED;
-    if (n->op == MB5_K_EXTERNAL)
-        accept_key(p, MB5_K_FUNCTION);
+    if (n->op == MB5_K_EXTERNAL) {
+        n->flags |= MB5_F_SHARED;
+        if (accept_key(p, MB5_K_FUNCTION))
+            n->flags |= MB5_F_FN;
+    }
     if (!type)
         type = accept_type(p);
     do {
@@ -2574,7 +2577,8 @@ const char *mb5_error_text(enum mb5_error_code code)
         "wrong number of arguments:", "cannot be called from BASIC:",
         "unknown type:", "not a class:", "arguments do not go together:",
         "name expected at", "variable expected at", "array expected at",
-        "label expected at", "letter expected at", "records of different types:"
+        "label expected at", "letter expected at", "records of different types:",
+        "machine code:"
     };
 
     return (int)code >= 0 && code < MB5_E_COUNT ? text[code] : "unknown error";

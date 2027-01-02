@@ -140,6 +140,7 @@ struct mb5_vm {
     const struct mb5_program *p;
     struct block             *block;
     uint32_t                  next_at;
+    uint32_t                  machine;    /* address of the machine code, or 0 */
     char                     *active;     /* SUB is running, function is defined */
     struct value              stack[STACK];
     int                       top;
@@ -2824,6 +2825,28 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
         drop_text(text[i]);
 }
 
+/* What code outside of BASIC left in d0 and d1 */
+static void push_result(struct mb5_vm *vm, int type, const long *result)
+{
+    int32_t bits[2];
+
+    bits[0] = (int32_t)result[0];
+    bits[1] = (int32_t)result[1];
+    if (type == '%') {
+        push_integer(vm, (int16_t)bits[0]);
+    } else if (type == '!') {
+        memcpy(&push(vm, '!')->u.f, bits, 4);
+    } else if (type == '#') {
+        uint64_t both = (uint64_t)(uint32_t)bits[0] << 32 | (uint32_t)bits[1];
+        memcpy(&push(vm, '#')->u.d, &both, 8);
+    } else if (type == '$') {
+        push_text(vm, result[0] ? (const char *)(intptr_t)result[0] : "",
+                  result[0] ? (long)strlen((const char *)(intptr_t)result[0]) : 0);
+    } else {
+        push_long(vm, bits[0]);
+    }
+}
+
 static void outside(struct mb5_vm *vm, const int32_t *c)
 {
     const struct mb5_string *name = vm->p->text + c[0];
@@ -2876,23 +2899,204 @@ static void outside(struct mb5_vm *vm, const int32_t *c)
     }
     for (i = 0; i < MB5_OUTSIDE; i++)
         drop_text(text[i]);
-    if (!(c[2] & MB5_OUT_FUNCTION))
+    if (c[2] & MB5_OUT_FUNCTION)
+        push_result(vm, type, result);
+}
+
+/* ------------------------------------------ machine code of the program --- */
+
+static void jump_out(struct mb5_vm *vm, struct mb5_jump *j)
+{
+    int error;
+
+    if (vm->hot.error)
         return;
-    bits[0] = (int32_t)result[0];
-    bits[1] = (int32_t)result[1];
-    if (type == '%') {
-        push_integer(vm, (int16_t)bits[0]);
-    } else if (type == '!') {
-        memcpy(&push(vm, '!')->u.f, bits, 4);
-    } else if (type == '#') {
-        uint64_t both = (uint64_t)(uint32_t)bits[0] << 32 | (uint32_t)bits[1];
-        memcpy(&push(vm, '#')->u.d, &both, 8);
-    } else if (type == '$') {
-        push_text(vm, result[0] ? (const char *)(intptr_t)result[0] : "",
-                  result[0] ? (long)strlen((const char *)(intptr_t)result[0]) : 0);
-    } else {
-        push_long(vm, bits[0]);
+    error = vm->host.machine ? vm->host.machine(vm->host.ctx, j) : 73;
+    if (error)
+        fail(vm, error);
+}
+
+/* A call of EXTERNAL: SHORTINT as a word, a string as its address. */
+static void native(struct mb5_vm *vm, long at, int form, int count)
+{
+    struct mb5_string *text[MB5_OUTSIDE] = {0};
+    unsigned char stack[MB5_OUTSIDE * 8];
+    long end = sizeof stack, place = 0, n;
+    int type = form >> 8, below = form & 1, i, size;
+    struct mb5_jump j;
+    struct value *v;
+    uint32_t bits[2];
+
+    if (count > MB5_OUTSIDE)
+        fail(vm, 5);
+    /* the last one is taken first; in C it has the highest address, in ACE the lowest */
+    for (i = count - 1; i >= 0; i--) {
+        v = &vm->stack[vm->top - 1];
+        bits[1] = 0;
+        size = v->type == '%' ? 2 : v->type == '#' ? 8 : 4;
+        if (v->type == '$' && i < MB5_OUTSIDE) {
+            text[i] = pop_text(vm);
+            bits[0] = (uint32_t)(uintptr_t)chars(text[i]);
+        } else {
+            v = pop(vm);
+            if (v->type == '!') {
+                memcpy(bits, &v->u.f, 4);
+            } else if (v->type == '#') {
+                uint64_t wide;
+
+                memcpy(&wide, &v->u.d, 8);
+                bits[0] = (uint32_t)(wide >> 32);
+                bits[1] = (uint32_t)wide;
+            } else {
+                bits[0] = (uint32_t)v->u.i;
+            }
+        }
+        if (i >= MB5_OUTSIDE)
+            continue;
+        if (!below)
+            end -= size;
+        n = below ? place : end;
+        set_bytes(stack + n, size == 2 ? 2 : 4, bits[0]);
+        if (size == 8)
+            set_bytes(stack + n + 4, 4, bits[1]);
+        place += size;
     }
+    memset(&j, 0, sizeof j);
+    j.kind = below ? MB5_J_BELOW : MB5_J_CALL;
+    j.address = (long)(vm->machine + (uint32_t)at);
+    j.stack = stack + (below ? 0 : end);
+    j.bytes = place;
+    jump_out(vm, &j);
+    for (i = 0; i < MB5_OUTSIDE; i++)
+        drop_text(text[i]);
+    if (type)
+        push_result(vm, type, j.result);
+}
+
+#define FRAME_TEXT 1024                          /* as large as in ACE */
+
+/* ASSEM: the code finds the variables in frames like those of ACE. What it writes there
+ * goes back to them. */
+static void assembled(struct mb5_vm *vm, const int32_t *c)
+{
+    long size[2] = {0, 0}, texts = 0, room, n;
+    int count = (int)(c[0] - 1) / 3, i, type, in;
+    unsigned char *memory, *frame[2], *text, *p;
+    const int32_t *e;
+    struct mb5_string *s;
+    struct array *a;
+    struct mb5_jump j;
+    struct value *v;
+    uint32_t bits;
+
+    for (i = 0, e = c + 2; i < count; i++, e += 3) {
+        in = e[1] & MB5_IN_SUB;
+        if (e[0] > size[in])
+            size[in] = e[0];
+        if (vm->p->var[e[2]].type == '$' && !vm->p->var[e[2]].array) {
+            s = *(struct mb5_string **)address(vm, e[2]);
+            texts += (length_of(s) + 1 > FRAME_TEXT ? length_of(s) + 1 : FRAME_TEXT) + 4;
+        }
+    }
+    for (i = 0; i < 2; i++)
+        size[i] = (size[i] + 3) & ~3L;
+    room = size[0] + size[1] + 64;               /* something above each frame */
+    memory = calloc(1, (size_t)(room + texts));
+    if (!memory) {
+        fail(vm, 7);
+        return;
+    }
+    frame[0] = memory + size[0];
+    frame[1] = frame[0] + 32 + size[1];
+    text = memory + room;
+    for (i = 0, e = c + 2; i < count; i++, e += 3) {
+        type = vm->p->var[e[2]].type;
+        p = frame[e[1] & MB5_IN_SUB] - e[0];
+        if (vm->p->var[e[2]].array) {
+            a = *(struct array **)address(vm, e[2]);
+            set_bytes(p, 4, (uint32_t)(uintptr_t)(a && type != '$' ? a->data : NULL));
+        } else if (type == '$') {
+            s = *(struct mb5_string **)address(vm, e[2]);
+            n = length_of(s);
+            memcpy(text, chars(s), (size_t)n);
+            set_bytes(p, 4, (uint32_t)(uintptr_t)text);
+            text += ((n + 1 > FRAME_TEXT ? n + 1 : FRAME_TEXT) + 3) & ~3L;
+        } else if (e[1] & MB5_IN_ADDRESS) {
+            set_bytes(p, 4, (uint32_t)(uintptr_t)address(vm, e[2]));
+        } else {
+            memcpy(p, address(vm, e[2]), (size_t)bytes_of(type));
+        }
+    }
+    memset(&j, 0, sizeof j);
+    j.kind = MB5_J_CALL;
+    j.address = (long)(vm->machine + (uint32_t)c[1]);
+    j.stack = memory;
+    j.a4 = frame[0];
+    j.a5 = frame[1];
+    jump_out(vm, &j);
+    text = memory + room;
+    for (i = 0, e = c + 2; i < count && !vm->hot.error; i++, e += 3) {
+        type = vm->p->var[e[2]].type;
+        p = frame[e[1] & MB5_IN_SUB] - e[0];
+        if (vm->p->var[e[2]].array || (type != '$' && (e[1] & MB5_IN_ADDRESS)))
+            continue;
+        if (type == '$') {                       /* the address may be another one now */
+            s = *(struct mb5_string **)address(vm, e[2]);
+            n = length_of(s);
+            bits = get_bytes(p, 4);
+            p = bits ? (unsigned char *)(uintptr_t)bits : text;
+            text += ((n + 1 > FRAME_TEXT ? n + 1 : FRAME_TEXT) + 3) & ~3L;
+            if (strlen((char *)p) == (size_t)n && !memcmp(p, chars(s), (size_t)n))
+                continue;
+            push_text(vm, (char *)p, (long)strlen((char *)p));
+            v = pop(vm);
+            store(vm, '$', address(vm, e[2]), v);
+        } else {
+            memcpy(address(vm, e[2]), p, (size_t)bytes_of(type));
+        }
+    }
+    free(memory);
+}
+
+/* Gives the machine code its memory. Returns an error number. */
+static int load_machine(struct mb5_vm *vm, const struct mb5_native_block *m)
+{
+    struct block **b;
+    struct mb5_jump j;
+    unsigned char *p;
+    int i;
+
+    for (b = &vm->block; vm->machine && *b; b = &(*b)->next)
+        if ((*b)->at == vm->machine) {           /* that of the program before */
+            struct block *old = *b;
+
+            *b = old->next;
+            vm->host.release(vm->host.ctx, old->memory);
+            free(old);
+            break;
+        }
+    vm->machine = 0;
+    if (!m->size)
+        return 0;
+    vm->machine = allocate(vm, m->size, m->chip ? 0 : 6, 1);
+    if (!vm->machine)
+        return 7;
+    p = memory_at(vm, vm->machine, m->size);
+    memcpy(p, m->data, (size_t)m->size);
+    for (i = 0; i < m->relocs; i++)
+        set_bytes(p + m->reloc[i], 4, get_bytes(p + m->reloc[i], 4) + vm->machine);
+    memset(&j, 0, sizeof j);
+    for (i = 0; i < MB5_BASES && vm->host.machine; i++)
+        if (m->base[i]) {
+            j.kind = MB5_J_BASE;
+            j.bytes = i;
+            vm->host.machine(vm->host.ctx, &j);
+            set_bytes(p + m->base[i] - 1, 4, (uint32_t)j.result[0]);
+        }
+    j.kind = MB5_J_WRITTEN;
+    if (vm->host.machine)
+        vm->host.machine(vm->host.ctx, &j);
+    return 0;
 }
 
 static void note(struct mb5_vm *vm, int error);
@@ -4296,7 +4500,8 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
         vm->pc = 0;
     vm->hot.channel = 0;
     forget_chain(vm);
-    return error;
+    i = load_machine(vm, &p->machine);
+    return i ? i : error;
 }
 
 /* A pointer into the old table of slots moves to the new one. */
@@ -5193,6 +5398,18 @@ void mb5_vm_step(struct mb5_vm *vm)
     case MB5_C_OUTSIDE:
         vm->hot.pc += 4;
         outside(vm, c);
+        break;
+    case MB5_C_MACHINE:
+        vm->hot.pc++;
+        push_long(vm, (int32_t)(vm->machine + (uint32_t)c[0]));
+        break;
+    case MB5_C_NATIVE:
+        vm->hot.pc += 3;
+        native(vm, c[0], c[1], c[2]);
+        break;
+    case MB5_C_ASSEM:
+        vm->hot.pc += 1 + c[0];
+        assembled(vm, c);
         break;
     case MB5_C_CONSOLE:
         vm->hot.pc += 2;

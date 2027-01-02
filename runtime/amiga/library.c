@@ -3,7 +3,10 @@
  */
 #include <dos/dosextens.h>
 #include <exec/execbase.h>
+#include <proto/dos.h>
 #include <proto/exec.h>
+#include <proto/graphics.h>
+#include <proto/intuition.h>
 #include "mb5_hook.h"
 #include "mb5_library.h"
 
@@ -68,6 +71,76 @@ __asm(
 "	rts\n"
 "	.comm	_to_code_sp,4\n"
 );
+
+/* to_machine(jump): a word, an address and so on are on the stack, or below it. */
+void to_machine(struct mb5_jump *j);
+__asm(
+"	.text\n"
+"	.even\n"
+"_to_machine:\n"
+"	link	a6,#0\n"
+"	movem.l	d2-d7/a2-a5,-(sp)\n"
+"	move.l	_to_code_sp,-(sp)\n"
+"	move.l	sp,_to_code_sp\n"
+"	move.l	8(a6),a2\n"
+"	tst.l	(a2)\n"
+"	beq.s	1f\n"
+"	move.l	4.w,a6\n"                       /* the SUB calls Permit() */
+"	jsr	-132(a6)\n"
+"1:	move.l	8(a2),a0\n"
+"	move.l	12(a2),d0\n"
+"	tst.l	(a2)\n"
+"	beq.s	2f\n"
+"	lea	-8(sp),a1\n"
+"	sub.l	d0,a1\n"
+"	bra.s	4f\n"
+"2:	sub.l	d0,sp\n"
+"	move.l	sp,a1\n"
+"	bra.s	4f\n"
+"3:	move.w	(a0)+,(a1)+\n"
+"4:	subq.l	#2,d0\n"
+"	bpl.s	3b\n"
+"	move.l	16(a2),a4\n"
+"	move.l	20(a2),a5\n"
+"	move.l	4(a2),a0\n"
+"	jsr	(a0)\n"
+"	move.l	_to_code_sp,sp\n"
+"	move.l	(sp)+,_to_code_sp\n"
+"	movem.l	(sp)+,d2-d7/a2-a5\n"
+"	move.l	(sp)+,a6\n"
+"	move.l	4(sp),a0\n"
+"	move.l	d0,24(a0)\n"
+"	move.l	d1,28(a0)\n"
+"	rts\n"
+);
+
+int nat_machine(void *ctx, struct mb5_jump *j)
+{
+#ifdef __HAVE_68881__
+    double fp[6];
+#endif
+
+    (void)ctx;
+    switch (j->kind) {
+    case MB5_J_BASE:
+        j->result[0] = (long)(j->bytes == 0 ? (void *)DOSBase : j->bytes == 1 ? (void *)GfxBase
+                                                              : (void *)IntuitionBase);
+        break;
+    case MB5_J_WRITTEN:
+        if (SysBase->LibNode.lib_Version >= 37)
+            CacheClearU();
+        break;
+    default:
+#ifdef __HAVE_68881__
+        __asm volatile ("fmovem.x fp2-fp7,%0" : "=m" (fp));
+#endif
+        to_machine(j);
+#ifdef __HAVE_68881__
+        __asm volatile ("fmovem.x %0,fp2-fp7" : : "m" (fp));
+#endif
+    }
+    return 0;
+}
 
 void nat_library(void *base, int offset, const long *reg, long *result)
 {
