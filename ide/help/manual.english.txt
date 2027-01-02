@@ -1,0 +1,534 @@
+=== MAIN | MUIBasic5 - Manual
+MUIBasic5 is a BASIC for AmigaOS. It runs programs for AmigaBASIC, knows the commands of ACE BASIC and many of QuickBASIC, and turns them into programs of their own for 68000 to 68060.
+
+# Getting started
+* [[install|Requirements and installation]]
+* [[first|Your first program]]
+* [[examples|Examples]]
+
+# The user interface
+* [[editor|Window and editor]]
+* [[menus|Menus and keys]]
+* [[build|Running and compiling]]
+* [[debugger|Finding mistakes with the debugger]]
+* [[prefs|Preferences]]
+* [[builder|MUI GUI builder]]
+
+# The language
+* [[commands|All commands from A to Z]]
+* [[dialects|The four dialects]]
+* [[numbers|Numbers and strings]]
+* [[subs|SUB and FUNCTION]]
+* [[windows|Windows, screens and graphics cards]]
+* [[events|Events]]
+* [[oldprograms|Old programs for AmigaBASIC]]
+* [[qbasic|Programs for QuickBASIC and QBasic]]
+* [[errors|Error messages]]
+
+# Advanced topics
+* [[preprocessor|#include and #define]]
+* [[libraries|System libraries and FDConvert]]
+* [[machine|Machine code and object files]]
+* [[speech|Speech with SAY]]
+* [[shell|mb5 in the Shell]]
+* [[arexx|ARexx]]
+
+* [[licence|Licence and thanks]]
+
+=== install | Requirements and installation
+# For the user interface
+* a 68020 or better
+* AmigaOS 3.x with MUI 5 and the class TextEditor.mcc
+It was developed and tested with AmigaOS 3.2.
+
+# For the programs you make
+They run on AmigaOS 2.0 and up, on the processor you choose, even on a 68000. They need MUI only if they use it themselves.
+
+# Installation
+Copy the drawer MUIBasic5 to any place. All files in it belong together:
+  MUIBasic5          the user interface, 68020 and up
+  mb5                interpreter and compiler, 68020 and up
+  MUIBasic5'040      the same for 68040 to 68060 with FPU;
+  mb5'040            they are faster
+  mb5rt.*            needed for compiling
+  Help, Catalogs     help and translations
+On a processor that does not fit, a program ends with a message. A 68LC040 or 68LC060 has no FPU and needs the version without '040.
+
+# mb5 in the Shell
+To let the Shell find mb5 everywhere, add the drawer to S:User-Startup, for example:
+  Path Work:MUIBasic5 ADD
+
+# Stack
+MUI needs a lot of stack. The icons and programs of MUIBasic5 take care of 65536 bytes themselves.
+
+=== first | Your first program
+Start MUIBasic5 and choose "New" in the menu "Project". A window asks for the language and the system. Take MUIBasic5 and click "Create". Then type:
+
+%program
+  REM $DIALECT MB5
+  INPUT "What is your name"; name$
+  FOR i = 1 TO 3
+    PRINT "Hello "; name$; "!"
+  NEXT i
+
+Amiga+R runs the program. You do not have to save it first.
+
+If there is a typing mistake, the message appears at the bottom of the window. A double click on it leads to the place in the text.
+
+Choose a processor in the menu "Build" to get a program of its own beside the text. Hello.bas becomes Hello. It no longer needs MUIBasic5 and runs on every Amiga with a processor that fits, on AmigaOS 2.0 and up.
+
+See also [[build|Running and compiling]].
+
+=== examples | Examples
+# Guess the number
+%program
+  REM $DIALECT MB5
+  RANDOMIZE TIMER
+  number% = INT(RND * 100) + 1
+  DO
+    INPUT "Your number (1 to 100)"; n%
+    tries% = tries% + 1
+    IF n% < number% THEN PRINT "Too small"
+    IF n% > number% THEN PRINT "Too big"
+  LOOP UNTIL n% = number%
+  PRINT "Right after"; tries%; "tries!"
+
+# A window with graphics
+This program also runs in the original AmigaBASIC.
+%program
+  WINDOW 2, "Circles", (20, 20)-(320, 160), 31
+  FOR r = 10 TO 60 STEP 10
+    CIRCLE (150, 70), r, 1 + r / 10 MOD 3
+  NEXT r
+  WHILE INKEY$ = "": SLEEP: WEND
+  WINDOW CLOSE 2
+
+# Writing and reading a file
+%program
+  OPEN "RAM:names" FOR OUTPUT AS #1
+  PRINT #1, "Anna"
+  PRINT #1, "Bert"
+  CLOSE #1
+  OPEN "RAM:names" FOR INPUT AS #1
+  WHILE NOT EOF(1)
+    LINE INPUT #1, a$
+    PRINT a$
+  WEND
+  CLOSE #1
+
+=== editor | Window and editor
+Every text has a tab at the top of the window. Line numbers are on the left, messages and the status line at the bottom.
+
+* The Help key explains the marked keyword or the one at the cursor.
+* While the mouse pointer is on a keyword, the status line shows its syntax.
+* A click on a line number sets a breakpoint or takes it away.
+* A double click on a message leads to its line.
+* "Go to line" counts the lines of the text, not the line numbers of an old program.
+* If you like, the editor writes keywords in capitals, see [[prefs|Preferences]].
+
+The editor opens tokenised programs of AmigaBASIC directly and shows them as readable text. It asks for a name when you save, so the original stays.
+
+Fonts, colours and frames are set in the MUI preferences. The font of the editor is on the page "TextEditor" there.
+
+=== menus | Menus and keys
+All keys together with the right Amiga key.
+
+# Project
+  N  New, program for AmigaOS 3.x
+  E  New, program for AmigaOS 2.x
+  O  Open
+  S  Save
+  A  Save as
+  Q  Quit
+# Edit
+  Z  Undo                  Y  Redo
+  X  Cut                   C  Copy
+  V  Paste                 F  Find
+  G  Find next             H  Replace
+  L  Go to line
+# Build
+  R  Run program
+  0  Compile (MC68000)
+  2  Compile (MC68020)
+  3  Compile (MC68030)
+  4  Compile (MC68040)
+  6  Compile (MC68060)
+  U  Use FPU
+  D  Run in debugger
+  1  Breakpoint on/off
+  I  Direct mode
+# Tools
+  B  FDConvert
+  5  Convert QBasic program
+  J  MUI GUI builder
+# Prefs
+  P  Preferences
+  K  Save prefs
+  +  Save prefs as
+  -  Load prefs
+  M  MUI prefs
+# Help
+  ?  Manual
+  #  Commands
+  .  About MUIBasic5
+  ,  About MUI
+The builders for ReAction and GadTools are not there yet.
+
+=== build | Running and compiling
+"Run program" (Amiga+R) compiles the text as it is in the editor and starts it. The file on the disk stays as it is.
+
+"Compile" writes a program of its own beside the text. Its name is that of the text without .bas or .b. If there is another file already, MUIBasic5 asks for another name.
+
+# Which processor?
+A program for the 68000 runs on every Amiga. Programs for a bigger processor are faster, but do not run on a smaller one and say so at the start.
+
+"Use FPU" calculates with the FPU. That needs a 68020 or better, and the program then runs only with an FPU.
+
+# Optimisation
+The [[prefs|preferences]] offer "none", "normal" and "strong". The result of a program is the same in all of them, only the speed changes.
+
+# Direct mode
+Amiga+I opens a window that carries out every line at once, like the output window of AmigaBASIC. Lines with a number in front change the program. SYSTEM leaves the direct mode.
+
+=== debugger | Finding mistakes with the debugger
+"Run in debugger" (Amiga+D) runs the program and stops it where you want. You can go on using the windows meanwhile.
+
+* Set breakpoints with a click on the line number or with Amiga+1. Without a breakpoint the program stops before the first statement.
+* "Run" runs to the next breakpoint.
+* "Step" carries out one statement and goes into a SUB.
+* "Step over" carries out a whole SUB.
+* "Step out" runs to the end of the SUB.
+* "Pause" interrupts a running program.
+* "End" ends it.
+
+The window shows the variables with their values and the calls of SUBs. A double click on a call leads to its line. The command STOP stops the program, too.
+
+# Limits
+* You can look at variables, but not change them.
+* While the program waits for input, "Pause" works only afterwards.
+* The debugger cannot follow compiled programs.
+
+=== prefs | Preferences
+Amiga+P opens the preferences of MUIBasic5.
+
+* Author: name, company and e-mail go to the top of new programs.
+* Compiler: processor, FPU, optimisation and language. "by file name" means: .b is ACE, everything else AmigaBASIC. A line REM $DIALECT in the program comes first.
+* Files: the drawer for your projects.
+* Editor: colours for keywords, strings, numbers and comments, the syntax below the mouse, and keywords in capitals.
+
+"Use" lasts until the computer starts again, "Save" for ever. "Save prefs as" keeps several sets.
+
+Everything else about the look comes from the MUI preferences (Amiga+M).
+
+=== dialects | The four dialects
+AmigaBASIC, ACE and QuickBASIC differ in some points. That is why MUIBasic5 knows four dialects. A line at the top of the program chooses one:
+  REM $DIALECT MB5
+There are AMIGABASIC, ACE, MB5 and QBASIC. The line has to be among the first ten. Without it the [[prefs|preferences]] decide.
+
+# AMIGABASIC
+Behaves like the original. Only its words are commands, all others may be names of variables.
+
+# MB5
+The dialect for new programs. It adds the commands of ACE to AmigaBASIC, and from QuickBASIC for instance DO ... LOOP, SELECT CASE, TYPE, FUNCTION and REDIM. SUBs may call themselves.
+
+# ACE
+For programs written for ACE BASIC. Comments may be in { }, arguments of SUBs are converted to the type of the parameter. Finished modules from the drawer submods cannot be used, because they need the runtime of ACE.
+
+# QBASIC
+The program stays QuickBASIC and is converted at every start, see [[qbasic|QuickBASIC and QBasic]].
+
+The [[commands|list of commands]] names the dialect if a command does not work everywhere.
+
+=== numbers | Numbers and strings
+  Sign     Type     Values
+  %        INTEGER  -32768 to 32767
+  &        LONG     -2147483648 to 2147483647
+  !        SINGLE   with a point, 7 digits
+  #        DOUBLE   with a point, 16 digits
+  $        STRING   text
+
+Without a sign a variable is SINGLE. DEFINT, DEFLNG, DEFSNG, DEFDBL and DEFSTR change that for first letters.
+
+* If a result gets too big for INTEGER or LONG, BASIC goes on with the next bigger type.
+* CINT, CLNG and \ round a half to the even number: 2.5 becomes 2, 3.5 becomes 4.
+* &H before a number means hexadecimal, &O octal.
+* Whole numbers are the fastest. Compiled loops with i% run much faster than with i.
+
+=== subs | SUB and FUNCTION
+%program
+  REM $DIALECT MB5
+  DECLARE FUNCTION Square# (x#)
+  Display "Nine times nine:", Square#(9)
+  END
+
+  SUB Display (text$, number#)
+    PRINT text$; number#
+  END SUB
+
+  FUNCTION Square# (x#)
+    Square# = x# * x#
+  END FUNCTION
+
+Variables in a SUB are separate from those of the program. SHARED in the SUB brings in variables of the program.
+
+# Differences
+* AMIGABASIC: STATIC belongs behind SUB. The variables keep their values, and a SUB must not call itself. Arguments need the type of the parameter, otherwise there is error 13. There is no FUNCTION.
+* MB5: Variables are new in every call, with STATIC they keep their values. Numbers are converted. If an argument has exactly the type of the parameter, the SUB can change the variable.
+* ACE: Arguments are always copies. The value of a SUB is in a variable with its name.
+
+After THEN and ELSE, CALL belongs before the name of a SUB. A name alone is a label there.
+
+=== windows | Windows, screens and graphics cards
+Without SCREEN, windows open on the Workbench and look like all others. That is also true for a Workbench on a graphics card.
+
+SCREEN opens a screen of its own. Windows go there if WINDOW names its number.
+
+Two wishes apply to all programs. Type in the Shell:
+  SetEnv MUIBasic5 classic
+  SetEnv MUIBasic5 rtg
+To keep it after the computer has started again:
+  Copy ENV:MUIBasic5 ENVARC:
+With classic, windows have the colours of Workbench 1.3: blue, white, black and orange. With rtg, SCREEN opens on the graphics card. For both, use "classic rtg" in quotation marks.
+
+The dialect ACE has nine screens and the modes 5 to 13, otherwise there are four screens and the modes 1 to 4 as in the original. In the dialect MB5, SCREEN with one to four numbers switches on the screen of a PC, see [[qbasic|QuickBASIC and QBasic]].
+
+=== events | Events
+A program can react to the mouse, menus, the clock and more without asking for them:
+%program
+  ON TIMER(1) GOSUB clock
+  TIMER ON
+  WHILE INKEY$ = ""
+    SLEEP
+  WEND
+  TIMER OFF
+  END
+
+  clock:
+    PRINT TIME$
+  RETURN
+
+There are ON BREAK, ON COLLISION, ON ERROR, ON MENU, ON MOUSE and ON TIMER. The dialect ACE adds WINDOW, GADGET and others. ON says where to go, and the statement with ON at the end, such as MOUSE ON, switches the event on. STOP keeps events for later, OFF switches them off.
+
+Use SLEEP in the loop that waits. Without SLEEP the processor works at full load all the time.
+
+=== oldprograms | Old programs for AmigaBASIC
+Open the program and run it. It does not matter whether it was saved as text or tokenised.
+
+If something does not work:
+* Error 53 in a line with LIBRARY: The .bmap file is missing, see [[libraries|System libraries]].
+* Much too fast: Many programs wait with empty loops. Replace them with SLEEP or a loop with TIMER.
+* Typed in from a book: One line is often printed as two. In the editor it has to be one.
+* Programs with PEEK and POKE to fixed addresses may fail on newer Amigas.
+* SAY needs files from Workbench 1.3, see [[speech|Speech]].
+
+# Different from the original on purpose
+* PUT far behind the end of a file writes to the right place.
+* NEXT with the wrong variable is reported before the program starts.
+* Too few arguments for a library give error 5, the original stopped working.
+
+=== qbasic | Programs for QuickBASIC and QBasic
+There are two ways.
+
+# Convert
+"Convert QBasic program" in the menu "Tools" turns an old program into one for MUIBasic5 for good. It appears as a new text, the old file stays. The messages say what was changed.
+
+# Stay with QuickBASIC
+With REM $DIALECT QBASIC in the first line the text stays as it is. It is converted at every start.
+
+# What works
+The screen of a PC with 16 colours and its line characters, SCREEN 0 to 13 with graphics, PLAY, DRAW, TYPE, SELECT CASE and nearly all the rest of the language. If no mode of the Amiga is big enough, MUIBasic5 takes the graphics card or asks. SetEnv MUIBasic5 ask always asks.
+
+# What does not work
+* Access to the PC: DEF SEG, POKE and OUT are left out, PEEK and INP give 0.
+* SCREEN 13 lacks the colours 32 to 255.
+* DRAW lacks X and the equals sign.
+* Files in QuickBASIC's own format. Save the program as text in QuickBASIC.
+
+=== preprocessor | #include and #define
+In the dialects ACE and MB5, MUIBasic5 works on the text before it compiles:
+  #include <file.h>      inserts a file
+  #include "file.h"
+  #define NAME value     replaces NAME everywhere
+  #define TWICE(x) ((x)*2)
+  #undef NAME
+  #ifdef NAME            also #ifndef, #else, #endif
+  // comment to the end of the line
+  \                      at the end: the line goes on
+
+Capital and small letters count with #define. MUIBasic5 looks for files in < > in ACEinclude: and in drawers that mb5 gets with -I.
+
+=== libraries | System libraries and FDConvert
+LIBRARY opens a library of the system. Its functions are commands then:
+%program
+  DECLARE FUNCTION AvailMem& LIBRARY
+  LIBRARY "exec.library"
+  PRINT "Free:"; AvailMem&(0&)
+  LIBRARY CLOSE
+
+MUIBasic5 needs a .bmap file for every library, here exec.bmap. It is in the current drawer, in LIBS:, in ACEbmaps: or in the drawer bmaps beside the program.
+
+# FDConvert
+This tool makes .bmap files from the FD files of Commodore and Hyperion, for example from exec_lib.fd. Choose "FDConvert" in the menu "Tools" and then the files. In the Shell it is:
+  mb5 --bmap exec_lib.fd
+
+Names that BASIC has already get an x in front: Open becomes xOpen. A few functions use registers that BASIC cannot fill. FDConvert leaves them out and names them.
+
+Arguments for addresses and long numbers have to be LONG, so end them with &. SADD gives the address of a string, it is valid only until a string changes. The string has to end with CHR$(0).
+
+In the dialect ACE the functions of the standard libraries work without LIBRARY.
+
+=== machine | Machine code and object files
+In the dialects ACE and MB5 a program may contain machine code:
+%program
+  REM $DIALECT MB5
+  GLOBAL LONGINT number, total
+  number = 1000
+  ASSEM
+          move.l  _number,d0
+          moveq   #0,d1
+  again:  add.l   d0,d1
+          subq.l  #1,d0
+          bgt.s   again
+          move.l  d1,_total
+  END ASSEM
+  PRINT total
+
+* Variables with GLOBAL have an underscore in front of their name in machine code.
+* You may change all registers. Leave the stack as you found it.
+* The assembler knows the instructions of 68000 to 68060 and of the FPU, but no macros.
+* Take care that the instructions fit the processor you choose. A mistake in machine code can stop the computer.
+
+# Object files
+REM #using adds object files and libraries, also from C:
+  REM #using maths.o
+  REM #using amiga.lib
+  EXTERNAL FUNCTION LONGINT addup
+  PRINT addup(3&, 4&)
+LONGINT and SINGLE go to the function with 4 bytes, SHORTINT with 2. A string goes as an address. The result comes from D0. Capital and small letters count in the names. A library has to come after the files that need it.
+
+See also ASSEM, EXTERNAL and DECLARE in the [[commands|list of commands]].
+
+=== speech | Speech with SAY
+%program
+  REM $DIALECT MB5
+  SAY TRANSLATE$("Hello, I am your Amiga.")
+
+From AmigaOS 2.1 on, the system lacks the files for it. Copy them from the disk Workbench 1.3:
+  devs/narrator.device       to DEVS:
+  libs/translator.library    to LIBS:
+Without them SAY, TRANSLATE$ and SAYSAVE end with a message.
+
+TRANSLATE$ knows only how English is pronounced.
+
+# Speaking into a file
+SAYSAVE is only in the dialect MB5. It writes what SAY would speak, and you hear nothing:
+  SAYSAVE TRANSLATE$("Hello!"), "RAM:hello"
+This makes RAM:hello.8svx for the Amiga and RAM:hello.wav for other computers. Without a name a window asks for it.
+
+=== builder | MUI GUI builder
+Amiga+J opens the builder. You put together windows, menus and groups with the mouse, and it writes the program for them.
+
+* On the left are the kinds of objects. A click inserts one into the chosen object or behind it.
+* In the middle is the tree. Up and Down move an object, or you drag its line with the mouse.
+* "Put in a group" puts a new group around the chosen object, "Remove group" takes one away and keeps its contents.
+* On the right are the properties. Changes apply at once.
+* "Preview" shows the window.
+* "Undo" takes back the last 30 steps.
+* "Program" saves the .mbgui file and makes the program in a tab or renews it there.
+
+# Events
+For an event, such as a click, write the name of a SUB. If the program does not have it, the builder adds it empty. These need no SUB:
+  *QUIT         end the program
+  *CLOSE        close this window
+  *OPEN name    open a window
+
+# Your own code
+The builder renews only the part between the lines GUI begin and GUI end. Everything else in the program is yours and stays as it is.
+
+Every object with a name is a variable in the program. GuiCreate builds the windows, GuiRun waits for events, GuiQuit ends the waiting and GuiDispose tidies up.
+
+=== shell | mb5 in the Shell
+mb5 is interpreter and compiler. The user interface uses it, too.
+  mb5                               direct mode
+  mb5 --run prog.bas                run
+  mb5 --run prog.bas one two        with arguments for ARG$
+  mb5 --check prog.bas              only check
+  mb5 --compile prog.bas prog       compile
+  mb5 --list prog                   show a tokenised program
+  mb5 --tok prog.bas prog           tokenise
+  mb5 --qbasic old.bas new.bas      convert from QuickBASIC
+  mb5 --gui window.mbgui prog.bas   program of the GUI builder
+  mb5 --bmap exec_lib.fd            convert an FD file
+
+These go before --run, --check or --compile, in this order:
+  --errors FILE        messages to a file
+  --dialect ace        also amigabasic and mb5
+  --runtime PLACE      drawer with the files mb5rt.*
+  --cpu 68040          68000, 68020, 68030, 68040, 68060
+  --fpu                calculate with the FPU
+  -O0 -O1 -O2          optimisation, -O1 if left out
+  -I DRAWER            for #include
+  -D NAME=VALUE        like #define
+
+An example for an Amiga 4000 with 68040:
+  mb5 --cpu 68040 --fpu -O2 --compile game.bas game
+
+=== arexx | ARexx
+The port is called MUIBASIC5.1. The commands work on the text of the chosen tab. The answer is in RESULT. 0 means done, 5 means not done.
+  OPEN file             open
+  NEW system,dialect    new text
+  SAVE, SAVEAS file     save
+  CLOSE FORCE           close the tab
+  TEXT, NAME, CURSOR    ask about the text
+  GOTO line,column      move the cursor
+  TYPE text LINE        insert text
+  FIND, REPLACE         find and replace
+  TARGET cpu FPU        choose the processor
+  COMPILE, RUN          compile, run
+  BUSY, RESULT          1 while the compiler works;
+                        its result afterwards
+  MESSAGES, MESSAGE n   messages
+  BREAK line            breakpoint
+  DEBUG action          START, GO, STEP, OVER, OUT, PAUSE, END
+  WHERE, VARIABLE name  where the program stands, a value
+  CONVERT file          FDConvert
+  QBASIC file           convert QuickBASIC
+  BUILDER action        GUI builder
+  QUIT FORCE            quit
+
+COMPILE and RUN come back at once. A script waits like this:
+  /* runs the program in the chosen tab */
+  OPTIONS RESULTS
+  ADDRESS 'MUIBASIC5.1'
+  'RUN'
+  DO UNTIL RESULT = 0
+    ADDRESS COMMAND 'Wait 1'
+    'BUSY'
+  END
+
+=== errors | Error messages
+Mistakes found while compiling name the file, line and column. An error in a running program has a number. ON ERROR GOTO catches it, ERR gives the number and ERL the line number.
+%errors
+In the dialect ACE, ERR gives the numbers of AmigaDOS for files, for instance 205 for a file that does not exist.
+
+# Common causes
+* 5: a value that is not allowed, such as SQR(-1).
+* 9: an index bigger than in DIM. Without DIM an array goes up to 10.
+* 13: a string instead of a number or the other way round; in AMIGABASIC also an argument with the wrong type of number.
+* 35: a SUB that does not exist, or a typing mistake in a command.
+* 53: file not found, with LIBRARY the .bmap file.
+* 73: this system cannot do that.
+
+=== licence | Licence and thanks
+MUIBasic5, Copyright 2027 Michael Bergmann.
+
+MUIBasic5 is under the Apache License 2.0. You may use it, pass it on and change it. The exact text is in the file LICENSE.
+
+# Thanks
+* David Benn for ACE BASIC and for allowing it to go under the Apache License
+* Manfred Bergmann, who looks after ACE today
+* Stefan Stuntz and the MUI team
+* the team of TextEditor.mcc
+
+Please report mistakes at:
+  https://github.com/mbergmann-sh/MUIBasic5

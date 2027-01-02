@@ -6,6 +6,13 @@ Mit Michaels Zustimmung in `main` (Zweig `help-key`): Die Help-Taste im Hauptfen
 
 Mit Michaels Zustimmung in `main` (Zweig `help-ok`): „OK“ unter der Erklärung eines Befehls, Verhalten in `GUI.md`, im Emulator geprüft (`tests/emu/idehelpok.script`, 4 Fälle). Dazu behoben: Seit „Gehe zu Zeile“ (29d6444) fehlte das Debuggerfenster; `tests/emu/idedebug.script` bestanden.
 
+## M9: Handbuch (Zweig `manual`)
+- Fertig: AmigaGuide-Handbuch auf Deutsch und Englisch, 25 Seiten und eine Seite je Befehl. Text: `ide/help/manual.*.txt`, erzeugt mit `python tools/make_guide.py`. Menü „Hilfe“, „Handbuch“ öffnet die Fassung in der Sprache der Oberfläche.
+- PC: `tests/ide/check_guide.py` prüft Verweise, Zeilenlängen und die 18 Beispielprogramme, 0 falsch. Die Beispiele ohne Fenster liefen kompiliert in vamos.
+- Emulierter 68040, OS 3.2 (`tests/emu/idemanual.script`): Öffnen aus der Oberfläche, fünf Seiten und die englische Fassung in MultiView auf Bildern geprüft, dazu das Beispiel mit Fenster und die Warteschleife für ARexx.
+- Nicht getestet: Klicks auf Verweise in MultiView, OS 3.1.
+- Nächster Schritt: Installer und Aminet-Paket. Für 1.0 stehen in `compat/matrix.csv` noch einige Wörter auf `untested`.
+
 ## `ASSEM` und `EXTERNAL` (Zweig `ace-assem`, mit Michaels Zustimmung in `main`)
 - Fertig: Assembler, Objektdateien und Bibliotheken, `REM #using`, `ASSEM`, `EXTERNAL`, `DECLARE … EXTERNAL`, Variablen, die Maschinencode beim Namen kennt (`DECISIONS.md`).
 - PC: `make test-host` ohne Fehler, darin Assembler 2458, Objektdateien 14, `tests/run/machine.py` 16 richtig. vamos: `machine.py build/mb5.host build` 88 richtig, 0 falsch (68000 und 68020, `-O0` bis `-O2`). Von Hand: `CreatePort` und `FastRand` aus der `amiga.lib` von ACE.

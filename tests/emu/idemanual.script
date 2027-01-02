@@ -1,0 +1,30 @@
+; IDE: the menu opens the manual; some of its pages in MultiView. Look at the pictures.
+;   python tests/emu/idemanual/pages.py build/idepages
+;   tools\run-uae.ps1 tests\emu\idemanual.script -Timeout 240
+;       -Files tests\emu\idemanual,build\idepages,build\Catalogs,ide\help
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Stack 65536
+Rx MB5TEST:idemanual/manual.rexx
+Run >NIL: <NIL: SYS:Utilities/MultiView MB5TEST:idepages/commands.guide
+Wait 4
+Execute MB5TEST:shot commands
+Run >NIL: <NIL: SYS:Utilities/MultiView MB5TEST:idepages/preprocessor.guide
+Wait 4
+Execute MB5TEST:shot preprocessor
+Run >NIL: <NIL: SYS:Utilities/MultiView MB5TEST:idepages/cmd_GADGET.guide
+Wait 4
+Execute MB5TEST:shot gadget
+Run >NIL: <NIL: SYS:Utilities/MultiView MB5TEST:idepages/errors.guide
+Wait 4
+Execute MB5TEST:shot errors
+Run >NIL: <NIL: SYS:Utilities/MultiView MB5TEST:Help/MUIBasic5.english.guide
+Wait 4
+Execute MB5TEST:shot english
+Run >NIL: <NIL: MB5TEST:build/mb5 --run MB5TEST:idepages/circles.bas
+Wait 4
+Execute MB5TEST:shot circles
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?

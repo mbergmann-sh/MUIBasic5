@@ -275,7 +275,7 @@ MSG_REQ_NO68000FPU (89//)
 There is no program for a 68000 with FPU. Choose another processor or switch the FPU off.
 ;
 MSG_REQ_NOMANUAL (90//)
-The manual is not there yet.
+The manual is missing in the drawer Help.
 ;
 MSG_REQ_NOCOMMANDS (91//)
 %s is missing.
@@ -987,4 +987,7 @@ MSG_GUI_ONLY_ONE (326//)
 ;
 MSG_GUI_HINT_TREE (327//)
 Drag a line to another place with the mouse.\nBelow the line of a group it goes into the group.
+;
+MSG_MANUAL_FILE (328//)
+Help/MUIBasic5.english.guide
 ;

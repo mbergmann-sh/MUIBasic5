@@ -359,3 +359,7 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - Zeilen zwischen `ASSEM` und `END ASSEM` lässt der Präprozessor, wie sie sind: `'` und `{` haben dort eine andere Bedeutung.
 - `_LVOForbid`, `_LVOPermit`, `_AbsExecBase`, `_SysBase`, `_DOSBase`, `_GfxBase`, `_IntuitionBase`, `_stdout`, `_strcpy`, `_strncpy` und `lmulu` sind ohne Datei da (eigener Code). Alles andere kommt aus einer `amiga.lib`, die wir nicht mitliefern.
 - `ASSEM` in der Direktzeile geht nicht. Auf einem PC gibt es Fehler 73, weil der Prozessor fehlt.
+
+## 2027-01-02: Handbuch (M9)
+- Der Text steht in zwei einfachen Textdateien, `tools/make_guide.py` macht daraus AmigaGuide. Die Seiten der Befehle kommen aus `ide/help/commands.*`, die Fehlernummern aus der Laufzeit, damit nichts doppelt gepflegt wird.
+- Die fertigen `.guide` liegen im Repo, zum Übersetzen auf Michaels Rechner braucht es also kein Python. Zeilen sind fest umbrochen, damit es nicht auf `@wordwrap` ankommt.

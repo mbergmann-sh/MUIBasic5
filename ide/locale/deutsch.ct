@@ -273,7 +273,7 @@ MSG_REQ_NO68000FPU
 Ein Programm für einen 68000 mit FPU gibt es nicht. Bitte einen anderen Prozessor wählen oder die FPU abschalten.
 ;
 MSG_REQ_NOMANUAL
-Das Handbuch gibt es noch nicht.
+Das Handbuch fehlt in der Schublade Help.
 ;
 MSG_REQ_NOCOMMANDS
 %s fehlt.
@@ -985,4 +985,7 @@ MSG_GUI_ONLY_ONE
 ;
 MSG_GUI_HINT_TREE
 Zeilen lassen sich mit der Maus verschieben.\nUnter der Zeile einer Gruppe kommt das Objekt in die Gruppe.
+;
+MSG_MANUAL_FILE
+Help/MUIBasic5.deutsch.guide
 ;

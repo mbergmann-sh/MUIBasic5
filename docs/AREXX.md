@@ -30,7 +30,7 @@ Apart from `MENU` none of them opens a requester. Return code 0 is good, 5 means
 | `CALLS` | one line for each call, the last one first: `NAME line file` |
 | `CONVERT FILE/A` | makes a `.bmap` from an FD file |
 | `QBASIC FILE/A` | makes a new text from a program for QBasic; the changes are in the messages |
-| `MENU ITEM/A` | `NEW`, `FIND`, `GOTOLINE`, `PREFERENCES`, `COMMANDS`, `SHOWCOMMAND`, `EXPLAIN` (the Help key), `EXPLAINED` (OK in its window), `DIRECT`, `ABOUT`, `OPEN`, `SAVEAS`, `FDCONVERT`, `QBASIC`, `MUIGUI`, `COMPILE`, `DEBUG`, `SAVEPREFS`, `MUIPREFS`, `ABOUTMUI`: as if chosen from the menu |
+| `MENU ITEM/A` | `MANUAL`, `NEW`, `FIND`, `GOTOLINE`, `PREFERENCES`, `COMMANDS`, `SHOWCOMMAND`, `EXPLAIN` (the Help key), `EXPLAINED` (OK in its window), `DIRECT`, `ABOUT`, `OPEN`, `SAVEAS`, `FDCONVERT`, `QBASIC`, `MUIGUI`, `COMPILE`, `DEBUG`, `SAVEPREFS`, `MUIPREFS`, `ABOUTMUI`: as if chosen from the menu |
 | `BUILDER ACTION/A,VALUE/F` | the GUI builder: `OPEN` (a file or only the window), then `NEW`, `SAVE` (a file or the same), `ADD` a kind as in the file, `CHOOSE` a name or the line in the tree, `SET` a property and its value, `UP`, `DOWN`, `DROP` below a line of the tree, `WRAP` in a new group, `UNWRAP` a group, `DOUBLE`, `DELETE`, `UNDO`, `PREVIEW` (on and off), `PROGRAM`, `TREE` (the answer is all objects, `>` is the chosen one) |
 | `QUIT FORCE/S` | ends the IDE; without `FORCE` it asks |
 

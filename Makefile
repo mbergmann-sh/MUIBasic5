@@ -277,6 +277,7 @@ test-host: | $(BUILD)
 	python3 tests/run/machine.py $(BUILD)/mb5.host
 	python3 tests/core/fd.py $(BUILD)/mb5.host
 	python3 tools/make_module.py check
+	python3 tests/ide/check_guide.py $(BUILD)/mb5.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_asm.host core/src/mb5_asm.c tests/core/test_asm.c
 	$(BUILD)/test_asm.host tests/core/asm.txt
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_hunk.host core/src/mb5_asm.c core/src/mb5_hunk.c tests/core/test_hunk.c

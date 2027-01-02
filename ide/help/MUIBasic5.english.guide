@@ -1,0 +1,4960 @@
+@database MUIBasic5.guide
+@author "Michael Bergmann"
+@(c) "Copyright 2027 Michael Bergmann"
+@width 74
+
+@node "MAIN" "MUIBasic5 - Manual"
+
+@{b}MUIBasic5 - Manual@{ub}
+
+MUIBasic5 is a BASIC for AmigaOS. It runs programs for AmigaBASIC, knows
+the commands of ACE BASIC and many of QuickBASIC, and turns them into
+programs of their own for 68000 to 68060.
+
+@{b}Getting started@{ub}
+* @{"Requirements and installation" link "install"}
+* @{"Your first program" link "first"}
+* @{"Examples" link "examples"}
+
+@{b}The user interface@{ub}
+* @{"Window and editor" link "editor"}
+* @{"Menus and keys" link "menus"}
+* @{"Running and compiling" link "build"}
+* @{"Finding mistakes with the debugger" link "debugger"}
+* @{"Preferences" link "prefs"}
+* @{"MUI GUI builder" link "builder"}
+
+@{b}The language@{ub}
+* @{"All commands from A to Z" link "commands"}
+* @{"The four dialects" link "dialects"}
+* @{"Numbers and strings" link "numbers"}
+* @{"SUB and FUNCTION" link "subs"}
+* @{"Windows, screens and graphics cards" link "windows"}
+* @{"Events" link "events"}
+* @{"Old programs for AmigaBASIC" link "oldprograms"}
+* @{"Programs for QuickBASIC and QBasic" link "qbasic"}
+* @{"Error messages" link "errors"}
+
+@{b}Advanced topics@{ub}
+* @{"#include and #define" link "preprocessor"}
+* @{"System libraries and FDConvert" link "libraries"}
+* @{"Machine code and object files" link "machine"}
+* @{"Speech with SAY" link "speech"}
+* @{"mb5 in the Shell" link "shell"}
+* @{"ARexx" link "arexx"}
+
+* @{"Licence and thanks" link "licence"}
+
+@endnode
+
+@node "install" "Requirements and installation"
+@toc "MAIN"
+
+@{b}Requirements and installation@{ub}
+
+@{b}For the user interface@{ub}
+* a 68020 or better
+* AmigaOS 3.x with MUI 5 and the class TextEditor.mcc
+It was developed and tested with AmigaOS 3.2.
+
+@{b}For the programs you make@{ub}
+They run on AmigaOS 2.0 and up, on the processor you choose, even on a
+68000. They need MUI only if they use it themselves.
+
+@{b}Installation@{ub}
+Copy the drawer MUIBasic5 to any place. All files in it belong together:
+  MUIBasic5          the user interface, 68020 and up
+  mb5                interpreter and compiler, 68020 and up
+  MUIBasic5'040      the same for 68040 to 68060 with FPU;
+  mb5'040            they are faster
+  mb5rt.*            needed for compiling
+  Help, Catalogs     help and translations
+On a processor that does not fit, a program ends with a message. A 68LC040
+or 68LC060 has no FPU and needs the version without '040.
+
+@{b}mb5 in the Shell@{ub}
+To let the Shell find mb5 everywhere, add the drawer to S:User-Startup,
+for example:
+  Path Work:MUIBasic5 ADD
+
+@{b}Stack@{ub}
+MUI needs a lot of stack. The icons and programs of MUIBasic5 take care of
+65536 bytes themselves.
+
+@endnode
+
+@node "first" "Your first program"
+@toc "MAIN"
+
+@{b}Your first program@{ub}
+
+Start MUIBasic5 and choose "New" in the menu "Project". A window asks for
+the language and the system. Take MUIBasic5 and click "Create". Then type:
+
+  REM $DIALECT MB5
+  INPUT "What is your name"; name$
+  FOR i = 1 TO 3
+    PRINT "Hello "; name$; "!"
+  NEXT i
+
+Amiga+R runs the program. You do not have to save it first.
+
+If there is a typing mistake, the message appears at the bottom of the
+window. A double click on it leads to the place in the text.
+
+Choose a processor in the menu "Build" to get a program of its own beside
+the text. Hello.bas becomes Hello. It no longer needs MUIBasic5 and runs
+on every Amiga with a processor that fits, on AmigaOS 2.0 and up.
+
+See also @{"Running and compiling" link "build"}.
+
+@endnode
+
+@node "examples" "Examples"
+@toc "MAIN"
+
+@{b}Examples@{ub}
+
+@{b}Guess the number@{ub}
+
+  REM $DIALECT MB5
+  RANDOMIZE TIMER
+  number% = INT(RND * 100) + 1
+  DO
+    INPUT "Your number (1 to 100)"; n%
+    tries% = tries% + 1
+    IF n% < number% THEN PRINT "Too small"
+    IF n% > number% THEN PRINT "Too big"
+  LOOP UNTIL n% = number%
+  PRINT "Right after"; tries%; "tries!"
+
+@{b}A window with graphics@{ub}
+This program also runs in the original AmigaBASIC.
+
+  WINDOW 2, "Circles", (20, 20)-(320, 160), 31
+  FOR r = 10 TO 60 STEP 10
+    CIRCLE (150, 70), r, 1 + r / 10 MOD 3
+  NEXT r
+  WHILE INKEY$ = "": SLEEP: WEND
+  WINDOW CLOSE 2
+
+@{b}Writing and reading a file@{ub}
+
+  OPEN "RAM:names" FOR OUTPUT AS #1
+  PRINT #1, "Anna"
+  PRINT #1, "Bert"
+  CLOSE #1
+  OPEN "RAM:names" FOR INPUT AS #1
+  WHILE NOT EOF(1)
+    LINE INPUT #1, a$
+    PRINT a$
+  WEND
+  CLOSE #1
+
+@endnode
+
+@node "editor" "Window and editor"
+@toc "MAIN"
+
+@{b}Window and editor@{ub}
+
+Every text has a tab at the top of the window. Line numbers are on the
+left, messages and the status line at the bottom.
+
+* The Help key explains the marked keyword or the one at the cursor.
+* While the mouse pointer is on a keyword, the status line shows its
+  syntax.
+* A click on a line number sets a breakpoint or takes it away.
+* A double click on a message leads to its line.
+* "Go to line" counts the lines of the text, not the line numbers of an
+  old program.
+* If you like, the editor writes keywords in capitals, see @{"Preferences" link "prefs"}.
+
+The editor opens tokenised programs of AmigaBASIC directly and shows them
+as readable text. It asks for a name when you save, so the original stays.
+
+Fonts, colours and frames are set in the MUI preferences. The font of the
+editor is on the page "TextEditor" there.
+
+@endnode
+
+@node "menus" "Menus and keys"
+@toc "MAIN"
+
+@{b}Menus and keys@{ub}
+
+All keys together with the right Amiga key.
+
+@{b}Project@{ub}
+  N  New, program for AmigaOS 3.x
+  E  New, program for AmigaOS 2.x
+  O  Open
+  S  Save
+  A  Save as
+  Q  Quit
+
+@{b}Edit@{ub}
+  Z  Undo                  Y  Redo
+  X  Cut                   C  Copy
+  V  Paste                 F  Find
+  G  Find next             H  Replace
+  L  Go to line
+
+@{b}Build@{ub}
+  R  Run program
+  0  Compile (MC68000)
+  2  Compile (MC68020)
+  3  Compile (MC68030)
+  4  Compile (MC68040)
+  6  Compile (MC68060)
+  U  Use FPU
+  D  Run in debugger
+  1  Breakpoint on/off
+  I  Direct mode
+
+@{b}Tools@{ub}
+  B  FDConvert
+  5  Convert QBasic program
+  J  MUI GUI builder
+
+@{b}Prefs@{ub}
+  P  Preferences
+  K  Save prefs
+  +  Save prefs as
+  -  Load prefs
+  M  MUI prefs
+
+@{b}Help@{ub}
+  ?  Manual
+  #  Commands
+  .  About MUIBasic5
+  ,  About MUI
+The builders for ReAction and GadTools are not there yet.
+
+@endnode
+
+@node "build" "Running and compiling"
+@toc "MAIN"
+
+@{b}Running and compiling@{ub}
+
+"Run program" (Amiga+R) compiles the text as it is in the editor and
+starts it. The file on the disk stays as it is.
+
+"Compile" writes a program of its own beside the text. Its name is that of
+the text without .bas or .b. If there is another file already, MUIBasic5
+asks for another name.
+
+@{b}Which processor?@{ub}
+A program for the 68000 runs on every Amiga. Programs for a bigger
+processor are faster, but do not run on a smaller one and say so at the
+start.
+
+"Use FPU" calculates with the FPU. That needs a 68020 or better, and the
+program then runs only with an FPU.
+
+@{b}Optimisation@{ub}
+The @{"preferences" link "prefs"} offer "none", "normal" and "strong". The result of a
+program is the same in all of them, only the speed changes.
+
+@{b}Direct mode@{ub}
+Amiga+I opens a window that carries out every line at once, like the
+output window of AmigaBASIC. Lines with a number in front change the
+program. SYSTEM leaves the direct mode.
+
+@endnode
+
+@node "debugger" "Finding mistakes with the debugger"
+@toc "MAIN"
+
+@{b}Finding mistakes with the debugger@{ub}
+
+"Run in debugger" (Amiga+D) runs the program and stops it where you want.
+You can go on using the windows meanwhile.
+
+* Set breakpoints with a click on the line number or with Amiga+1. Without
+  a breakpoint the program stops before the first statement.
+* "Run" runs to the next breakpoint.
+* "Step" carries out one statement and goes into a SUB.
+* "Step over" carries out a whole SUB.
+* "Step out" runs to the end of the SUB.
+* "Pause" interrupts a running program.
+* "End" ends it.
+
+The window shows the variables with their values and the calls of SUBs. A
+double click on a call leads to its line. The command STOP stops the
+program, too.
+
+@{b}Limits@{ub}
+* You can look at variables, but not change them.
+* While the program waits for input, "Pause" works only afterwards.
+* The debugger cannot follow compiled programs.
+
+@endnode
+
+@node "prefs" "Preferences"
+@toc "MAIN"
+
+@{b}Preferences@{ub}
+
+Amiga+P opens the preferences of MUIBasic5.
+
+* Author: name, company and e-mail go to the top of new programs.
+* Compiler: processor, FPU, optimisation and language. "by file name"
+  means: .b is ACE, everything else AmigaBASIC. A line REM $DIALECT in the
+  program comes first.
+* Files: the drawer for your projects.
+* Editor: colours for keywords, strings, numbers and comments, the syntax
+  below the mouse, and keywords in capitals.
+
+"Use" lasts until the computer starts again, "Save" for ever. "Save prefs
+as" keeps several sets.
+
+Everything else about the look comes from the MUI preferences (Amiga+M).
+
+@endnode
+
+@node "dialects" "The four dialects"
+@toc "MAIN"
+
+@{b}The four dialects@{ub}
+
+AmigaBASIC, ACE and QuickBASIC differ in some points. That is why
+MUIBasic5 knows four dialects. A line at the top of the program chooses
+one:
+  REM $DIALECT MB5
+There are AMIGABASIC, ACE, MB5 and QBASIC. The line has to be among the
+first ten. Without it the @{"preferences" link "prefs"} decide.
+
+@{b}AMIGABASIC@{ub}
+Behaves like the original. Only its words are commands, all others may be
+names of variables.
+
+@{b}MB5@{ub}
+The dialect for new programs. It adds the commands of ACE to AmigaBASIC,
+and from QuickBASIC for instance DO ... LOOP, SELECT CASE, TYPE, FUNCTION
+and REDIM. SUBs may call themselves.
+
+@{b}ACE@{ub}
+For programs written for ACE BASIC. Comments may be in { }, arguments of
+SUBs are converted to the type of the parameter. Finished modules from the
+drawer submods cannot be used, because they need the runtime of ACE.
+
+@{b}QBASIC@{ub}
+The program stays QuickBASIC and is converted at every start, see
+@{"QuickBASIC and QBasic" link "qbasic"}.
+
+The @{"list of commands" link "commands"} names the dialect if a command does not work
+everywhere.
+
+@endnode
+
+@node "numbers" "Numbers and strings"
+@toc "MAIN"
+
+@{b}Numbers and strings@{ub}
+
+  Sign     Type     Values
+  %        INTEGER  -32768 to 32767
+  &        LONG     -2147483648 to 2147483647
+  !        SINGLE   with a point, 7 digits
+  #        DOUBLE   with a point, 16 digits
+  $        STRING   text
+
+Without a sign a variable is SINGLE. DEFINT, DEFLNG, DEFSNG, DEFDBL and
+DEFSTR change that for first letters.
+
+* If a result gets too big for INTEGER or LONG, BASIC goes on with the
+  next bigger type.
+* CINT, CLNG and \\ round a half to the even number: 2.5 becomes 2, 3.5
+  becomes 4.
+* &H before a number means hexadecimal, &O octal.
+* Whole numbers are the fastest. Compiled loops with i% run much faster
+  than with i.
+
+@endnode
+
+@node "subs" "SUB and FUNCTION"
+@toc "MAIN"
+
+@{b}SUB and FUNCTION@{ub}
+
+  REM $DIALECT MB5
+  DECLARE FUNCTION Square# (x#)
+  Display "Nine times nine:", Square#(9)
+  END
+
+  SUB Display (text$, number#)
+    PRINT text$; number#
+  END SUB
+
+  FUNCTION Square# (x#)
+    Square# = x# * x#
+  END FUNCTION
+
+Variables in a SUB are separate from those of the program. SHARED in the
+SUB brings in variables of the program.
+
+@{b}Differences@{ub}
+* AMIGABASIC: STATIC belongs behind SUB. The variables keep their values,
+  and a SUB must not call itself. Arguments need the type of the
+  parameter, otherwise there is error 13. There is no FUNCTION.
+* MB5: Variables are new in every call, with STATIC they keep their
+  values. Numbers are converted. If an argument has exactly the type of
+  the parameter, the SUB can change the variable.
+* ACE: Arguments are always copies. The value of a SUB is in a variable
+  with its name.
+
+After THEN and ELSE, CALL belongs before the name of a SUB. A name alone
+is a label there.
+
+@endnode
+
+@node "windows" "Windows, screens and graphics cards"
+@toc "MAIN"
+
+@{b}Windows, screens and graphics cards@{ub}
+
+Without SCREEN, windows open on the Workbench and look like all others.
+That is also true for a Workbench on a graphics card.
+
+SCREEN opens a screen of its own. Windows go there if WINDOW names its
+number.
+
+Two wishes apply to all programs. Type in the Shell:
+  SetEnv MUIBasic5 classic
+  SetEnv MUIBasic5 rtg
+To keep it after the computer has started again:
+  Copy ENV:MUIBasic5 ENVARC:
+With classic, windows have the colours of Workbench 1.3: blue, white,
+black and orange. With rtg, SCREEN opens on the graphics card. For both,
+use "classic rtg" in quotation marks.
+
+The dialect ACE has nine screens and the modes 5 to 13, otherwise there
+are four screens and the modes 1 to 4 as in the original. In the dialect
+MB5, SCREEN with one to four numbers switches on the screen of a PC, see
+@{"QuickBASIC and QBasic" link "qbasic"}.
+
+@endnode
+
+@node "events" "Events"
+@toc "MAIN"
+
+@{b}Events@{ub}
+
+A program can react to the mouse, menus, the clock and more without asking
+for them:
+
+  ON TIMER(1) GOSUB clock
+  TIMER ON
+  WHILE INKEY$ = ""
+    SLEEP
+  WEND
+  TIMER OFF
+  END
+
+  clock:
+    PRINT TIME$
+  RETURN
+
+There are ON BREAK, ON COLLISION, ON ERROR, ON MENU, ON MOUSE and ON
+TIMER. The dialect ACE adds WINDOW, GADGET and others. ON says where to
+go, and the statement with ON at the end, such as MOUSE ON, switches the
+event on. STOP keeps events for later, OFF switches them off.
+
+Use SLEEP in the loop that waits. Without SLEEP the processor works at
+full load all the time.
+
+@endnode
+
+@node "oldprograms" "Old programs for AmigaBASIC"
+@toc "MAIN"
+
+@{b}Old programs for AmigaBASIC@{ub}
+
+Open the program and run it. It does not matter whether it was saved as
+text or tokenised.
+
+If something does not work:
+* Error 53 in a line with LIBRARY: The .bmap file is missing, see
+  @{"System libraries" link "libraries"}.
+* Much too fast: Many programs wait with empty loops. Replace them with
+  SLEEP or a loop with TIMER.
+* Typed in from a book: One line is often printed as two. In the editor it
+  has to be one.
+* Programs with PEEK and POKE to fixed addresses may fail on newer Amigas.
+* SAY needs files from Workbench 1.3, see @{"Speech" link "speech"}.
+
+@{b}Different from the original on purpose@{ub}
+* PUT far behind the end of a file writes to the right place.
+* NEXT with the wrong variable is reported before the program starts.
+* Too few arguments for a library give error 5, the original stopped
+  working.
+
+@endnode
+
+@node "qbasic" "Programs for QuickBASIC and QBasic"
+@toc "MAIN"
+
+@{b}Programs for QuickBASIC and QBasic@{ub}
+
+There are two ways.
+
+@{b}Convert@{ub}
+"Convert QBasic program" in the menu "Tools" turns an old program into one
+for MUIBasic5 for good. It appears as a new text, the old file stays. The
+messages say what was changed.
+
+@{b}Stay with QuickBASIC@{ub}
+With REM $DIALECT QBASIC in the first line the text stays as it is. It is
+converted at every start.
+
+@{b}What works@{ub}
+The screen of a PC with 16 colours and its line characters, SCREEN 0 to 13
+with graphics, PLAY, DRAW, TYPE, SELECT CASE and nearly all the rest of
+the language. If no mode of the Amiga is big enough, MUIBasic5 takes the
+graphics card or asks. SetEnv MUIBasic5 ask always asks.
+
+@{b}What does not work@{ub}
+* Access to the PC: DEF SEG, POKE and OUT are left out, PEEK and INP give
+  0.
+* SCREEN 13 lacks the colours 32 to 255.
+* DRAW lacks X and the equals sign.
+* Files in QuickBASIC's own format. Save the program as text in
+  QuickBASIC.
+
+@endnode
+
+@node "preprocessor" "#include and #define"
+@toc "MAIN"
+
+@{b}#include and #define@{ub}
+
+In the dialects ACE and MB5, MUIBasic5 works on the text before it
+compiles:
+  #include <file.h>      inserts a file
+  #include "file.h"
+  #define NAME value     replaces NAME everywhere
+  #define TWICE(x) ((x)*2)
+  #undef NAME
+  #ifdef NAME            also #ifndef, #else, #endif
+  // comment to the end of the line
+  \\                      at the end: the line goes on
+
+Capital and small letters count with #define. MUIBasic5 looks for files in
+< > in ACEinclude: and in drawers that mb5 gets with -I.
+
+@endnode
+
+@node "libraries" "System libraries and FDConvert"
+@toc "MAIN"
+
+@{b}System libraries and FDConvert@{ub}
+
+LIBRARY opens a library of the system. Its functions are commands then:
+
+  DECLARE FUNCTION AvailMem& LIBRARY
+  LIBRARY "exec.library"
+  PRINT "Free:"; AvailMem&(0&)
+  LIBRARY CLOSE
+
+MUIBasic5 needs a .bmap file for every library, here exec.bmap. It is in
+the current drawer, in LIBS:, in ACEbmaps: or in the drawer bmaps beside
+the program.
+
+@{b}FDConvert@{ub}
+This tool makes .bmap files from the FD files of Commodore and Hyperion,
+for example from exec_lib.fd. Choose "FDConvert" in the menu "Tools" and
+then the files. In the Shell it is:
+  mb5 --bmap exec_lib.fd
+
+Names that BASIC has already get an x in front: Open becomes xOpen. A few
+functions use registers that BASIC cannot fill. FDConvert leaves them out
+and names them.
+
+Arguments for addresses and long numbers have to be LONG, so end them with
+&. SADD gives the address of a string, it is valid only until a string
+changes. The string has to end with CHR$(0).
+
+In the dialect ACE the functions of the standard libraries work without
+LIBRARY.
+
+@endnode
+
+@node "machine" "Machine code and object files"
+@toc "MAIN"
+
+@{b}Machine code and object files@{ub}
+
+In the dialects ACE and MB5 a program may contain machine code:
+
+  REM $DIALECT MB5
+  GLOBAL LONGINT number, total
+  number = 1000
+  ASSEM
+          move.l  _number,d0
+          moveq   #0,d1
+  again:  add.l   d0,d1
+          subq.l  #1,d0
+          bgt.s   again
+          move.l  d1,_total
+  END ASSEM
+  PRINT total
+
+* Variables with GLOBAL have an underscore in front of their name in
+  machine code.
+* You may change all registers. Leave the stack as you found it.
+* The assembler knows the instructions of 68000 to 68060 and of the FPU,
+  but no macros.
+* Take care that the instructions fit the processor you choose. A mistake
+  in machine code can stop the computer.
+
+@{b}Object files@{ub}
+REM #using adds object files and libraries, also from C:
+  REM #using maths.o
+  REM #using amiga.lib
+  EXTERNAL FUNCTION LONGINT addup
+  PRINT addup(3&, 4&)
+LONGINT and SINGLE go to the function with 4 bytes, SHORTINT with 2. A
+string goes as an address. The result comes from D0. Capital and small
+letters count in the names. A library has to come after the files that
+need it.
+
+See also ASSEM, EXTERNAL and DECLARE in the @{"list of commands" link "commands"}.
+
+@endnode
+
+@node "speech" "Speech with SAY"
+@toc "MAIN"
+
+@{b}Speech with SAY@{ub}
+
+  REM $DIALECT MB5
+  SAY TRANSLATE$("Hello, I am your Amiga.")
+
+From AmigaOS 2.1 on, the system lacks the files for it. Copy them from the
+disk Workbench 1.3:
+  devs/narrator.device       to DEVS:
+  libs/translator.library    to LIBS:
+Without them SAY, TRANSLATE$ and SAYSAVE end with a message.
+
+TRANSLATE$ knows only how English is pronounced.
+
+@{b}Speaking into a file@{ub}
+SAYSAVE is only in the dialect MB5. It writes what SAY would speak, and
+you hear nothing:
+  SAYSAVE TRANSLATE$("Hello!"), "RAM:hello"
+This makes RAM:hello.8svx for the Amiga and RAM:hello.wav for other
+computers. Without a name a window asks for it.
+
+@endnode
+
+@node "builder" "MUI GUI builder"
+@toc "MAIN"
+
+@{b}MUI GUI builder@{ub}
+
+Amiga+J opens the builder. You put together windows, menus and groups with
+the mouse, and it writes the program for them.
+
+* On the left are the kinds of objects. A click inserts one into the
+  chosen object or behind it.
+* In the middle is the tree. Up and Down move an object, or you drag its
+  line with the mouse.
+* "Put in a group" puts a new group around the chosen object, "Remove
+  group" takes one away and keeps its contents.
+* On the right are the properties. Changes apply at once.
+* "Preview" shows the window.
+* "Undo" takes back the last 30 steps.
+* "Program" saves the .mbgui file and makes the program in a tab or renews
+  it there.
+
+@{b}Events@{ub}
+For an event, such as a click, write the name of a SUB. If the program
+does not have it, the builder adds it empty. These need no SUB:
+  *QUIT         end the program
+  *CLOSE        close this window
+  *OPEN name    open a window
+
+@{b}Your own code@{ub}
+The builder renews only the part between the lines GUI begin and GUI end.
+Everything else in the program is yours and stays as it is.
+
+Every object with a name is a variable in the program. GuiCreate builds
+the windows, GuiRun waits for events, GuiQuit ends the waiting and
+GuiDispose tidies up.
+
+@endnode
+
+@node "shell" "mb5 in the Shell"
+@toc "MAIN"
+
+@{b}mb5 in the Shell@{ub}
+
+mb5 is interpreter and compiler. The user interface uses it, too.
+  mb5                               direct mode
+  mb5 --run prog.bas                run
+  mb5 --run prog.bas one two        with arguments for ARG$
+  mb5 --check prog.bas              only check
+  mb5 --compile prog.bas prog       compile
+  mb5 --list prog                   show a tokenised program
+  mb5 --tok prog.bas prog           tokenise
+  mb5 --qbasic old.bas new.bas      convert from QuickBASIC
+  mb5 --gui window.mbgui prog.bas   program of the GUI builder
+  mb5 --bmap exec_lib.fd            convert an FD file
+
+These go before --run, --check or --compile, in this order:
+  --errors FILE        messages to a file
+  --dialect ace        also amigabasic and mb5
+  --runtime PLACE      drawer with the files mb5rt.*
+  --cpu 68040          68000, 68020, 68030, 68040, 68060
+  --fpu                calculate with the FPU
+  -O0 -O1 -O2          optimisation, -O1 if left out
+  -I DRAWER            for #include
+  -D NAME=VALUE        like #define
+
+An example for an Amiga 4000 with 68040:
+  mb5 --cpu 68040 --fpu -O2 --compile game.bas game
+
+@endnode
+
+@node "arexx" "ARexx"
+@toc "MAIN"
+
+@{b}ARexx@{ub}
+
+The port is called MUIBASIC5.1. The commands work on the text of the
+chosen tab. The answer is in RESULT. 0 means done, 5 means not done.
+  OPEN file             open
+  NEW system,dialect    new text
+  SAVE, SAVEAS file     save
+  CLOSE FORCE           close the tab
+  TEXT, NAME, CURSOR    ask about the text
+  GOTO line,column      move the cursor
+  TYPE text LINE        insert text
+  FIND, REPLACE         find and replace
+  TARGET cpu FPU        choose the processor
+  COMPILE, RUN          compile, run
+  BUSY, RESULT          1 while the compiler works;
+                        its result afterwards
+  MESSAGES, MESSAGE n   messages
+  BREAK line            breakpoint
+  DEBUG action          START, GO, STEP, OVER, OUT, PAUSE, END
+  WHERE, VARIABLE name  where the program stands, a value
+  CONVERT file          FDConvert
+  QBASIC file           convert QuickBASIC
+  BUILDER action        GUI builder
+  QUIT FORCE            quit
+
+COMPILE and RUN come back at once. A script waits like this:
+  /* runs the program in the chosen tab */
+  OPTIONS RESULTS
+  ADDRESS 'MUIBASIC5.1'
+  'RUN'
+  DO UNTIL RESULT = 0
+    ADDRESS COMMAND 'Wait 1'
+    'BUSY'
+  END
+
+@endnode
+
+@node "errors" "Error messages"
+@toc "MAIN"
+
+@{b}Error messages@{ub}
+
+Mistakes found while compiling name the file, line and column. An error in
+a running program has a number. ON ERROR GOTO catches it, ERR gives the
+number and ERL the line number.
+
+    1  NEXT without FOR
+    2  Syntax error
+    3  RETURN without GOSUB
+    4  Out of DATA
+    5  Illegal function call
+    6  Overflow
+    7  Out of memory
+    8  Undefined label
+    9  Subscript out of range
+   10  Duplicate definition
+   11  Division by zero
+   12  Illegal direct
+   13  Type mismatch
+   14  Out of heap space
+   15  String too long
+   16  String formula too complex
+   17  Can't continue
+   18  Undefined user function
+   19  No RESUME
+   20  RESUME without error
+   22  Missing operand
+   23  Line buffer overflow
+   26  FOR without NEXT
+   29  WHILE without WEND
+   30  WEND without WHILE
+   35  Undefined subprogram
+   36  Subprogram already in use
+   37  Argument count mismatch
+   38  Undefined array
+   49  Unknown volume
+   50  FIELD overflow
+   51  Internal error
+   52  Bad file number
+   53  File not found
+   54  Bad file mode
+   55  File already open
+   57  Device I/O error
+   58  File already exists
+   61  Disk full
+   62  Input past end
+   63  Bad record number
+   64  Bad file name
+   67  Too many files
+   68  Device unavailable
+   70  Permission denied
+   73  Advanced feature
+   74  Rename across disks
+   77  Deadlock
+  300  Cannot open the serial port
+  301  Cannot close the serial port
+  302  Cannot read from the serial port
+  303  Cannot write to the serial port
+  304  No serial port with this number
+  400  Cannot open the message channel
+  401  Cannot close the message channel
+  402  No message
+  403  Cannot write to the message channel
+  404  Cannot wait for the message channel
+  405  No message channel with this number
+
+In the dialect ACE, ERR gives the numbers of AmigaDOS for files, for
+instance 205 for a file that does not exist.
+
+@{b}Common causes@{ub}
+* 5: a value that is not allowed, such as SQR(-1).
+* 9: an index bigger than in DIM. Without DIM an array goes up to 10.
+* 13: a string instead of a number or the other way round; in AMIGABASIC
+  also an argument with the wrong type of number.
+* 35: a SUB that does not exist, or a typing mistake in a command.
+* 53: file not found, with LIBRARY the .bmap file.
+* 73: this system cannot do that.
+
+@endnode
+
+@node "licence" "Licence and thanks"
+@toc "MAIN"
+
+@{b}Licence and thanks@{ub}
+
+MUIBasic5, Copyright 2027 Michael Bergmann.
+
+MUIBasic5 is under the Apache License 2.0. You may use it, pass it on and
+change it. The exact text is in the file LICENSE.
+
+@{b}Thanks@{ub}
+* David Benn for ACE BASIC and for allowing it to go under the Apache
+  License
+* Manfred Bergmann, who looks after ACE today
+* Stefan Stuntz and the MUI team
+* the team of TextEditor.mcc
+
+Please report mistakes at:
+  https://github.com/mbergmann-sh/MUIBasic5
+
+@endnode
+
+@node "commands" "All commands from A to Z"
+@toc "MAIN"
+
+@{b}All commands from A to Z@{ub}
+
+Click a word. The Help key in the editor shows the same.
+
+@{"ABS" link "cmd_ABS"}               @{"ADDRESS" link "cmd_ADDRESS"}           @{"ALL" link "cmd_ALL"}               @{"ALLOC" link "cmd_ALLOC"}
+@{"AND" link "cmd_AND"}               @{"APPEND" link "cmd_APPEND"}            @{"AREA" link "cmd_AREA"}              @{"AREAFILL" link "cmd_AREAFILL"}
+@{"ARG$" link "cmd_ARG_S"}              @{"ARGCOUNT" link "cmd_ARGCOUNT"}          @{"AS" link "cmd_AS"}                @{"ASC" link "cmd_ASC"}
+@{"ASSEM" link "cmd_ASSEM"}             @{"ASSERT" link "cmd_ASSERT"}            @{"ATN" link "cmd_ATN"}               @{"ATOM" link "cmd_ATOM"}
+
+@{"BACK" link "cmd_BACK"}              @{"BASE" link "cmd_BASE"}              @{"BEEP" link "cmd_BEEP"}              @{"BEVELBOX" link "cmd_BEVELBOX"}
+@{"BIN$" link "cmd_BIN_S"}              @{"BIND" link "cmd_BIND"}              @{"BLOCK" link "cmd_BLOCK"}             @{"BREAK" link "cmd_BREAK"}
+@{"BUTTON" link "cmd_BUTTON"}            @{"BUTTON_KIND" link "cmd_BUTTON_KIND"}       @{"BYTE" link "cmd_BYTE"}
+
+@{"CALL" link "cmd_CALL"}              @{"CALLBACK" link "cmd_CALLBACK"}          @{"CASE" link "cmd_CASE"}              @{"CDBL" link "cmd_CDBL"}
+@{"CHAIN" link "cmd_CHAIN"}             @{"CHDIR" link "cmd_CHDIR"}             @{"CHECKBOX_KIND" link "cmd_CHECKBOX_KIND"}     @{"CHIPSET" link "cmd_CHIPSET"}
+@{"CHR$" link "cmd_CHR_S"}              @{"CINT" link "cmd_CINT"}              @{"CIRCLE" link "cmd_CIRCLE"}            @{"CLASS" link "cmd_CLASS"}
+@{"CLEAR" link "cmd_CLEAR"}             @{"CLNG" link "cmd_CLNG"}              @{"CLOSE" link "cmd_CLOSE"}             @{"CLS" link "cmd_CLS"}
+@{"COLLISION" link "cmd_COLLISION"}         @{"COLOR" link "cmd_COLOR"}             @{"COMMON" link "cmd_COMMON"}            @{"CONST" link "cmd_CONST"}
+@{"CONT" link "cmd_CONT"}              @{"COS" link "cmd_COS"}               @{"CSNG" link "cmd_CSNG"}              @{"CSRLIN" link "cmd_CSRLIN"}
+@{"CSTR" link "cmd_CSTR"}              @{"CVD" link "cmd_CVD"}               @{"CVI" link "cmd_CVI"}               @{"CVL" link "cmd_CVL"}
+@{"CVS" link "cmd_CVS"}               @{"CYCLE_KIND" link "cmd_CYCLE_KIND"}
+
+@{"DATA" link "cmd_DATA"}              @{"DATE$" link "cmd_DATE_S"}             @{"DAY" link "cmd_DAY"}               @{"DECLARE" link "cmd_DECLARE"}
+@{"DEF" link "cmd_DEF"}               @{"DEFDBL" link "cmd_DEFDBL"}            @{"DEFINT" link "cmd_DEFINT"}            @{"DEFLNG" link "cmd_DEFLNG"}
+@{"DEFSNG" link "cmd_DEFSNG"}            @{"DEFSTR" link "cmd_DEFSTR"}            @{"DELETE" link "cmd_DELETE"}            @{"DIALECT" link "cmd_DIALECT"}
+@{"DIM" link "cmd_DIM"}               @{"DO" link "cmd_DO"}                @{"DRAW" link "cmd_DRAW"}
+
+@{"ELSE" link "cmd_ELSE"}              @{"ELSEIF" link "cmd_ELSEIF"}            @{"END" link "cmd_END"}               @{"ENDSWITH" link "cmd_ENDSWITH"}
+@{"EOF" link "cmd_EOF"}               @{"EQV" link "cmd_EQV"}               @{"ERASE" link "cmd_ERASE"}             @{"ERL" link "cmd_ERL"}
+@{"ERR" link "cmd_ERR"}               @{"ERROR" link "cmd_ERROR"}             @{"EXIT" link "cmd_EXIT"}              @{"EXP" link "cmd_EXP"}
+@{"EXTENDS" link "cmd_EXTENDS"}           @{"EXTERNAL" link "cmd_EXTERNAL"}
+
+@{"FIELD" link "cmd_FIELD"}             @{"FILEBOX$" link "cmd_FILEBOX_S"}          @{"FILES" link "cmd_FILES"}             @{"FIX" link "cmd_FIX"}
+@{"FMT$" link "cmd_FMT_S"}              @{"FN" link "cmd_FN"}                @{"FONT" link "cmd_FONT"}              @{"FOR" link "cmd_FOR"}
+@{"FORWARD" link "cmd_FORWARD"}           @{"FRE" link "cmd_FRE"}               @{"FREE" link "cmd_FREE"}              @{"FUNCTION" link "cmd_FUNCTION"}
+
+@{"GADGET" link "cmd_GADGET"}            @{"GENERIC" link "cmd_GENERIC"}           @{"GET" link "cmd_GET"}               @{"GETATTR" link "cmd_GETATTR"}
+@{"GLOBAL" link "cmd_GLOBAL"}            @{"GOSUB" link "cmd_GOSUB"}             @{"GOTO" link "cmd_GOTO"}
+
+@{"HANDLE" link "cmd_HANDLE"}            @{"HEX$" link "cmd_HEX_S"}
+
+@{"IF" link "cmd_IF"}                @{"IMP" link "cmd_IMP"}               @{"INKEY$" link "cmd_INKEY_S"}            @{"INPUT" link "cmd_INPUT"}
+@{"INPUT$" link "cmd_INPUT_S"}            @{"INPUTBOX" link "cmd_INPUTBOX"}          @{"INPUTBOX$" link "cmd_INPUTBOX_S"}         @{"INSTR" link "cmd_INSTR"}
+@{"INT" link "cmd_INT"}               @{"INTEGER_KIND" link "cmd_INTEGER_KIND"}      @{"INVOKABLE" link "cmd_INVOKABLE"}         @{"INVOKE" link "cmd_INVOKE"}
+
+@{"KILL" link "cmd_KILL"}
+
+@{"LBOUND" link "cmd_LBOUND"}            @{"LCASE$" link "cmd_LCASE_S"}            @{"LEFT$" link "cmd_LEFT_S"}             @{"LEN" link "cmd_LEN"}
+@{"LET" link "cmd_LET"}               @{"LIBRARY" link "cmd_LIBRARY"}           @{"LINE" link "cmd_LINE"}              @{"LIST" link "cmd_LIST"}
+@{"LISTVIEW_KIND" link "cmd_LISTVIEW_KIND"}     @{"LLIST" link "cmd_LLIST"}             @{"LOAD" link "cmd_LOAD"}              @{"LOC" link "cmd_LOC"}
+@{"LOCATE" link "cmd_LOCATE"}            @{"LOF" link "cmd_LOF"}               @{"LOG" link "cmd_LOG"}               @{"LONGINT" link "cmd_LONGINT"}
+@{"LOOP" link "cmd_LOOP"}              @{"LPAD$" link "cmd_LPAD_S"}             @{"LPOS" link "cmd_LPOS"}              @{"LPRINT" link "cmd_LPRINT"}
+@{"LSET" link "cmd_LSET"}              @{"LTRIM$" link "cmd_LTRIM_S"}
+
+@{"MENU" link "cmd_MENU"}              @{"MERGE" link "cmd_MERGE"}             @{"MESSAGE" link "cmd_MESSAGE"}           @{"METHOD" link "cmd_METHOD"}
+@{"MID$" link "cmd_MID_S"}              @{"MKD$" link "cmd_MKD_S"}              @{"MKI$" link "cmd_MKI_S"}              @{"MKL$" link "cmd_MKL_S"}
+@{"MKS$" link "cmd_MKS_S"}              @{"MOD" link "cmd_MOD"}               @{"MOUSE" link "cmd_MOUSE"}             @{"MSGBOX" link "cmd_MSGBOX"}
+@{"MX_KIND" link "cmd_MX_KIND"}
+
+@{"NAME" link "cmd_NAME"}              @{"NEW" link "cmd_NEW"}               @{"NEXT" link "cmd_NEXT"}              @{"NOT" link "cmd_NOT"}
+@{"NUMBER_KIND" link "cmd_NUMBER_KIND"}
+
+@{"OBJECT.AX" link "cmd_OBJECT_AX"}         @{"OBJECT.AY" link "cmd_OBJECT_AY"}         @{"OBJECT.CLIP" link "cmd_OBJECT_CLIP"}       @{"OBJECT.CLOSE" link "cmd_OBJECT_CLOSE"}
+@{"OBJECT.HIT" link "cmd_OBJECT_HIT"}        @{"OBJECT.OFF" link "cmd_OBJECT_OFF"}        @{"OBJECT.ON" link "cmd_OBJECT_ON"}         @{"OBJECT.PLANES" link "cmd_OBJECT_PLANES"}
+@{"OBJECT.PRIORITY" link "cmd_OBJECT_PRIORITY"}   @{"OBJECT.SHAPE" link "cmd_OBJECT_SHAPE"}      @{"OBJECT.START" link "cmd_OBJECT_START"}      @{"OBJECT.STOP" link "cmd_OBJECT_STOP"}
+@{"OBJECT.VX" link "cmd_OBJECT_VX"}         @{"OBJECT.VY" link "cmd_OBJECT_VY"}         @{"OBJECT.X" link "cmd_OBJECT_X"}          @{"OBJECT.Y" link "cmd_OBJECT_Y"}
+@{"OCT$" link "cmd_OCT_S"}              @{"OFF" link "cmd_OFF"}               @{"ON" link "cmd_ON"}                @{"OPEN" link "cmd_OPEN"}
+@{"OPTION" link "cmd_OPTION"}            @{"OR" link "cmd_OR"}                @{"OUTPUT" link "cmd_OUTPUT"}
+
+@{"PAINT" link "cmd_PAINT"}             @{"PALETTE" link "cmd_PALETTE"}           @{"PALETTE_KIND" link "cmd_PALETTE_KIND"}      @{"PATTERN" link "cmd_PATTERN"}
+@{"PEEK" link "cmd_PEEK"}              @{"PEEKL" link "cmd_PEEKL"}             @{"PEEKW" link "cmd_PEEKW"}             @{"PLAY" link "cmd_PLAY"}
+@{"PMAP" link "cmd_PMAP"}              @{"POINT" link "cmd_POINT"}             @{"POKE" link "cmd_POKE"}              @{"POKEL" link "cmd_POKEL"}
+@{"POKEW" link "cmd_POKEW"}             @{"POS" link "cmd_POS"}               @{"POTX" link "cmd_POTX"}              @{"POTY" link "cmd_POTY"}
+@{"PRESET" link "cmd_PRESET"}            @{"PRINT" link "cmd_PRINT"}             @{"PRINTS" link "cmd_PRINTS"}            @{"PSET" link "cmd_PSET"}
+@{"PTAB" link "cmd_PTAB"}              @{"PUT" link "cmd_PUT"}
+
+@{"RANDOMIZE" link "cmd_RANDOMIZE"}         @{"READ" link "cmd_READ"}              @{"REDIM" link "cmd_REDIM"}             @{"REM" link "cmd_REM"}
+@{"REPEAT" link "cmd_REPEAT"}            @{"REPEAT$" link "cmd_REPEAT_S"}           @{"REPLACE$" link "cmd_REPLACE_S"}          @{"RESET" link "cmd_RESET"}
+@{"RESTORE" link "cmd_RESTORE"}           @{"RESUME" link "cmd_RESUME"}            @{"RETURN" link "cmd_RETURN"}            @{"REVERSE$" link "cmd_REVERSE_S"}
+@{"RIGHT$" link "cmd_RIGHT_S"}            @{"RINSTR" link "cmd_RINSTR"}            @{"RND" link "cmd_RND"}               @{"RPAD$" link "cmd_RPAD_S"}
+@{"RSET" link "cmd_RSET"}              @{"RTRIM$" link "cmd_RTRIM_S"}            @{"RUN" link "cmd_RUN"}
+
+@{"SADD" link "cmd_SADD"}              @{"SAVE" link "cmd_SAVE"}              @{"SAY" link "cmd_SAY"}               @{"SAYSAVE" link "cmd_SAYSAVE"}
+@{"SCREEN" link "cmd_SCREEN"}            @{"SCROLL" link "cmd_SCROLL"}            @{"SCROLLER_KIND" link "cmd_SCROLLER_KIND"}     @{"SELECT" link "cmd_SELECT"}
+@{"SERIAL" link "cmd_SERIAL"}            @{"SETATTR" link "cmd_SETATTR"}           @{"SGN" link "cmd_SGN"}               @{"SHARED" link "cmd_SHARED"}
+@{"SHL" link "cmd_SHL"}               @{"SHORTINT" link "cmd_SHORTINT"}          @{"SHR" link "cmd_SHR"}               @{"SIN" link "cmd_SIN"}
+@{"SINGLE" link "cmd_SINGLE"}            @{"SIZE" link "cmd_SIZE"}              @{"SIZEOF" link "cmd_SIZEOF"}            @{"SLEEP" link "cmd_SLEEP"}
+@{"SLIDER_KIND" link "cmd_SLIDER_KIND"}       @{"SOUND" link "cmd_SOUND"}             @{"SPACE$" link "cmd_SPACE_S"}            @{"SPC" link "cmd_SPC"}
+@{"SQR" link "cmd_SQR"}               @{"STARTSWITH" link "cmd_STARTSWITH"}        @{"STATIC" link "cmd_STATIC"}            @{"STEP" link "cmd_STEP"}
+@{"STICK" link "cmd_STICK"}             @{"STOP" link "cmd_STOP"}              @{"STR$" link "cmd_STR_S"}              @{"STRIG" link "cmd_STRIG"}
+@{"STRING" link "cmd_STRING"}            @{"STRING$" link "cmd_STRING_S"}           @{"STRING_KIND" link "cmd_STRING_KIND"}       @{"STRUCT" link "cmd_STRUCT"}
+@{"STYLE" link "cmd_STYLE"}             @{"SUB" link "cmd_SUB"}               @{"SWAP" link "cmd_SWAP"}              @{"SYSTEM" link "cmd_SYSTEM"}
+
+@{"TAB" link "cmd_TAB"}               @{"TAN" link "cmd_TAN"}               @{"TASKPROC" link "cmd_TASKPROC"}          @{"TEXT_KIND" link "cmd_TEXT_KIND"}
+@{"THEN" link "cmd_THEN"}              @{"TIME$" link "cmd_TIME_S"}             @{"TIMER" link "cmd_TIMER"}             @{"TO" link "cmd_TO"}
+@{"TRANSLATE$" link "cmd_TRANSLATE_S"}        @{"TRIM$" link "cmd_TRIM_S"}             @{"TROFF" link "cmd_TROFF"}             @{"TRON" link "cmd_TRON"}
+@{"TYPE" link "cmd_TYPE"}              @{"TYPECASE" link "cmd_TYPECASE"}
+
+@{"UBOUND" link "cmd_UBOUND"}            @{"UCASE$" link "cmd_UCASE_S"}            @{"UNTIL" link "cmd_UNTIL"}             @{"USING" link "cmd_USING"}
+
+@{"VAL" link "cmd_VAL"}               @{"VARPTR" link "cmd_VARPTR"}            @{"VIEW" link "cmd_VIEW"}
+
+@{"WAIT" link "cmd_WAIT"}              @{"WAVE" link "cmd_WAVE"}              @{"WEND" link "cmd_WEND"}              @{"WHILE" link "cmd_WHILE"}
+@{"WIDTH" link "cmd_WIDTH"}             @{"WINDOW" link "cmd_WINDOW"}            @{"WRITE" link "cmd_WRITE"}
+
+@{"XOR" link "cmd_XOR"}
+
+@endnode
+
+@node "cmd_ABS" "ABS"
+@toc "commands"
+
+@{b}ABS@{ub}
+
+@{b}Syntax@{ub}
+  ABS(number)
+
+The number without its sign.
+
+@endnode
+
+@node "cmd_ADDRESS" "ADDRESS"
+@toc "commands"
+
+@{b}ADDRESS@{ub}
+
+@{b}Syntax@{ub}
+  ADDRESS name [, name ...]
+  STRING name ADDRESS place
+  DIM name(n) [SIZE bytes] ADDRESS place
+
+A variable for an address. Behind STRING or DIM: the string or array is in
+memory at this place, for example from ALLOC (ACE).
+
+@endnode
+
+@node "cmd_ALL" "ALL"
+@toc "commands"
+
+@{b}ALL@{ub}
+
+@{b}Syntax@{ub}
+  CHAIN name$,,ALL
+
+Part of CHAIN: the next program gets all variables.
+
+@endnode
+
+@node "cmd_ALLOC" "ALLOC"
+@toc "commands"
+
+@{b}ALLOC@{ub}
+
+@{b}Syntax@{ub}
+  ALLOC(bytes [, type])
+  CLEAR ALLOC
+
+Takes memory and returns its address, or 0 if there is none. Type 0 is
+chip, 1 fast, 2 public memory, 3 to 5 the same filled with zeros, 6 any, 7
+any with zeros. FREE and CLEAR ALLOC give it back, and so does the end of
+the program (ACE, MB5).
+
+@endnode
+
+@node "cmd_AND" "AND"
+@toc "commands"
+
+@{b}AND@{ub}
+
+@{b}Syntax@{ub}
+  a AND b
+
+Both conditions must be true. With numbers it works on each bit: 12 AND 10
+is 8.
+
+@endnode
+
+@node "cmd_APPEND" "APPEND"
+@toc "commands"
+
+@{b}APPEND@{ub}
+
+@{b}Syntax@{ub}
+  OPEN name$ FOR APPEND AS #n
+
+Part of OPEN: writing goes on at the end of the file.
+
+@endnode
+
+@node "cmd_AREA" "AREA"
+@toc "commands"
+
+@{b}AREA@{ub}
+
+@{b}Syntax@{ub}
+  AREA [STEP](x,y)
+
+Adds a corner to an area, up to 20. AREAFILL draws the area. STEP counts
+from the last point.
+
+@endnode
+
+@node "cmd_AREAFILL" "AREAFILL"
+@toc "commands"
+
+@{b}AREAFILL@{ub}
+
+@{b}Syntax@{ub}
+  AREAFILL [mode]
+
+Fills the area whose corners AREA has set. Mode 0 uses colour and pattern,
+mode 1 inverts what is there.
+
+@endnode
+
+@node "cmd_ARG_S" "ARG$"
+@toc "commands"
+
+@{b}ARG$@{ub}
+
+@{b}Syntax@{ub}
+  ARG$(n)
+
+Word n of the command line the program was started with; 0 is the program
+itself (ACE, MB5).
+
+@endnode
+
+@node "cmd_ARGCOUNT" "ARGCOUNT"
+@toc "commands"
+
+@{b}ARGCOUNT@{ub}
+
+@{b}Syntax@{ub}
+  ARGCOUNT
+
+The number of words behind the program in the command line. ARG$ returns
+them (ACE, MB5).
+
+@endnode
+
+@node "cmd_AS" "AS"
+@toc "commands"
+
+@{b}AS@{ub}
+
+@{b}Syntax@{ub}
+  OPEN name$ FOR INPUT AS #n
+  FIELD #n, width AS a$
+  NAME old$ AS new$
+  DIM a AS INTEGER, b(5) AS STRING * 10
+
+Part of OPEN, FIELD and NAME. In MB5 also the type of a variable: INTEGER,
+LONG, SINGLE, DOUBLE, STRING, STRING * length or a TYPE.
+
+@endnode
+
+@node "cmd_ASC" "ASC"
+@toc "commands"
+
+@{b}ASC@{ub}
+
+@{b}Syntax@{ub}
+  ASC(text$)
+
+Code of the first character. An empty text is error 5. CHR$ is the other
+way round.
+
+@endnode
+
+@node "cmd_ASSEM" "ASSEM"
+@toc "commands"
+
+@{b}ASSEM@{ub}
+
+@{b}Syntax@{ub}
+  ASSEM
+  END ASSEM
+
+The lines between them are 68k assembler (ACE, MB5). The variables of the
+program lie at -4(a4) and below in the order in which they appear, those
+of a SUB at -4(a5) and below. GLOBAL variables have their name with _ in
+front. All registers may be changed.
+
+@endnode
+
+@node "cmd_ASSERT" "ASSERT"
+@toc "commands"
+
+@{b}ASSERT@{ub}
+
+@{b}Syntax@{ub}
+  ASSERT condition [, message$]
+
+Ends the program with ASSERT FAILED if the condition is not true. Good for
+finding mistakes (ACE, MB5).
+
+@endnode
+
+@node "cmd_ATN" "ATN"
+@toc "commands"
+
+@{b}ATN@{ub}
+
+@{b}Syntax@{ub}
+  ATN(number)
+
+The angle with this tangent, in radians. 4*ATN(1) is pi.
+
+@endnode
+
+@node "cmd_ATOM" "ATOM"
+@toc "commands"
+
+@{b}ATOM@{ub}
+
+@{b}Syntax@{ub}
+  ATOM name [= #:word]
+  IF name = #:word THEN
+
+A variable for names such as #:ready. They can only be compared with = and
+<>; capitals make no difference (ACE).
+
+@endnode
+
+@node "cmd_BACK" "BACK"
+@toc "commands"
+
+@{b}BACK@{ub}
+
+@{b}Syntax@{ub}
+  SCREEN BACK n
+
+Puts screen n behind all others (ACE).
+
+@endnode
+
+@node "cmd_BASE" "BASE"
+@toc "commands"
+
+@{b}BASE@{ub}
+
+@{b}Syntax@{ub}
+  OPTION BASE 0
+  OPTION BASE 1
+
+Part of OPTION: the lowest index of arrays.
+
+@endnode
+
+@node "cmd_BEEP" "BEEP"
+@toc "commands"
+
+@{b}BEEP@{ub}
+
+@{b}Syntax@{ub}
+  BEEP
+
+A short tone and a flash of the screen.
+
+@endnode
+
+@node "cmd_BEVELBOX" "BEVELBOX"
+@toc "commands"
+
+@{b}BEVELBOX@{ub}
+
+@{b}Syntax@{ub}
+  BEVELBOX (x1,y1)-(x2,y2), style
+
+A frame: 1 raised, 2 recessed, 3 like an input field (ACE).
+
+@endnode
+
+@node "cmd_BIN_S" "BIN$"
+@toc "commands"
+
+@{b}BIN$@{ub}
+
+@{b}Syntax@{ub}
+  BIN$(number)
+
+The number in binary: BIN$(10) is 1010 (ACE, MB5).
+
+@endnode
+
+@node "cmd_BIND" "BIND"
+@toc "commands"
+
+@{b}BIND@{ub}
+
+@{b}Syntax@{ub}
+  BIND(\@sub [, value, ...])
+
+Returns an address for INVOKE with the first values of the SUB already
+filled in (ACE).
+
+@endnode
+
+@node "cmd_BLOCK" "BLOCK"
+@toc "commands"
+
+@{b}BLOCK@{ub}
+
+@{b}Syntax@{ub}
+  BLOCK ... END BLOCK
+
+Several lines where one statement is expected, for example after THEN
+(ACE).
+
+@endnode
+
+@node "cmd_BREAK" "BREAK"
+@toc "commands"
+
+@{b}BREAK@{ub}
+
+@{b}Syntax@{ub}
+  ON BREAK GOSUB label
+  BREAK ON
+  BREAK OFF
+  BREAK STOP
+
+Calls a routine when the user wants to stop the program. ON switches it
+on, OFF off. STOP keeps the event until ON.
+
+@endnode
+
+@node "cmd_BUTTON" "BUTTON"
+@toc "commands"
+
+@{b}BUTTON@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), BUTTON[, style[, font$, size[,
+      textstyle]]]
+
+A button for GADGET. Style 1 inverts it on a click, 2 draws a box, 3 has
+no border (ACE).
+
+@endnode
+
+@node "cmd_BUTTON_KIND" "BUTTON_KIND"
+@toc "commands"
+
+@{b}BUTTON_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), BUTTON_KIND
+
+A button (ACE).
+
+@endnode
+
+@node "cmd_BYTE" "BYTE"
+@toc "commands"
+
+@{b}BYTE@{ub}
+
+@{b}Syntax@{ub}
+  BYTE member
+
+A member of a STRUCT or CLASS with one byte, 0 to 255 (ACE, MB5).
+
+@endnode
+
+@node "cmd_CALL" "CALL"
+@toc "commands"
+
+@{b}CALL@{ub}
+
+@{b}Syntax@{ub}
+  CALL name(a, b$)
+  name a, b$
+  CALL address&(a%, b&)
+
+Calls a SUB, a function of a library or machine code. Without CALL there
+are no parentheses.
+
+@endnode
+
+@node "cmd_CALLBACK" "CALLBACK"
+@toc "commands"
+
+@{b}CALLBACK@{ub}
+
+@{b}Syntax@{ub}
+  SUB name(ADDRESS hook, ADDRESS object, ADDRESS message) CALLBACK
+
+A SUB that the system calls, for example MUI. \@name is the address for
+h_Entry of a struct Hook. What is assigned to name goes back to the
+system. The program itself cannot call it (ACE).
+
+@endnode
+
+@node "cmd_CASE" "CASE"
+@toc "commands"
+
+@{b}CASE@{ub}
+
+@{b}Syntax@{ub}
+  SELECT CASE value
+  CASE value, value TO value, IS < value
+  CASE ELSE
+  END SELECT
+  CASE
+  condition : statements
+  END CASE
+
+Runs the statements behind the first case that fits. SELECT CASE: MB5
+only. CASE with conditions: ACE and MB5.
+
+@endnode
+
+@node "cmd_CDBL" "CDBL"
+@toc "commands"
+
+@{b}CDBL@{ub}
+
+@{b}Syntax@{ub}
+  CDBL(number)
+
+Turns the number into DOUBLE, with 16 digits.
+
+@endnode
+
+@node "cmd_CHAIN" "CHAIN"
+@toc "commands"
+
+@{b}CHAIN@{ub}
+
+@{b}Syntax@{ub}
+  CHAIN name$
+  CHAIN [MERGE] name$[,line[,ALL[,DELETE from-to]]]
+
+Goes on with another program. Variables named in COMMON, or ALL, are kept.
+Open files stay open. MERGE adds the lines and works in the interpreter
+only.
+
+@endnode
+
+@node "cmd_CHDIR" "CHDIR"
+@toc "commands"
+
+@{b}CHDIR@{ub}
+
+@{b}Syntax@{ub}
+  CHDIR path$
+
+Changes the current directory.
+
+@endnode
+
+@node "cmd_CHECKBOX_KIND" "CHECKBOX_KIND"
+@toc "commands"
+
+@{b}CHECKBOX_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), CHECKBOX_KIND[, GTCB_Checked=1]
+
+A box for a check mark (ACE).
+
+@endnode
+
+@node "cmd_CHIPSET" "CHIPSET"
+@toc "commands"
+
+@{b}CHIPSET@{ub}
+
+@{b}Syntax@{ub}
+  CHIPSET
+
+The graphics chips: 0 OCS, 1 ECS, 2 AGA (ACE).
+
+@endnode
+
+@node "cmd_CHR_S" "CHR$"
+@toc "commands"
+
+@{b}CHR$@{ub}
+
+@{b}Syntax@{ub}
+  CHR$(code)
+
+The character with this code, 0 to 255. CHR$(10) is the end of a line.
+
+@endnode
+
+@node "cmd_CINT" "CINT"
+@toc "commands"
+
+@{b}CINT@{ub}
+
+@{b}Syntax@{ub}
+  CINT(number)
+
+Rounds to an INTEGER, -32768 to 32767. A half goes to the even number:
+CINT(2.5) is 2.
+
+@endnode
+
+@node "cmd_CIRCLE" "CIRCLE"
+@toc "commands"
+
+@{b}CIRCLE@{ub}
+
+@{b}Syntax@{ub}
+  CIRCLE [STEP](x,y), radius[,colour[,start,end[,ratio]]]
+
+Draws a circle, an arc or an ellipse. Angles are in radians. A negative
+angle also draws the line to the centre. The ratio is height to width,
+0.44 if missing.
+
+@endnode
+
+@node "cmd_CLASS" "CLASS"
+@toc "commands"
+
+@{b}CLASS@{ub}
+
+@{b}Syntax@{ub}
+  CLASS name [EXTENDS other] : type member : END CLASS
+  DECLARE CLASS name variable, *pointer
+
+A STRUCT that knows at run time what it is. With EXTENDS it has the
+members of another class as well (ACE).
+
+@endnode
+
+@node "cmd_CLEAR" "CLEAR"
+@toc "commands"
+
+@{b}CLEAR@{ub}
+
+@{b}Syntax@{ub}
+  CLEAR [,data[,stack]]
+
+Deletes all variables and closes the files. The sizes were needed for the
+original; here they are accepted.
+
+@endnode
+
+@node "cmd_CLNG" "CLNG"
+@toc "commands"
+
+@{b}CLNG@{ub}
+
+@{b}Syntax@{ub}
+  CLNG(number)
+
+Rounds to a LONG integer, up to about 2 billion.
+
+@endnode
+
+@node "cmd_CLOSE" "CLOSE"
+@toc "commands"
+
+@{b}CLOSE@{ub}
+
+@{b}Syntax@{ub}
+  CLOSE
+  CLOSE #n[, #m ...]
+
+Closes files. Without a number it closes all.
+
+@endnode
+
+@node "cmd_CLS" "CLS"
+@toc "commands"
+
+@{b}CLS@{ub}
+
+@{b}Syntax@{ub}
+  CLS
+  CLS 0
+
+Clears the output window. The next text starts at the top left. In MB5
+after SCREEN 0 it clears the lines of VIEW PRINT only, CLS 0 clears all.
+
+@endnode
+
+@node "cmd_COLLISION" "COLLISION"
+@toc "commands"
+
+@{b}COLLISION@{ub}
+
+@{b}Syntax@{ub}
+  COLLISION(id)
+  ON COLLISION GOSUB label
+  COLLISION ON
+  COLLISION OFF
+  COLLISION STOP
+
+Tells what object id has hit: another object, or -1 top, -2 left, -3
+bottom, -4 right. COLLISION(0) is an object that has hit something.
+Objects stop then, OBJECT.START moves them again.
+
+@endnode
+
+@node "cmd_COLOR" "COLOR"
+@toc "commands"
+
+@{b}COLOR@{ub}
+
+@{b}Syntax@{ub}
+  COLOR [foreground][,background]
+  COLOR red, green, blue
+
+Colours for text and drawing. PALETTE mixes them. With three numbers from
+0 to 255 (ACE) text and drawing get the colour of the screen that is most
+like it.
+
+@endnode
+
+@node "cmd_COMMON" "COMMON"
+@toc "commands"
+
+@{b}COMMON@{ub}
+
+@{b}Syntax@{ub}
+  COMMON a, b$, field()
+
+Variables that the next program gets with CHAIN. Both programs need it.
+
+@endnode
+
+@node "cmd_CONST" "CONST"
+@toc "commands"
+
+@{b}CONST@{ub}
+
+@{b}Syntax@{ub}
+  CONST name = number, name = number
+
+Gives a number a name that cannot change. It is valid in every SUB. ACE
+only.
+
+@endnode
+
+@node "cmd_CONT" "CONT"
+@toc "commands"
+
+@{b}CONT@{ub}
+
+@{b}Syntax@{ub}
+  CONT
+
+Direct mode: goes on after STOP or a break.
+
+@endnode
+
+@node "cmd_COS" "COS"
+@toc "commands"
+
+@{b}COS@{ub}
+
+@{b}Syntax@{ub}
+  COS(angle)
+
+Cosine of an angle in radians.
+
+@endnode
+
+@node "cmd_CSNG" "CSNG"
+@toc "commands"
+
+@{b}CSNG@{ub}
+
+@{b}Syntax@{ub}
+  CSNG(number)
+
+Turns the number into SINGLE, with 7 digits.
+
+@endnode
+
+@node "cmd_CSRLIN" "CSRLIN"
+@toc "commands"
+
+@{b}CSRLIN@{ub}
+
+@{b}Syntax@{ub}
+  CSRLIN
+
+The line of the next text, from 1. POS(0) is the column.
+
+@endnode
+
+@node "cmd_CSTR" "CSTR"
+@toc "commands"
+
+@{b}CSTR@{ub}
+
+@{b}Syntax@{ub}
+  CSTR(address)
+
+The text at this address, up to a zero byte (ACE, MB5).
+
+@endnode
+
+@node "cmd_CVD" "CVD"
+@toc "commands"
+
+@{b}CVD@{ub}
+
+@{b}Syntax@{ub}
+  CVI(text$)
+  CVL(text$)
+  CVS(text$)
+  CVD(text$)
+
+Turn 2, 4, 4 or 8 characters from a random file back into a number:
+INTEGER, LONG, SINGLE, DOUBLE. MKI$ and so on write them.
+
+@endnode
+
+@node "cmd_CVI" "CVI"
+@toc "commands"
+
+@{b}CVI@{ub}
+
+@{b}Syntax@{ub}
+  CVI(text$)
+  CVL(text$)
+  CVS(text$)
+  CVD(text$)
+
+Turn 2, 4, 4 or 8 characters from a random file back into a number:
+INTEGER, LONG, SINGLE, DOUBLE. MKI$ and so on write them.
+
+@endnode
+
+@node "cmd_CVL" "CVL"
+@toc "commands"
+
+@{b}CVL@{ub}
+
+@{b}Syntax@{ub}
+  CVI(text$)
+  CVL(text$)
+  CVS(text$)
+  CVD(text$)
+
+Turn 2, 4, 4 or 8 characters from a random file back into a number:
+INTEGER, LONG, SINGLE, DOUBLE. MKI$ and so on write them.
+
+@endnode
+
+@node "cmd_CVS" "CVS"
+@toc "commands"
+
+@{b}CVS@{ub}
+
+@{b}Syntax@{ub}
+  CVI(text$)
+  CVL(text$)
+  CVS(text$)
+  CVD(text$)
+
+Turn 2, 4, 4 or 8 characters from a random file back into a number:
+INTEGER, LONG, SINGLE, DOUBLE. MKI$ and so on write them.
+
+@endnode
+
+@node "cmd_CYCLE_KIND" "CYCLE_KIND"
+@toc "commands"
+
+@{b}CYCLE_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), CYCLE_KIND, GTCY_Labels=a$()
+
+A button that changes to the next text of a$() (ACE).
+
+@endnode
+
+@node "cmd_DATA" "DATA"
+@toc "commands"
+
+@{b}DATA@{ub}
+
+@{b}Syntax@{ub}
+  DATA 1, 2, text, "a, b"
+
+Values for READ. Texts need quotes only with commas, colons or spaces at
+the edge.
+
+@endnode
+
+@node "cmd_DATE_S" "DATE$"
+@toc "commands"
+
+@{b}DATE$@{ub}
+
+@{b}Syntax@{ub}
+  DATE$
+
+The date as month-day-year: 01-31-2027.
+
+@endnode
+
+@node "cmd_DAY" "DAY"
+@toc "commands"
+
+@{b}DAY@{ub}
+
+@{b}Syntax@{ub}
+  DAY
+
+Day of the week, 0 is Sunday and 6 is Saturday (ACE, MB5).
+
+@endnode
+
+@node "cmd_DECLARE" "DECLARE"
+@toc "commands"
+
+@{b}DECLARE@{ub}
+
+@{b}Syntax@{ub}
+  DECLARE FUNCTION name[&]() LIBRARY
+  DECLARE FUNCTION name[&](a&, b%) EXTERNAL
+  DECLARE SUB name (a, b$) [EXTERNAL]
+
+Tells that a function of a library gives a result. Its type sign is that
+of the result. EXTERNAL: a function or SUB in an object file (ACE and
+MB5), see EXTERNAL. Without both only a hint.
+
+@endnode
+
+@node "cmd_DEF" "DEF"
+@toc "commands"
+
+@{b}DEF@{ub}
+
+@{b}Syntax@{ub}
+  DEF FNname[(a, b)] = expression
+
+Defines a function of one line. The program must reach it before the first
+call.
+
+@endnode
+
+@node "cmd_DEFDBL" "DEFDBL"
+@toc "commands"
+
+@{b}DEFDBL@{ub}
+
+@{b}Syntax@{ub}
+  DEFINT a-k, x
+  DEFLNG a-z
+  DEFSNG s
+  DEFDBL d
+  DEFSTR t
+
+The type of all names that begin with these letters and have no type sign.
+
+@endnode
+
+@node "cmd_DEFINT" "DEFINT"
+@toc "commands"
+
+@{b}DEFINT@{ub}
+
+@{b}Syntax@{ub}
+  DEFINT a-k, x
+  DEFLNG a-z
+  DEFSNG s
+  DEFDBL d
+  DEFSTR t
+
+The type of all names that begin with these letters and have no type sign.
+
+@endnode
+
+@node "cmd_DEFLNG" "DEFLNG"
+@toc "commands"
+
+@{b}DEFLNG@{ub}
+
+@{b}Syntax@{ub}
+  DEFINT a-k, x
+  DEFLNG a-z
+  DEFSNG s
+  DEFDBL d
+  DEFSTR t
+
+The type of all names that begin with these letters and have no type sign.
+
+@endnode
+
+@node "cmd_DEFSNG" "DEFSNG"
+@toc "commands"
+
+@{b}DEFSNG@{ub}
+
+@{b}Syntax@{ub}
+  DEFINT a-k, x
+  DEFLNG a-z
+  DEFSNG s
+  DEFDBL d
+  DEFSTR t
+
+The type of all names that begin with these letters and have no type sign.
+
+@endnode
+
+@node "cmd_DEFSTR" "DEFSTR"
+@toc "commands"
+
+@{b}DEFSTR@{ub}
+
+@{b}Syntax@{ub}
+  DEFINT a-k, x
+  DEFLNG a-z
+  DEFSNG s
+  DEFDBL d
+  DEFSTR t
+
+The type of all names that begin with these letters and have no type sign.
+
+@endnode
+
+@node "cmd_DELETE" "DELETE"
+@toc "commands"
+
+@{b}DELETE@{ub}
+
+@{b}Syntax@{ub}
+  DELETE from-to
+
+Direct mode: deletes lines. Also part of CHAIN MERGE.
+
+@endnode
+
+@node "cmd_DIALECT" "DIALECT"
+@toc "commands"
+
+@{b}DIALECT@{ub}
+
+@{b}Syntax@{ub}
+  OPTION DIALECT ACE
+  OPTION DIALECT MB5
+  OPTION DIALECT AMIGABASIC
+
+The language of the program. Stands in one of the first ten lines, like
+REM $DIALECT.
+
+@endnode
+
+@node "cmd_DIM" "DIM"
+@toc "commands"
+
+@{b}DIM@{ub}
+
+@{b}Syntax@{ub}
+  DIM [SHARED] a(n[,m ...]), b$(k)
+  DIM a(1 TO n) AS type
+
+Makes arrays with the indexes 0 to n. Without DIM the highest index is 10.
+SHARED makes them known in all SUBs. TO and AS: MB5 only.
+
+@endnode
+
+@node "cmd_DO" "DO"
+@toc "commands"
+
+@{b}DO@{ub}
+
+@{b}Syntax@{ub}
+  DO
+  DO WHILE condition
+  DO UNTIL condition
+  statements
+  LOOP
+
+Repeats the statements. Without a condition until EXIT DO. MB5 only.
+
+@endnode
+
+@node "cmd_DRAW" "DRAW"
+@toc "commands"
+
+@{b}DRAW@{ub}
+
+@{b}Syntax@{ub}
+  DRAW commands$
+
+After SCREEN 1 to 13 (MB5): draws from the last point. U D L R E F G H n
+go up, down, left, right and diagonally, M x,y to a point, M +x,-y by so
+much. B before it: without drawing, N: and back again. C n colour, S n
+size (4 is normal), A n or TA n turned by 90 or 1 degrees, P colour,
+border fills.
+
+@endnode
+
+@node "cmd_ELSE" "ELSE"
+@toc "commands"
+
+@{b}ELSE@{ub}
+
+@{b}Syntax@{ub}
+  IF condition THEN ... ELSE ...
+
+Part of IF: what happens if the condition is false.
+
+@endnode
+
+@node "cmd_ELSEIF" "ELSEIF"
+@toc "commands"
+
+@{b}ELSEIF@{ub}
+
+@{b}Syntax@{ub}
+  ELSEIF condition THEN
+
+Part of an IF block: another condition if those before were false. Written
+as one word.
+
+@endnode
+
+@node "cmd_END" "END"
+@toc "commands"
+
+@{b}END@{ub}
+
+@{b}Syntax@{ub}
+  END
+  END IF
+  END SUB
+
+Ends the program and closes the files. END IF and END SUB close a block.
+
+@endnode
+
+@node "cmd_ENDSWITH" "ENDSWITH"
+@toc "commands"
+
+@{b}ENDSWITH@{ub}
+
+@{b}Syntax@{ub}
+  ENDSWITH(text$, end$)
+
+-1 if text$ ends with end$, otherwise 0 (ACE, MB5).
+
+@endnode
+
+@node "cmd_EOF" "EOF"
+@toc "commands"
+
+@{b}EOF@{ub}
+
+@{b}Syntax@{ub}
+  EOF(n)
+
+True (-1) when file n has been read to its end. Ask before every INPUT #.
+
+@endnode
+
+@node "cmd_EQV" "EQV"
+@toc "commands"
+
+@{b}EQV@{ub}
+
+@{b}Syntax@{ub}
+  a EQV b
+
+True if both are true or both are false. Works on each bit.
+
+@endnode
+
+@node "cmd_ERASE" "ERASE"
+@toc "commands"
+
+@{b}ERASE@{ub}
+
+@{b}Syntax@{ub}
+  ERASE a[, b$]
+
+Frees arrays. The names stand without parentheses.
+
+@endnode
+
+@node "cmd_ERL" "ERL"
+@toc "commands"
+
+@{b}ERL@{ub}
+
+@{b}Syntax@{ub}
+  ERL
+
+The last line number before the error. Labels do not count.
+
+@endnode
+
+@node "cmd_ERR" "ERR"
+@toc "commands"
+
+@{b}ERR@{ub}
+
+@{b}Syntax@{ub}
+  ERR
+
+The number of the last error. In ACE reading it sets it to 0, and after
+errors of files the program goes on.
+
+@endnode
+
+@node "cmd_ERROR" "ERROR"
+@toc "commands"
+
+@{b}ERROR@{ub}
+
+@{b}Syntax@{ub}
+  ON ERROR GOTO label
+  ON ERROR GOTO 0
+  ERROR number
+
+ON ERROR sends errors to a routine that ends with RESUME. GOTO 0 switches
+it off. ERROR causes an error.
+
+@endnode
+
+@node "cmd_EXIT" "EXIT"
+@toc "commands"
+
+@{b}EXIT@{ub}
+
+@{b}Syntax@{ub}
+  EXIT SUB
+  EXIT FOR
+  EXIT WHILE
+  EXIT REPEAT
+  EXIT DO
+
+Leaves a SUB or a loop before its end. Loops: ACE and MB5, DO: MB5 only.
+
+@endnode
+
+@node "cmd_EXP" "EXP"
+@toc "commands"
+
+@{b}EXP@{ub}
+
+@{b}Syntax@{ub}
+  EXP(number)
+
+e raised to this power. LOG is the other way round.
+
+@endnode
+
+@node "cmd_EXTENDS" "EXTENDS"
+@toc "commands"
+
+@{b}EXTENDS@{ub}
+
+@{b}Syntax@{ub}
+  CLASS name EXTENDS other
+
+The class gets all members of the other one and can be used in its place
+(ACE).
+
+@endnode
+
+@node "cmd_EXTERNAL" "EXTERNAL"
+@toc "commands"
+
+@{b}EXTERNAL@{ub}
+
+@{b}Syntax@{ub}
+  EXTERNAL [type] name
+  EXTERNAL FUNCTION [type] name
+  REM #using file.o
+
+A variable or function in an object file or library that REM #using names,
+also written in C (ACE, MB5). Capital and small letters of the name count.
+SHORTINT goes to the function as a word, LONGINT and SINGLE as 4 bytes, a
+text as its address.
+
+@endnode
+
+@node "cmd_FIELD" "FIELD"
+@toc "commands"
+
+@{b}FIELD@{ub}
+
+@{b}Syntax@{ub}
+  FIELD #n, 20 AS name$, 4 AS age$
+
+Divides the record of a random file into variables. Fill them only with
+LSET and RSET.
+
+@endnode
+
+@node "cmd_FILEBOX_S" "FILEBOX$"
+@toc "commands"
+
+@{b}FILEBOX$@{ub}
+
+@{b}Syntax@{ub}
+  FILEBOX$(title$[, drawer$])
+
+Lets the user choose a file and returns its whole path, or an empty text
+(ACE).
+
+@endnode
+
+@node "cmd_FILES" "FILES"
+@toc "commands"
+
+@{b}FILES@{ub}
+
+@{b}Syntax@{ub}
+  FILES [path$]
+
+Lists a directory.
+
+@endnode
+
+@node "cmd_FIX" "FIX"
+@toc "commands"
+
+@{b}FIX@{ub}
+
+@{b}Syntax@{ub}
+  FIX(number)
+
+Cuts off the decimals: FIX(-2.7) is -2.
+
+@endnode
+
+@node "cmd_FMT_S" "FMT$"
+@toc "commands"
+
+@{b}FMT$@{ub}
+
+@{b}Syntax@{ub}
+  FMT$(format$ [, value ...])
+
+Puts values into a text: %d number, %u without sign, %x hexadecimal, %s
+text, %c character, %% a percent sign. %5d takes 5 places, %05d fills them
+with zeros (ACE, MB5).
+
+@endnode
+
+@node "cmd_FN" "FN"
+@toc "commands"
+
+@{b}FN@{ub}
+
+@{b}Syntax@{ub}
+  DEF FNname(a) = expression
+
+Every function made with DEF has a name that begins with FN.
+
+@endnode
+
+@node "cmd_FONT" "FONT"
+@toc "commands"
+
+@{b}FONT@{ub}
+
+@{b}Syntax@{ub}
+  FONT name$, height
+
+Font of the output window, for example FONT "topaz", 8 (ACE).
+
+@endnode
+
+@node "cmd_FOR" "FOR"
+@toc "commands"
+
+@{b}FOR@{ub}
+
+@{b}Syntax@{ub}
+  FOR i = start TO end [STEP width]
+  NEXT [i]
+
+Repeats the lines up to NEXT and counts i. If the start is already beyond
+the end, nothing happens.
+
+@endnode
+
+@node "cmd_FORWARD" "FORWARD"
+@toc "commands"
+
+@{b}FORWARD@{ub}
+
+@{b}Syntax@{ub}
+  SCREEN FORWARD n
+
+Brings screen n to the front (ACE).
+
+@endnode
+
+@node "cmd_FRE" "FRE"
+@toc "commands"
+
+@{b}FRE@{ub}
+
+@{b}Syntax@{ub}
+  FRE(-1)
+  FRE(-2)
+  FRE(0)
+
+Free memory: of the system, of the stack, for variables.
+
+@endnode
+
+@node "cmd_FREE" "FREE"
+@toc "commands"
+
+@{b}FREE@{ub}
+
+@{b}Syntax@{ub}
+  FREE address
+
+Gives memory of ALLOC back. Another address is error 5, 0 does nothing
+(ACE, MB5).
+
+@endnode
+
+@node "cmd_FUNCTION" "FUNCTION"
+@toc "commands"
+
+@{b}FUNCTION@{ub}
+
+@{b}Syntax@{ub}
+  DECLARE FUNCTION name&() LIBRARY
+  FUNCTION name (a, b$) [STATIC]
+  name = value
+  END FUNCTION
+
+Part of DECLARE. In MB5 also a subprogram that gives a value and may call
+itself.
+
+@endnode
+
+@node "cmd_GADGET" "GADGET"
+@toc "commands"
+
+@{b}GADGET@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON|OFF, value, (x1,y1)-(x2,y2), type[, style[, font$, size[,
+      textstyle]]]
+  GADGET id, ON|OFF, text$, (x1,y1)-(x2,y2), ..._KIND[, TAG=value, ...]
+  GADGET id, ON|OFF
+  GADGET WAIT id
+  GADGET CLOSE id
+  GADGET MOD id, position[, maximum]
+  GADGET SETATTR id, TAG=value, ...
+  GADGET FONT name$, size
+  GADGET OUTPUT id
+  GADGET(n)
+  GADGET GETATTR(id, TAG)
+  ON GADGET GOSUB label
+  GADGET ON
+
+Buttons, input fields and sliders in a window. type is BUTTON, STRING,
+LONGINT, POTX or POTY, or a ..._KIND of gadtools.library; one program uses
+either the one or the other. WAIT 0 waits for any of them. GADGET(0): was
+one used, (1) its number, 256 is the close gadget, (2) its text as an
+address for CSTR or its number, (3) position or choice (ACE).
+
+Example:
+GADGET 1, ON, "Stop", (10,10)-(90,26), BUTTON
+GADGET WAIT 1
+
+@endnode
+
+@node "cmd_GENERIC" "GENERIC"
+@toc "commands"
+
+@{b}GENERIC@{ub}
+
+@{b}Syntax@{ub}
+  GENERIC [type] METHOD name(CLASS, ATOM, type) : ON class, #:word : END
+      GENERIC
+
+Lists the METHODs of one name. A call runs the one that fits the objects,
+or the one of the class they extend (ACE).
+
+@endnode
+
+@node "cmd_GET" "GET"
+@toc "commands"
+
+@{b}GET@{ub}
+
+@{b}Syntax@{ub}
+  GET #n[, record]
+  GET (x1,y1)-(x2,y2), array
+
+Reads a record of a random file, or stores a part of the picture in an
+array. PUT is the other way round.
+
+@endnode
+
+@node "cmd_GETATTR" "GETATTR"
+@toc "commands"
+
+@{b}GETATTR@{ub}
+
+@{b}Syntax@{ub}
+  GADGET GETATTR(id, TAG)
+
+What a gadget of gadtools.library shows now. Texts are addresses for CSTR
+(ACE).
+
+@endnode
+
+@node "cmd_GLOBAL" "GLOBAL"
+@toc "commands"
+
+@{b}GLOBAL@{ub}
+
+@{b}Syntax@{ub}
+  GLOBAL [type] name [, name ...]
+
+Variables that the whole program knows, also every SUB without SHARED.
+Type is LONGINT, SHORTINT, SINGLE, STRING or ADDRESS (ACE).
+
+@endnode
+
+@node "cmd_GOSUB" "GOSUB"
+@toc "commands"
+
+@{b}GOSUB@{ub}
+
+@{b}Syntax@{ub}
+  GOSUB label
+  RETURN
+
+Calls a routine in the same program. RETURN comes back.
+
+@endnode
+
+@node "cmd_GOTO" "GOTO"
+@toc "commands"
+
+@{b}GOTO@{ub}
+
+@{b}Syntax@{ub}
+  GOTO label
+
+Goes on at a label or line number.
+
+@endnode
+
+@node "cmd_HANDLE" "HANDLE"
+@toc "commands"
+
+@{b}HANDLE@{ub}
+
+@{b}Syntax@{ub}
+  HANDLE(n)
+
+What dos.library knows the open file n by, for Read and other functions of
+the system. 0 if there is no such file (ACE).
+
+@endnode
+
+@node "cmd_HEX_S" "HEX$"
+@toc "commands"
+
+@{b}HEX$@{ub}
+
+@{b}Syntax@{ub}
+  HEX$(number)
+
+The number in hexadecimal. In programs hexadecimal numbers begin with &H.
+
+@endnode
+
+@node "cmd_IF" "IF"
+@toc "commands"
+
+@{b}IF@{ub}
+
+@{b}Syntax@{ub}
+  IF condition THEN ... [ELSE ...]
+  IF condition THEN / lines / [ELSE / lines /] END IF
+
+Does something only if the condition is true. Either in one line, or as a
+block that ends with END IF.
+
+@endnode
+
+@node "cmd_IMP" "IMP"
+@toc "commands"
+
+@{b}IMP@{ub}
+
+@{b}Syntax@{ub}
+  a IMP b
+
+False only if a is true and b is false. Works on each bit.
+
+@endnode
+
+@node "cmd_INKEY_S" "INKEY$"
+@toc "commands"
+
+@{b}INKEY$@{ub}
+
+@{b}Syntax@{ub}
+  INKEY$
+
+The key that was pressed, or an empty text. Does not wait.
+
+@endnode
+
+@node "cmd_INPUT" "INPUT"
+@toc "commands"
+
+@{b}INPUT@{ub}
+
+@{b}Syntax@{ub}
+  INPUT ["text";] a, b$
+  INPUT #n, a, b$
+
+Asks the user for values, or reads them from a file. A comma instead of ;
+after the text leaves out the question mark.
+
+@endnode
+
+@node "cmd_INPUT_S" "INPUT$"
+@toc "commands"
+
+@{b}INPUT$@{ub}
+
+@{b}Syntax@{ub}
+  INPUT$(count[, #n])
+
+Waits for this many keys without showing them, or reads characters from a
+file.
+
+@endnode
+
+@node "cmd_INPUTBOX" "INPUTBOX"
+@toc "commands"
+
+@{b}INPUTBOX@{ub}
+
+@{b}Syntax@{ub}
+  INPUTBOX(prompt$[, title$[, default$[, x, y]]])
+
+Asks for a whole number in a small window. Nothing entered or cancelled is
+0 (ACE).
+
+@endnode
+
+@node "cmd_INPUTBOX_S" "INPUTBOX$"
+@toc "commands"
+
+@{b}INPUTBOX$@{ub}
+
+@{b}Syntax@{ub}
+  INPUTBOX$(prompt$[, title$[, default$[, x, y]]])
+
+Asks for a text in a small window. Cancelled is an empty text (ACE).
+
+@endnode
+
+@node "cmd_INSTR" "INSTR"
+@toc "commands"
+
+@{b}INSTR@{ub}
+
+@{b}Syntax@{ub}
+  INSTR([start,] text$, search$)
+
+Where search$ stands in text$, from 1. 0 if it is not there.
+
+@endnode
+
+@node "cmd_INT" "INT"
+@toc "commands"
+
+@{b}INT@{ub}
+
+@{b}Syntax@{ub}
+  INT(number)
+
+The next lower whole number: INT(-2.3) is -3.
+
+@endnode
+
+@node "cmd_INTEGER_KIND" "INTEGER_KIND"
+@toc "commands"
+
+@{b}INTEGER_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), INTEGER_KIND[, GTIN_Number=n]
+
+A field for a whole number (ACE).
+
+@endnode
+
+@node "cmd_INVOKABLE" "INVOKABLE"
+@toc "commands"
+
+@{b}INVOKABLE@{ub}
+
+@{b}Syntax@{ub}
+  SUB type name(...) INVOKABLE
+
+ACE needs this word to get a value back from INVOKE. Here it may stand or
+be left out (ACE).
+
+@endnode
+
+@node "cmd_INVOKE" "INVOKE"
+@toc "commands"
+
+@{b}INVOKE@{ub}
+
+@{b}Syntax@{ub}
+  INVOKE address(value, ...)
+  x = INVOKE address(value, ...)
+
+Calls the SUB whose address came from \@sub or BIND. Another address is
+error 5 (ACE).
+
+@endnode
+
+@node "cmd_KILL" "KILL"
+@toc "commands"
+
+@{b}KILL@{ub}
+
+@{b}Syntax@{ub}
+  KILL name$
+
+Deletes a file.
+
+@endnode
+
+@node "cmd_LBOUND" "LBOUND"
+@toc "commands"
+
+@{b}LBOUND@{ub}
+
+@{b}Syntax@{ub}
+  LBOUND(array[, dimension])
+  UBOUND(array[, dimension])
+
+Lowest and highest index of an array.
+
+@endnode
+
+@node "cmd_LCASE_S" "LCASE$"
+@toc "commands"
+
+@{b}LCASE$@{ub}
+
+@{b}Syntax@{ub}
+  LCASE$(text$)
+
+The text with small letters a to z (ACE, MB5).
+
+@endnode
+
+@node "cmd_LEFT_S" "LEFT$"
+@toc "commands"
+
+@{b}LEFT$@{ub}
+
+@{b}Syntax@{ub}
+  LEFT$(text$, count)
+
+The first characters of a text.
+
+@endnode
+
+@node "cmd_LEN" "LEN"
+@toc "commands"
+
+@{b}LEN@{ub}
+
+@{b}Syntax@{ub}
+  LEN(text$)
+
+The number of characters. In OPEN: the size of a record.
+
+@endnode
+
+@node "cmd_LET" "LET"
+@toc "commands"
+
+@{b}LET@{ub}
+
+@{b}Syntax@{ub}
+  LET a = 5
+
+Gives a value to a variable. The word can be left out.
+
+@endnode
+
+@node "cmd_LIBRARY" "LIBRARY"
+@toc "commands"
+
+@{b}LIBRARY@{ub}
+
+@{b}Syntax@{ub}
+  LIBRARY "graphics.library"
+  LIBRARY CLOSE
+
+Opens a library of the system. Its functions then work like SUBs. It needs
+the file graphics.bmap; FDConvert in the menu Tools makes it.
+
+@endnode
+
+@node "cmd_LINE" "LINE"
+@toc "commands"
+
+@{b}LINE@{ub}
+
+@{b}Syntax@{ub}
+  LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b][, style]]
+  LINE INPUT ["text";] a$
+  LINE INPUT #n, a$
+
+Draws a line, with b a box, with bf a filled box. LINE INPUT reads a whole
+line with commas and quotes. style (MB5) has 16 bits, one for each dot.
+
+@endnode
+
+@node "cmd_LIST" "LIST"
+@toc "commands"
+
+@{b}LIST@{ub}
+
+@{b}Syntax@{ub}
+  LIST [from][-to]
+  LLIST
+
+Direct mode: shows the program. LLIST prints it.
+
+@endnode
+
+@node "cmd_LISTVIEW_KIND" "LISTVIEW_KIND"
+@toc "commands"
+
+@{b}LISTVIEW_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), LISTVIEW_KIND, GTLV_Labels=a$()
+
+A list to choose from. a$() has the lines (ACE).
+
+@endnode
+
+@node "cmd_LLIST" "LLIST"
+@toc "commands"
+
+@{b}LLIST@{ub}
+
+@{b}Syntax@{ub}
+  LIST [from][-to]
+  LLIST
+
+Direct mode: shows the program. LLIST prints it.
+
+@endnode
+
+@node "cmd_LOAD" "LOAD"
+@toc "commands"
+
+@{b}LOAD@{ub}
+
+@{b}Syntax@{ub}
+  LOAD name$[, R]
+
+Direct mode: loads a program. With R it starts at once.
+
+@endnode
+
+@node "cmd_LOC" "LOC"
+@toc "commands"
+
+@{b}LOC@{ub}
+
+@{b}Syntax@{ub}
+  LOC(n)
+
+Random file: number of the last record. Other files: how far reading or
+writing has come.
+
+@endnode
+
+@node "cmd_LOCATE" "LOCATE"
+@toc "commands"
+
+@{b}LOCATE@{ub}
+
+@{b}Syntax@{ub}
+  LOCATE [line][, column]
+
+Where the next text appears, from 1.
+
+@endnode
+
+@node "cmd_LOF" "LOF"
+@toc "commands"
+
+@{b}LOF@{ub}
+
+@{b}Syntax@{ub}
+  LOF(n)
+
+The size of the file in bytes.
+
+@endnode
+
+@node "cmd_LOG" "LOG"
+@toc "commands"
+
+@{b}LOG@{ub}
+
+@{b}Syntax@{ub}
+  LOG(number)
+
+The natural logarithm. LOG(x)/LOG(10) is the common one.
+
+@endnode
+
+@node "cmd_LONGINT" "LONGINT"
+@toc "commands"
+
+@{b}LONGINT@{ub}
+
+@{b}Syntax@{ub}
+  LONGINT name, name = number
+
+Whole numbers up to 2147483647; the name needs no & then. ACE only.
+
+@endnode
+
+@node "cmd_LOOP" "LOOP"
+@toc "commands"
+
+@{b}LOOP@{ub}
+
+@{b}Syntax@{ub}
+  LOOP
+  LOOP WHILE condition
+  LOOP UNTIL condition
+
+End of a loop that starts with DO. MB5 only.
+
+@endnode
+
+@node "cmd_LPAD_S" "LPAD$"
+@toc "commands"
+
+@{b}LPAD$@{ub}
+
+@{b}Syntax@{ub}
+  LPAD$(text$, width, fill$)
+
+Fills the text on its left side up to this width (ACE, MB5).
+
+@endnode
+
+@node "cmd_LPOS" "LPOS"
+@toc "commands"
+
+@{b}LPOS@{ub}
+
+@{b}Syntax@{ub}
+  LPOS(0)
+
+The column of the printer.
+
+@endnode
+
+@node "cmd_LPRINT" "LPRINT"
+@toc "commands"
+
+@{b}LPRINT@{ub}
+
+@{b}Syntax@{ub}
+  LPRINT a; b$
+  LPRINT USING mask$; a
+
+Like PRINT, but on the printer.
+
+@endnode
+
+@node "cmd_LSET" "LSET"
+@toc "commands"
+
+@{b}LSET@{ub}
+
+@{b}Syntax@{ub}
+  LSET a$ = text$
+  RSET a$ = text$
+
+Put a text into a variable without changing its length, at the left or
+right. Needed for FIELD.
+
+@endnode
+
+@node "cmd_LTRIM_S" "LTRIM$"
+@toc "commands"
+
+@{b}LTRIM$@{ub}
+
+@{b}Syntax@{ub}
+  LTRIM$(text$)
+
+The text without spaces and tabs at its beginning (ACE, MB5).
+
+@endnode
+
+@node "cmd_MENU" "MENU"
+@toc "commands"
+
+@{b}MENU@{ub}
+
+@{b}Syntax@{ub}
+  MENU id, item, state[, text$]
+  MENU RESET
+  MENU(0)
+  MENU(1)
+  ON MENU GOSUB label
+  MENU ON
+
+Makes menus. Item 0 is the title. State 0 is off, 1 on, 2 with a check
+mark. MENU(0) tells the menu the user has chosen, MENU(1) the item.
+
+@endnode
+
+@node "cmd_MERGE" "MERGE"
+@toc "commands"
+
+@{b}MERGE@{ub}
+
+@{b}Syntax@{ub}
+  MERGE name$
+
+Direct mode: adds the lines of another program that was saved as plain
+text.
+
+@endnode
+
+@node "cmd_MESSAGE" "MESSAGE"
+@toc "commands"
+
+@{b}MESSAGE@{ub}
+
+@{b}Syntax@{ub}
+  MESSAGE OPEN #n, name$, "R"
+  MESSAGE OPEN #n, name$, "W"
+  MESSAGE READ #n, text$
+  MESSAGE WRITE #n, text$
+  MESSAGE WAIT #n
+  MESSAGE CLEAR #n
+  MESSAGE CLOSE #n
+
+Programs send texts to each other through a port with a name. One program
+opens it with R, others with W. WAIT waits for a text, or after WRITE
+until it was read. CLEAR throws away what was not read. ERR: 400 to 405,
+402 if there is no message (ACE).
+
+@endnode
+
+@node "cmd_METHOD" "METHOD"
+@toc "commands"
+
+@{b}METHOD@{ub}
+
+@{b}Syntax@{ub}
+  METHOD [type] name(class object, ...) : ... : END METHOD
+  EXIT METHOD
+
+A SUB for objects of one class, or for one atom. It is called through
+GENERIC METHOD (ACE).
+
+@endnode
+
+@node "cmd_MID_S" "MID$"
+@toc "commands"
+
+@{b}MID$@{ub}
+
+@{b}Syntax@{ub}
+  MID$(text$, start[, count])
+  MID$(a$, start[, count]) = b$
+
+A part of a text. To the left of = it replaces a part, the length stays.
+
+@endnode
+
+@node "cmd_MKD_S" "MKD$"
+@toc "commands"
+
+@{b}MKD$@{ub}
+
+@{b}Syntax@{ub}
+  MKI$(number)
+  MKL$(number)
+  MKS$(number)
+  MKD$(number)
+
+Turn a number into 2, 4, 4 or 8 characters for a random file. CVI and so
+on read them.
+
+@endnode
+
+@node "cmd_MKI_S" "MKI$"
+@toc "commands"
+
+@{b}MKI$@{ub}
+
+@{b}Syntax@{ub}
+  MKI$(number)
+  MKL$(number)
+  MKS$(number)
+  MKD$(number)
+
+Turn a number into 2, 4, 4 or 8 characters for a random file. CVI and so
+on read them.
+
+@endnode
+
+@node "cmd_MKL_S" "MKL$"
+@toc "commands"
+
+@{b}MKL$@{ub}
+
+@{b}Syntax@{ub}
+  MKI$(number)
+  MKL$(number)
+  MKS$(number)
+  MKD$(number)
+
+Turn a number into 2, 4, 4 or 8 characters for a random file. CVI and so
+on read them.
+
+@endnode
+
+@node "cmd_MKS_S" "MKS$"
+@toc "commands"
+
+@{b}MKS$@{ub}
+
+@{b}Syntax@{ub}
+  MKI$(number)
+  MKL$(number)
+  MKS$(number)
+  MKD$(number)
+
+Turn a number into 2, 4, 4 or 8 characters for a random file. CVI and so
+on read them.
+
+@endnode
+
+@node "cmd_MOD" "MOD"
+@toc "commands"
+
+@{b}MOD@{ub}
+
+@{b}Syntax@{ub}
+  a MOD b
+
+The rest of a division of whole numbers. 17 MOD 5 is 2.
+
+@endnode
+
+@node "cmd_MOUSE" "MOUSE"
+@toc "commands"
+
+@{b}MOUSE@{ub}
+
+@{b}Syntax@{ub}
+  MOUSE(0) ... MOUSE(6)
+  ON MOUSE GOSUB label
+  MOUSE ON
+  MOUSE OFF
+  MOUSE STOP
+
+MOUSE(0): 0 no button, 1 to 3 clicked so often, negative while the button
+is held. It must be read first. Then MOUSE(1), (2) are x and y now, (3),
+(4) where the button went down, (5), (6) where it was released.
+
+@endnode
+
+@node "cmd_MSGBOX" "MSGBOX"
+@toc "commands"
+
+@{b}MSGBOX@{ub}
+
+@{b}Syntax@{ub}
+  MSGBOX text$, button$
+  answer = MSGBOX(text$, left$, right$)
+
+Shows a message. With two buttons the left one gives -1, the right one 0
+(ACE).
+
+@endnode
+
+@node "cmd_MX_KIND" "MX_KIND"
+@toc "commands"
+
+@{b}MX_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), MX_KIND, GTMX_Labels=a$()
+
+Radio buttons, one of them is on (ACE).
+
+@endnode
+
+@node "cmd_NAME" "NAME"
+@toc "commands"
+
+@{b}NAME@{ub}
+
+@{b}Syntax@{ub}
+  NAME old$ AS new$
+
+Renames a file.
+
+@endnode
+
+@node "cmd_NEW" "NEW"
+@toc "commands"
+
+@{b}NEW@{ub}
+
+@{b}Syntax@{ub}
+  NEW
+
+Direct mode: deletes the program and all variables.
+
+@endnode
+
+@node "cmd_NEXT" "NEXT"
+@toc "commands"
+
+@{b}NEXT@{ub}
+
+@{b}Syntax@{ub}
+  NEXT [i[, j]]
+
+End of a FOR loop. NEXT j, i closes two loops.
+
+@endnode
+
+@node "cmd_NOT" "NOT"
+@toc "commands"
+
+@{b}NOT@{ub}
+
+@{b}Syntax@{ub}
+  NOT a
+
+True becomes false. Turns every bit: NOT 0 is -1.
+
+@endnode
+
+@node "cmd_NUMBER_KIND" "NUMBER_KIND"
+@toc "commands"
+
+@{b}NUMBER_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), NUMBER_KIND, GTNM_Number=n
+
+Shows a number (ACE).
+
+@endnode
+
+@node "cmd_OBJECT_AX" "OBJECT.AX"
+@toc "commands"
+
+@{b}OBJECT.AX@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.AX id, value
+  OBJECT.AY id, value
+
+How fast an object gets faster, in pixels per second and second.
+
+@endnode
+
+@node "cmd_OBJECT_AY" "OBJECT.AY"
+@toc "commands"
+
+@{b}OBJECT.AY@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.AX id, value
+  OBJECT.AY id, value
+
+How fast an object gets faster, in pixels per second and second.
+
+@endnode
+
+@node "cmd_OBJECT_CLIP" "OBJECT.CLIP"
+@toc "commands"
+
+@{b}OBJECT.CLIP@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.CLIP (x1,y1)-(x2,y2)
+
+Objects are drawn only in this part of the window.
+
+@endnode
+
+@node "cmd_OBJECT_CLOSE" "OBJECT.CLOSE"
+@toc "commands"
+
+@{b}OBJECT.CLOSE@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.CLOSE [id, ...]
+
+Removes objects and frees their memory.
+
+@endnode
+
+@node "cmd_OBJECT_HIT" "OBJECT.HIT"
+@toc "commands"
+
+@{b}OBJECT.HIT@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.HIT id[, me][, others]
+
+Masks for COLLISION. Two objects collide if "me" of one and "others" of
+the other have a bit in common. Bit 0 of "others" is the border.
+
+@endnode
+
+@node "cmd_OBJECT_OFF" "OBJECT.OFF"
+@toc "commands"
+
+@{b}OBJECT.OFF@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.ON [id, ...]
+  OBJECT.OFF [id, ...]
+
+Show or hide objects. Without id all of them.
+
+@endnode
+
+@node "cmd_OBJECT_ON" "OBJECT.ON"
+@toc "commands"
+
+@{b}OBJECT.ON@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.ON [id, ...]
+  OBJECT.OFF [id, ...]
+
+Show or hide objects. Without id all of them.
+
+@endnode
+
+@node "cmd_OBJECT_PLANES" "OBJECT.PLANES"
+@toc "commands"
+
+@{b}OBJECT.PLANES@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.PLANES id[, pick][, onoff]
+
+Other colours for a bob: which bit planes get its picture, and what the
+others get.
+
+@endnode
+
+@node "cmd_OBJECT_PRIORITY" "OBJECT.PRIORITY"
+@toc "commands"
+
+@{b}OBJECT.PRIORITY@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.PRIORITY id, value
+
+Bobs with a higher value are in front.
+
+@endnode
+
+@node "cmd_OBJECT_SHAPE" "OBJECT.SHAPE"
+@toc "commands"
+
+@{b}OBJECT.SHAPE@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.SHAPE id, shape$
+  OBJECT.SHAPE new, old
+
+Makes an object from the data of the object editor, or a copy of another
+one.
+
+@endnode
+
+@node "cmd_OBJECT_START" "OBJECT.START"
+@toc "commands"
+
+@{b}OBJECT.START@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.START [id, ...]
+  OBJECT.STOP [id, ...]
+
+Let objects move with their speed, or stop them.
+
+@endnode
+
+@node "cmd_OBJECT_STOP" "OBJECT.STOP"
+@toc "commands"
+
+@{b}OBJECT.STOP@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.START [id, ...]
+  OBJECT.STOP [id, ...]
+
+Let objects move with their speed, or stop them.
+
+@endnode
+
+@node "cmd_OBJECT_VX" "OBJECT.VX"
+@toc "commands"
+
+@{b}OBJECT.VX@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.VX id, value
+  OBJECT.VY id, value
+  OBJECT.VX(id)
+  OBJECT.VY(id)
+
+Speed of an object in pixels per second, to set and to read.
+
+@endnode
+
+@node "cmd_OBJECT_VY" "OBJECT.VY"
+@toc "commands"
+
+@{b}OBJECT.VY@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.VX id, value
+  OBJECT.VY id, value
+  OBJECT.VX(id)
+  OBJECT.VY(id)
+
+Speed of an object in pixels per second, to set and to read.
+
+@endnode
+
+@node "cmd_OBJECT_X" "OBJECT.X"
+@toc "commands"
+
+@{b}OBJECT.X@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.X id, value
+  OBJECT.Y id, value
+  OBJECT.X(id)
+  OBJECT.Y(id)
+
+Place of an object, its top left corner, to set and to read.
+
+@endnode
+
+@node "cmd_OBJECT_Y" "OBJECT.Y"
+@toc "commands"
+
+@{b}OBJECT.Y@{ub}
+
+@{b}Syntax@{ub}
+  OBJECT.X id, value
+  OBJECT.Y id, value
+  OBJECT.X(id)
+  OBJECT.Y(id)
+
+Place of an object, its top left corner, to set and to read.
+
+@endnode
+
+@node "cmd_OCT_S" "OCT$"
+@toc "commands"
+
+@{b}OCT$@{ub}
+
+@{b}Syntax@{ub}
+  OCT$(number)
+
+The number in octal.
+
+@endnode
+
+@node "cmd_OFF" "OFF"
+@toc "commands"
+
+@{b}OFF@{ub}
+
+@{b}Syntax@{ub}
+  TIMER OFF
+  MOUSE OFF
+  MENU OFF
+
+Switches an event off.
+
+@endnode
+
+@node "cmd_ON" "ON"
+@toc "commands"
+
+@{b}ON@{ub}
+
+@{b}Syntax@{ub}
+  ON number GOTO a, b, c
+  ON number GOSUB a, b, c
+  ON ERROR GOTO label
+  ON TIMER(seconds) GOSUB label
+  ON BREAK CALL sub
+
+Goes to the label with this number, or sets the routine for an event. The
+events are TIMER, MOUSE, MENU, BREAK, COLLISION and WINDOW (a click on the
+close gadget).
+
+@endnode
+
+@node "cmd_OPEN" "OPEN"
+@toc "commands"
+
+@{b}OPEN@{ub}
+
+@{b}Syntax@{ub}
+  OPEN name$ FOR INPUT AS #n
+  OPEN name$ FOR OUTPUT AS #n
+  OPEN name$ FOR APPEND AS #n
+  OPEN name$ AS #n LEN = size
+
+Opens a file to read, to write, to write on at its end, or for random
+access by records. n is 1 to 255. Names such as SCRN:, KYBD:, LPT1: and
+COM1: are devices.
+
+@endnode
+
+@node "cmd_OPTION" "OPTION"
+@toc "commands"
+
+@{b}OPTION@{ub}
+
+@{b}Syntax@{ub}
+  OPTION BASE 0
+  OPTION BASE 1
+
+The lowest index of arrays. Must stand before all arrays.
+
+@endnode
+
+@node "cmd_OR" "OR"
+@toc "commands"
+
+@{b}OR@{ub}
+
+@{b}Syntax@{ub}
+  a OR b
+
+At least one must be true. Works on each bit: 12 OR 10 is 14.
+
+@endnode
+
+@node "cmd_OUTPUT" "OUTPUT"
+@toc "commands"
+
+@{b}OUTPUT@{ub}
+
+@{b}Syntax@{ub}
+  OPEN name$ FOR OUTPUT AS #n
+  WINDOW OUTPUT id
+
+Part of OPEN and WINDOW.
+
+@endnode
+
+@node "cmd_PAINT" "PAINT"
+@toc "commands"
+
+@{b}PAINT@{ub}
+
+@{b}Syntax@{ub}
+  PAINT [STEP](x,y)[, colour[, border]]
+
+Fills an area from this point up to the border colour. After SCREEN 1 to
+13 (MB5) the colour may be a text with a pattern.
+
+@endnode
+
+@node "cmd_PALETTE" "PALETTE"
+@toc "commands"
+
+@{b}PALETTE@{ub}
+
+@{b}Syntax@{ub}
+  PALETTE number, red, green, blue
+  PALETTE number, colour
+  PALETTE USING array%
+  PALETTE
+
+Mixes a colour. The parts are 0 to 1, such as .5. After SCREEN 1 to 13
+(MB5) the colour is one of a PC: 0 to 15, in SCREEN 9 0 to 63. Alone it
+sets the first colours again.
+
+@endnode
+
+@node "cmd_PALETTE_KIND" "PALETTE_KIND"
+@toc "commands"
+
+@{b}PALETTE_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), PALETTE_KIND, GTPA_Depth=planes
+
+A choice of colours (ACE).
+
+@endnode
+
+@node "cmd_PATTERN" "PATTERN"
+@toc "commands"
+
+@{b}PATTERN@{ub}
+
+@{b}Syntax@{ub}
+  PATTERN [line][, area%]
+
+Pattern for lines, 16 bits, and for areas, an INTEGER array with 2, 4, 8
+... values.
+
+@endnode
+
+@node "cmd_PEEK" "PEEK"
+@toc "commands"
+
+@{b}PEEK@{ub}
+
+@{b}Syntax@{ub}
+  PEEK(address)
+  PEEKW(address)
+  PEEKL(address)
+
+Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
+
+@endnode
+
+@node "cmd_PEEKL" "PEEKL"
+@toc "commands"
+
+@{b}PEEKL@{ub}
+
+@{b}Syntax@{ub}
+  PEEK(address)
+  PEEKW(address)
+  PEEKL(address)
+
+Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
+
+@endnode
+
+@node "cmd_PEEKW" "PEEKW"
+@toc "commands"
+
+@{b}PEEKW@{ub}
+
+@{b}Syntax@{ub}
+  PEEK(address)
+  PEEKW(address)
+  PEEKL(address)
+
+Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
+
+@endnode
+
+@node "cmd_PLAY" "PLAY"
+@toc "commands"
+
+@{b}PLAY@{ub}
+
+@{b}Syntax@{ub}
+  PLAY music$
+
+Plays notes as in QBasic (MB5): A to G with # or - and a length, O octave,
+< > other octave, L length, T tempo, P pause, N number, MB in the
+background, MF waits.
+
+@endnode
+
+@node "cmd_PMAP" "PMAP"
+@toc "commands"
+
+@{b}PMAP@{ub}
+
+@{b}Syntax@{ub}
+  PMAP(n, what)
+
+After SCREEN 1 to 13 (MB5): turns a number of WINDOW into dots, what 0 for
+x and 1 for y, or dots into such a number, 2 for x and 3 for y.
+
+@endnode
+
+@node "cmd_POINT" "POINT"
+@toc "commands"
+
+@{b}POINT@{ub}
+
+@{b}Syntax@{ub}
+  POINT(x, y)
+  POINT(n)
+
+The colour number of a point, -1 outside of the window. POINT(n) after
+SCREEN 1 to 13 (MB5): x and y of the last point, with 0 and 1 in dots,
+with 2 and 3 in numbers of WINDOW.
+
+@endnode
+
+@node "cmd_POKE" "POKE"
+@toc "commands"
+
+@{b}POKE@{ub}
+
+@{b}Syntax@{ub}
+  POKE address, value
+  POKEW address, value
+  POKEL address, value
+
+Write 1, 2 or 4 bytes to memory. A wrong address can stop the whole
+computer.
+
+@endnode
+
+@node "cmd_POKEL" "POKEL"
+@toc "commands"
+
+@{b}POKEL@{ub}
+
+@{b}Syntax@{ub}
+  POKE address, value
+  POKEW address, value
+  POKEL address, value
+
+Write 1, 2 or 4 bytes to memory. A wrong address can stop the whole
+computer.
+
+@endnode
+
+@node "cmd_POKEW" "POKEW"
+@toc "commands"
+
+@{b}POKEW@{ub}
+
+@{b}Syntax@{ub}
+  POKE address, value
+  POKEW address, value
+  POKEL address, value
+
+Write 1, 2 or 4 bytes to memory. A wrong address can stop the whole
+computer.
+
+@endnode
+
+@node "cmd_POS" "POS"
+@toc "commands"
+
+@{b}POS@{ub}
+
+@{b}Syntax@{ub}
+  POS(0)
+
+The column of the next text, from 1.
+
+@endnode
+
+@node "cmd_POTX" "POTX"
+@toc "commands"
+
+@{b}POTX@{ub}
+
+@{b}Syntax@{ub}
+  POTX(n)
+
+Position of a paddle at port 1, 0 to 255, POTY that of the second one.
+Port 0 is for the mouse and gives 0 (ACE).
+
+@endnode
+
+@node "cmd_POTY" "POTY"
+@toc "commands"
+
+@{b}POTY@{ub}
+
+@{b}Syntax@{ub}
+  POTY(n)
+
+See POTX.
+
+@endnode
+
+@node "cmd_PRESET" "PRESET"
+@toc "commands"
+
+@{b}PRESET@{ub}
+
+@{b}Syntax@{ub}
+  PRESET [STEP](x,y)[, colour]
+
+Like PSET, but without a colour it takes the background.
+
+@endnode
+
+@node "cmd_PRINT" "PRINT"
+@toc "commands"
+
+@{b}PRINT@{ub}
+
+@{b}Syntax@{ub}
+  PRINT a; b$, c
+  PRINT USING mask$; a
+  PRINT #n, a
+
+Shows values or writes them to a file. After ; the next value follows
+directly, after , in the next column. At the end of the line both prevent
+a new line. ? is short for PRINT.
+
+@endnode
+
+@node "cmd_PRINTS" "PRINTS"
+@toc "commands"
+
+@{b}PRINTS@{ub}
+
+@{b}Syntax@{ub}
+  PRINTS [values]
+
+Writes like PRINT (ACE).
+
+@endnode
+
+@node "cmd_PSET" "PSET"
+@toc "commands"
+
+@{b}PSET@{ub}
+
+@{b}Syntax@{ub}
+  PSET [STEP](x,y)[, colour]
+
+Draws a point.
+
+@endnode
+
+@node "cmd_PTAB" "PTAB"
+@toc "commands"
+
+@{b}PTAB@{ub}
+
+@{b}Syntax@{ub}
+  PRINT PTAB(x); text$
+
+In PRINT: the text goes on at this pixel column.
+
+@endnode
+
+@node "cmd_PUT" "PUT"
+@toc "commands"
+
+@{b}PUT@{ub}
+
+@{b}Syntax@{ub}
+  PUT #n[, record]
+  PUT (x,y), array[, PSET|PRESET|AND|OR|XOR]
+
+Writes a record of a random file, or draws a picture that GET has stored.
+XOR, the default, removes it again when drawn twice.
+
+@endnode
+
+@node "cmd_RANDOMIZE" "RANDOMIZE"
+@toc "commands"
+
+@{b}RANDOMIZE@{ub}
+
+@{b}Syntax@{ub}
+  RANDOMIZE number
+  RANDOMIZE TIMER
+  RANDOMIZE
+
+Starts another row of random numbers. Without a number the program asks
+for it.
+
+@endnode
+
+@node "cmd_READ" "READ"
+@toc "commands"
+
+@{b}READ@{ub}
+
+@{b}Syntax@{ub}
+  READ a, b$
+
+Takes the next values from DATA.
+
+@endnode
+
+@node "cmd_REDIM" "REDIM"
+@toc "commands"
+
+@{b}REDIM@{ub}
+
+@{b}Syntax@{ub}
+  REDIM a(n)
+
+Like DIM, but the array may be there already: it is made new and empty
+(MB5).
+
+@endnode
+
+@node "cmd_REM" "REM"
+@toc "commands"
+
+@{b}REM@{ub}
+
+@{b}Syntax@{ub}
+  REM text
+  ' text
+
+A remark for the reader.
+
+@endnode
+
+@node "cmd_REPEAT" "REPEAT"
+@toc "commands"
+
+@{b}REPEAT@{ub}
+
+@{b}Syntax@{ub}
+  REPEAT
+  statements
+  UNTIL condition
+
+Repeats the statements until the condition is true, at least once. ACE
+only.
+
+@endnode
+
+@node "cmd_REPEAT_S" "REPEAT$"
+@toc "commands"
+
+@{b}REPEAT$@{ub}
+
+@{b}Syntax@{ub}
+  REPEAT$(text$, count)
+
+The text so many times (ACE, MB5).
+
+@endnode
+
+@node "cmd_REPLACE_S" "REPLACE$"
+@toc "commands"
+
+@{b}REPLACE$@{ub}
+
+@{b}Syntax@{ub}
+  REPLACE$(text$, search$, new$)
+
+The text with new$ wherever search$ was (ACE, MB5).
+
+@endnode
+
+@node "cmd_RESET" "RESET"
+@toc "commands"
+
+@{b}RESET@{ub}
+
+@{b}Syntax@{ub}
+  RESET
+  MENU RESET
+
+Closes all files. MENU RESET brings back the original menus.
+
+@endnode
+
+@node "cmd_RESTORE" "RESTORE"
+@toc "commands"
+
+@{b}RESTORE@{ub}
+
+@{b}Syntax@{ub}
+  RESTORE [label]
+
+READ starts again at the first DATA, or at a label.
+
+@endnode
+
+@node "cmd_RESUME" "RESUME"
+@toc "commands"
+
+@{b}RESUME@{ub}
+
+@{b}Syntax@{ub}
+  RESUME
+  RESUME NEXT
+  RESUME label
+
+End of an error routine: repeat the command, go on behind it, or at a
+label.
+
+@endnode
+
+@node "cmd_RETURN" "RETURN"
+@toc "commands"
+
+@{b}RETURN@{ub}
+
+@{b}Syntax@{ub}
+  RETURN [label]
+
+Back from GOSUB, or to a label instead.
+
+@endnode
+
+@node "cmd_REVERSE_S" "REVERSE$"
+@toc "commands"
+
+@{b}REVERSE$@{ub}
+
+@{b}Syntax@{ub}
+  REVERSE$(text$)
+
+The text backwards (ACE, MB5).
+
+@endnode
+
+@node "cmd_RIGHT_S" "RIGHT$"
+@toc "commands"
+
+@{b}RIGHT$@{ub}
+
+@{b}Syntax@{ub}
+  RIGHT$(text$, count)
+
+The last characters of a text.
+
+@endnode
+
+@node "cmd_RINSTR" "RINSTR"
+@toc "commands"
+
+@{b}RINSTR@{ub}
+
+@{b}Syntax@{ub}
+  RINSTR([start,] text$, search$)
+
+Like INSTR, but finds the last place, searching backwards from start (ACE,
+MB5).
+
+@endnode
+
+@node "cmd_RND" "RND"
+@toc "commands"
+
+@{b}RND@{ub}
+
+@{b}Syntax@{ub}
+  RND
+  RND(number)
+
+A random number from 0 to below 1. INT(RND*6)+1 throws a die. RND(0)
+repeats the last one.
+
+@endnode
+
+@node "cmd_RPAD_S" "RPAD$"
+@toc "commands"
+
+@{b}RPAD$@{ub}
+
+@{b}Syntax@{ub}
+  RPAD$(text$, width, fill$)
+
+Fills the text on its right side up to this width (ACE, MB5).
+
+@endnode
+
+@node "cmd_RSET" "RSET"
+@toc "commands"
+
+@{b}RSET@{ub}
+
+@{b}Syntax@{ub}
+  LSET a$ = text$
+  RSET a$ = text$
+
+Put a text into a variable without changing its length, at the left or
+right. Needed for FIELD.
+
+@endnode
+
+@node "cmd_RTRIM_S" "RTRIM$"
+@toc "commands"
+
+@{b}RTRIM$@{ub}
+
+@{b}Syntax@{ub}
+  RTRIM$(text$)
+
+The text without spaces and tabs at its end (ACE, MB5).
+
+@endnode
+
+@node "cmd_RUN" "RUN"
+@toc "commands"
+
+@{b}RUN@{ub}
+
+@{b}Syntax@{ub}
+  RUN [label]
+  RUN name$[, R]
+
+Starts the program, or another one. With R files stay open.
+
+@endnode
+
+@node "cmd_SADD" "SADD"
+@toc "commands"
+
+@{b}SADD@{ub}
+
+@{b}Syntax@{ub}
+  SADD(text$)
+
+The address of a text for functions of the system. Another text can move
+it, so use it at once.
+
+@endnode
+
+@node "cmd_SAVE" "SAVE"
+@toc "commands"
+
+@{b}SAVE@{ub}
+
+@{b}Syntax@{ub}
+  SAVE name$[, A]
+
+Direct mode: saves the program, with A as plain text.
+
+@endnode
+
+@node "cmd_SAY" "SAY"
+@toc "commands"
+
+@{b}SAY@{ub}
+
+@{b}Syntax@{ub}
+  SAY phoneme$[, settings%]
+
+Speaks. TRANSLATE$ makes the phonemes. settings% is an array of whole
+numbers with at least 9 elements, not a single number. Needs
+narrator.device, and TRANSLATE$ needs translator.library. AmigaOS 3.x does
+not have them: copy devs/narrator.device to DEVS: and
+libs/translator.library to LIBS: from the Workbench 1.3 disk first.
+
+Example:
+DIM v%(8)
+FOR i=0 TO 8: READ v%(i): NEXT
+DATA 110,0,150,0,22200,64,10,0,0
+SAY TRANSLATE$("HELLO"), v%
+
+The elements:
+0  pitch, 65 to 320
+1  0 with accents, 1 monotone
+2  words per minute, 40 to 400
+3  0 man, 1 woman
+4  sampling rate, 5000 to 28000
+5  volume, 0 to 64
+6  channels, 0 to 11
+7  0 waits for the end, 1 does not
+8  if it speaks already: 0 waits, 1 stops both, 2 interrupts
+
+@endnode
+
+@node "cmd_SAYSAVE" "SAYSAVE"
+@toc "commands"
+
+@{b}SAYSAVE@{ub}
+
+@{b}Syntax@{ub}
+  SAYSAVE phoneme$[, name$][, settings%]
+
+Writes what SAY would speak to two files, name$ with .8svx (IFF) and with
+.wav, and is silent meanwhile. Without name$ a requester asks for it.
+settings% as for SAY. Needs narrator.device, and TRANSLATE$ needs
+translator.library. AmigaOS 3.x does not have them: copy
+devs/narrator.device to DEVS: and libs/translator.library to LIBS: from
+the Workbench 1.3 disk first. MB5 only.
+
+Example:
+SAYSAVE TRANSLATE$("HELLO"), "RAM:hello"
+
+@endnode
+
+@node "cmd_SCREEN" "SCREEN"
+@toc "commands"
+
+@{b}SCREEN@{ub}
+
+@{b}Syntax@{ub}
+  SCREEN id, width, height, depth, mode
+  SCREEN CLOSE id
+  SCREEN mode
+  SCREEN(line, column [, 1])
+
+Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is
+low, 2 high resolution, 3 and 4 the same with interlace. ACE has nine
+screens and more modes: 5 HAM, 6 halfbrite with 64 colours, 7 low, 8 high
+and 9 super high resolution with up to 256 colours, 10 to 12 HAM8 (7 to 12
+need AGA), 13 a graphics card with a depth up to 32; SCREEN id,0,0,0,13 is
+like the Workbench. WINDOW needs the id to open there. In MB5 SCREEN with
+one to four numbers gives the screen of a PC as in QBasic: SCREEN 0 for
+text in 16 colours. Characters and keys are those of a PC then, too.
+
+@endnode
+
+@node "cmd_SCROLL" "SCROLL"
+@toc "commands"
+
+@{b}SCROLL@{ub}
+
+@{b}Syntax@{ub}
+  SCROLL (x1,y1)-(x2,y2), dx, dy
+
+Moves a part of the picture, right and down if positive.
+
+@endnode
+
+@node "cmd_SCROLLER_KIND" "SCROLLER_KIND"
+@toc "commands"
+
+@{b}SCROLLER_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), SCROLLER_KIND, GTSC_Total=n,
+      GTSC_Visible=n
+
+A scroll bar (ACE).
+
+@endnode
+
+@node "cmd_SELECT" "SELECT"
+@toc "commands"
+
+@{b}SELECT@{ub}
+
+@{b}Syntax@{ub}
+  SELECT CASE value
+  CASE value, value TO value, IS < value
+  CASE ELSE
+  END SELECT
+
+Runs the statements behind the first CASE that fits the value. MB5 only.
+
+@endnode
+
+@node "cmd_SERIAL" "SERIAL"
+@toc "commands"
+
+@{b}SERIAL@{ub}
+
+@{b}Syntax@{ub}
+  SERIAL OPEN #n, unit, baud, settings$[, buffer][, device$]
+  SERIAL READ #n, text$, length
+  SERIAL WRITE #n, text$, length
+  SERIAL CLOSE #n
+  SERIAL(n, what)
+
+The serial port. settings$ is parity (N E O M S), data bits and stop bits
+such as "N81", then as you like 3 or 7 wires, X for XON/XOFF, S shared, F
+fast. SERIAL(n, 0) is the number of characters that wait, 1 to 12 are the
+settings. ERR: 300 to 304 (ACE).
+
+@endnode
+
+@node "cmd_SETATTR" "SETATTR"
+@toc "commands"
+
+@{b}SETATTR@{ub}
+
+@{b}Syntax@{ub}
+  GADGET SETATTR id, TAG=value, ...
+
+Changes a gadget of gadtools.library, for example GTSL_Level=5 or
+GTTX_Text="new" (ACE).
+
+@endnode
+
+@node "cmd_SGN" "SGN"
+@toc "commands"
+
+@{b}SGN@{ub}
+
+@{b}Syntax@{ub}
+  SGN(number)
+
+-1, 0 or 1: negative, zero, positive.
+
+@endnode
+
+@node "cmd_SHARED" "SHARED"
+@toc "commands"
+
+@{b}SHARED@{ub}
+
+@{b}Syntax@{ub}
+  SHARED a, b$, array()
+  DIM SHARED a(10)
+
+In a SUB: these variables of the main program can be used.
+
+@endnode
+
+@node "cmd_SHL" "SHL"
+@toc "commands"
+
+@{b}SHL@{ub}
+
+@{b}Syntax@{ub}
+  SHL(number, bits)
+
+Shifts the bits to the left: SHL(1, 4) is 16 (ACE, MB5).
+
+@endnode
+
+@node "cmd_SHORTINT" "SHORTINT"
+@toc "commands"
+
+@{b}SHORTINT@{ub}
+
+@{b}Syntax@{ub}
+  SHORTINT name, name = number
+
+Whole numbers from -32768 to 32767; the name needs no % then. ACE only.
+
+@endnode
+
+@node "cmd_SHR" "SHR"
+@toc "commands"
+
+@{b}SHR@{ub}
+
+@{b}Syntax@{ub}
+  SHR(number, bits)
+
+Shifts the bits to the right, the sign stays: SHR(256, 4) is 16 (ACE,
+MB5).
+
+@endnode
+
+@node "cmd_SIN" "SIN"
+@toc "commands"
+
+@{b}SIN@{ub}
+
+@{b}Syntax@{ub}
+  SIN(angle)
+
+Sine of an angle in radians. Degrees times 3.14159/180 are radians.
+
+@endnode
+
+@node "cmd_SINGLE" "SINGLE"
+@toc "commands"
+
+@{b}SINGLE@{ub}
+
+@{b}Syntax@{ub}
+  SINGLE name, name = number
+
+Numbers with decimals, seven digits; the name needs no ! then. ACE only.
+
+@endnode
+
+@node "cmd_SIZE" "SIZE"
+@toc "commands"
+
+@{b}SIZE@{ub}
+
+@{b}Syntax@{ub}
+  STRING name SIZE bytes
+  DIM name$(n) SIZE bytes
+
+How long a string may be, with a zero at the end: SIZE 8 holds 7
+characters. What is longer is cut (ACE).
+
+@endnode
+
+@node "cmd_SIZEOF" "SIZEOF"
+@toc "commands"
+
+@{b}SIZEOF@{ub}
+
+@{b}Syntax@{ub}
+  SIZEOF(type)
+  SIZEOF(variable)
+
+Bytes a variable of this type takes in memory, for example SIZEOF(LONGINT)
+is 4 (ACE, MB5).
+
+@endnode
+
+@node "cmd_SLEEP" "SLEEP"
+@toc "commands"
+
+@{b}SLEEP@{ub}
+
+@{b}Syntax@{ub}
+  SLEEP
+  SLEEP FOR seconds
+
+Waits for a key, the mouse or an event and needs no computing time. With
+FOR (ACE, MB5) it waits that long, parts of a second, too.
+
+@endnode
+
+@node "cmd_SLIDER_KIND" "SLIDER_KIND"
+@toc "commands"
+
+@{b}SLIDER_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), SLIDER_KIND, GTSL_Min=n,
+      GTSL_Max=n, GTSL_Level=n
+
+A slider for a number (ACE).
+
+@endnode
+
+@node "cmd_SOUND" "SOUND"
+@toc "commands"
+
+@{b}SOUND@{ub}
+
+@{b}Syntax@{ub}
+  SOUND frequency, duration[, volume[, voice]]
+  SOUND WAIT
+  SOUND RESUME
+
+Plays a tone, 20 to 15000 Hertz. Duration 18.2 is one second, volume 0 to
+255, voice 0 to 3. WAIT collects tones, RESUME starts all voices together.
+
+@endnode
+
+@node "cmd_SPACE_S" "SPACE$"
+@toc "commands"
+
+@{b}SPACE$@{ub}
+
+@{b}Syntax@{ub}
+  SPACE$(count)
+
+A text of spaces.
+
+@endnode
+
+@node "cmd_SPC" "SPC"
+@toc "commands"
+
+@{b}SPC@{ub}
+
+@{b}Syntax@{ub}
+  PRINT SPC(count); a
+
+In PRINT: this many spaces.
+
+@endnode
+
+@node "cmd_SQR" "SQR"
+@toc "commands"
+
+@{b}SQR@{ub}
+
+@{b}Syntax@{ub}
+  SQR(number)
+
+The square root. A negative number is error 5.
+
+@endnode
+
+@node "cmd_STARTSWITH" "STARTSWITH"
+@toc "commands"
+
+@{b}STARTSWITH@{ub}
+
+@{b}Syntax@{ub}
+  STARTSWITH(text$, start$)
+
+-1 if text$ starts with start$, otherwise 0 (ACE, MB5).
+
+@endnode
+
+@node "cmd_STATIC" "STATIC"
+@toc "commands"
+
+@{b}STATIC@{ub}
+
+@{b}Syntax@{ub}
+  SUB name(a) STATIC
+
+Part of SUB: its variables keep their values between calls.
+
+@endnode
+
+@node "cmd_STEP" "STEP"
+@toc "commands"
+
+@{b}STEP@{ub}
+
+@{b}Syntax@{ub}
+  FOR i = 10 TO 1 STEP -1
+  LINE -STEP(10,5)
+
+In FOR: how far to count each time. In graphics: counts from the last
+point.
+
+@endnode
+
+@node "cmd_STICK" "STICK"
+@toc "commands"
+
+@{b}STICK@{ub}
+
+@{b}Syntax@{ub}
+  STICK(n)
+
+Direction of a joystick, -1, 0 or 1: 0 and 1 are x and y of the first, 2
+and 3 of the second.
+
+@endnode
+
+@node "cmd_STOP" "STOP"
+@toc "commands"
+
+@{b}STOP@{ub}
+
+@{b}Syntax@{ub}
+  STOP
+
+Stops the program; CONT goes on in direct mode. Files stay open.
+
+@endnode
+
+@node "cmd_STR_S" "STR$"
+@toc "commands"
+
+@{b}STR$@{ub}
+
+@{b}Syntax@{ub}
+  STR$(number)
+
+The number as a text. Positive numbers begin with a space.
+
+@endnode
+
+@node "cmd_STRIG" "STRIG"
+@toc "commands"
+
+@{b}STRIG@{ub}
+
+@{b}Syntax@{ub}
+  STRIG(n)
+
+Fire button: 0 and 2 tell if it was pressed since the last call, 1 and 3
+if it is pressed now.
+
+@endnode
+
+@node "cmd_STRING" "STRING"
+@toc "commands"
+
+@{b}STRING@{ub}
+
+@{b}Syntax@{ub}
+  STRING name, name = text$
+
+Texts; the name needs no $ then. ACE only.
+
+@endnode
+
+@node "cmd_STRING_S" "STRING$"
+@toc "commands"
+
+@{b}STRING$@{ub}
+
+@{b}Syntax@{ub}
+  STRING$(count, code)
+  STRING$(count, text$)
+
+A text that repeats one character.
+
+@endnode
+
+@node "cmd_STRING_KIND" "STRING_KIND"
+@toc "commands"
+
+@{b}STRING_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), STRING_KIND[, GTST_String=a$]
+
+A field for text (ACE).
+
+@endnode
+
+@node "cmd_STRUCT" "STRUCT"
+@toc "commands"
+
+@{b}STRUCT@{ub}
+
+@{b}Syntax@{ub}
+  STRUCT name : type member [SIZE n] : END STRUCT
+  DECLARE STRUCT name variable, *pointer
+  variable->member = value
+
+Several values under one name, as the system uses them. Each member has a
+line of its own; types are BYTE, SHORTINT, LONGINT, ADDRESS, SINGLE,
+STRING or another STRUCT. A pointer gets its address from
+ALLOC(SIZEOF(name)) or from another variable (ACE, MB5).
+
+@endnode
+
+@node "cmd_STYLE" "STYLE"
+@toc "commands"
+
+@{b}STYLE@{ub}
+
+@{b}Syntax@{ub}
+  STYLE n
+
+Look of the text: 0 plain, 1 underlined, 2 bold, 4 italic, also added
+together (ACE).
+
+@endnode
+
+@node "cmd_SUB" "SUB"
+@toc "commands"
+
+@{b}SUB@{ub}
+
+@{b}Syntax@{ub}
+  SUB name(a, b$, array(1)) STATIC
+  END SUB
+
+Starts a subprogram with variables of its own. For an array the number of
+dimensions stands in parentheses. Without STATIC (ACE and MB5) the
+variables are new in every call, and it may call itself.
+
+@endnode
+
+@node "cmd_SWAP" "SWAP"
+@toc "commands"
+
+@{b}SWAP@{ub}
+
+@{b}Syntax@{ub}
+  SWAP a, b
+
+Exchanges two variables of the same type.
+
+@endnode
+
+@node "cmd_SYSTEM" "SYSTEM"
+@toc "commands"
+
+@{b}SYSTEM@{ub}
+
+@{b}Syntax@{ub}
+  SYSTEM
+
+Ends the program and closes the files. In direct mode it leaves it.
+
+@endnode
+
+@node "cmd_TAB" "TAB"
+@toc "commands"
+
+@{b}TAB@{ub}
+
+@{b}Syntax@{ub}
+  PRINT TAB(column); a
+
+In PRINT: goes on at this column.
+
+@endnode
+
+@node "cmd_TAN" "TAN"
+@toc "commands"
+
+@{b}TAN@{ub}
+
+@{b}Syntax@{ub}
+  TAN(angle)
+
+Tangent of an angle in radians.
+
+@endnode
+
+@node "cmd_TASKPROC" "TASKPROC"
+@toc "commands"
+
+@{b}TASKPROC@{ub}
+
+@{b}Syntax@{ub}
+  SUB name TASKPROC
+
+A SUB that runs as a task of its own. \@name is the address for AddTask.
+Inside there are numbers, memory and libraries, but no PRINT, files or
+windows. Variables for both sides are GLOBAL. At the end the SUB waits
+until the program removes the task (ACE).
+
+@endnode
+
+@node "cmd_TEXT_KIND" "TEXT_KIND"
+@toc "commands"
+
+@{b}TEXT_KIND@{ub}
+
+@{b}Syntax@{ub}
+  GADGET id, ON, text$, (x1,y1)-(x2,y2), TEXT_KIND, GTTX_Text=a$
+
+Shows a text (ACE).
+
+@endnode
+
+@node "cmd_THEN" "THEN"
+@toc "commands"
+
+@{b}THEN@{ub}
+
+@{b}Syntax@{ub}
+  IF condition THEN ...
+
+Part of IF. A single name after THEN is a label.
+
+@endnode
+
+@node "cmd_TIME_S" "TIME$"
+@toc "commands"
+
+@{b}TIME$@{ub}
+
+@{b}Syntax@{ub}
+  TIME$
+
+The time as hours:minutes:seconds.
+
+@endnode
+
+@node "cmd_TIMER" "TIMER"
+@toc "commands"
+
+@{b}TIMER@{ub}
+
+@{b}Syntax@{ub}
+  TIMER
+  ON TIMER(seconds) GOSUB label
+  TIMER ON
+  TIMER OFF
+  TIMER STOP
+
+Seconds since midnight. ON TIMER calls a routine again and again after
+this time.
+
+@endnode
+
+@node "cmd_TO" "TO"
+@toc "commands"
+
+@{b}TO@{ub}
+
+@{b}Syntax@{ub}
+  FOR i = 1 TO 10
+
+Part of FOR.
+
+@endnode
+
+@node "cmd_TRANSLATE_S" "TRANSLATE$"
+@toc "commands"
+
+@{b}TRANSLATE$@{ub}
+
+@{b}Syntax@{ub}
+  TRANSLATE$(text$)
+
+Turns English text into phonemes for SAY. Needs translator.library, and
+SAY needs narrator.device. AmigaOS 3.x does not have them: copy
+devs/narrator.device to DEVS: and libs/translator.library to LIBS: from
+the Workbench 1.3 disk first.
+
+Example:
+SAY TRANSLATE$("HELLO")
+
+@endnode
+
+@node "cmd_TRIM_S" "TRIM$"
+@toc "commands"
+
+@{b}TRIM$@{ub}
+
+@{b}Syntax@{ub}
+  TRIM$(text$)
+
+The text without spaces and tabs at both ends (ACE, MB5).
+
+@endnode
+
+@node "cmd_TROFF" "TROFF"
+@toc "commands"
+
+@{b}TROFF@{ub}
+
+@{b}Syntax@{ub}
+  TRON
+  TROFF
+
+Show every line before it runs, or stop that.
+
+@endnode
+
+@node "cmd_TRON" "TRON"
+@toc "commands"
+
+@{b}TRON@{ub}
+
+@{b}Syntax@{ub}
+  TRON
+  TROFF
+
+Show every line before it runs, or stop that.
+
+@endnode
+
+@node "cmd_TYPE" "TYPE"
+@toc "commands"
+
+@{b}TYPE@{ub}
+
+@{b}Syntax@{ub}
+  TYPE name
+  member AS type
+  END TYPE
+  DIM a AS name
+  a.member = value
+
+Makes a type of several members. Whole records can be assigned, swapped
+and passed to a SUB. MB5 only.
+
+@endnode
+
+@node "cmd_TYPECASE" "TYPECASE"
+@toc "commands"
+
+@{b}TYPECASE@{ub}
+
+@{b}Syntax@{ub}
+  TYPECASE object : CASE class : ... : CASE ELSE : ... : END TYPECASE
+
+Runs the first block whose class fits the object. In it the object has the
+members of this class (ACE).
+
+@endnode
+
+@node "cmd_UBOUND" "UBOUND"
+@toc "commands"
+
+@{b}UBOUND@{ub}
+
+@{b}Syntax@{ub}
+  LBOUND(array[, dimension])
+  UBOUND(array[, dimension])
+
+Lowest and highest index of an array.
+
+@endnode
+
+@node "cmd_UCASE_S" "UCASE$"
+@toc "commands"
+
+@{b}UCASE$@{ub}
+
+@{b}Syntax@{ub}
+  UCASE$(text$)
+
+The text in capital letters.
+
+@endnode
+
+@node "cmd_UNTIL" "UNTIL"
+@toc "commands"
+
+@{b}UNTIL@{ub}
+
+@{b}Syntax@{ub}
+  REPEAT
+  statements
+  UNTIL condition
+
+End of a REPEAT loop. ACE only.
+
+@endnode
+
+@node "cmd_USING" "USING"
+@toc "commands"
+
+@{b}USING@{ub}
+
+@{b}Syntax@{ub}
+  PRINT USING "###.##"; a
+  PRINT USING "\\  \\"; a$
+
+Part of PRINT: a mask for the form. # is a digit, a comma groups
+thousands, ^^^^ is the exponent, ! the first character, & the whole text.
+
+@endnode
+
+@node "cmd_VAL" "VAL"
+@toc "commands"
+
+@{b}VAL@{ub}
+
+@{b}Syntax@{ub}
+  VAL(text$)
+
+The number at the start of a text, 0 if there is none.
+
+@endnode
+
+@node "cmd_VARPTR" "VARPTR"
+@toc "commands"
+
+@{b}VARPTR@{ub}
+
+@{b}Syntax@{ub}
+  VARPTR(variable)
+
+The address of a variable or an element of an array.
+
+@endnode
+
+@node "cmd_VIEW" "VIEW"
+@toc "commands"
+
+@{b}VIEW@{ub}
+
+@{b}Syntax@{ub}
+  VIEW PRINT line TO line
+  VIEW PRINT
+  VIEW [SCREEN] (x1,y1)-(x2,y2)[, colour[, border]]
+  VIEW
+
+After SCREEN 0 (MB5): only these lines scroll. Without numbers it is the
+whole screen again. VIEW without PRINT: graphics only in this part, whose
+corner is then 0,0, with SCREEN it is not.
+
+@endnode
+
+@node "cmd_WAIT" "WAIT"
+@toc "commands"
+
+@{b}WAIT@{ub}
+
+@{b}Syntax@{ub}
+  SOUND WAIT
+
+Part of SOUND.
+
+@endnode
+
+@node "cmd_WAVE" "WAVE"
+@toc "commands"
+
+@{b}WAVE@{ub}
+
+@{b}Syntax@{ub}
+  WAVE voice, array%
+  WAVE voice, SIN
+
+The sound of a voice: 256 values from -128 to 127, or a sine.
+
+@endnode
+
+@node "cmd_WEND" "WEND"
+@toc "commands"
+
+@{b}WEND@{ub}
+
+@{b}Syntax@{ub}
+  WHILE condition
+  WEND
+
+Repeats the lines between them as long as the condition is true.
+
+@endnode
+
+@node "cmd_WHILE" "WHILE"
+@toc "commands"
+
+@{b}WHILE@{ub}
+
+@{b}Syntax@{ub}
+  WHILE condition
+  WEND
+
+Repeats the lines between them as long as the condition is true.
+
+@endnode
+
+@node "cmd_WIDTH" "WIDTH"
+@toc "commands"
+
+@{b}WIDTH@{ub}
+
+@{b}Syntax@{ub}
+  WIDTH columns[, zone]
+  WIDTH #n, columns
+  WIDTH LPRINT columns
+  WIDTH columns, lines
+
+Length of a line before text goes on in the next one, and the width of the
+columns of PRINT. After SCREEN 0 (MB5) it sets 40 or 80 columns and 25, 43
+or 50 lines.
+
+@endnode
+
+@node "cmd_WINDOW" "WINDOW"
+@toc "commands"
+
+@{b}WINDOW@{ub}
+
+@{b}Syntax@{ub}
+  WINDOW id[, title$[, (x1,y1)-(x2,y2)[, type[, screen]]]]
+  WINDOW CLOSE id
+  WINDOW OUTPUT id
+  WINDOW(n)
+  WINDOW [SCREEN] (x1,y1)-(x2,y2)
+
+Opens a window or makes it the one for output. The type is a sum: 1 size,
+2 drag, 4 depth, 8 close gadget, 16 contents are kept, 32 no border (ACE).
+In ACE the rectangle includes the border. WINDOW(0) is the active window,
+(1) that for output, (2) and (3) width and height, (4) and (5) the place
+of the next text, (6) the highest colour, (7) the address of the window,
+(8) that of its RastPort. Without a number, after SCREEN 1 to 13 (MB5):
+own numbers for the corners; y grows upwards, with SCREEN downwards.
+WINDOW alone ends that.
+
+@endnode
+
+@node "cmd_WRITE" "WRITE"
+@toc "commands"
+
+@{b}WRITE@{ub}
+
+@{b}Syntax@{ub}
+  WRITE a, b$
+  WRITE #n, a, b$
+
+Like PRINT, with commas between the values and quotes around texts, so
+that INPUT # can read them again.
+
+@endnode
+
+@node "cmd_XOR" "XOR"
+@toc "commands"
+
+@{b}XOR@{ub}
+
+@{b}Syntax@{ub}
+  a XOR b
+
+Exactly one must be true. Works on each bit: 12 XOR 10 is 6.
+
+@endnode

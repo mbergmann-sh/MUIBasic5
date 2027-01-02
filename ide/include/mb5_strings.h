@@ -379,6 +379,7 @@ extern struct Library *LocaleBase;
 #define MSG_GUI_NO_WINDOW 325
 #define MSG_GUI_ONLY_ONE 326
 #define MSG_GUI_HINT_TREE 327
+#define MSG_MANUAL_FILE 328
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -478,7 +479,7 @@ extern struct Library *LocaleBase;
 #define MSG_REQ_SAVEFIRST_STR "Save the text first. The program is written beside it."
 #define MSG_REQ_NOPROGRAM_STR "%s is no program and is not replaced."
 #define MSG_REQ_NO68000FPU_STR "There is no program for a 68000 with FPU. Choose another processor or switch the FPU off."
-#define MSG_REQ_NOMANUAL_STR "The manual is not there yet."
+#define MSG_REQ_NOMANUAL_STR "The manual is missing in the drawer Help."
 #define MSG_REQ_NOCOMMANDS_STR "%s is missing."
 #define MSG_REQ_ABOUT_STR "\033c\033bMUIBasic5 %s\033n (%s)\n\nBASIC for AmigaOS, compatible with AmigaBASIC\n\nby Michael Bergmann\n\nThanks to David Benn and Manfred Bergmann for ACE BASIC,\nStefan Stuntz and the MUI team for MUI,\nand the authors of TextEditor.mcc.\n\nLicence: Apache 2.0"
 #define MSG_ERR_READ_STR "Cannot read %s."
@@ -716,6 +717,7 @@ extern struct Library *LocaleBase;
 #define MSG_GUI_NO_WINDOW_STR "%s needs a window. Insert a window first."
 #define MSG_GUI_ONLY_ONE_STR "%s is there only once. Choose a line below it."
 #define MSG_GUI_HINT_TREE_STR "Drag a line to another place with the mouse.\nBelow the line of a group it goes into the group."
+#define MSG_MANUAL_FILE_STR "Help/MUIBasic5.english.guide"
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -1061,6 +1063,7 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_GUI_NO_WINDOW, (STRPTR)MSG_GUI_NO_WINDOW_STR },
     { MSG_GUI_ONLY_ONE, (STRPTR)MSG_GUI_ONLY_ONE_STR },
     { MSG_GUI_HINT_TREE, (STRPTR)MSG_GUI_HINT_TREE_STR },
+    { MSG_MANUAL_FILE, (STRPTR)MSG_MANUAL_FILE_STR },
 };
 
 
@@ -1255,8 +1258,8 @@ static const char MUIBasic5_Block[] =
     MSG_REQ_NOPROGRAM_STR "\x00"
      "\x00\x00\x00\x59" "\x00\x5a"
     MSG_REQ_NO68000FPU_STR "\x00"
-     "\x00\x00\x00\x5a" "\x00\x1c"
-    MSG_REQ_NOMANUAL_STR ""
+     "\x00\x00\x00\x5a" "\x00\x2a"
+    MSG_REQ_NOMANUAL_STR "\x00"
      "\x00\x00\x00\x5b" "\x00\x0e"
     MSG_REQ_NOCOMMANDS_STR ""
      "\x00\x00\x00\x5c" "\x00\xf6"
@@ -1731,6 +1734,8 @@ static const char MUIBasic5_Block[] =
     MSG_GUI_ONLY_ONE_STR ""
      "\x00\x00\x01\x47" "\x00\x5e"
     MSG_GUI_HINT_TREE_STR ""
+     "\x00\x00\x01\x48" "\x00\x1c"
+    MSG_MANUAL_FILE_STR ""
 
 };
 

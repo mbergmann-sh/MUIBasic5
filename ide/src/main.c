@@ -66,8 +66,12 @@ static void manual(void)
     char path[PATH_SIZE], command[PATH_SIZE + 32];
     BPTR lock;
 
-    own_path(path, "MUIBasic5.guide");
+    own_path(path, txt(MSG_MANUAL_FILE));
     if (!(lock = Lock((CONST_STRPTR)path, ACCESS_READ))) {
+        own_path(path, "Help/MUIBasic5.english.guide");
+        lock = Lock((CONST_STRPTR)path, ACCESS_READ);
+    }
+    if (!lock) {
         ask(MSG_REQ_OK, "%s", txt(MSG_REQ_NOMANUAL));
         return;
     }
