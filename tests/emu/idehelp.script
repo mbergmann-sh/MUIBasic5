@@ -1,0 +1,12 @@
+; IDE: the Help key explains the marked word or the one at the cursor
+;   tools\run-uae.ps1 tests\emu\idehelp.script -Timeout 240
+;       -Files tests\emu\idehelp,build\Catalogs,ide\help
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Stack 65536
+Rx MB5TEST:idehelp/help.rexx >MB5TEST:idehelp/help.out
+Type MB5TEST:idehelp/help.out
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?

@@ -34,6 +34,7 @@ Vorgabe von Michael vom 1.1.2027 (Skizze und Nachricht). Gebaut wird die IDE in 
 | | MUI Prefs... | MUI-Einstellungen öffnen |
 | **Help** | Manual... („Handbuch“) | an erster Stelle; öffnet das Handbuch als AmigaGuide-Datei, standardmäßig mit MultiView. Das Handbuch selbst entsteht in M9. |
 | | Commands... | scrollbare Liste aller Befehle; ein Klick öffnet ein Fenster mit Syntax und Verwendung |
+| | Help-Taste im Hauptfenster | öffnet die Liste mit dem markierten Schlüsselwort und erklärt es. Ist nichts markiert, gilt das Wort am Cursor; ist es kein Schlüsselwort, öffnet sich nur die Liste (Wunsch von Michael, 2.1.2027) |
 | | About MUIBasic5... | Version, Autor, Danksagungen, Lizenz |
 | | About MUI... | About-Fenster von MUI |
 

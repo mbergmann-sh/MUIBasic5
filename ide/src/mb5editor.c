@@ -641,6 +641,57 @@ static void tell_word(Object *obj, struct Data *d, const char *word, LONG length
     set(obj, MUIA_MB5Editor_Word, d->word);
 }
 
+static BOOL in_word(char c)
+{
+    return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+           c == '_' || c == '.';
+}
+
+/* A whole word even if only a part of it is marked. Like a keyword it may end with $;
+ * the other signs for types do not belong to keywords. */
+static const char *word_here(struct IClass *cl, Object *obj, struct Data *d)
+{
+    static char word[WORD_SIZE];
+    ULONG x = 0, y = 0, x2, y2;
+    LONG n = 0, from, to;
+    BOOL busy = d->busy, marked;
+    STRPTR line;
+
+    *word = '\0';
+    marked = DoSuperMethod(cl, obj, MUIM_TextEditor_BlockInfo, (IPTR)&x, (IPTR)&y,
+                           (IPTR)&x2, (IPTR)&y2) != 0;
+    if (!marked) {
+        x = super_get(cl, obj, MUIA_TextEditor_CursorX);
+        y = super_get(cl, obj, MUIA_TextEditor_CursorY);
+    }
+    d->busy = TRUE;
+    line = (STRPTR)DoSuperMethod(cl, obj, MUIM_TextEditor_ExportBlock,
+        MUIF_TextEditor_ExportBlock_FullLines |
+        MUIF_TextEditor_ExportBlock_TakeBlock, 0, y, 0, y);
+    d->busy = busy;
+    if (line)
+        n = read_line(d, (const char *)line);
+    FreeVec(line);
+    from = (LONG)x < n ? (LONG)x : n;
+    if (marked)
+        while (from < n && !in_word(d->text[from]))
+            from++;
+    if (from && from <= n && d->text[from - 1] == '$' &&
+        (from == n || !in_word(d->text[from])))
+        from--;                                  /* the cursor behind LEFT$ */
+    for (to = from; to < n && in_word(d->text[to]); to++)
+        ;
+    while (from && in_word(d->text[from - 1]))
+        from--;
+    if (to > from && to < n && d->text[to] == '$')
+        to++;
+    if (to > from && to - from < WORD_SIZE) {
+        CopyMem(d->text + from, word, to - from);
+        word[to - from] = '\0';
+    }
+    return word;
+}
+
 /* The column at so many pixels from the start of the line, or -1 */
 static LONG column_at(struct IClass *cl, Object *obj, const char *s, LONG n, LONG x)
 {
@@ -847,6 +898,7 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
                 case MUIA_MB5Editor_Marks:     *g->opg_Storage = d->marks;     return TRUE;
                 case MUIA_MB5Editor_StopPen:   *g->opg_Storage = d->pens[C_STRING - 1]; return TRUE;
                 case MUIA_MB5Editor_CurrentPen: *g->opg_Storage = d->pens[C_KEYWORD - 1]; return TRUE;
+                case MUIA_MB5Editor_WordHere:  *g->opg_Storage = (IPTR)word_here(cl, obj, d); return TRUE;
                 case MUIA_MB5Editor_Word:      *g->opg_Storage = (IPTR)d->word; return TRUE;
                 case MUIA_MB5Editor_Edits:     *g->opg_Storage = d->edits;     return TRUE;
                 case MUIA_MB5Editor_Blocks:    *g->opg_Storage = d->blocks;    return TRUE;

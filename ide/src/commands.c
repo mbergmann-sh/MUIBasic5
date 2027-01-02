@@ -188,6 +188,27 @@ void commands_show(void)
             show(i);
 }
 
+/* Any other word only opens the list. */
+void commands_word(const char *word)
+{
+    LONG i;
+
+    if (!load(FALSE))
+        return;
+    for (i = 0; i < count && Stricmp((CONST_STRPTR)names[i], (CONST_STRPTR)word); i++)
+        ;
+    if (i == count) {
+        commands_open();
+        return;
+    }
+    DoMethod(filter, MUIM_NoNotifySet, MUIA_String_Contents, (IPTR)"");
+    commands_filter();                           /* all of them, in the same order */
+    commands_open();
+    DoMethod(list, MUIM_NoNotifySet, MUIA_List_Active, i);
+    DoMethod(list, MUIM_List_Jump, MUIV_List_Jump_Active);
+    show(i);
+}
+
 const char *commands_syntax(const char *word)
 {
     static char line[256];
