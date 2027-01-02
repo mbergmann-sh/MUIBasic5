@@ -14,11 +14,14 @@ Stand: 2. Januar 2027 · M0 bis M5 sind in `main`. M6 (Oberfläche) und M7 (Debu
 
 ## QBasic-Umwandler (Zweig `qbasic-converter`)
 - Fertig: `mb5 --qbasic ALT NEU`, die Sprachteile dafür im Dialekt MB5, der Textbildschirm eines PC, `REM $DIALECT` in Shell und Oberfläche (`DECISIONS.md`).
-- PC: `make test-host` ohne Fehler, `tests/qbasic/convert.py` 60 richtig, `SORTDEMO.BAS` mit allen sechs Verfahren richtig, `NIBBLES.BAS` bis zum Spielende. vamos: `tests/run/compiled.py` 128 richtig, 0 falsch.
+- PC: `make test-host` ohne Fehler, `tests/qbasic/convert.py` 60 richtig, `SORTDEMO.BAS` mit allen sechs Verfahren richtig, `NIBBLES.BAS` und `GORILLA.BAS` bis zum Spielende. vamos: `tests/run/compiled.py build/mb5.host build/vamos` 140 richtig, 0 falsch.
 - Emulierter 68040, OS 3.2 (`tests/emu/pc.script`): Zeichen, Farben, Tasten, 50 Zeilen, Pausen mit `SOUND`; `SORTDEMO.BAS` mit Quicksort, interpretiert und kompiliert. `tests/emu/idedebug.script`: Der Lauf meldete eine falsche Erwartung im Test (`start` statt `breakpoint`); sie ist berichtigt, die Ausgabe dieses Laufs stimmt mit ihr überein.
 - Emulierter 68040 (`tests/emu/nibbles.script`): `NIBBLES.BAS` bis „Game Over“, interpretiert und kompiliert. Das Skript meldete „pc keys - no output“; das war die Erwartung eines anderen Tests im selben Ordner, `nibkeys` liegt jetzt in `tests/emu/nibbles` (seitdem nicht wiederholt).
+- Emulierter 68040 (`tests/emu/gorilla.script`): `GORILLA.BAS` bis zum Spielende, interpretiert und kompiliert; Grafik aus `tests/run/mb5/pcdraw.bas` mit denselben Werten wie auf dem PC.
 - Nicht getestet: Klang und Stimmung von `PLAY`, Steuerung der Schlange von Hand, Punkte sammeln; DOS-Bildschirm auf der Grafikkarte und mit Screenmode-Requester, andere Prozessoren, echte Hardware.
-- Fehlt für `GORILLA.BAS`: `PALETTE` mit zwei Werten, Grafik im PC-Bildschirm (`GET`/`PUT`-Format, Seitenverhältnis von `CIRCLE`). Menüpunkt zum Umwandeln in der Oberfläche.
+- Fehlt noch: `WINDOW` und `VIEW` für Grafik, `DRAW`, Linienmuster bei `LINE`, Muster bei `PAINT`, die Farben 32 bis 255 von `SCREEN 13`. Menüpunkt zum Umwandeln in der Oberfläche.
+- Nicht mit einem PC verglichen: welche Punkte ein Kreis hat (nach einer Explosion in `GORILLA.BAS` bleiben einzelne Punkte stehen), negatives Seitenverhältnis bei `CIRCLE`.
+- Behoben: `DEF FNname` ergab in den Dialekten ACE und MB5 immer 0 (Commit 6294a1a, Test `tests/run/deffn.b`). In `main` und `m6-ide` steckt der Fehler noch.
 - Offene Frage an Michael: Der Dialekt MB5 kennt jetzt vorläufig `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, `REDIM` und `SCREEN` mit ein bis vier Zahlen. Soll das so bleiben?
 
 ## M6: Oberfläche

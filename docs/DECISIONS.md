@@ -258,3 +258,10 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - **`PLAY`** rechnet `runtime/src/mb5_play.c` in Töne um. Regeln aus den QBasic-Büchern; ungeprüft ist die Stimmung (hier hat das A der Oktave 2 440 Hz, damit beginnt Oktave 3 mit 523 Hz). Im Hintergrund (`MB`) warten bis zu 64 Töne und Pausen, sonst wie bei `SOUND` höchstens 14.
 - **Leere Schleifen** (`FOR i = 1 TO 1000: NEXT i`) macht der Umwandler zu Pausen, 10000 Durchläufe sind eine Sekunde. Grund: Alte Spiele messen damit die Geschwindigkeit des PC. `NIBBLES.BAS` teilt durch diese Zeit und endet auf schnellen Rechnern sonst mit Fehler 11.
 - **`SLEEP FOR`** aus ACE wartet jetzt wirklich so lange. Vorher fiel die Zahl weg. Kurze Pausen werden zusammengezählt, weil die Uhr des Amiga nur 50 Schritte je Sekunde hat.
+- **Grafik des PC** (`runtime/src/mb5_pcdraw.c`): Nach `SCREEN` 1 bis 13 zeichnen `PSET`, `LINE`, `CIRCLE`, `PAINT`, `GET`, `PUT`, `POINT` und `PALETTE` wie in QBasic, in `SCREEN 0` sind sie Fehler 5. `PALETTE` mit vier Zahlen bleibt der Befehl von AmigaBASIC.
+  - Bilder liegen im Feld wie auf dem PC (Breite in Bits, Höhe, je Zeile eine Ebene nach der anderen, niedrigstes Byte zuerst). Sonst wären Bilder aus `DATA` falsch.
+  - Ein negatives Seitenverhältnis bei `CIRCLE` gilt ohne Vorzeichen (ungeprüft, `GORILLA.BAS` benutzt -1.57).
+  - Auf dem PC zeichnet die Laufzeit in den Speicher. Mit `MB5_PICTURE=datei` schreibt sie das letzte Bild als PPM.
+- **`TIMER`** lässt sich auf dem DOS-Bildschirm höchstens 1000-mal je Sekunde abfragen. `GORILLA.BAS` zählt damit die Geschwindigkeit des Rechners und wartet auf schnelleren länger; mit 1000 stimmt sein Tempo.
+- **`DEF FNa` in ACE und MB5:** `FNa` ist dort ein Name, damit Variablen `fname$` heißen dürfen. Er ist die Funktion, wenn es `DEF FNa` oder `DEF FN a` gibt. In AmigaBASIC ist `FNa` immer `FN a`.
+- **`LTRIM$`, `RTRIM$`, `TRIM$`** entfernen Leerzeichen und Tabulatoren, wie die ACE-Dokumentation sagt.
