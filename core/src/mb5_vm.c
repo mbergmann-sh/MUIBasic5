@@ -37,6 +37,7 @@ struct array {
     long *upper;                 /* highest index of every dimension */
     long  count;
     char *data;
+    int   foreign;               /* VIEW: data is not ours */
 };
 
 struct value {
@@ -586,7 +587,8 @@ static void free_array(struct mb5_vm *vm, struct array *a)
             drop_text(((struct mb5_string **)a->data)[i]);
         }
     free(a->upper);
-    free(a->data);
+    if (!a->foreign)
+        free(a->data);
     free(a);
 }
 
@@ -595,9 +597,9 @@ static long lowest(const struct array *a, int dimension)
     return a->base == MIXED ? a->upper[a->dims + dimension] : a->base;
 }
 
-/* lower may be NULL: OPTION BASE */
+/* lower may be NULL: OPTION BASE. view: where its data is, or NULL */
 static struct array *new_array(struct mb5_vm *vm, int type, int dims,
-                               const long *upper, const long *lower)
+                               const long *upper, const long *lower, void *view)
 {
     struct array *a = calloc(1, sizeof *a);
     size_t size = size_of(type);
@@ -627,8 +629,9 @@ static struct array *new_array(struct mb5_vm *vm, int type, int dims,
         else
             a->count *= a->upper[i] - low + 1;
     }
+    a->foreign = view != NULL;
     if (a->upper && !vm->hot.error)
-        a->data = calloc((size_t)a->count, size);
+        a->data = view ? view : calloc((size_t)a->count, size);
     if (!a->data) {
         fail(vm, 7);
         a->count = 0;
@@ -649,7 +652,7 @@ static void *element(struct mb5_vm *vm, int var, int count)
     for (k = count - 1; k >= 0; k--)
         i[k] = pop_long(vm);
     if (!*at && !vm->hot.error)
-        *at = new_array(vm, vm->p->var[var].type, count, NULL, NULL);
+        *at = new_array(vm, vm->p->var[var].type, count, NULL, NULL, NULL);
     a = *at;
     if (!a || vm->hot.error)
         return NULL;
@@ -696,7 +699,37 @@ static void dim(struct mb5_vm *vm, int var, int count, int with_lower)
     if (*at && !k)
         fail(vm, 10);
     else if (!*at)
-        *at = new_array(vm, vm->p->var[var].type, count, upper, with_lower ? lower : NULL);
+        *at = new_array(vm, vm->p->var[var].type, count, upper, with_lower ? lower : NULL,
+                        NULL);
+}
+
+static unsigned char *memory_at(const struct mb5_vm *vm, uint32_t at, long size);
+
+/* DIM a(n) ADDRESS x; it may be somewhere else the next time. */
+static void view(struct mb5_vm *vm, int var, int count)
+{
+    struct array **at = address(vm, var);
+    uint32_t place = (uint32_t)pop_long(vm);
+    long upper[STACK];
+    void *p = NULL;
+    int k;
+
+    for (k = count - 1; k >= 0; k--)
+        upper[k] = pop_long(vm);
+    if (vm->hot.error)
+        return;
+    if (*at && !(*at)->foreign) {
+        fail(vm, 10);
+        return;
+    }
+    if (place && !(place & 1))
+        p = memory_at(vm, place, 2);
+    if (!p) {
+        fail(vm, 5);
+        return;
+    }
+    free_array(vm, *at);
+    *at = new_array(vm, vm->p->var[var].type, count, upper, NULL, p);
 }
 
 static int any_array(const struct mb5_vm *vm)
@@ -729,10 +762,12 @@ static void bound(struct mb5_vm *vm, int upper, int var, int count)
         fail(vm, 38);
     else if (n < 1 || n > a->dims)
         fail(vm, 9);
+    else if (upper & 2)
+        n = a->dims + 1 - n;
     if (vm->hot.error)
         push_integer(vm, 0);
     else
-        push_integer(vm, upper ? a->upper[n - 1] : lowest(a, (int)n - 1));
+        push_integer(vm, upper & 1 ? a->upper[n - 1] : lowest(a, (int)n - 1));
 }
 
 /* -------------------------------------------------------- arithmetic --- */
@@ -2593,12 +2628,31 @@ static void poke(struct mb5_vm *vm, int keyword)
         *(volatile uint32_t *)at = (uint32_t)n;
 }
 
+/* On a PC: an element of an array that is in memory of ALLOC. 0 if this is none. */
+static uint32_t known_address(const struct mb5_vm *vm, const struct value *v)
+{
+    const struct array *a = v->type == T_ARRAY && v->u.p ? *(struct array **)v->u.p : NULL;
+    const char *p = a ? a->data : v->type == T_REF ? (const char *)v->u.p : NULL;
+    const struct block *b;
+
+    for (b = sizeof(void *) > 4 && p ? vm->block : NULL; b; b = b->next)
+        if (p >= (const char *)b->memory && p < (const char *)b->memory + b->size)
+            return b->at + (uint32_t)(p - (const char *)b->memory);
+    return 0;
+}
+
 static void address_of(struct mb5_vm *vm, int keyword)
 {
     const void *at = NULL;
     struct mb5_string *s;
+    uint32_t known = known_address(vm, &vm->stack[vm->top - 1]);
     int type;
 
+    if (known) {
+        drop(pop(vm));
+        push_long(vm, (int32_t)known);
+        return;
+    }
     if (no_addresses(vm, keyword == MB5_K_ADDRESS ? MB5_K_VARPTR : keyword)) {
         drop(pop(vm));
     } else if (keyword == MB5_K_ADDRESS && vm->stack[vm->top - 1].type == T_ARRAY) {
@@ -4710,6 +4764,10 @@ void mb5_vm_step(struct mb5_vm *vm)
     case MB5_C_DIM: case MB5_C_DIMTO:
         vm->hot.pc += 2;
         dim(vm, c[0], c[1], op == MB5_C_DIMTO);
+        break;
+    case MB5_C_VIEW:
+        vm->hot.pc += 2;
+        view(vm, c[0], c[1]);
         break;
     case MB5_C_FIXED:
         vm->hot.pc++;

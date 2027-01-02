@@ -296,3 +296,11 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - **Wort unter der Maus:** Ein Zeitgeber von MUI fragt alle 200 ms nach dem Mauszeiger, aber nur im sichtbaren Editor und im aktiven Fenster. Mausereignisse gehen nicht, weil TextEditor.mcc sie nur an sich selbst meldet.
 - **Dialekt eines neuen Programms** steht als `REM $DIALECT` im Text. So gilt er auch in der Shell, und es braucht keine zweite Datei.
 - **`REM $DIALECT QBASIC`** (Michael: „ja, einverstanden“): Ein solcher Text bleibt, wie er ist. `mb5` wandelt ihn beim Laden um (`mb5_qbasic_lines()`): Jede Zeile behält ihre Nummer, die Zeile mit `REM $DIALECT` wird zu `SCREEN 0`. Die Zeile gilt auch dann, wenn `--dialect` etwas anderes sagt. Die Shell meldet die Änderungen nicht, `mb5 --qbasic` zeigt sie.
+
+## 2027-01-02: Texte und Felder im Speicher (ACE)
+- Unsere Texte sind beliebig lang und wandern im Speicher. ACE gibt jedem Text festen Platz, und Programme übergeben dessen Adresse an das System. Deshalb liegt ein Text fest im Speicher, mit einer Null am Ende, wenn er mit `ADDRESS` angelegt ist oder das Programm seine Adresse will: `@a$`, in ACE auch `VARPTR(a$)` und `SADD(a$)`. Er fasst dann `SIZE` oder 1024 Bytes. Alle anderen Texte bleiben, wie sie sind; `SIZE` schneidet sie ab.
+- In einer SUB hat ein solcher Text für alle Aufrufe denselben Platz und ist bei jedem Aufruf leer.
+- `DIM a(n) ADDRESS x` legt ein Feld über vorhandenen Speicher, auch mehrmals hintereinander an verschiedene Stellen. Die Grenzen werden geprüft, der Speicher nicht.
+- In ACE läuft bei Feldern mit mehreren Dimensionen der letzte Index am schnellsten, in AmigaBASIC und MB5 der erste. Die Indexe werden in ACE deshalb von hinten nach vorn ausgerechnet.
+- `INPUT`, `READ`, `SWAP` und andere gehen jetzt auch mit Teilen von Strukturen (`READ r->name`).
+- Geht nicht: Textfelder mit `ADDRESS` und mehreren Dimensionen, `FIELD` mit solchen Texten, `@a$(i)` zum Beschreiben eines gewöhnlichen Textfelds. Der Debugger zeigt solche Texte noch nicht.

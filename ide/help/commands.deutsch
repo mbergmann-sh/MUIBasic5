@@ -1,6 +1,11 @@
 @ABS
 >ABS(number)
 Die Zahl ohne ihr Vorzeichen.
+@ADDRESS
+>ADDRESS name [, name ...]
+>STRING name ADDRESS place
+>DIM name(n) [SIZE bytes] ADDRESS place
+Eine Variable für eine Adresse. Hinter STRING oder DIM: Der Text oder das Feld liegt an dieser Stelle im Speicher, zum Beispiel aus ALLOC (ACE).
 @ALL
 >CHAIN name$,,ALL
 Teil von CHAIN: Das nächste Programm bekommt alle Variablen.
@@ -800,6 +805,10 @@ Sinus eines Winkels im Bogenmaß. Grad mal 3.14159/180 ergibt das Bogenmaß.
 @SINGLE
 >SINGLE name, name = number
 Zahlen mit Nachkommastellen, sieben Stellen; der Name braucht dann kein !. Nur ACE.
+@SIZE
+>STRING name SIZE bytes
+>DIM name$(n) SIZE bytes
+Wie lang ein Text sein darf, mit einer Null am Ende: SIZE 8 fasst 7 Zeichen. Was länger ist, wird abgeschnitten (ACE).
 @SIZEOF
 >SIZEOF(type)
 >SIZEOF(variable)

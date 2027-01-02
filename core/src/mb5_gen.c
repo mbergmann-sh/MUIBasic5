@@ -36,6 +36,22 @@ struct typed {                     /* SHORTINT a: the name alone has this type *
     const struct mb5_node *size;   /* STRING * size, or NULL */
 };
 
+/* A string variable of ACE that is more than a text: SIZE cuts it, and with ADDRESS, or
+ * because the program wants its address, it is bytes in memory up to a zero. */
+struct spot {
+    const struct mb5_node *node;
+    int  scope, array;
+    enum { CUT, OWN, VIEW } kind;
+    long size;                     /* with the zero */
+    int  var;                      /* has the address, or -1 */
+};
+
+/* What a statement changes here goes to its place when the statement is done. */
+struct back {
+    const struct mb5_node *node;
+    int  var;
+};
+
 struct loop {                      /* the loops around a statement */
     int          op;               /* FOR, WHILE, REPEAT, DO */
     long         leave;            /* last EXIT; its place names the one before */
@@ -77,6 +93,11 @@ struct gen {
     }                     *method;
     int                    methods;
     long                   method_room;
+    struct spot           *spot;
+    int                    spots;
+    long                   spot_room;
+    struct back            back[32];
+    int                    backs;
     int                   *handle;       /* @name: variable with the address, or -1 */
     int                    depth;        /* constants that name constants */
     struct loop           *loop;
@@ -511,6 +532,82 @@ static const struct mb5_node *find_generic(const struct gen *g, const struct mb5
     return NULL;
 }
 
+static long whole_constant(struct gen *g, const struct mb5_node *n);
+
+static const struct mb5_node *word_of(const struct mb5_node *n, int op)
+{
+    for (n = n->child; n && (n->kind != MB5_N_WORD || n->op != op); n = n->next)
+        ;
+    return n;
+}
+
+static struct spot *new_spot(struct gen *g, const struct mb5_node *n, int array, int scope)
+{
+    struct spot *s;
+    int i;
+
+    for (i = 0; i < g->spots; i++)
+        if (g->spot[i].scope == scope && g->spot[i].array == array &&
+            same_text(n->text, n->length, g->spot[i].node))
+            return &g->spot[i];
+    if (!grow(g, &g->spot, g->spots, &g->spot_room, sizeof *s))
+        return NULL;
+    s = &g->spot[g->spots++];
+    s->node = n;
+    s->scope = scope;
+    s->array = array;
+    s->kind = CUT;
+    s->size = 0;
+    s->var = -1;
+    return s;
+}
+
+/* STRING a SIZE n, STRING a ADDRESS x and the same with DIM */
+static void declare_spot(struct gen *g, const struct mb5_node *v, int scope)
+{
+    const struct mb5_node *size = word_of(v, MB5_K_SIZE), *at = word_of(v, MB5_K_ADDRESS);
+    struct spot *s;
+
+    if ((!size && !at) || type_of(g, v) != '$' || !(s = new_spot(g, v, is_array(v), scope)))
+        return;
+    if (at)
+        s->kind = VIEW;
+    s->size = size ? whole_constant(g, size->child) : 32767;
+    if (s->size < 1 || s->size > 32767)
+        error(g, MB5_E_TYPE, v, v->text, v->length);
+}
+
+/* The string variable n if it is such a one, or NULL. */
+static struct spot *find_spot(struct gen *g, const struct mb5_node *n, int array)
+{
+    const struct mb5_var *v;
+    struct spot *s;
+    int i;
+
+    if (!g->spots || (n->kind != MB5_N_NAME && n->kind != MB5_N_INDEX) ||
+        (n->kind == MB5_N_INDEX) != array || type_of(g, n) != '$' || constant(g, n))
+        return NULL;
+    i = variable(g, n, array);
+    if (g->failed)
+        return NULL;
+    v = &g->p->var[i];
+    for (i = 0, s = g->spot; i < g->spots; i++, s++)
+        if (s->scope == v->scope && s->array == array && v->name && same(v->name, s->node)) {
+            if (s->var < 0 && s->kind != CUT)
+                s->var = new_var(g, NULL, '&', 0, s->kind == OWN ? 0 : s->scope);
+            return s;
+        }
+    return NULL;
+}
+
+/* The same if it is in memory */
+static struct spot *memory_spot(struct gen *g, const struct mb5_node *n)
+{
+    struct spot *s = find_spot(g, n, n->kind == MB5_N_INDEX);
+
+    return s && s->kind != CUT ? s : NULL;
+}
+
 /* ------------------------------------------------------ first pass --- */
 
 static void new_sub(struct gen *g, const struct mb5_node *n, int fn)
@@ -609,6 +706,9 @@ static void collect(struct gen *g, const struct mb5_node *n)
                 }
             for (v = n->op == MB5_K_CONST ? NULL : n->child; v; v = v->next)
                 new_type(g, v, v->type, g->scope, n->flags & MB5_F_SHARED);
+            for (v = n->op == MB5_K_CONST || n->op == MB5_K_SHARED ? NULL : n->child; v;
+                 v = v->next)
+                declare_spot(g, v, n->flags & MB5_F_SHARED ? 0 : g->scope);
             if (n->flags & MB5_F_SHARED)
                 for (v = n->child; v; v = v->next) {
                     i = find_var(g, v, type_of(g, v), is_array(v), 0);
@@ -1090,14 +1190,137 @@ static void unsupported(struct gen *g, int keyword)
     emit1(g, MB5_C_UNSUPPORTED, keyword);
 }
 
-static void reference(struct gen *g, const struct mb5_node *n)
+/* Indexes of an element. ACE keeps the last one next to each other, we the first. */
+static int indexes(struct gen *g, const struct mb5_node *n)
 {
     int count;
+
+    if (g->tree->dialect != MB5_ACE || !n)
+        return arguments(g, n);
+    count = indexes(g, n->next);
+    expression(g, n);
+    return count + 1;
+}
+
+static void fetch(struct gen *g, int type, const struct member *m);
+
+static void spot_address(struct gen *g, const struct spot *s, const struct mb5_node *n)
+{
+    emit1(g, MB5_C_LOAD, s->var);
+    if (n->kind != MB5_N_INDEX || !n->child)
+        return;
+    if (n->child->next) {
+        unsupported(g, MB5_K_ADDRESS);
+        return;
+    }
+    expression(g, n->child);
+    emit2(g, MB5_C_PLACE, 0, (int32_t)s->size);
+    emit(g, 0);
+}
+
+static void spot_op(struct gen *g, int op, const struct spot *s)
+{
+    emit2(g, op, '$', 0);
+    emit(g, (int32_t)s->size);
+}
+
+/* Cuts the text on the stack to what fits. */
+static void cut(struct gen *g, const struct spot *s)
+{
+    emit1(g, MB5_C_INTEGER, (int32_t)s->size - 1);
+    emit2(g, MB5_C_FUNCTION, MB5_K_LEFT_S, 2);
+}
+
+/* A variable with the value of a place in memory; write_back() puts it there again. */
+static void borrow(struct gen *g, const struct mb5_node *n, int type)
+{
+    int var;
+
+    if (g->backs == (int)(sizeof g->back / sizeof *g->back)) {
+        error(g, MB5_E_NESTING, n, n->text, n->length);
+        return;
+    }
+    expression(g, n);
+    var = new_var(g, NULL, type, 0, g->scope);
+    emit1(g, MB5_C_STORE, var);
+    emit1(g, MB5_C_REF, var);
+    g->back[g->backs].node = n;
+    g->back[g->backs++].var = var;
+}
+
+static void write_back(struct gen *g)
+{
+    const struct spot *s;
+    struct member m;
+    int i;
+
+    for (i = 0; i < g->backs && !g->failed; i++) {
+        const struct mb5_node *n = g->back[i].node;
+
+        if ((s = memory_spot(g, n)) != NULL) {
+            spot_address(g, s, n);
+            emit1(g, MB5_C_LOAD, g->back[i].var);
+            spot_op(g, MB5_C_PUTAT, s);
+        } else if (member_place(g, n, &m)) {
+            emit1(g, MB5_C_LOAD, g->back[i].var);
+            emit2(g, MB5_C_PUTAT, m.type, (int32_t)m.offset);
+            emit(g, (int32_t)m.size);
+        }
+    }
+    g->backs = 0;
+}
+
+/* Memory for the strings whose address this SUB or the main program wants */
+static void own_memory(struct gen *g, int scope, int keep)
+{
+    const struct mb5_sub *sub = scope ? &g->p->sub[scope - 1] : NULL;
+    struct spot *s;
+    int i, k;
+
+    for (i = 0; i < g->spots && !g->failed; i++) {
+        s = &g->spot[i];
+        if (s->kind != OWN || s->scope != scope)
+            continue;
+        if (s->var < 0)
+            s->var = new_var(g, NULL, '&', 0, 0);
+        emit1(g, MB5_C_LOAD, s->var);
+        emit1(g, MB5_C_OBJECT, (int32_t)s->size);
+        emit1(g, MB5_C_STORE, s->var);
+        k = scope ? find_var(g, s->node, '$', 0, scope) : -1;
+        if (k >= 0 && (k < sub->first || k >= sub->first + sub->params))
+            k = -1;
+        if (keep && k < 0)
+            continue;
+        emit1(g, MB5_C_LOAD, s->var);
+        emit1(g, k >= 0 ? MB5_C_LOAD : MB5_C_TEXT, k >= 0 ? k : text_constant(g, "", 0));
+        spot_op(g, MB5_C_PUTAT, s);
+    }
+}
+
+static void reference(struct gen *g, const struct mb5_node *n)
+{
+    struct member m;
+    int count;
+
+    if (memory_spot(g, n)) {
+        borrow(g, n, '$');
+        return;
+    }
+    if (n->kind == MB5_N_MEMBER) {
+        count = member_type(g, n);
+        if (!find_member(g, n, &m))
+            return;
+        if ((m.count && !n->child->next) || m.type == MB5_TY_OBJECT)
+            error(g, MB5_E_TYPE, n, n->text, n->length);
+        else
+            borrow(g, n, count);
+        return;
+    }
 
     if (n->kind == MB5_N_NAME) {
         emit1(g, MB5_C_REF, variable(g, n, 0));
     } else if (n->kind == MB5_N_INDEX && n->child) {
-        count = arguments(g, n->child);
+        count = indexes(g, n->child);
         emit2(g, MB5_C_REFELEMENT, variable(g, n, 1), count);
     } else if (n->kind == MB5_N_INDEX) {
         emit1(g, MB5_C_REFARRAY, variable(g, n, 1));
@@ -1245,7 +1468,7 @@ static void function(struct gen *g, const struct mb5_node *n)
     switch (n->op) {
     case MB5_K_LBOUND: case MB5_K_UBOUND:
         count = arguments(g, n->child->next);
-        emit2(g, MB5_C_BOUND, n->op == MB5_K_UBOUND,
+        emit2(g, MB5_C_BOUND, (n->op == MB5_K_UBOUND) | (g->tree->dialect == MB5_ACE) << 1,
               variable(g, n->child, 1));
         emit(g, count);
         return;
@@ -1259,7 +1482,8 @@ static void function(struct gen *g, const struct mb5_node *n)
         emit1(g, MB5_C_LONG, size < 0 ? 0 : (int32_t)size);
         return;
     case MB5_K_VARPTR:
-        if (g->tree->dialect == MB5_ACE || n->child->kind == MB5_N_MEMBER) {
+        if (g->tree->dialect == MB5_ACE || n->child->kind == MB5_N_MEMBER ||
+            memory_spot(g, n->child)) {
             address(g, n->child);
             return;
         }
@@ -1267,6 +1491,10 @@ static void function(struct gen *g, const struct mb5_node *n)
         emit2(g, MB5_C_FUNCTION, n->op, 1);
         return;
     default:
+        if (n->op == MB5_K_SADD && memory_spot(g, n->child)) {
+            address(g, n->child);
+            return;
+        }
         if (n->op == MB5_K_LEN && (size = fixed_size(g, n->child)) >= 0) {
             emit1(g, MB5_C_INTEGER, (int32_t)size);
             return;
@@ -1307,6 +1535,8 @@ static int binary_op(int op)
 /* @a, for ACE also VARPTR(a): of a text the place of its first character */
 static void address(struct gen *g, const struct mb5_node *n)
 {
+    const struct spot *s;
+    struct mb5_node whole;
     struct member m;
     int sub;
 
@@ -1314,6 +1544,19 @@ static void address(struct gen *g, const struct mb5_node *n)
         if (member_place(g, n, &m))
             fetch(g, MB5_TY_OBJECT, &m);
         return;
+    }
+    if ((s = memory_spot(g, n)) != NULL) {
+        spot_address(g, s, n);
+        return;
+    }
+    if (n->kind == MB5_N_NAME && g->spots && type_of(g, n) == '$') {
+        whole = *n;                              /* @a$ for DIM a$(9) ADDRESS x */
+        whole.kind = MB5_N_INDEX;
+        whole.flags |= MB5_F_ARRAY;
+        if (find_var(g, n, '$', 1, g->scope) >= 0 && (s = memory_spot(g, &whole)) != NULL) {
+            spot_address(g, s, &whole);
+            return;
+        }
     }
     if (n->kind == MB5_N_NAME && find_var(g, n, type_of(g, n), 0, g->scope) < 0 &&
         g->handle && (sub = find_sub(g, n, 0)) >= 0) {
@@ -1341,6 +1584,7 @@ static void address(struct gen *g, const struct mb5_node *n)
 static void expression(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *c;
+    const struct spot *s;
     struct member m;
     int count, sub;
 
@@ -1376,6 +1620,9 @@ static void expression(struct gen *g, const struct mb5_node *n)
             g->depth--;
             if (c->suffix && c->suffix != '$')
                 emit1(g, MB5_C_CONVERT, c->suffix);
+        } else if ((s = memory_spot(g, n)) != NULL) {
+            spot_address(g, s, n);
+            spot_op(g, MB5_C_FETCH, s);
         } else {
             emit1(g, MB5_C_LOAD, variable(g, n, 0));
         }
@@ -1398,7 +1645,12 @@ static void expression(struct gen *g, const struct mb5_node *n)
             dispatch(g, n, find_generic(g, n), 1);
             break;
         }
-        count = arguments(g, n->child);
+        if ((s = memory_spot(g, n)) != NULL) {
+            spot_address(g, s, n);
+            spot_op(g, MB5_C_FETCH, s);
+            break;
+        }
+        count = indexes(g, n->child);
         emit2(g, MB5_C_ELEMENT, variable(g, n, 1), count);
         break;
     case MB5_N_UNARY:
@@ -1457,7 +1709,18 @@ static void channel(struct gen *g, const struct mb5_node *n)
 static void fix(struct gen *g, const struct mb5_node *n)
 {
     long size = fixed_size(g, n);
+    const struct spot *s = size < 0 ? find_spot(g, n, n->kind == MB5_N_INDEX) : NULL;
 
+    if (s && s->kind == CUT) {
+        if (n->kind != MB5_N_NAME)
+            reference(g, n);
+        expression(g, n);
+        cut(g, s);
+        if (n->kind != MB5_N_NAME)
+            emit(g, MB5_C_ASSIGN);
+        else
+            emit1(g, MB5_C_STORE, variable(g, n, 0));
+    }
     if (size < 0)
         return;
     if (n->kind == MB5_N_NAME) {
@@ -1630,6 +1893,10 @@ static void field_statement(struct gen *g, const struct mb5_node *n)
     emit(g, MB5_C_CHANNEL);
     for (v = v->next; v; v = v->next->next->next) {
         expression(g, v);
+        if (memory_spot(g, v->next->next)) {
+            unsupported(g, MB5_K_FIELD);
+            return;
+        }
         reference(g, v->next->next);
         emit1(g, MB5_C_FIELD, first);
         first = 0;
@@ -1727,7 +1994,8 @@ static void call_arguments(struct gen *g, const struct mb5_node *name, int sub, 
         if ((v->kind == MB5_N_NAME || v->kind == MB5_N_INDEX) &&
             !(v->flags & (MB5_F_PAREN | MB5_F_FN)) && !constant(g, v) &&
             find_function(g, v) < 0 && !find_generic(g, v) &&
-            !by_value(g, v) && !(type = other_type(g, sub, count, v))) {
+            !by_value(g, v) && !(type = other_type(g, sub, count, v)) &&
+            (op == MB5_C_CALL || !memory_spot(g, v))) {
             reference(g, v);
         } else {
             expression(g, v);
@@ -1876,6 +2144,22 @@ static void declare_statement(struct gen *g, const struct mb5_node *n)
     }
 }
 
+/* Upper bounds of an array; the words behind them are not meant. */
+static int indexes_of(struct gen *g, const struct mb5_node *n)
+{
+    int count;
+
+    if (!n || n->kind == MB5_N_WORD)
+        return 0;
+    if (g->tree->dialect != MB5_ACE) {
+        expression(g, n);
+        return 1 + indexes_of(g, n->next);
+    }
+    count = indexes_of(g, n->next);
+    expression(g, n);
+    return count + 1;
+}
+
 static int constant_bound(const struct gen *g, const struct mb5_node *n)
 {
     if (n->kind == MB5_N_BINARY || n->kind == MB5_N_UNARY)
@@ -1884,9 +2168,13 @@ static int constant_bound(const struct gen *g, const struct mb5_node *n)
     return n->kind == MB5_N_NUMBER || constant(g, n) != NULL;
 }
 
+static void assign(struct gen *g, const struct mb5_node *to, const struct mb5_node *value);
+
 static void dim_statement(struct gen *g, const struct mb5_node *n)
 {
-    const struct mb5_node *v, *w;
+    const struct mb5_node *v, *w, *at;
+    const struct spot *s;
+    struct mb5_node whole;
     int i, count, to, once;
 
     if (n->op == MB5_K_SHARED) {
@@ -1909,6 +2197,23 @@ static void dim_statement(struct gen *g, const struct mb5_node *n)
         }
         if (n->op == MB5_K_STATIC)
             g->p->var[i].local = 0;
+        at = word_of(v, MB5_K_ADDRESS);
+        whole = *v;
+        whole.child = NULL;
+        whole.kind = is_array(v) ? MB5_N_INDEX : MB5_N_NAME;
+        whole.flags |= is_array(v) ? MB5_F_ARRAY : 0;
+        if (at && (s = memory_spot(g, &whole)) != NULL) {
+            expression(g, at->child);
+            emit1(g, MB5_C_CONVERT, '&');
+            emit1(g, MB5_C_STORE, s->var);
+            continue;
+        }
+        if (at && is_array(v)) {
+            count = indexes_of(g, v->child);
+            expression(g, at->child);
+            emit2(g, MB5_C_VIEW, i, count);
+            continue;
+        }
         count = to = 0;
         once = g->keep;
         for (w = v->child; w && w->kind != MB5_N_WORD; w = w->next, count++)
@@ -1917,7 +2222,11 @@ static void dim_statement(struct gen *g, const struct mb5_node *n)
             once &= constant_bound(g, w);
         }
         for (w = v->child; w && w->kind != MB5_N_WORD; w = w->next)
-            if (w->op == MB5_K_TO && w->kind == MB5_N_BINARY) {
+            if (!to && g->tree->dialect == MB5_ACE) {
+                indexes_of(g, w);
+                while (w->next && w->next->kind != MB5_N_WORD)
+                    w = w->next;
+            } else if (w->op == MB5_K_TO && w->kind == MB5_N_BINARY) {
                 expression(g, w->child);
                 expression(g, w->child->next);
             } else {
@@ -1931,8 +2240,7 @@ static void dim_statement(struct gen *g, const struct mb5_node *n)
             emit2(g, to ? MB5_C_DIMTO : MB5_C_DIM, i, count);
         for (; w; w = w->next) {                 /* ACE */
             if (w->op == MB5_OP_SIGN + '=' && !is_array(v)) {
-                expression(g, w->child);
-                emit1(g, MB5_C_STORE, i);
+                assign(g, &whole, w->child);
             } else if (w->op != MB5_K_SIZE && w->op != MB5_OP_SIGN + '*') {
                                                  /* our strings grow */
                 unsupported(g, w->op);
@@ -2244,6 +2552,7 @@ static void sub_statement(struct gen *g, const struct mb5_node *n)
     if (!g->failed)
         g->p->sub[sub].from = g->p->vars;
     g->scope = sub + 1;
+    own_memory(g, g->scope, keep);
     block(g, b ? b->child : NULL);
     if (b)
         patch(g, start_line(g, b->length));      /* END SUB, for breakpoints */
@@ -2689,7 +2998,7 @@ static void command(struct gen *g, const struct mb5_node *n)
         reference(g, v);
         reference(g, v->next);
         v = v->next;
-        emit1(g, MB5_C_SWAP, v->kind == MB5_N_NAME ? variable(g, v, 0) : -1);
+        emit1(g, MB5_C_SWAP, v->kind == MB5_N_NAME && !memory_spot(g, v) ? variable(g, v, 0) : -1);
         break;
     case MB5_K_LSET: case MB5_K_RSET:
         if (n->op == MB5_K_RSET)
@@ -2720,6 +3029,7 @@ static void command(struct gen *g, const struct mb5_node *n)
         }
         count = arguments(g, v);
         emit1(g, MB5_C_CLEAR, count);
+        own_memory(g, 0, 0);
         break;
     case MB5_K_RANDOMIZE:
         /* RANDOMIZE TIMER has a form of its own in the manual: as an
@@ -2790,10 +3100,34 @@ static void command(struct gen *g, const struct mb5_node *n)
     }
 }
 
+static void assign(struct gen *g, const struct mb5_node *to, const struct mb5_node *value)
+{
+    const struct spot *s = find_spot(g, to, to->kind == MB5_N_INDEX);
+    long size = fixed_size(g, to);
+    int result = own_result(g, to);
+
+    if (s && s->kind != CUT && result < 0) {
+        spot_address(g, s, to);
+        expression(g, value);
+        spot_op(g, MB5_C_PUTAT, s);
+        return;
+    }
+    if (to->kind != MB5_N_NAME)
+        reference(g, to);
+    expression(g, value);
+    if (size >= 0)
+        emit1(g, MB5_C_FIXED, (int32_t)size);
+    else if (s && result < 0)
+        cut(g, s);
+    if (to->kind != MB5_N_NAME)
+        emit(g, MB5_C_ASSIGN);
+    else
+        emit1(g, MB5_C_STORE, result >= 0 ? result : variable(g, to, 0));
+}
+
 static void block(struct gen *g, const struct mb5_node *n)
 {
-    long next, size;
-    int sub;
+    long next;
 
     for (; n && !g->failed; n = n->next) {
         switch (n->kind) {
@@ -2852,18 +3186,8 @@ static void block(struct gen *g, const struct mb5_node *n)
                     emit(g, MB5_C_ASSIGN);
                 else
                     emit1(g, MB5_C_STORE, variable(g, n->child, 0));
-            } else if (n->child->kind == MB5_N_NAME) {
-                expression(g, n->child->next);
-                if ((size = fixed_size(g, n->child)) >= 0)
-                    emit1(g, MB5_C_FIXED, (int32_t)size);
-                sub = own_result(g, n->child);
-                emit1(g, MB5_C_STORE, sub >= 0 ? sub : variable(g, n->child, 0));
             } else {
-                reference(g, n->child);
-                expression(g, n->child->next);
-                if ((size = fixed_size(g, n->child)) >= 0)
-                    emit1(g, MB5_C_FIXED, (int32_t)size);
-                emit(g, MB5_C_ASSIGN);
+                assign(g, n->child, n->child->next);
             }
             break;
         case MB5_N_CALL:
@@ -2895,8 +3219,67 @@ static void block(struct gen *g, const struct mb5_node *n)
         default:
             unsupported(g, -1);
         }
+        write_back(g);
         if (!g->failed && g->p->code[next] < 0)
             patch(g, next);
+    }
+}
+
+/* Does this SUB have SHARED n? */
+static int shares(const struct mb5_node *body, const struct mb5_node *n)
+{
+    const struct mb5_node *v;
+
+    for (; body; body = body->next) {
+        for (v = body->kind == MB5_N_DIM && body->op == MB5_K_SHARED ? body->child : NULL; v;
+             v = v->next)
+            if (same_text(v->text, v->length, n) && !is_array(v))
+                return 1;
+        if (shares(body->child, n))
+            return 1;
+    }
+    return 0;
+}
+
+/* Finds the string variables whose address the program wants: @a$, in ACE also VARPTR
+ * and SADD. subs counts like new_sub(). */
+static void addresses(struct gen *g, const struct mb5_node *n, const struct mb5_node *body,
+                      int *subs)
+{
+    const struct mb5_node *v;
+    struct spot *s;
+    char letter[26];
+    int i, old = g->scope;
+
+    for (; n && !g->failed; n = n->next) {
+        if (n->kind == MB5_N_SUB) {
+            g->scope = ++*subs;
+            memcpy(letter, g->letter, sizeof letter);
+            addresses(g, n->child->next, n->child->next, subs);
+            memcpy(g->letter, letter, sizeof letter);
+            g->scope = old;
+            continue;
+        }
+        if (n->kind == MB5_N_DEFFN)
+            ++*subs;
+        if (n->kind == MB5_N_COMMAND &&
+            (n->op == MB5_K_DEFINT || n->op == MB5_K_DEFLNG || n->op == MB5_K_DEFSNG ||
+             n->op == MB5_K_DEFDBL || n->op == MB5_K_DEFSTR))
+            set_letters(g, n);
+        v = n->kind == MB5_N_ADDRESS ||
+            (n->kind == MB5_N_FUNCTION && g->tree->dialect == MB5_ACE &&
+             (n->op == MB5_K_VARPTR || n->op == MB5_K_SADD)) ? n->child : NULL;
+        if (v && v->kind == MB5_N_NAME && type_of(g, v) == '$' && !constant(g, v) &&
+            !declared(g, v) && find_function(g, v) < 0 && !is_fn(g, v)) {
+            i = find_var(g, v, '$', 0, 0);
+            s = new_spot(g, v, 0, (i >= 0 && g->p->var[i].shared) || shares(body, v)
+                                  ? 0 : g->scope);
+            if (s && s->kind == CUT) {
+                s->kind = OWN;
+                s->size = s->size ? s->size : 1024;
+            }
+        }
+        addresses(g, n->child, body, subs);
     }
 }
 
@@ -2919,6 +3302,12 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
     memset(g.letter, MB5_TY_SINGLE, sizeof g.letter);
     for (n = tree->root->child; n && n != direct; n = n->next)
         collect(&g, n->child);
+    if (tree->dialect != MB5_AMIGABASIC) {
+        memset(g.letter, MB5_TY_SINGLE, sizeof g.letter);
+        i = 0;
+        for (n = tree->root->child; n && n != direct; n = n->next)
+            addresses(&g, n->child, NULL, &i);
+    }
     g.handle = malloc(((size_t)program->subs + 1) * sizeof *g.handle);
     for (i = 0; g.handle && i < program->subs; i++)
         g.handle[i] = -1;
@@ -2931,6 +3320,7 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
                 emit(&g, 0);
                 break;
             }
+    own_memory(&g, 0, 0);
     for (n = tree->root->child; n && n != direct; n = n->next)
         block(&g, n->child);
     emit(&g, MB5_C_END);
@@ -2960,6 +3350,7 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
     free(g.record);
     free(g.method);
     free(g.handle);
+    free(g.spot);
     free(g.label);
     free(g.fixup);
     free(g.alias);

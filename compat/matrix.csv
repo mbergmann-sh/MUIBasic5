@@ -1,6 +1,6 @@
 word,amigabasic,ace,token,syntax,interpreter,compiler,test,evidence
 ABS,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
-ADDRESS,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+ADDRESS,no,yes,-,ACE tests,tested,tested,tests/run/address.b,ACE 3.0.1 docs/ref.txt
 ALL,yes,yes,observed,unverified,compared,compared,tests/run/chain2.bas,token only
 ALLOC,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,documentation and tests of ACE 3.0.1
 AND,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
@@ -239,7 +239,7 @@ SHORTINT,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/te
 SHR,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,documentation and tests of ACE 3.0.1
 SIN,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
 SINGLE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
-SIZE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+SIZE,no,yes,-,ACE tests,tested,tested,tests/run/address.b,ACE 3.0.1 docs/ref.txt; verify/tests/cases
 SIZEOF,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,all but arrays
 SLEEP,yes,yes,observed,demos,tested,tested,tests/emu/mouse.bas,used by programs of the Extras disk
 SLIDER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases

@@ -1,6 +1,11 @@
 @ABS
 >ABS(number)
 The number without its sign.
+@ADDRESS
+>ADDRESS name [, name ...]
+>STRING name ADDRESS place
+>DIM name(n) [SIZE bytes] ADDRESS place
+A variable for an address. Behind STRING or DIM: the string or array is in memory at this place, for example from ALLOC (ACE).
 @ALL
 >CHAIN name$,,ALL
 Part of CHAIN: the next program gets all variables.
@@ -800,6 +805,10 @@ Sine of an angle in radians. Degrees times 3.14159/180 are radians.
 @SINGLE
 >SINGLE name, name = number
 Numbers with decimals, seven digits; the name needs no ! then. ACE only.
+@SIZE
+>STRING name SIZE bytes
+>DIM name$(n) SIZE bytes
+How long a string may be, with a zero at the end: SIZE 8 holds 7 characters. What is longer is cut (ACE).
 @SIZEOF
 >SIZEOF(type)
 >SIZEOF(variable)

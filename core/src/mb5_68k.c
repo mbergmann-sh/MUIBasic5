@@ -1664,7 +1664,7 @@ static void look(struct comp *c)
         case MB5_C_DIMTO:
             c->base = 1;
             /* fall through */
-        case MB5_C_DIM: case MB5_C_ELEMENT: case MB5_C_REFELEMENT:
+        case MB5_C_DIM: case MB5_C_VIEW: case MB5_C_ELEMENT: case MB5_C_REFELEMENT:
             if (!c->dims[code[1]])
                 c->dims[code[1]] = (int)code[2];
             else if (c->dims[code[1]] != code[2])

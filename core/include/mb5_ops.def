@@ -67,10 +67,12 @@ OP(XOR, 0)
 OP(EQV, 0)
 OP(IMP, 0)
 OP(FUNCTION, 2)    /* keyword, arguments; arguments -> value */
-OP(BOUND, 3)       /* LBOUND or UBOUND, array, arguments; [dimension] -> value */
+OP(BOUND, 3)       /* 1 UBOUND + 2 dimensions counted from the end, array, arguments; [dimension] -> value */
 /* arrays and variables */
 OP(DIM, 2)         /* array, dimensions; upper bounds -> */
 OP(DIMTO, 2)       /* array, dimensions; lowest (or NONE) and highest indexes -> */
+OP(VIEW, 2)        /* the same for an array of numbers in memory of the program; upper
+                      bounds, address -> */
 OP(ERASE, 1)
 OP(BASE, 1)
 OP(SWAP, 1)        /* second variable, -1 for an element; ref, ref -> */
