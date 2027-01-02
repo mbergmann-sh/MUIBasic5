@@ -44,6 +44,8 @@
 #define MUIA_MB5Editor_Word          MB5_TAG(0x0e) /* ..G char *, keyword below the mouse or "" */
 #define MUIA_MB5Editor_Capitals      MB5_TAG(0x0f) /* .S. enum mb5_dialect: keywords in capitals
                                                       after RETURN; 0 leaves them */
+#define MUIA_MB5Editor_WordHere      MB5_TAG(0x17) /* ..G char *, word at the start of the marked text,
+                                                      otherwise at the cursor, or "" */
 #define MUIM_MB5Editor_Look          MB5_TAG(0x16) /* private: timer */
 #define MUIM_MB5Editor_SetText       MB5_TAG(0x10) /* load a whole program */
 #define MUIM_MB5Editor_ColourLines   MB5_TAG(0x11) /* at once; returns wrong columns found */

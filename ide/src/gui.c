@@ -299,6 +299,8 @@ BOOL gui_open(void)
     End;
     if (!win)
         return FALSE;
+    DoMethod(win, MUIM_Notify, MUIA_Window_InputEvent, (IPTR)"help",
+             MUIV_Notify_Application, 2, MUIM_Application_ReturnID, ID_COMMANDS_WORD);
     DoMethod(win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
              (IPTR)app, 2, MUIM_Application_ReturnID, MUIV_Application_ReturnID_Quit);
     DoMethod(gui_messages, MUIM_Notify, MUIA_List_DoubleClick, TRUE,

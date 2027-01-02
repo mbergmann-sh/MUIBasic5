@@ -37,7 +37,7 @@ enum {                              /* menu items, buttons and other events */
     ID_DEBUG_END, ID_DEBUG_JUMP,
     ID_FIND_NEXT, ID_FIND_REPLACE, ID_FIND_ALL, ID_GOTO, ID_GOTO_OK, ID_GOTO_CANCEL,
     ID_PREFS_WIN_SAVE, ID_PREFS_WIN_USE, ID_PREFS_WIN_CANCEL, ID_PREFS_WIN_COLOURS,
-    ID_COMMANDS_FILTER, ID_COMMANDS_SHOW
+    ID_COMMANDS_FILTER, ID_COMMANDS_SHOW, ID_COMMANDS_WORD
 };
 
 extern Object *app, *win;
@@ -193,6 +193,7 @@ Object *commands_text_window(void);
 void    commands_open(void);
 void    commands_filter(void);
 void    commands_show(void);
+void    commands_word(const char *word);         /* the list with this one, and its text */
 /* How to write a command, in one line; "" if it is not known */
 const char *commands_syntax(const char *word);
 void    commands_exit(void);
