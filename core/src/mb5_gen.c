@@ -70,6 +70,7 @@ struct gen {
     struct alias          *alias;
     int                    labels, fixups, aliases;
     long                   label_room, fixup_room, alias_room;
+    int                    keep;         /* SUB ... STATIC as in QBasic */
     int                    fresh;        /* new variables are new in every call */
     int                    direct;       /* in the direct line */
     int                    failed;
@@ -1206,10 +1207,18 @@ static void declare_statement(struct gen *g, const struct mb5_node *n)
     }
 }
 
+static int constant_bound(const struct gen *g, const struct mb5_node *n)
+{
+    if (n->kind == MB5_N_BINARY || n->kind == MB5_N_UNARY)
+        return constant_bound(g, n->child) &&
+               (!n->child->next || constant_bound(g, n->child->next));
+    return n->kind == MB5_N_NUMBER || constant(g, n) != NULL;
+}
+
 static void dim_statement(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v, *w;
-    int i, count, to;
+    int i, count, to, once;
 
     if (n->op == MB5_K_SHARED) {
         share(g, n);
@@ -1217,7 +1226,7 @@ static void dim_statement(struct gen *g, const struct mb5_node *n)
     }
     if (n->op == MB5_K_CONST)                    /* collect() has them */
         return;
-    if (n->op != MB5_K_DIM && n->op != MB5_K_COMMON && n->op != MB5_K_STATIC &&
+    if (n->op != MB5_K_DIM && n->op != MB5_K_REDIM && n->op != MB5_K_COMMON && n->op != MB5_K_STATIC &&
         n->op != MB5_K_SHORTINT && n->op != MB5_K_LONGINT && n->op != MB5_K_ADDRESS &&
         n->op != MB5_K_SINGLE && n->op != MB5_K_STRING) {
         unsupported(g, n->op);
@@ -1232,8 +1241,12 @@ static void dim_statement(struct gen *g, const struct mb5_node *n)
         if (n->op == MB5_K_STATIC)
             g->p->var[i].local = 0;
         count = to = 0;
+        once = g->keep;
         for (w = v->child; w && w->kind != MB5_N_WORD; w = w->next, count++)
+        {
             to |= w->op == MB5_K_TO && w->kind == MB5_N_BINARY;
+            once &= constant_bound(g, w);
+        }
         for (w = v->child; w && w->kind != MB5_N_WORD; w = w->next)
             if (w->op == MB5_K_TO && w->kind == MB5_N_BINARY) {
                 expression(g, w->child);
@@ -1243,6 +1256,8 @@ static void dim_statement(struct gen *g, const struct mb5_node *n)
                     emit(g, MB5_C_NONE);
                 expression(g, w);
             }
+        if (count && (once || n->op == MB5_K_REDIM))     /* QBasic has made it before */
+            emit1(g, MB5_C_ONCE, n->op == MB5_K_REDIM ? 2 : 1);
         if (count)
             emit2(g, to ? MB5_C_DIMTO : MB5_C_DIM, i, count);
         for (; w; w = w->next) {                 /* ACE */
@@ -1522,6 +1537,7 @@ static void sub_statement(struct gen *g, const struct mb5_node *n)
     if (!g->failed)
         g->p->sub[sub].pc = g->p->size;
     g->fresh = !keep;
+    g->keep = keep;
     if (!g->failed)
         g->p->sub[sub].from = g->p->vars;
     g->scope = sub + 1;
@@ -1533,7 +1549,7 @@ static void sub_statement(struct gen *g, const struct mb5_node *n)
         g->p->sub[sub].end = g->p->size;
     if (!g->failed)
         g->p->sub[sub].to = g->p->vars;
-    g->fresh = 0;
+    g->fresh = g->keep = 0;
     g->loop = loop;
     g->scope = old;
     memcpy(g->letter, letter, sizeof letter);
@@ -1622,6 +1638,28 @@ static const char *graphic_form(const struct mb5_node *n)
             return n->op == MB5_K_WAVE && v->next && v->next->next ? "nnn"
                                                                    : graphics[i].form;
     return NULL;
+}
+
+/* SCREEN as in QBasic */
+static int is_pc_screen(const struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *v = n->child;
+    int count = 0;
+
+    if (g->tree->dialect != MB5_MB5 || n->kind != MB5_N_COMMAND || n->op != MB5_K_SCREEN ||
+        (v && v->kind == MB5_N_WORD))
+        return 0;
+    for (; v; v = v->next)
+        count++;
+    return count < 5;
+}
+
+static int uses_pc(const struct gen *g, const struct mb5_node *n)
+{
+    for (; n; n = n->next)
+        if (is_pc_screen(g, n) || uses_pc(g, n->child))
+            return 1;
+    return 0;
 }
 
 static int uses_window(const struct mb5_node *n)
@@ -1728,6 +1766,8 @@ static void graphic(struct gen *g, const struct mb5_node *n, const char *form)
         word = v->op >= 0 ? v->op : v->length == 2 ? MB5_BOXFILL : MB5_BOX;
     if (n->op == MB5_K_SOUND && word < 0 && g->tree->dialect == MB5_ACE)
         word = MB5_PERIOD;
+    if (is_pc_screen(g, n))
+        word = MB5_PC;
     emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(word) | step);
     emit(g, count);
 }
@@ -2117,7 +2157,7 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
         collect(&g, n->child);
     memset(g.letter, MB5_TY_SINGLE, sizeof g.letter);
     /* ACE has no window until the program opens one */
-    if (tree->dialect != MB5_ACE)
+    if (tree->dialect != MB5_ACE && !uses_pc(&g, tree->root))
         for (n = tree->root->child; n && n != direct; n = n->next)
             if (uses_window(n->child)) {
                 emit2(&g, MB5_C_GRAPHIC, 0, 0);

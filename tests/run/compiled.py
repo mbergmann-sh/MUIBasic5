@@ -46,7 +46,12 @@ def run(command, directory):
     done = subprocess.run(command, cwd=directory, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           timeout=60)
-    return done.returncode, done.stdout
+    text = done.stdout
+    try:                                         # vamos prints latin-1 as UTF-8
+        text = text.decode('utf-8').encode('latin-1')
+    except UnicodeError:
+        pass
+    return done.returncode, text
 
 
 def difference(want, got):

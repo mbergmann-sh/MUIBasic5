@@ -603,6 +603,9 @@ Starts another row of random numbers. Without a number the program asks for it.
 @READ
 >READ a, b$
 Takes the next values from DATA.
+@REDIM
+>REDIM a(n)
+Like DIM, but the array may be there already: it is made new and empty (MB5).
 @REM
 >REM text
 >' text
@@ -654,7 +657,9 @@ Speaks. TRANSLATE$ makes the phonemes. Needs narrator.device, which AmigaOS 3.2 
 @SCREEN
 >SCREEN id, width, height, depth, mode
 >SCREEN CLOSE id
-Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is low, 2 high resolution, 3 and 4 the same with interlace. WINDOW needs the id to open there.
+>SCREEN mode
+>SCREEN(line, column [, 1])
+Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is low, 2 high resolution, 3 and 4 the same with interlace. WINDOW needs the id to open there. In MB5 SCREEN with one to four numbers gives the screen of a PC as in QBasic: SCREEN 0 for text in 16 colours. Characters and keys are those of a PC then, too.
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Moves a part of the picture, right and down if positive.
@@ -814,7 +819,8 @@ Repeats the lines between them as long as the condition is true.
 >WIDTH columns[, zone]
 >WIDTH #n, columns
 >WIDTH LPRINT columns
-Length of a line before text goes on in the next one, and the width of the columns of PRINT.
+>WIDTH columns, lines
+Length of a line before text goes on in the next one, and the width of the columns of PRINT. After SCREEN 0 (MB5) it sets 40 or 80 columns and 25, 43 or 50 lines.
 @WINDOW
 >WINDOW id[, title$[, (x1,y1)-(x2,y2)[, type[, screen]]]]
 >WINDOW CLOSE id

@@ -125,7 +125,7 @@ $(BUILD):
 mb5: check-toolchain $(BUILD)/mb5
 CLISOURCES := $(wildcard cli/src/*.c)
 SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c runtime/amiga/shadow.c runtime/amiga/sound.c runtime/amiga/library.c runtime/amiga/say.c runtime/amiga/com.c
-HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c runtime/src/mb5_sound.c runtime/src/mb5_library.c runtime/src/mb5_say.c runtime/src/mb5_com.c
+HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c runtime/src/mb5_sound.c runtime/src/mb5_library.c runtime/src/mb5_say.c runtime/src/mb5_com.c runtime/src/mb5_pc.c
 CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o) $(HOSTSOURCE:.c=.o)))
 $(BUILD)/mb5: $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
@@ -244,6 +244,7 @@ test-host: | $(BUILD)
 	python3 tests/amigabasic/syntax.py compare tests/amigabasic/original/syntax.out
 	python3 tests/run/compare.py $(BUILD)/mb5.host
 	python3 tests/run/expected.py $(BUILD)/mb5.host
+	python3 tests/qbasic/convert.py $(BUILD)/mb5.host
 	python3 tests/core/direct.py $(BUILD)/mb5.host
 	python3 tests/core/pre.py $(BUILD)/mb5.host
 	python3 tests/core/events.py $(BUILD)/mb5.host

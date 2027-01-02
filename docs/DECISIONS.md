@@ -245,3 +245,13 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - **SUBs dürfen sich in MB5 und ACE selbst aufrufen**, ihre Variablen sind bei jedem Aufruf neu. Mit `STATIC` behalten sie in MB5 ihre Werte; ACE beachtet `STATIC` laut `ref.txt` nicht. Im Dialekt AMIGABASIC bleibt alles wie gemessen: Werte bleiben erhalten, ein zweiter Aufruf ist Fehler 36.
   - Umsetzung: Ruft sich eine SUB selbst auf, legt die Laufzeit ihre Variablen beiseite und holt sie danach zurück. Zeiger darauf ziehen mit um. Nur dieser Fall kostet Zeit, übersetzte Programme greifen weiter direkt auf die Variablen zu. Höchstens 20000 Aufrufe ineinander, sonst Fehler 7.
 - **`CONST` in einer SUB** gilt in MB5 nur dort.
+
+## 2027-01-02: QBasic-Umwandler (vorläufig, Michael muss noch zustimmen)
+- **Wenig umschreiben, viel verstehen.** Der Dialekt MB5 kann fast die ganze Sprache von QBasic. `mb5 --qbasic ALT NEU` (`core/src/mb5_qbasic.c`) setzt deshalb nur `REM $DIALECT MB5` und `SCREEN 0` davor, benennt Namen um, die in MUIBasic5 reserviert sind, setzt `CALL` hinter `THEN` und `ELSE` ein und lässt Zugriffe auf PC-Hardware weg (`DEF SEG`, `POKE`, `OUT`; `PEEK` und `INP` werden 0). Zu jeder Änderung gibt es eine Meldung mit Zeile. Ein vorhandenes Programm überschreibt er nicht.
+- **Bildschirm des PC:** `SCREEN` mit ein bis vier Zahlen schaltet ihn in MB5 ein. AmigaBASIC verlangt dort fünf, es gibt also keinen Konflikt. Zeichen sind die der Codeseite 437, `INKEY$` liefert für Sondertasten zwei Zeichen, `WIDTH 80,43` stellt Zeilen ein, `LOCATE` hinter der letzten Zeile ist Fehler 5.
+  - Die Logik steht ohne AmigaOS-Aufrufe in `runtime/src/mb5_pc.c`. Auf dem PC wird am Programmende gedruckt, was auf dem Bildschirm steht; das prüfen die Tests.
+  - Buchstaben kommen aus topaz, Rahmen werden berechnet, die übrigen Zeichen sind selbst gezeichnet.
+  - Auflösung: erst Amiga-Modi (mehr als 256 Zeilen mit Interlace), sonst die Grafikkarte, sonst ein Screenmode-Requester. `SetEnv MUIBasic5 rtg` nimmt zuerst die Grafikkarte, `ask` fragt immer.
+- **`SOUND`** wartet dort wie auf dem PC, bis der vorige Ton zu Ende ist. Viele Programme nutzen das als Pause. Über 15 kHz und bei Frequenz 0 bleibt es still; 0 steht nicht in der Dokumentation, aber `SORTDEMO.BAS` benutzt es.
+- **`REM $DIALECT MB5`** (auch `ACE`, `AMIGABASIC`) in einer der ersten zehn Zeilen legt den Dialekt eines Programms fest. Für AmigaBASIC ist das ein Kommentar.
+- **`DIM` mit festen Grenzen in einer `SUB … STATIC`** ist in MB5 beim zweiten Aufruf kein Fehler, das Feld behält seine Werte (wie in QBasic). `REDIM` legt ein Feld neu an.

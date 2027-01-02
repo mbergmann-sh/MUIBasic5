@@ -132,6 +132,8 @@ struct mb5_vm {
     struct file              *file[CHANNELS];
     int                       fields;     /* FIELD was used */
     int                       between;    /* columns, after PTAB */
+    int                       once;       /* after MB5_C_ONCE */
+    int                       pc;         /* SCREEN as in QBasic was used */
     long                      room;       /* for data, of CLEAR; 0: 25000 */
     struct array            **spare;      /* see hand_over() */
     struct mb5_string       **constant;   /* texts of the program, made when
@@ -672,9 +674,15 @@ static void dim(struct mb5_vm *vm, int var, int count, int with_lower)
     }
     if (vm->hot.error)
         return;
-    if (*at)
+    k = vm->once;
+    vm->once = 0;
+    if (*at && k == 2) {
+        free_array(vm, *at);
+        *at = NULL;
+    }
+    if (*at && !k)
         fail(vm, 10);
-    else
+    else if (!*at)
         *at = new_array(vm, vm->p->var[var].type, count, upper, with_lower ? lower : NULL);
 }
 
@@ -1293,7 +1301,8 @@ static int out(void *ctx, const char *s, long length)
     }
     for (i = 0; i < length; i++)                 /* others do not count */
         *col = s[i] == '\n' || s[i] == '\r' ? 0
-             : (unsigned char)s[i] >= 32 ? *col + 1
+             : (unsigned char)s[i] >= 32 || (vm->pc && !vm->hot.channel && s[i] != 7 &&
+               !(s[i] >= 9 && s[i] < 14) && s[i] < 28) ? *col + 1
              : vm->hot.channel || (s[i] != '\t' && s[i] != '\b') ? *col
              : s[i] == '\t' ? (*col | 7) + 1 : *col - (*col > 0);
     return !vm->hot.error;
@@ -1379,18 +1388,21 @@ static void spc(struct mb5_vm *vm)
 
 static void set_width(struct mb5_vm *vm, int count)
 {
-    long zone = ZONE, width = 255;
+    long zone = ZONE, width = 255, size[2];
+    int given = 0, i;
     struct device *d;
     struct value *v;
 
     if (count > 2) {
         v = pop(vm);
+        given |= (v->type != T_NONE) << 1;
         if (v->type != T_NONE)
             zone = whole(vm, v, 32767);
         drop(v);
     }
     if (count > 1) {
         v = pop(vm);
+        given |= v->type != T_NONE;
         if (v->type != T_NONE)
             width = whole(vm, v, 32767);
         drop(v);
@@ -1398,6 +1410,16 @@ static void set_width(struct mb5_vm *vm, int count)
     vm->hot.channel = (int)pop_integer(vm);
     if (vm->hot.channel > 0)
         file_at(vm, vm->hot.channel);
+    if (vm->pc && !vm->hot.channel && !vm->hot.error) {      /* columns, lines */
+        size[0] = given & 1 ? width : -1;
+        size[1] = given & 2 ? zone : -1;
+        i = vm->host.console(vm->host.ctx, MB5_K_WIDTH, size, 2);
+        if (i)
+            fail(vm, i);
+        vm->device[0].column = i ? vm->device[0].column : 0;
+        vm->device[0].width = !i && given & 1 ? width : vm->device[0].width;
+        return;
+    }
     if (zone < 1 || width < 1 || width > 255)
         fail(vm, 5);
     if (!vm->hot.error) {
@@ -2006,7 +2028,7 @@ static void input_text(struct mb5_vm *vm, int count)
             fail(vm, 62);
             break;
         }
-        t->s[i] = (char)c;
+        t->s[i] = (char)(c > 255 ? 0 : c);
     }
     push(vm, '$')->u.s = t;
 }
@@ -2141,7 +2163,8 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
     struct mb5_string *text = NULL;
     struct value *v;
     double d, max = keyword == MB5_K_PATTERN ? 65535
-                  : keyword == MB5_K_WAVE ? 2147483647.0 : 32767;
+                  : keyword == MB5_K_WAVE || (keyword == MB5_K_PALETTE && vm->pc) ? 2147483647.0
+                  : keyword == MB5_K_SOUND && vm->pc ? 65535 : 32767;
     int i, error;
 
     memset(arg, 0, sizeof arg);
@@ -2173,6 +2196,12 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
         if (!error && keyword == MB5_K_PTAB) {
             vm->device[0].column = arg[0].n;
             vm->between = 1;
+        }
+        if (!error && MB5_WORD(form) == MB5_PC) {
+            vm->pc = 1;
+            vm->device[0].column = 0;
+            vm->device[0].width = arg[0].n;
+            vm->device[0].zone = ZONE;
         }
         if (error < 0 && keyword) {
             vm->hot.status = MB5_VM_UNSUPPORTED;
@@ -2273,7 +2302,7 @@ static void graphic_function(struct mb5_vm *vm, int keyword, int count)
     } else if (error) {
         fail(vm, error);
     }
-    if (keyword == MB5_K_WINDOW)
+    if (keyword == MB5_K_WINDOW || keyword == MB5_K_SCREEN)
         push_long(vm, vm->hot.error ? 0 : arg[0].n);
     else
         push_integer(vm, vm->hot.error ? 0 : arg[0].n);
@@ -2472,8 +2501,9 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         break;
     case MB5_K_INKEY_S:
         n = vm->host.key(vm->host.ctx, 0);
-        text[0] = (char)n;
-        push_text(vm, text, n >= 0);
+        text[0] = (char)(n > 255 ? 0 : n);       /* special keys of a PC */
+        text[1] = (char)n;
+        push_text(vm, text, n > 255 ? 2 : n >= 0);
         break;
     case MB5_K_INPUT_S:
         input_text(vm, count);
@@ -2493,7 +2523,7 @@ static void function(struct mb5_vm *vm, int keyword, int count)
     case MB5_K_TRANSLATE_S:
         translate(vm);
         break;
-    case MB5_K_SAY:
+    case MB5_K_SAY: case MB5_K_SCREEN:
     case MB5_K_POINT: case MB5_K_WINDOW: case MB5_K_MENU: case MB5_K_MOUSE:
     case MB5_K_STICK: case MB5_K_STRIG: case MB5_K_COLLISION:
     case MB5_K_OBJECT_X: case MB5_K_OBJECT_Y: case MB5_K_OBJECT_VX:
@@ -3185,6 +3215,8 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
     vm->data = 0;
     if (!chained || !vm->chain.merge)
         vm->base = 0;
+    if (!chained)
+        vm->pc = 0;
     vm->hot.channel = 0;
     forget_chain(vm);
     return error;
@@ -3830,6 +3862,10 @@ void mb5_vm_step(struct mb5_vm *vm)
     case MB5_C_BOUND:
         vm->hot.pc += 3;
         bound(vm, c[0], c[1], c[2]);
+        break;
+    case MB5_C_ONCE:
+        vm->hot.pc++;
+        vm->once = c[0];
         break;
     case MB5_C_DIM: case MB5_C_DIMTO:
         vm->hot.pc += 2;

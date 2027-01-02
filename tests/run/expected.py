@@ -10,10 +10,10 @@ for path in sorted(glob.glob(here + '/*.b')) + sorted(glob.glob(here + '/mb5/*.b
         continue
     got = subprocess.run([tool, '--dialect', 'ace' if path.endswith('.b') else 'mb5',
                           '--run', path], capture_output=True,
-                         text=True, timeout=60)
-    got = (got.stdout + got.stderr).splitlines()
+                         encoding='latin-1', timeout=60)
+    got = (got.stdout + got.stderr).rstrip('\n').split('\n')
     with open(path + '.expected', encoding='latin-1') as f:
-        want = f.read().splitlines()
+        want = f.read().rstrip('\n').split('\n')
     for n in range(max(len(got), len(want))):
         a, b = (x[n].rstrip() if n < len(x) else None for x in (want, got))
         if a == b:

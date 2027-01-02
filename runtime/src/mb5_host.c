@@ -15,6 +15,7 @@
 #include "mb5_library.h"
 #include "mb5_say.h"
 #include "mb5_com.h"
+#include "mb5_pc.h"
 #include "mb5_sys.h"
 
 const char *host_printer;
@@ -39,7 +40,15 @@ void host_init(void)
 
 void host_done(void)
 {
-    int shell = picture && !scr_active();
+    int shell;
+
+    if (pc_active()) {
+        if (picture)
+            pc_end();
+        picture = 0;
+        pc_close();
+    }
+    shell = picture && !scr_active();
 
     if (shell)
         fflush(stdout);
@@ -82,6 +91,10 @@ static int write_text(void *ctx, int to_printer, const char *s, long length)
         return printer && fwrite(s, 1, (size_t)length, printer) == (size_t)length &&
                !fflush(printer);
     }
+    if (pc_active()) {
+        pc_write(s, length);
+        return 1;
+    }
     if (scr_active()) {
         scr_write(s, length);
         return 1;
@@ -97,6 +110,8 @@ static long read_line(void *ctx, char *buffer, long size)
     int c;
 
     (void)ctx;
+    if (pc_active())
+        return pc_read_line(buffer, size);
     if (scr_active())
         return scr_read_line(buffer, size);
     fflush(stdout);
@@ -113,6 +128,8 @@ static int key(void *ctx, int wait)
     int c;
 
     (void)ctx;
+    if (pc_active())
+        return pc_key(wait);
     if (scr_active())
         return scr_key(wait);
     fflush(stdout);
@@ -134,6 +151,8 @@ static void number(long n, FILE *to)
 static int console(void *ctx, int keyword, const long *arg, int count)
 {
     (void)ctx;
+    if (pc_active())
+        return pc_console(keyword, arg, count);
     if (scr_active())
         return scr_console(keyword, arg, count);
     switch (keyword) {
@@ -165,6 +184,15 @@ static int console(void *ctx, int keyword, const long *arg, int count)
 static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int count)
 {
     (void)ctx;
+    if (keyword == MB5_K_SCREEN && MB5_WORD(form) == MB5_PC)
+        return pc_screen(arg);
+    if (keyword == MB5_K_SCREEN && !form && count < 4)
+        return pc_cell(arg, count);
+    if (pc_active()) {
+        if (keyword == MB5_K_SOUND && MB5_WORD(form) < 0)
+            return pc_sound(form, arg, count);
+        pc_graphic();
+    }
     if (keyword == MB5_K_SOUND || keyword == MB5_K_WAVE)
         return snd_play(keyword, form, arg, count);
     if (keyword == MB5_K_SAY || keyword == MB5_K_TRANSLATE_S)

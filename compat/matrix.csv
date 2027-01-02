@@ -203,6 +203,7 @@ PTAB,yes,yes,observed,measured,tested,compared,tests/amigabasic/ptab1.bas,origin
 PUT,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 RANDOMIZE,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
 READ,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
+REDIM,no,no,-,QBasic manual,tested,tested,tests/run/mb5/pcscreen.bas,own word as in QBasic
 REM,yes,yes,observed,measured,tested,tested,tests/run/subs.bas,original ran it
 REPEAT,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 REPEAT$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases

@@ -603,6 +603,9 @@ Beginnt eine andere Folge von Zufallszahlen. Ohne Zahl fragt das Programm danach
 @READ
 >READ a, b$
 Holt die nächsten Werte aus DATA.
+@REDIM
+>REDIM a(n)
+Wie DIM, das Feld darf aber schon da sein: Es wird neu und leer angelegt (MB5).
 @REM
 >REM text
 >' text
@@ -654,7 +657,9 @@ Spricht. Die Lautschrift macht TRANSLATE$. Braucht narrator.device, das bei Amig
 @SCREEN
 >SCREEN id, width, height, depth, mode
 >SCREEN CLOSE id
-Öffnet einen Bildschirm, id 1 bis 4. Tiefe 1 bis 5 ergibt 2 bis 32 Farben. Modus 1 ist niedrige, 2 hohe Auflösung, 3 und 4 dasselbe mit Interlace. WINDOW braucht die id, um dort zu öffnen.
+>SCREEN mode
+>SCREEN(line, column [, 1])
+Öffnet einen Bildschirm, id 1 bis 4. Tiefe 1 bis 5 ergibt 2 bis 32 Farben. Modus 1 ist niedrige, 2 hohe Auflösung, 3 und 4 dasselbe mit Interlace. WINDOW braucht die id, um dort zu öffnen. In MB5 liefert SCREEN mit ein bis vier Zahlen den Bildschirm eines PC wie in QBasic: SCREEN 0 für Text in 16 Farben. Auch Zeichen und Tasten sind dann die eines PC.
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
@@ -814,7 +819,8 @@ Wiederholt die Zeilen dazwischen, solange die Bedingung wahr ist.
 >WIDTH columns[, zone]
 >WIDTH #n, columns
 >WIDTH LPRINT columns
-Länge einer Zeile, nach der Text in der nächsten weitergeht, und die Breite der Spalten von PRINT.
+>WIDTH columns, lines
+Länge einer Zeile, nach der Text in der nächsten weitergeht, und die Breite der Spalten von PRINT. Nach SCREEN 0 (MB5) stellt es 40 oder 80 Spalten und 25, 43 oder 50 Zeilen ein.
 @WINDOW
 >WINDOW id[, title$[, (x1,y1)-(x2,y2)[, type[, screen]]]]
 >WINDOW CLOSE id

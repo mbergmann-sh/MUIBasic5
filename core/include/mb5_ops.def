@@ -22,6 +22,7 @@ OP(SYSTEM, 0)
 OP(CONT, 0)
 OP(CALL, 2)        /* SUB, arguments; arguments -> */
 OP(ENDSUB, 0)
+OP(ONCE, 1)        /* the array of the next DIM may be there: 1 stays, 2 is made new */
 OP(CALLF, 2)       /* the same for a FUNCTION: arguments -> value */
 OP(DEFFN, 2)       /* SUB, code behind the expression */
 OP(FN, 2)          /* SUB, arguments; arguments -> value */

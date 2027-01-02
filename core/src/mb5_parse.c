@@ -1623,7 +1623,7 @@ static struct mb5_node *variables(struct parser *p)
     int type = type_of_keyword(n->op);
 
     advance(p);
-    if ((n->op == MB5_K_DIM || (n->op == MB5_K_COMMON && p->dialect == MB5_MB5)) &&
+    if ((n->op == MB5_K_DIM || n->op == MB5_K_REDIM || (n->op == MB5_K_COMMON && p->dialect == MB5_MB5)) &&
         accept_key(p, MB5_K_SHARED))
         n->flags |= MB5_F_SHARED;
     if (n->op == MB5_K_EXTERNAL)
@@ -2378,7 +2378,7 @@ static struct mb5_node *statement(struct parser *p)
     case MB5_K_DIM: case MB5_K_SHARED: case MB5_K_STATIC: case MB5_K_COMMON:
     case MB5_K_GLOBAL: case MB5_K_EXTERNAL: case MB5_K_LONGINT:
     case MB5_K_SHORTINT: case MB5_K_SINGLE: case MB5_K_STRING:
-    case MB5_K_ADDRESS: case MB5_K_ATOM: case MB5_K_BYTE:
+    case MB5_K_ADDRESS: case MB5_K_ATOM: case MB5_K_BYTE: case MB5_K_REDIM:
         return variables(p);
     case MB5_K_CONST:
         return const_statement(p);

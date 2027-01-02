@@ -2,6 +2,8 @@
  * MUIBasic5 - no windows on a PC, and in the runtime for tests with vamos.
  */
 #include <stddef.h>
+#include <stdio.h>
+#include "mb5_pc.h"
 #include "mb5_screen.h"
 #include "mb5_sys.h"
 
@@ -68,3 +70,32 @@ int scr_console(int keyword, const long *arg, int count)
     return 0;
 }
 void scr_changed(void) {}
+
+/* ------------------------------------------- the screen of a PC: none --- */
+
+int  dev_open(const struct pc_mode *m) { (void)m; return 0; }
+void dev_close(void) {}
+void dev_text(int column, int row, const unsigned char *s, int count, int front, int back)
+{
+    (void)column, (void)row, (void)s, (void)count, (void)front, (void)back;
+}
+void dev_scroll(int from, int to, int back) { (void)from, (void)to, (void)back; }
+void dev_clear(int back) { (void)back; }
+void dev_cursor(int column, int row) { (void)column, (void)row; }
+void dev_beep(void) {}
+
+int dev_key(int wait)
+{
+    int c = sys_key(wait);
+
+    return c > -2 ? c : wait ? getchar() : -1;
+}
+
+int dev_wait(double seconds)
+{
+    double end = now() + seconds;
+
+    while (now() < end)
+        ;
+    return 1;
+}

@@ -1,0 +1,8 @@
+words.bas:6: $INCLUDE: 'other.bi': convert this file, too, and insert it by hand
+words.bas:8: Area is a word of MUIBasic5, the name has got a digit
+words.bas:9: Menu is a word of MUIBasic5, the name has got a digit
+words.bas:12: Mouse is a word of MUIBasic5, the name has got a digit
+words.bas:18: DEF SEG is for the hardware of a PC and was left out
+words.bas:19: POKE is for the hardware of a PC and was left out
+words.bas:20: PEEK reads the hardware of a PC and is always 0 now
+words.bas:26: PLAY is not there in MUIBasic5 yet
