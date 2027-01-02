@@ -5,5 +5,5 @@ words.bas:12: Mouse is a word of MUIBasic5, the name has got a digit
 words.bas:18: DEF SEG is for the hardware of a PC and was left out
 words.bas:19: POKE is for the hardware of a PC and was left out
 words.bas:20: PEEK reads the hardware of a PC and is always 0 now
-words.bas:26: DRAW is not there in MUIBasic5 yet
+words.bas:26: BLOAD is not there in MUIBasic5 yet
 words.bas:27: FOR ... NEXT without anything inside is a pause now, 10000 rounds last one second

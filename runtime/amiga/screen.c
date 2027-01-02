@@ -1977,6 +1977,7 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
     long x = a[0].n, y = a[1].n, x2 = a[2].n, y2 = a[3].n, from_x = 0, from_y = 0;
     struct RastPort *rp;
     WORD text_x, text_y;
+    UWORD dots;
     struct win *w;
     unsigned i;
 
@@ -2037,6 +2038,8 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         w->dirty = 1;
         touched(w);
     }
+    if (keyword == MB5_K_PAINT && a[2].type == '$')
+        return 5;                                /* a pattern: only after SCREEN 1 to 13 */
     rp = w->rp;
     max = colours(w);
     colour = keyword == MB5_K_PRESET ? w->back : w->front;
@@ -2065,6 +2068,9 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         plot(rp, x, y);
         break;
     case MB5_K_LINE:
+        dots = rp->LinePtrn;
+        if (count > 5 && a[5].type)
+            SetDrPt(rp, (UWORD)a[5].n);          /* dialect MB5, as in QBasic */
         if (word == MB5_BOXFILL) {
             box(rp, x, y, x2, y2);
         } else {
@@ -2075,6 +2081,7 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
                 Draw(rp, x2, y2);
             }
         }
+        SetDrPt(rp, dots);
         from_x = x;
         from_y = y;
         x = x2;

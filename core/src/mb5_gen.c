@@ -1647,10 +1647,10 @@ static void jump(struct gen *g, int op, const struct mb5_node *t)
  * m an array or an element of it. OBJECT.SHAPE has n or s. */
 static const struct { short keyword; const char *form; } graphics[] = {
     {MB5_K_PSET, "pn"}, {MB5_K_PRESET, "pn"}, {MB5_K_CIRCLE, "pnnnnn"},
-    {MB5_K_PAINT, "pnn"}, {MB5_K_AREA, "p"}, {MB5_K_AREAFILL, "n"},
+    {MB5_K_PAINT, "pnnn"}, {MB5_K_AREA, "p"}, {MB5_K_AREAFILL, "n"},
     {MB5_K_PATTERN, "nm"}, {MB5_K_PALETTE, "nnnn"}, {MB5_K_GET, "ppm"},
     {MB5_K_PUT, "pm"}, {MB5_K_SCROLL, "rnn"}, {MB5_K_WINDOW, "nsrnn"},
-    {MB5_K_SCREEN, "nnnnn"}, {MB5_K_LINE, "ppn"}, {MB5_K_MENU, "nnns"},
+    {MB5_K_SCREEN, "nnnnn"}, {MB5_K_LINE, "ppnn"}, {MB5_K_MENU, "nnns"},
     /* i: any number of objects, one operation for each, or one for all */
     {MB5_K_OBJECT_SHAPE, "nn"}, {MB5_K_OBJECT_X, "nn"}, {MB5_K_OBJECT_Y, "nn"},
     {MB5_K_OBJECT_VX, "nn"}, {MB5_K_OBJECT_VY, "nn"}, {MB5_K_OBJECT_AX, "nn"},
@@ -1658,8 +1658,16 @@ static const struct { short keyword; const char *form; } graphics[] = {
     {MB5_K_OBJECT_PRIORITY, "nn"}, {MB5_K_OBJECT_CLIP, "r"}, {MB5_K_OBJECT_ON, "i"},
     {MB5_K_OBJECT_OFF, "i"}, {MB5_K_OBJECT_START, "i"}, {MB5_K_OBJECT_STOP, "i"},
     {MB5_K_OBJECT_CLOSE, "i"}, {MB5_K_SOUND, "nnnn"}, {MB5_K_WAVE, "nm"},
-    {MB5_K_SAY, "sm"}, {MB5_K_PLAY, "s"}
+    {MB5_K_SAY, "sm"}, {MB5_K_PLAY, "s"}, {MB5_K_DRAW, "s"},
+    {MB5_K_VIEW, "rnn"}
 };
+
+/* WINDOW as in QBasic: no number */
+static int is_plane(const struct mb5_node *n)
+{
+    return n->op == MB5_K_WINDOW && (!n->child || n->child->kind == MB5_N_RECT ||
+                                     is_word(n->child, MB5_K_SCREEN));
+}
 
 /* NULL if the statement has nothing to do with graphics. */
 static const char *graphic_form(const struct mb5_node *n)
@@ -1670,8 +1678,11 @@ static const char *graphic_form(const struct mb5_node *n)
     if (n->kind != MB5_N_COMMAND ||
         ((n->op == MB5_K_GET || n->op == MB5_K_PUT) && v->kind != MB5_N_POINT) ||
         (n->op == MB5_K_LINE && v->kind != MB5_N_POINT) ||
+        (n->op == MB5_K_VIEW && is_word(v, MB5_K_PRINT)) ||
         (n->op == MB5_K_MENU && v->kind == MB5_N_WORD && v->op != MB5_K_RESET))
         return NULL;
+    if (is_plane(n))
+        return "r";
     for (i = 0; i < sizeof graphics / sizeof *graphics; i++)
         if (n->op == MB5_K_PALETTE && is_word(v, MB5_K_USING))
             return "m";
@@ -1709,7 +1720,7 @@ static int uses_window(const struct mb5_node *n)
         if ((graphic_form(n) && n->op != MB5_K_SOUND && n->op != MB5_K_WAVE &&
              n->op != MB5_K_SAY && n->op != MB5_K_PLAY) ||
             (n->kind == MB5_N_FUNCTION &&
-            (n->op == MB5_K_POINT || n->op == MB5_K_WINDOW ||
+            (n->op == MB5_K_POINT || n->op == MB5_K_PMAP || n->op == MB5_K_WINDOW ||
              n->op == MB5_K_MENU || n->op == MB5_K_MOUSE || n->op == MB5_K_PTAB)) ||
             uses_window(n->child))
             return 1;
@@ -1809,6 +1820,8 @@ static void graphic(struct gen *g, const struct mb5_node *n, const char *form)
         word = MB5_PERIOD;
     if (is_pc_screen(g, n))
         word = MB5_PC;
+    if (is_plane(n) && word < 0)
+        word = MB5_PLANE;
     emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(word) | step);
     emit(g, count);
 }

@@ -206,6 +206,12 @@ int pc_console(int keyword, const long *arg, int count)
     case MB5_K_WIDTH:
         return width(a[0], a[1]);
     case MB5_K_CLS:
+        if (a[0] < 0 || a[0] == 1) {             /* the graphics of VIEW */
+            if (pc_draw_clear())
+                break;
+            if (now.mode && a[0] == 1)
+                a[0] = 0;
+        }
         if (a[0] == 0) {                         /* not only the lines of VIEW PRINT */
             i = top;
             y = bottom;
@@ -239,8 +245,10 @@ int pc_console(int keyword, const long *arg, int count)
         if (a[0] < -1 || a[1] < -1 || a[0] > (now.depth == 8 ? 255 : 31) ||
             a[1] > (now.mode == 9 ? 63 : 15) || (now.mode && (now.depth < 2 || a[0] > (1 << now.depth) - 1)))
             return 5;
-        if (a[0] != -1)
+        if (a[0] != -1) {
             front = (int)a[0];
+            pc_draw_colour();
+        }
         if (now.mode)
             return pc_ground(a[1], -1);
         if (a[1] != -1)

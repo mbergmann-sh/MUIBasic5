@@ -757,6 +757,8 @@ static struct mb5_node *function(struct parser *p)
     n->type = (unsigned char)s->type;
     advance(p);
     run(p, n, choose(p, s->form), 0);
+    if (key == MB5_K_POINT && n->child && !n->child->next)
+        n->type = '!';                           /* POINT(n): where the last point is */
     if (p->records && !p->failed && n->child) {
         if ((key == MB5_K_LBOUND || key == MB5_K_UBOUND)) {
             struct mb5_node *next = n->child->next;

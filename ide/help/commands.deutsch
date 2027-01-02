@@ -202,6 +202,9 @@ Legt Felder mit den Indizes 0 bis n an. Ohne DIM ist der höchste Index 10. SHARE
 >statements
 >LOOP
 Wiederholt die Anweisungen. Ohne Bedingung bis EXIT DO. Nur MB5.
+@DRAW
+>DRAW commands$
+Nach SCREEN 1 bis 13 (MB5): zeichnet ab dem letzten Punkt. U D L R E F G H n gehen nach oben, unten, links, rechts und schräg, M x,y zu einem Punkt, M +x,-y um so viel weiter. B davor: ohne Zeichnen, N: und wieder zurück. C n Farbe, S n Größe (4 ist normal), A n oder TA n um je 90 oder 1 Grad gedreht, P Farbe, Rand füllt.
 @ELSE
 >IF condition THEN ... ELSE ...
 Teil von IF: was geschieht, wenn die Bedingung falsch ist.
@@ -331,10 +334,10 @@ Weist einer Variablen einen Wert zu. Das Wort kann man weglassen.
 >LIBRARY CLOSE
 Öffnet eine Library des Systems. Ihre Funktionen gehen dann wie SUBs. Dazu gehört die Datei graphics.bmap; FDConvert im Menü Werkzeuge erzeugt sie.
 @LINE
->LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b]]
+>LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b][, style]]
 >LINE INPUT ["text";] a$
 >LINE INPUT #n, a$
-Zeichnet eine Linie, mit b einen Rahmen, mit bf ein gefülltes Rechteck. LINE INPUT liest eine ganze Zeile mit Kommas und Anführungszeichen.
+Zeichnet eine Linie, mit b einen Rahmen, mit bf ein gefülltes Rechteck. LINE INPUT liest eine ganze Zeile mit Kommas und Anführungszeichen. style (MB5) hat 16 Bits, eines für jeden Punkt.
 @LIST
 >LIST [from][-to]
 >LLIST
@@ -541,7 +544,7 @@ Mindestens eines muss wahr sein. Arbeitet auf jedem Bit: 12 OR 10 ist 14.
 Teil von OPEN und WINDOW.
 @PAINT
 >PAINT [STEP](x,y)[, colour[, border]]
-Füllt eine Fläche ab diesem Punkt bis zur Randfarbe.
+Füllt eine Fläche ab diesem Punkt bis zur Randfarbe. Nach SCREEN 1 bis 13 (MB5) darf die Farbe ein Text mit einem Muster sein.
 @PALETTE
 >PALETTE number, red, green, blue
 >PALETTE number, colour
@@ -569,9 +572,13 @@ Lesen 1, 2 oder 4 Bytes aus dem Speicher. PEEKW und PEEKL brauchen eine gerade A
 @PLAY
 >PLAY music$
 Spielt Noten wie in QBasic (MB5): A bis G mit # oder - und Länge, O Oktave, < > andere Oktave, L Länge, T Tempo, P Pause, N Nummer, MB im Hintergrund, MF wartet.
+@PMAP
+>PMAP(n, what)
+Nach SCREEN 1 bis 13 (MB5): rechnet eine Zahl von WINDOW in Punkte um, mit 0 für x und 1 für y, oder Punkte in eine solche Zahl, mit 2 für x und 3 für y.
 @POINT
 >POINT(x, y)
-Die Farbnummer eines Punktes, -1 außerhalb des Fensters.
+>POINT(n)
+Die Farbnummer eines Punktes, -1 außerhalb des Fensters. POINT(n) nach SCREEN 1 bis 13 (MB5): x und y des letzten Punktes, mit 0 und 1 in Punkten, mit 2 und 3 in Zahlen von WINDOW.
 @POKE
 >POKE address, value
 >POKEW address, value
@@ -823,7 +830,9 @@ Die Adresse einer Variablen oder eines Feldelements.
 @VIEW
 >VIEW PRINT line TO line
 >VIEW PRINT
-Nach SCREEN 0 (MB5): Nur diese Zeilen rollen. Ohne Zahlen gilt wieder der ganze Bildschirm.
+>VIEW [SCREEN] (x1,y1)-(x2,y2)[, colour[, border]]
+>VIEW
+Nach SCREEN 0 (MB5): Nur diese Zeilen rollen. Ohne Zahlen gilt wieder der ganze Bildschirm. VIEW ohne PRINT: Grafik nur in diesem Teil, dessen Ecke dann 0,0 ist, mit SCREEN nicht.
 @WAIT
 >SOUND WAIT
 Teil von SOUND.
@@ -850,7 +859,8 @@ Länge einer Zeile, nach der Text in der nächsten weitergeht, und die Breite der 
 >WINDOW CLOSE id
 >WINDOW OUTPUT id
 >WINDOW(n)
-Öffnet ein Fenster oder macht es zum Ausgabefenster. Der Typ ist eine Summe: 1 Größe, 2 verschieben, 4 Tiefe, 8 Schließsymbol, 16 Inhalt bleibt erhalten. WINDOW(0) ist das aktive Fenster, (1) das für die Ausgabe, (2) und (3) Breite und Höhe, (4) und (5) die Stelle des nächsten Textes, (6) die höchste Farbe, (7) die Adresse des Fensters, (8) die seines RastPorts.
+>WINDOW [SCREEN] (x1,y1)-(x2,y2)
+Öffnet ein Fenster oder macht es zum Ausgabefenster. Der Typ ist eine Summe: 1 Größe, 2 verschieben, 4 Tiefe, 8 Schließsymbol, 16 Inhalt bleibt erhalten. WINDOW(0) ist das aktive Fenster, (1) das für die Ausgabe, (2) und (3) Breite und Höhe, (4) und (5) die Stelle des nächsten Textes, (6) die höchste Farbe, (7) die Adresse des Fensters, (8) die seines RastPorts. Ohne Nummer, nach SCREEN 1 bis 13 (MB5): eigene Zahlen für die Ecken; y wächst nach oben, mit SCREEN nach unten. WINDOW allein beendet das.
 @WRITE
 >WRITE a, b$
 >WRITE #n, a, b$

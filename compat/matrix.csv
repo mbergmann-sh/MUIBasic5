@@ -70,6 +70,7 @@ DELETE,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token onl
 DIALECT,no,no,-,unverified,open,open,,own word
 DIM,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
 DO,no,no,-,QBasic manual,tested,tested,tests/run/mb5/blocks.bas,own word as in QBasic
+DRAW,no,no,-,QBasic books,tested,tested,tests/run/mb5/pcview.bas,own word as in QBasic
 ELSE,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 ELSEIF,yes,yes,observed,measured,compared,compared,tests/amigabasic/blocks.bas,original ran it
 END,yes,yes,observed,measured,compared,compared,tests/run/link3.bas,original ran it
@@ -189,6 +190,7 @@ PEEK,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by program
 PEEKL,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
 PEEKW,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
 PLAY,no,no,-,QBasic books,tested,tested,tests/run/mb5/viewprint.bas,own word as in QBasic
+PMAP,no,no,-,QBasic books,tested,tested,tests/run/mb5/pcview.bas,own word as in QBasic
 POINT,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 POKE,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 POKEL,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it

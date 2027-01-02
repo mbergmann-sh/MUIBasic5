@@ -202,6 +202,9 @@ Makes arrays with the indexes 0 to n. Without DIM the highest index is 10. SHARE
 >statements
 >LOOP
 Repeats the statements. Without a condition until EXIT DO. MB5 only.
+@DRAW
+>DRAW commands$
+After SCREEN 1 to 13 (MB5): draws from the last point. U D L R E F G H n go up, down, left, right and diagonally, M x,y to a point, M +x,-y by so much. B before it: without drawing, N: and back again. C n colour, S n size (4 is normal), A n or TA n turned by 90 or 1 degrees, P colour, border fills.
 @ELSE
 >IF condition THEN ... ELSE ...
 Part of IF: what happens if the condition is false.
@@ -331,10 +334,10 @@ Gives a value to a variable. The word can be left out.
 >LIBRARY CLOSE
 Opens a library of the system. Its functions then work like SUBs. It needs the file graphics.bmap; FDConvert in the menu Tools makes it.
 @LINE
->LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b]]
+>LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b][, style]]
 >LINE INPUT ["text";] a$
 >LINE INPUT #n, a$
-Draws a line, with b a box, with bf a filled box. LINE INPUT reads a whole line with commas and quotes.
+Draws a line, with b a box, with bf a filled box. LINE INPUT reads a whole line with commas and quotes. style (MB5) has 16 bits, one for each dot.
 @LIST
 >LIST [from][-to]
 >LLIST
@@ -541,7 +544,7 @@ At least one must be true. Works on each bit: 12 OR 10 is 14.
 Part of OPEN and WINDOW.
 @PAINT
 >PAINT [STEP](x,y)[, colour[, border]]
-Fills an area from this point up to the border colour.
+Fills an area from this point up to the border colour. After SCREEN 1 to 13 (MB5) the colour may be a text with a pattern.
 @PALETTE
 >PALETTE number, red, green, blue
 >PALETTE number, colour
@@ -569,9 +572,13 @@ Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
 @PLAY
 >PLAY music$
 Plays notes as in QBasic (MB5): A to G with # or - and a length, O octave, < > other octave, L length, T tempo, P pause, N number, MB in the background, MF waits.
+@PMAP
+>PMAP(n, what)
+After SCREEN 1 to 13 (MB5): turns a number of WINDOW into dots, what 0 for x and 1 for y, or dots into such a number, 2 for x and 3 for y.
 @POINT
 >POINT(x, y)
-The colour number of a point, -1 outside of the window.
+>POINT(n)
+The colour number of a point, -1 outside of the window. POINT(n) after SCREEN 1 to 13 (MB5): x and y of the last point, with 0 and 1 in dots, with 2 and 3 in numbers of WINDOW.
 @POKE
 >POKE address, value
 >POKEW address, value
@@ -823,7 +830,9 @@ The address of a variable or an element of an array.
 @VIEW
 >VIEW PRINT line TO line
 >VIEW PRINT
-After SCREEN 0 (MB5): only these lines scroll. Without numbers it is the whole screen again.
+>VIEW [SCREEN] (x1,y1)-(x2,y2)[, colour[, border]]
+>VIEW
+After SCREEN 0 (MB5): only these lines scroll. Without numbers it is the whole screen again. VIEW without PRINT: graphics only in this part, whose corner is then 0,0, with SCREEN it is not.
 @WAIT
 >SOUND WAIT
 Part of SOUND.
@@ -850,7 +859,8 @@ Length of a line before text goes on in the next one, and the width of the colum
 >WINDOW CLOSE id
 >WINDOW OUTPUT id
 >WINDOW(n)
-Opens a window or makes it the one for output. The type is a sum: 1 size, 2 drag, 4 depth, 8 close gadget, 16 contents are kept. WINDOW(0) is the active window, (1) that for output, (2) and (3) width and height, (4) and (5) the place of the next text, (6) the highest colour, (7) the address of the window, (8) that of its RastPort.
+>WINDOW [SCREEN] (x1,y1)-(x2,y2)
+Opens a window or makes it the one for output. The type is a sum: 1 size, 2 drag, 4 depth, 8 close gadget, 16 contents are kept. WINDOW(0) is the active window, (1) that for output, (2) and (3) width and height, (4) and (5) the place of the next text, (6) the highest colour, (7) the address of the window, (8) that of its RastPort. Without a number, after SCREEN 1 to 13 (MB5): own numbers for the corners; y grows upwards, with SCREEN downwards. WINDOW alone ends that.
 @WRITE
 >WRITE a, b$
 >WRITE #n, a, b$

@@ -24,9 +24,9 @@ enum mb5_op {
 /* Form of a graphics command: MB5_FORM() of the word that belongs to it (CLOSE,
  * OUTPUT, PSET, XOR ..., MB5_BOX or MB5_BOXFILL), and STEP. MB5_PERIOD: SOUND as in
  * ACE, which wants a period instead of a frequency. MB5_PC: SCREEN as in QBasic,
- * with less than five numbers. */
+ * with less than five numbers. MB5_PLANE: WINDOW as there, which has no number. */
 enum { MB5_STEP1 = 1, MB5_STEP2 = 2, MB5_BOX = 1000, MB5_BOXFILL,
-       MB5_PERIOD, MB5_PC };
+       MB5_PERIOD, MB5_PC, MB5_PLANE };
 /* CALL of something that is no SUB: a function, rules of ACE; the type of the
  * function is in the upper byte. */
 enum { MB5_OUT_FUNCTION = 1, MB5_OUT_ACE = 2 };

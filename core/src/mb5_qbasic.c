@@ -50,13 +50,13 @@ static const char *const shared[] = {
     "ABS", "ALL", "AND", "APPEND", "AS", "ASC", "ATN", "BASE", "BEEP", "CALL", "CASE", "CDBL",
     "CHAIN", "CHDIR", "CHR$", "CINT", "CIRCLE", "CLEAR", "CLNG", "CLOSE", "CLS", "COLOR",
     "COMMON", "CONST", "COS", "CSNG", "CSRLIN", "CVD", "CVI", "CVL", "CVS", "DATA", "DATE$",
-    "DECLARE", "DEF", "DEFDBL", "DEFINT", "DEFLNG", "DEFSNG", "DEFSTR", "DIM", "DO", "ELSE",
+    "DECLARE", "DEF", "DEFDBL", "DEFINT", "DEFLNG", "DEFSNG", "DEFSTR", "DIM", "DO", "DRAW", "ELSE",
     "ELSEIF", "END", "EOF", "EQV", "ERASE", "ERL", "ERR", "ERROR", "EXIT", "EXP", "FIELD",
     "FILES", "FIX", "FN", "FOR", "FRE", "FUNCTION", "GET", "GOSUB", "GOTO", "HEX$", "IF", "IMP",
     "INKEY$", "INPUT", "INPUT$", "INSTR", "INT", "KILL", "LBOUND", "LCASE$", "LEFT$", "LEN",
     "LET", "LINE", "LOC", "LOCATE", "LOF", "LOG", "LOOP", "LPOS", "LPRINT", "LSET", "LTRIM$",
     "MID$", "MKD$", "MKI$", "MKL$", "MKS$", "MOD", "NAME", "NEXT", "NOT", "OCT$", "OFF", "ON",
-    "OPEN", "OPTION", "OR", "OUTPUT", "PAINT", "PALETTE", "PEEK", "PLAY", "POINT", "POKE", "POS",
+    "OPEN", "OPTION", "OR", "OUTPUT", "PAINT", "PALETTE", "PEEK", "PLAY", "PMAP", "POINT", "POKE", "POS",
     "PRESET", "PRINT", "PSET", "PUT", "RANDOMIZE", "READ", "REDIM", "REM", "RESTORE", "RESUME",
     "RETURN", "RIGHT$", "RND", "RSET", "RTRIM$", "RUN", "SADD", "SCREEN", "SELECT", "SGN",
     "SHARED", "SIN", "SINGLE", "SLEEP", "SOUND", "SPACE$", "SPC", "SQR", "STATIC", "STEP",
@@ -67,9 +67,9 @@ static const char *const shared[] = {
 
 /* Words of QBasic that MUIBasic5 does not have. */
 static const char *const missing[] = {
-    "ABSOLUTE", "BLOAD", "BSAVE", "COMMAND$", "DRAW", "ENVIRON", "ENVIRON$", "ERDEV", "ERDEV$",
+    "ABSOLUTE", "BLOAD", "BSAVE", "COMMAND$", "ENVIRON", "ENVIRON$", "ERDEV", "ERDEV$",
     "FILEATTR", "FREEFILE", "INTERRUPT", "IOCTL", "IOCTL$", "LOCK", "MKDIR", "MKDMBF$",
-    "MKSMBF$", "CVDMBF", "CVSMBF", "PEN", "PMAP", "RESET", "RMDIR", "SEEK", "SETMEM",
+    "MKSMBF$", "CVDMBF", "CVSMBF", "PEN", "RESET", "RMDIR", "SEEK", "SETMEM",
     "SHELL", "UEVENT", "UNLOCK", "VARPTR$", "VARSEG"
 };
 

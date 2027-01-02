@@ -23,7 +23,7 @@ PRINT One.Area; One.Menu; Mouse1; _
 READ A$, B$: PRINT A$; "/"; B$
 DATA Mouse, "{x}" : ' menu
 REM Wave Ž
-IF INKEY$ = CHR$(0) + "H" THEN DRAW "c"
+IF INKEY$ = CHR$(0) + "H" THEN BLOAD "c"
 t# = TIMER: FOR i# = 1 TO 1000: NEXT i#      ' waits
 IF TIMER - t# > .05 AND TIMER - t# < .3 THEN PRINT "waited"
 100 Show "end", 1

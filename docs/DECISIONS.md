@@ -265,3 +265,9 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - **`TIMER`** lässt sich auf dem DOS-Bildschirm höchstens 1000-mal je Sekunde abfragen. `GORILLA.BAS` zählt damit die Geschwindigkeit des Rechners und wartet auf schnelleren länger; mit 1000 stimmt sein Tempo.
 - **`DEF FNa` in ACE und MB5:** `FNa` ist dort ein Name, damit Variablen `fname$` heißen dürfen. Er ist die Funktion, wenn es `DEF FNa` oder `DEF FN a` gibt. In AmigaBASIC ist `FNa` immer `FN a`.
 - **`LTRIM$`, `RTRIM$`, `TRIM$`** entfernen Leerzeichen und Tabulatoren, wie die ACE-Dokumentation sagt.
+- **`VIEW`, `WINDOW`, `PMAP`, `POINT(n)`, `DRAW`** (`runtime/src/mb5_pcdraw.c`), nur im Dialekt MB5 und nur nach `SCREEN` 1 bis 13; `DRAW` und `PMAP` sind dort neue Wörter. Vorläufig wie die anderen Wörter aus QBasic, bis Michael zugestimmt hat. Belegt aus dem Handbuch von QuickBASIC 4.5, Kapitel 5.5 bis 5.10.
+  - `WINDOW` ohne Nummer ist das von QBasic, mit Nummer weiter das Fenster des Amiga.
+  - Ungeprüft: Der Rahmen von `VIEW` liegt einen Punkt außerhalb; `DRAW` gleicht beim Drehen aus, dass die Punkte nicht quadratisch sind; nach `VIEW` und `WINDOW` bleibt der letzte Punkt an seiner Stelle auf dem Bildschirm; nach `CLS` ist er in der Mitte.
+  - Farbe, Größe und Drehung von `DRAW` gelten für das nächste `DRAW` weiter, die Farbe bis zum nächsten `COLOR`.
+- **Füllen mit Muster oder in `VIEW`** rechnet die Laufzeit selbst und braucht dafür gut ein Byte je Punkt. Sonst füllt auf dem Amiga weiter `Flood()`.
+- **`LINE` mit Linienmuster** geht im Dialekt MB5 auch in einem Fenster des Amiga (übersetzt, nicht getestet).

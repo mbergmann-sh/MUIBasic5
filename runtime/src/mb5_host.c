@@ -196,6 +196,11 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
     }
     if (keyword == MB5_K_PLAY)
         return pc_play(arg[0].s, arg[0].n);
+    if (keyword == MB5_K_DRAW || keyword == MB5_K_VIEW || keyword == MB5_K_PMAP ||
+        (keyword == MB5_K_WINDOW && (MB5_WORD(form) == MB5_PLANE ||
+                                     MB5_WORD(form) == MB5_K_SCREEN)) ||
+        (keyword == MB5_K_POINT && count == 1))
+        return pc_active() ? pc_graphic(keyword, form, arg, count) : 5;
     if (pc_active()) {
         if (keyword == MB5_K_SOUND && MB5_WORD(form) < 0)
             return pc_sound(form, arg, count);

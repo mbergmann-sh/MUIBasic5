@@ -2157,6 +2157,20 @@ static void pop_memory(struct mb5_vm *vm, struct mb5_arg *a)
     }
 }
 
+/* After WINDOW (QBasic) places may be any numbers; the host looks at them. */
+static int has_places(int keyword)
+{
+    return keyword == MB5_K_PSET || keyword == MB5_K_PRESET || keyword == MB5_K_LINE ||
+           keyword == MB5_K_CIRCLE || keyword == MB5_K_PAINT || keyword == MB5_K_GET ||
+           keyword == MB5_K_PUT || keyword == MB5_K_WINDOW;
+}
+
+/* To the nearest whole number, halves to the even one; no overflow. */
+static long near(double d)
+{
+    return d > 2e9 ? 2000000000 : d < -2e9 ? -2000000000 : d == d ? (long)rint(d) : 0;
+}
+
 static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
 {
     struct mb5_arg arg[MB5_ARGS];
@@ -2183,7 +2197,9 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
             d = real(vm, v);
             arg[i].type = 'n';
             arg[i].d = d;
-            if (fabs(d) > max + 1)               /* rounding comes below */
+            if (vm->pc && has_places(keyword))
+                arg[i].n = near(d);
+            else if (fabs(d) > max + 1)          /* rounding comes below */
                 fail(vm, 6);
             else
                 arg[i].n = whole(vm, v, max);
@@ -2292,7 +2308,12 @@ static void graphic_function(struct mb5_vm *vm, int keyword, int count)
     memset(arg, 0, sizeof arg);
     for (i = count - 1; i >= 0; i--) {
         arg[i].type = 'n';
-        arg[i].n = pop_integer(vm);
+        if (vm->pc && (keyword == MB5_K_POINT || keyword == MB5_K_PMAP)) {
+            arg[i].d = pop_real(vm);             /* WINDOW: also parts of a number */
+            arg[i].n = near(arg[i].d);
+        } else {
+            arg[i].n = pop_integer(vm);
+        }
     }
     if (!vm->hot.error)
         error = vm->host.graphic(vm->host.ctx, keyword, 0, arg, count);
@@ -2304,6 +2325,8 @@ static void graphic_function(struct mb5_vm *vm, int keyword, int count)
     }
     if (keyword == MB5_K_WINDOW || keyword == MB5_K_SCREEN)
         push_long(vm, vm->hot.error ? 0 : arg[0].n);
+    else if (keyword == MB5_K_PMAP || (keyword == MB5_K_POINT && count == 1))
+        push_single(vm, vm->hot.error ? 0 : arg[0].d);
     else
         push_integer(vm, vm->hot.error ? 0 : arg[0].n);
 }
@@ -2547,7 +2570,7 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         translate(vm);
         break;
     case MB5_K_SAY: case MB5_K_SCREEN:
-    case MB5_K_POINT: case MB5_K_WINDOW: case MB5_K_MENU: case MB5_K_MOUSE:
+    case MB5_K_POINT: case MB5_K_PMAP: case MB5_K_WINDOW: case MB5_K_MENU: case MB5_K_MOUSE:
     case MB5_K_STICK: case MB5_K_STRIG: case MB5_K_COLLISION:
     case MB5_K_OBJECT_X: case MB5_K_OBJECT_Y: case MB5_K_OBJECT_VX:
     case MB5_K_OBJECT_VY:

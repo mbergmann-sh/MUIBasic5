@@ -152,56 +152,10 @@ void dev_line(long x1, long y1, long x2, long y2, int c)
     }
 }
 
-/* Line by line; seen has a bit for each dot, todo places where a line begins. */
-static int is_free(const unsigned char *seen, long at, int border)
-{
-    return dots[at] != border && !(seen[at >> 3] >> (at & 7) & 1);
-}
-
 int dev_paint(long x, long y, int c, int border)
 {
-    long wide = mode.width, *todo = NULL, *more, room = 0, count = 0, at, from, to, k, i;
-    unsigned char *seen = dots ? calloc((size_t)wide * (size_t)mode.height / 8 + 1, 1) : NULL;
-    int side, good = seen != NULL;
-
-    if (!dots)
-        return 1;
-    at = y * wide + x;
-    for (;;) {
-        if (good && is_free(seen, at, border)) {
-            for (from = at; from % wide && is_free(seen, from - 1, border); from--)
-                ;
-            for (to = at; (to + 1) % wide && is_free(seen, to + 1, border); to++)
-                ;
-            for (i = from; i <= to; i++) {
-                dots[i] = (unsigned char)c;
-                seen[i >> 3] |= (unsigned char)(1 << (i & 7));
-            }
-            for (side = -1; side < 2 && good; side += 2)
-                for (i = from; i <= to; i++) {
-                    k = i + side * wide;
-                    if (k < 0 || k >= wide * mode.height || !is_free(seen, k, border) ||
-                        (i > from && is_free(seen, k - 1, border)))
-                        continue;
-                    if (count == room) {
-                        more = realloc(todo, (size_t)(room + 256) * sizeof *todo);
-                        if (!more) {
-                            good = 0;
-                            break;
-                        }
-                        todo = more;
-                        room += 256;
-                    }
-                    todo[count++] = k;
-                }
-        }
-        if (!good || !count)
-            break;
-        at = todo[--count];
-    }
-    free(seen);
-    free(todo);
-    return good;
+    (void)x, (void)y, (void)c, (void)border;
+    return -1;
 }
 
 int dev_get(long x, long y, long width, long height, unsigned char *to)
