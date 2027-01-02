@@ -1,12 +1,13 @@
 .key NAME/A
 .bra {
 .ket }
-; a key, two names, 1 point, gravity; P; 45 degrees, 60; then 45, 1 hits oneself
+; a key, two names, 1 point, gravity; P; 45 degrees, 60; then 90 degrees, 5: straight
+; up and down again, that ends the game
 MB5TEST:build/hand w250 k64 w100 k68 w20 k68 w20 k1 k68 w20 k68 w100 k25 w150
 Execute MB5TEST:shot gor_{NAME}_1
 MB5TEST:build/hand k4 k5 k68 w20 k6 k10 k68 w50
 Execute MB5TEST:shot gor_{NAME}_2
-MB5TEST:build/hand w500 k4 k5 k68 w20 k1 k68 w40
+MB5TEST:build/hand w500 k9 k10 k68 w20 k5 k68 w100
 Execute MB5TEST:shot gor_{NAME}_3
 MB5TEST:build/hand w600
 Execute MB5TEST:shot gor_{NAME}_4
