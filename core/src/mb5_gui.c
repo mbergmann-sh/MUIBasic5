@@ -393,6 +393,55 @@ int mb5_gui_move(struct mb5_gui *g, int down)
     return 1;
 }
 
+struct mb5_gui *mb5_gui_wrap(struct mb5_gui *item)
+{
+    struct mb5_gui *group;
+
+    if (!item->parent || !mb5_gui_fits(MB5_GUI_GROUP, item->kind) ||
+        !(group = mb5_gui_new(MB5_GUI_GROUP, "")))
+        return NULL;
+    mb5_gui_insert(item->parent, item, group);
+    mb5_gui_remove(item);
+    mb5_gui_insert(group, NULL, item);
+    return group;
+}
+
+struct mb5_gui *mb5_gui_unwrap(struct mb5_gui *group)
+{
+    struct mb5_gui *parent = group->parent, *first = group->child, *after = group, *g;
+
+    if (!parent || group->kind != MB5_GUI_GROUP || parent->kind == MB5_GUI_REGISTER)
+        return NULL;
+    while ((g = group->child) != NULL) {
+        mb5_gui_remove(g);
+        mb5_gui_insert(parent, after, g);
+        after = g;
+    }
+    mb5_gui_free(group);
+    return first ? first : parent;
+}
+
+int mb5_gui_drop(struct mb5_gui *item, struct mb5_gui *above)
+{
+    struct mb5_gui *parent, *after = NULL;
+
+    if (!item->parent || item->kind == MB5_GUI_MENUS)
+        return 0;
+    for (parent = above; parent; parent = parent->parent)
+        if (parent == item)
+            return 0;
+    for (parent = above; parent && !mb5_gui_fits(parent->kind, item->kind);
+         parent = parent->parent)
+        after = parent;
+    if (!parent)
+        return 0;
+    if (!after)
+        return move_into(parent, item, 1);
+    mb5_gui_remove(item);
+    mb5_gui_insert(parent, after, item);
+    return 1;
+}
+
 struct mb5_gui *mb5_gui_twice(struct mb5_gui *root, struct mb5_gui *item)
 {
     struct mb5_gui *copy, *g;
