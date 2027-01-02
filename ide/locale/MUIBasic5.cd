@@ -634,3 +634,6 @@ Line (1 to %ld):
 MSG_GOTO_OK (209//)
 _Go
 ;
+MSG_COMMANDS_OK (210//)
+_OK
+;

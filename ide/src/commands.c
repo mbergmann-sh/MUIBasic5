@@ -12,7 +12,8 @@
 
 #define MOST 400
 
-static Object *window, *list, *filter, *text_window, *text;
+static Object *window, *list, *filter, *text_window, *text, *ok;
+static BOOL by_help;                             /* the Help key opened the list */
 static char *data;
 static const char *names[MOST];
 static char *bodies[MOST];
@@ -66,11 +67,20 @@ Object *commands_text_window(void)
                     MUIA_Background, MUII_ReadListBack,
                 End),
             End,
+            Child, HGroup,
+                Child, HSpace(0),
+                Child, ok = SimpleButton(txt(MSG_COMMANDS_OK)),
+                Child, HSpace(0),
+            End,
         End,
     End;
-    if (text_window)
+    if (text_window) {
+        set(ok, MUIA_CycleChain, TRUE);
+        DoMethod(ok, MUIM_Notify, MUIA_Pressed, FALSE,
+                 MUIV_Notify_Application, 2, MUIM_Application_ReturnID, ID_COMMANDS_OK);
         DoMethod(text_window, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
                  MUIV_Notify_Self, 3, MUIM_Set, MUIA_Window_Open, FALSE);
+    }
     return text_window;
 }
 
@@ -135,14 +145,30 @@ void commands_filter(void)
     set(list, MUIA_List_Quiet, FALSE);
 }
 
-void commands_open(void)
+static void open_list(void)
 {
-    if (!load(FALSE))
-        return;
     if (!value(list, MUIA_List_Entries))
         commands_filter();
     set(window, MUIA_Window_Open, TRUE);
     set(window, MUIA_Window_ActiveObject, filter);
+}
+
+void commands_open(void)
+{
+    if (!load(FALSE))
+        return;
+    by_help = FALSE;
+    open_list();
+}
+
+/* Behind the Help key both windows go, unless the list was open before. */
+void commands_ok(void)
+{
+    set(text_window, MUIA_Window_Open, FALSE);
+    if (by_help) {
+        set(window, MUIA_Window_Open, FALSE);
+        set(win, MUIA_Window_Activate, TRUE);
+    }
 }
 
 /* The syntax stands out; > at the start of a line goes away. */
@@ -175,6 +201,7 @@ static void show(LONG i)
     set(text_window, MUIA_Window_Title, title);
     set(text, MUIA_Floattext_Text, shown);
     set(text_window, MUIA_Window_Open, TRUE);
+    set(text_window, MUIA_Window_ActiveObject, ok);      /* for RETURN */
 }
 
 void commands_show(void)
@@ -195,15 +222,17 @@ void commands_word(const char *word)
 
     if (!load(FALSE))
         return;
+    if (!value(window, MUIA_Window_Open))
+        by_help = TRUE;
     for (i = 0; i < count && Stricmp((CONST_STRPTR)names[i], (CONST_STRPTR)word); i++)
         ;
     if (i == count) {
-        commands_open();
+        open_list();
         return;
     }
     DoMethod(filter, MUIM_NoNotifySet, MUIA_String_Contents, (IPTR)"");
     commands_filter();                           /* all of them, in the same order */
-    commands_open();
+    open_list();
     DoMethod(list, MUIM_NoNotifySet, MUIA_List_Active, i);
     DoMethod(list, MUIM_List_Jump, MUIV_List_Jump_Active);
     show(i);

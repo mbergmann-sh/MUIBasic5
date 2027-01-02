@@ -632,3 +632,6 @@ Zeile (1 bis %ld):
 MSG_GOTO_OK
 _Springen
 ;
+MSG_COMMANDS_OK
+_OK
+;
