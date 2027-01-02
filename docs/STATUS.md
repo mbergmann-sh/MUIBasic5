@@ -10,8 +10,10 @@ Mit Michaels Zustimmung in `main` (Zweig `help-ok`): „OK“ unter der Erkläru
 - Fertig: Modell, Dateien `.mbgui`, erzeugtes Programm, Fenster mit Baum, Eigenschaften, Vorschau und Menüs. Beschreibung: `GUIBUILDER.md`.
 - PC: `make test-host` ohne Fehler, darin `test_gui` 74 und `gui.py` 19 richtig. vamos: `compiled.py` 188, `library.py` 27 richtig, 0 falsch.
 - Abnahme im emulierten 68040, OS 3.2 (`tests/emu/idebuilder.script`): Ein Programm mit zwei Fenstern, Liste und Menü entsteht über die ARexx-Befehle des Builders, erneutes Erzeugen lässt eigenen Code unverändert, das kompilierte Programm läuft. Mit der Maus und Tastatur: Objekt einfügen, Namen ändern, Rückgängig.
-- Nicht getestet: `MUIBasic5'040` mit dem Builder, Dateirequester und Rückfrage bei ungespeicherten Änderungen, die Auswahl von Ereignissen im Popup, Vorschau für alle 18 Arten, Doppelklick in der Liste des erzeugten Programms, echte Hardware.
+- Dieselbe Abnahme mit `MUIBasic5'040`: bestanden.
+- Nicht getestet: Dateirequester und Rückfrage bei ungespeicherten Änderungen, die Auswahl von Ereignissen im Popup, Vorschau für alle 18 Arten, Doppelklick in der Liste des erzeugten Programms, echte Hardware.
 - Falle beim Testen: Nach einem Zweigwechsel `make runtime` laufen lassen. Mit alten `mb5rt.*` endet ein erzeugtes Programm sofort mit Fehler 35.
+- Auf demselben Zweig, von Michael gemeldet: Steht dem kompilierten Programm eine andere Datei im Weg (bei `abasic/demo.bas` das alte `Demo`), erklärt die IDE das und lässt einen anderen Namen wählen, vorbelegt mit `.exe`. Der Name gilt, bis der Text geschlossen oder anders gespeichert wird. `tests/emu/ideinway.script` mit beiden Fassungen bestanden. Nicht getestet: Auswahl eines Programms, das es schon gibt.
 - Nächster Schritt: `ASSEM` und `EXTERNAL`.
 
 ## Aussehen, Syntax unter der Maus, „Neu“ (Zweig `ide-prefs`)
