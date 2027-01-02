@@ -121,6 +121,8 @@ struct doc *doc_current(void)
 
 static void name_it(struct doc *d, const char *path)
 {
+    if (strcmp(d->path, path))
+        *d->program = '\0';
     snprintf(d->path, sizeof d->path, "%s", path);
     if (*path)
         snprintf(d->name, sizeof d->name, "%s", (char *)FilePart((STRPTR)path));

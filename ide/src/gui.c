@@ -70,7 +70,7 @@ static const struct entry {
     {ITEM,  0, ID_FDCONVERT,    MSG_MENU_FDCONVERT,    "B"},
     {ITEM,  0, ID_QBASIC,       MSG_MENU_QBASIC,       "5"},
     {BAR,   0, 0,               0,                     NULL},
-    {ITEM,  1, ID_MUIGUI,       MSG_MENU_MUIGUI,       "J"},
+    {ITEM,  0, ID_MUIGUI,       MSG_MENU_MUIGUI,       "J"},
     {ITEM,  1, ID_REACTION,     MSG_MENU_REACTION,     "W"},
     {ITEM,  1, ID_GADTOOLS,     MSG_MENU_GADTOOLS,     "T"},
 
@@ -245,7 +245,7 @@ BOOL gui_open(void)
     static const char *head[4];
     static char widest[64];
     Object *(*const others[])(void) = {find_window, goto_window, new_window, prefs_window, commands_window,
-                                       commands_text_window, debug_window};
+                                       commands_text_window, debug_window, builder_window};
     Object *o;
     int i;
 

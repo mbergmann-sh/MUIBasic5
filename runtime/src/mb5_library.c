@@ -227,6 +227,66 @@ static const unsigned char *find_standard(const char *name, struct library **in)
     return NULL;
 }
 
+/* What a program for MUI needs is known without .bmap and LIBRARY, in ACE and MB5.
+ * The numbers are those of the .fd files. */
+static const struct { const char *library; int size; const char *map; } known[] = {
+#define KNOWN(library, map) {library, sizeof map, map}
+    KNOWN("muimaster", "MUI_NewObjectA\0\377\342\11\12\0"
+                       "MUI_DisposeObject\0\377\334\11\0"
+                       "MUI_RequestA\0\377\326\1\2\3\11\12\13\14\0"
+                       "MUI_Error\0\377\276\0"
+                       "MUI_MakeObjectA\0\377\210\1\11"),
+    KNOWN("intuition", "SetAttrsA\0\375\170\11\12\0"
+                       "GetAttr\0\375\162\1\11\12"),
+    KNOWN("utility",   "CallHookPkt\0\377\232\11\13\12"),
+    KNOWN("exec",      "xWait\0\376\302\1\0"
+                       "SetSignal\0\376\316\1\2\0"
+                       "CopyMem\0\375\220\11\12\1")
+};
+
+static const unsigned char *find_known(const char *name, struct library **in)
+{
+    const unsigned char *map, *p;
+    struct library *l, *place;
+    char full[40];
+    unsigned i;
+
+    for (i = 0; i < sizeof known / sizeof *known; i++) {
+        map = (const unsigned char *)known[i].map;
+        if (!(p = mb5_bmap_find(map, known[i].size, name)))
+            continue;
+        strcpy(full, known[i].library);
+        strcat(full, ".library");
+        for (l = library, place = NULL; l < library + PLACES; l++) {
+            if (l->base && !strcmp(l->name, full) && l->size == known[i].size)
+                break;
+            if (!l->base && (!place || (place->map && !l->map)))
+                place = l;
+        }
+        if (l == library + PLACES) {
+            if (!(l = place))
+                return NULL;
+            forget(l);
+            l->map = malloc(known[i].size);      /* like one from a file */
+            if (!l->map)
+                return NULL;
+            memcpy(l->map, map, known[i].size);
+            l->size = known[i].size;
+            strcpy(l->name, full);               /* with .library no LIBRARY finds it */
+            nat_quiet(1);
+            l->base = nat_open(full);
+            nat_quiet(0);
+            if (!l->base) {
+                forget(l);
+                return NULL;
+            }
+        }
+        *in = l;
+        return p;
+    }
+    return NULL;
+}
+
 int lib_call(const char *name, int flags, long address, const long *arg, int count,
              long *result)
 {
@@ -237,6 +297,8 @@ int lib_call(const char *name, int flags, long address, const long *arg, int cou
 
     result[0] = result[1] = 0;
     p = find(name, 1, &in);
+    if (!p && (flags & MB5_OUT_ACE) && !address)
+        p = find_known(name, &in);
     if (!p && (flags & MB5_OUT_ACE) && !address)
         p = find_standard(name, &in);
     if (!p) {

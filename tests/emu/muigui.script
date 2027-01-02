@@ -1,0 +1,13 @@
+; First: make hand
+; A program with two windows, a list and a menu as the GUI builder makes it
+;   tools\run-uae.ps1 tests\emu\muigui.script -Files tests\emu\muigui -Timeout 240
+FailAt 30
+Stack 65536
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Echo "interpreted"
+Rx MB5TEST:muigui/gui.rexx run MB5TEST:build/mb5 --run MB5TEST:muigui/demo.bas
+Echo "compiled"
+MB5TEST:build/mb5 --cpu 68040 --fpu --compile MB5TEST:muigui/demo.bas MB5TEST:muigui/demo
+Rx MB5TEST:muigui/gui.rexx exe MB5TEST:muigui/demo
+Echo "end"

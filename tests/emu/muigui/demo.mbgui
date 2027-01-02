@@ -1,0 +1,60 @@
+MBGUI 1
+APPLICATION
+  Title = "Demo"
+  Base = "DEMO"
+  WINDOW main
+    Title = "Names"
+    OnClose = "*QUIT"
+    MENUS
+      MENU
+        Title = "Project"
+        ITEM loud
+          Title = "Loud"
+          Checkable = 1
+        END
+        SEPARATOR
+        END
+        ITEM quit
+          Title = "Quit"
+          Key = "Q"
+          OnChoose = "*QUIT"
+        END
+      END
+    END
+    LIST names
+      Entries = "Anna|Bert|Carla"
+      OnDoubleClick = ShowInfo
+    END
+    GROUP
+      Direction = horizontal
+      LABEL
+        Text = "Name"
+      END
+      STRING entry
+        OnEnter = AddName
+      END
+    END
+    GROUP
+      Direction = horizontal
+      SameSize = 1
+      BUTTON add
+        Text = "_Add"
+        OnClick = AddName
+      END
+      BUTTON show
+        Text = "_Info"
+        OnClick = ShowInfo
+      END
+    END
+  END
+  WINDOW info
+    Title = "Info"
+    TEXT infotext
+      Text = "nothing"
+    END
+    BUTTON
+      Text = "_Close"
+      OnClick = "*CLOSE"
+    END
+  END
+END

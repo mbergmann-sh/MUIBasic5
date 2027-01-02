@@ -84,6 +84,30 @@ static void edit(const char *command)
         DoMethod(d->editor, MUIM_TextEditor_ARexxCmd, (IPTR)command);
 }
 
+/* Another file has the name of the program: takes one from the user. */
+static BOOL other_name(struct doc *d, char *to)
+{
+    BPTR lock;
+
+    while (!build_may_replace(to)) {
+        if (ask(MSG_REQ_INTHEWAY_GADS, txt(MSG_REQ_INTHEWAY),
+                (char *)FilePart((STRPTR)to)) != 1)
+            return FALSE;
+        if (strlen(to) < PATH_SIZE - 5)
+            strcat(to, ".exe");
+        do {
+            if (!gui_file(to, MSG_ASL_PROGRAM, TRUE, "#?", NULL))
+                return FALSE;
+            lock = build_may_replace(to) ? Lock((CONST_STRPTR)to, ACCESS_READ) : 0;
+            if (lock)
+                UnLock(lock);
+        } while (lock && ask(MSG_REQ_OVERWRITE_GADS, txt(MSG_REQ_OVERWRITE),
+                             (char *)FilePart((STRPTR)to)) != 1);
+    }
+    strcpy(d->program, to);                      /* the next time without asking */
+    return TRUE;
+}
+
 /* Writes the program beside its text. */
 static void compile(struct doc *d)
 {
@@ -94,13 +118,20 @@ static void compile(struct doc *d)
             return;
     }
     build_target_name(d, to);
+    if (!build_working() && !build_may_replace(to) && !other_name(d, to))
+        return;
     if (!build_compile(d, to))
         ask(MSG_REQ_OK, "%s", gui_status_text());
 }
 
+static BOOL open_any(const char *path)
+{
+    return builder_is_file(path) ? builder_open(path) : doc_open(path) != NULL;
+}
+
 static void open_file(const char *path)
 {
-    if (!doc_open(path))
+    if (!open_any(path))
         ask(MSG_REQ_OK, "%s", gui_status_text());
 }
 
@@ -181,6 +212,7 @@ void handle(ULONG id)
         break;
     case ID_ABOUT:      ask(MSG_REQ_OK, txt(MSG_REQ_ABOUT), MB5_VERSION, MB5_DATE); break;
     case ID_ABOUTMUI:   DoMethod(app, MUIM_Application_AboutMUI, (IPTR)win); break;
+    case ID_MUIGUI:     builder_handle(id); break;
     case ID_JUMP:       build_jump(-1); break;
     case ID_STOP:
         DoMethod(d->editor, MUIM_MB5Editor_ToggleStop,
@@ -198,6 +230,7 @@ void handle(ULONG id)
     case ID_DEBUG_STEP: case ID_DEBUG_OVER: case ID_DEBUG_OUT: case ID_DEBUG_PAUSE:
     case ID_DEBUG_END:  debug_command(id); break;
     case ID_DEBUG_JUMP: debug_jump(); break;
+    default:            builder_handle(id); break;
     }
 }
 
@@ -210,13 +243,13 @@ static void open_arguments(int argc, char **argv)
 
     if (argc) {
         for (i = 1; i < argc; i++)
-            doc_open(argv[i]);
+            open_any(argv[i]);
         return;
     }
     for (i = 1; i < wb->sm_NumArgs; i++)
         if (NameFromLock(wb->sm_ArgList[i].wa_Lock, (STRPTR)path, sizeof path) &&
             AddPart((STRPTR)path, wb->sm_ArgList[i].wa_Name, sizeof path))
-            doc_open(path);
+            open_any(path);
 }
 
 static void loop(void)
@@ -229,7 +262,7 @@ static void loop(void)
         if (id == MUIV_Application_ReturnID_Quit || id == ID_QUIT) {
             if (value(app, MUIA_Application_ForceQuit))
                 return;
-            if (docs_may_quit()) {
+            if (builder_may_quit() && docs_may_quit()) {
                 if (debug_may_quit())
                     return;
                 ask(MSG_REQ_OK, "%s", gui_status_text());
@@ -285,6 +318,7 @@ int main(int argc, char **argv)
                 loop();
             }
             set(win, MUIA_Window_Open, FALSE);
+            builder_close();
         }
         if (app)
             MUI_DisposeObject(app);
@@ -292,6 +326,7 @@ int main(int argc, char **argv)
     debug_exit();
     build_exit();
     commands_exit();
+    builder_exit();
     rexx_exit();
     docs_exit();
     mb5editor_exit();

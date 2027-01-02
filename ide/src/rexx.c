@@ -191,7 +191,7 @@ COMMAND(rx_menu)
         {"FIND", ID_FIND}, {"GOTOLINE", ID_GOTO}, {"PREFERENCES", ID_PREFS}, {"COMMANDS", ID_COMMANDS},
         {"SHOWCOMMAND", ID_COMMANDS_SHOW}, {"EXPLAIN", ID_COMMANDS_WORD}, {"EXPLAINED", ID_COMMANDS_OK}, {"DIRECT", ID_DIRECT}, {"ABOUT", ID_ABOUT},
         {"NEW", ID_NEW}, {"OPEN", ID_OPEN}, {"SAVEAS", ID_SAVEAS}, {"FDCONVERT", ID_FDCONVERT},
-        {"QBASIC", ID_QBASIC},
+        {"QBASIC", ID_QBASIC}, {"MUIGUI", ID_MUIGUI}, {"COMPILE", ID_COMPILE},
         {"DEBUG", ID_DEBUG}, {"SAVEPREFS", ID_PREFS_SAVE}, {"MUIPREFS", ID_PREFS_MUI}, {"ABOUTMUI", ID_ABOUTMUI}
     };
     ULONG i;
@@ -258,6 +258,13 @@ COMMAND(rx_break)
     return reply(answer);
 }
 
+COMMAND(rx_builder)
+{
+    if (!builder_command((char *)arg[0], (char *)arg[1], answer, sizeof answer))
+        return RETURN_WARN;
+    return *answer ? reply(answer) : RETURN_OK;
+}
+
 #define LINE(name, template, count, hook) \
     {(CONST_STRPTR)name, (CONST_STRPTR)template, count, &hook, {0, 0, 0, 0, 0}}
 
@@ -296,5 +303,6 @@ const struct MUI_Command rexx_commands[] = {
     LINE("VARIABLE", "NAME/A",               1, rx_variable),
     LINE("CALLS",    NULL,                   0, rx_calls),
     LINE("BREAK",    "LINE/N",               1, rx_break),
+    LINE("BUILDER",  "ACTION/A,VALUE/F",     2, rx_builder),
     {NULL, NULL, 0, NULL, {0, 0, 0, 0, 0}}
 };

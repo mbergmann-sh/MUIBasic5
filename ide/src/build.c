@@ -174,6 +174,10 @@ BOOL build_target_name(const struct doc *d, char *path)
 
     if (!n)
         return FALSE;
+    if (*d->program) {
+        strcpy(path, d->program);
+        return TRUE;
+    }
     strcpy(path, d->path);
     if (n > 4 && !Stricmp((CONST_STRPTR)path + n - 4, (CONST_STRPTR)".bas"))
         path[n - 4] = '\0';
@@ -185,7 +189,7 @@ BOOL build_target_name(const struct doc *d, char *path)
 }
 
 /* Nothing but a program may be replaced. */
-static BOOL may_replace(const char *path)
+BOOL build_may_replace(const char *path)
 {
     BPTR f = Open((CONST_STRPTR)path, MODE_OLDFILE);
     ULONG start = 0;
@@ -214,7 +218,7 @@ BOOL build_compile(struct doc *d, const char *to)
         gui_status("%s", txt(MSG_REQ_NO68000FPU));
         return FALSE;
     }
-    if (to && !may_replace(to)) {
+    if (to && !build_may_replace(to)) {
         gui_status(txt(MSG_REQ_NOPROGRAM), to);
         return FALSE;
     }

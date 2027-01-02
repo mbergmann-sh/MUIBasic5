@@ -1,0 +1,12 @@
+; IDE: compile, but a file that is no program has the name
+;   tools\run-uae.ps1 tests\emu\ideinway.script -Timeout 240
+;       -Files tests\emu\ideinway,build\Catalogs,ide\help
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Stack 65536
+Rx MB5TEST:ideinway/inway.rexx >MB5TEST:ideinway/inway.out
+Type MB5TEST:ideinway/inway.out
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?

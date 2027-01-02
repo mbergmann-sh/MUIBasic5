@@ -635,3 +635,312 @@ _Springen
 MSG_COMMANDS_OK
 _OK
 ;
+MSG_GUI_TITLE
+MUI-GUI-Builder: %s%s
+;
+MSG_GUI_NEW
+_Neu
+;
+MSG_GUI_OPEN
+Ö_ffnen...
+;
+MSG_GUI_SAVE
+_Speichern
+;
+MSG_GUI_SAVEAS
+Speichern _als...
+;
+MSG_GUI_UNDO
+_Rückgängig
+;
+MSG_GUI_PREVIEW
+_Vorschau
+;
+MSG_GUI_PROGRAM
+_Programm
+;
+MSG_GUI_INSERT
+Einfügen
+;
+MSG_GUI_OBJECTS
+Objekte
+;
+MSG_GUI_PROPERTIES
+Eigenschaften
+;
+MSG_GUI_UP
+Hoch
+;
+MSG_GUI_DOWN
+Runter
+;
+MSG_GUI_TWICE
+Verdoppeln
+;
+MSG_GUI_DELETE
+Löschen
+;
+MSG_GUI_NAME
+Name
+;
+MSG_GUI_UNTITLED
+ohne Namen
+;
+MSG_GUI_ENTRIES
+Erste|Zweite
+;
+MSG_GUI_ASL_OPEN
+Oberfläche öffnen
+;
+MSG_GUI_ASL_SAVE
+Oberfläche speichern als
+;
+MSG_GUI_HINT_EVENT
+Name einer SUB. Fehlt sie im Programm, wird sie angelegt.\n*QUIT beendet das Programm, *CLOSE schließt das Fenster,\n*OPEN und ein Name öffnet ein Fenster.
+;
+MSG_GUI_HINT_ENTRIES
+Mehrere Einträge mit | dazwischen: rot|grün|blau
+;
+MSG_GUI_READY
+Objekt wählen, dann einfügen, ändern oder verschieben.
+;
+MSG_GUI_NO_PLACE
+Dafür ist hier kein Platz.
+;
+MSG_GUI_NO_PREVIEW
+MUI kann dieses Fenster nicht zeigen.
+;
+MSG_GUI_BAD_FILE
+%s, Zeile %ld: Das ist keine Oberfläche (%s).
+;
+MSG_GUI_BAD
+%s %s: %s
+;
+MSG_GUI_MADE
+%s: Die Oberfläche ist auf dem neuesten Stand.
+;
+MSG_GUI_SAVED
+%s ist gespeichert.
+;
+MSG_GUIK_APPLICATION
+Anwendung
+;
+MSG_GUIK_WINDOW
+Fenster
+;
+MSG_GUIK_GROUP
+Gruppe
+;
+MSG_GUIK_REGISTER
+Register
+;
+MSG_GUIK_LABEL
+Beschriftung
+;
+MSG_GUIK_TEXT
+Text
+;
+MSG_GUIK_BUTTON
+Knopf
+;
+MSG_GUIK_STRING
+Eingabefeld
+;
+MSG_GUIK_CHECK
+Häkchen
+;
+MSG_GUIK_CYCLE
+Auswahl
+;
+MSG_GUIK_RADIO
+Radioknöpfe
+;
+MSG_GUIK_SLIDER
+Schieber
+;
+MSG_GUIK_GAUGE
+Balken
+;
+MSG_GUIK_LIST
+Liste
+;
+MSG_GUIK_SPACE
+Abstand
+;
+MSG_GUIK_LINE
+Linie
+;
+MSG_GUIK_MENUS
+Menüs
+;
+MSG_GUIK_MENU
+Menü
+;
+MSG_GUIK_ITEM
+Menüpunkt
+;
+MSG_GUIK_SEPARATOR
+Trennlinie
+;
+MSG_GUIP_TITLE
+Titel
+;
+MSG_GUIP_VERSION
+Version
+;
+MSG_GUIP_AUTHOR
+Autor
+;
+MSG_GUIP_COPYRIGHT
+Copyright
+;
+MSG_GUIP_DESCRIPTION
+Beschreibung
+;
+MSG_GUIP_BASE
+Name für ARexx
+;
+MSG_GUIP_DIRECTION
+Richtung
+;
+MSG_GUIP_OPEN
+Beim Start öffnen
+;
+MSG_GUIP_ONCLOSE
+Beim Schließen
+;
+MSG_GUIP_ID
+Kennung des Fensters
+;
+MSG_GUIP_COLUMNS
+Spalten
+;
+MSG_GUIP_FRAME
+Rahmen
+;
+MSG_GUIP_SAMESIZE
+Gleiche Größe
+;
+MSG_GUIP_SPACING
+Abstand in Pixeln
+;
+MSG_GUIP_TITLES
+Titel der Seiten
+;
+MSG_GUIP_TEXT
+Text
+;
+MSG_GUIP_ALIGN
+Ausrichtung
+;
+MSG_GUIP_ONCLICK
+Beim Anklicken
+;
+MSG_GUIP_MAXLEN
+Höchstens Zeichen
+;
+MSG_GUIP_ACCEPT
+Nur diese Zeichen
+;
+MSG_GUIP_SECRET
+Verdeckt
+;
+MSG_GUIP_ONENTER
+Bei RETURN
+;
+MSG_GUIP_CHECKED
+Angehakt
+;
+MSG_GUIP_ONCHANGE
+Bei Änderung
+;
+MSG_GUIP_ENTRIES
+Einträge
+;
+MSG_GUIP_ACTIVE
+Gewählter Eintrag
+;
+MSG_GUIP_MIN
+Kleinster Wert
+;
+MSG_GUIP_MAX
+Größter Wert
+;
+MSG_GUIP_VALUE
+Wert
+;
+MSG_GUIP_ONSELECT
+Bei Auswahl
+;
+MSG_GUIP_ONDOUBLECLICK
+Bei Doppelklick
+;
+MSG_GUIP_KEY
+Tastenkürzel
+;
+MSG_GUIP_CHECKABLE
+Mit Häkchen
+;
+MSG_GUIP_DISABLED
+Gesperrt
+;
+MSG_GUIP_ONCHOOSE
+Beim Wählen
+;
+MSG_GUIP_HELP
+Hilfeblase
+;
+MSG_GUIP_WEIGHT
+Gewicht
+;
+MSG_GUIP_WIDTH
+Breite in Pixeln
+;
+MSG_GUIP_HEIGHT
+Höhe in Pixeln
+;
+MSG_GUIC_VERTICAL
+senkrecht
+;
+MSG_GUIC_HORIZONTAL
+waagerecht
+;
+MSG_GUIC_LEFT
+links
+;
+MSG_GUIC_CENTER
+mittig
+;
+MSG_GUIC_RIGHT
+rechts
+;
+MSG_GUIW_NAME
+das ist kein Name
+;
+MSG_GUIW_KEYWORD
+der Name ist ein Schlüsselwort
+;
+MSG_GUIW_TWICE
+der Name kommt zweimal vor
+;
+MSG_GUIW_WINDOW
+es gibt kein Fenster
+;
+MSG_GUIW_EVENT
+das Ereignis ist unbekannt
+;
+MSG_GUIW_NUMBER
+das ist keine Zahl
+;
+MSG_GUIW_RESERVED
+Namen mit GUI oder MUI am Anfang sind belegt
+;
+MSG_REQ_INTHEWAY
+\033b%s\033n gibt es schon, ist aber kein kompiliertes Programm,\nvielleicht das alte Programm für AmigaBASIC.\nDie Datei bleibt, wie sie ist.\nBitte wähle für das neue Programm einen anderen Namen.
+;
+MSG_REQ_INTHEWAY_GADS
+*Name _wählen...|_Abbrechen
+;
+MSG_ASL_PROGRAM
+Programm speichern als
+;

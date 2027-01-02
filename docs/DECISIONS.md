@@ -342,3 +342,9 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - Alle vier Programme prüfen vor dem Start der C-Bibliothek den Prozessor wie die kompilierten Programme (`runtime/amiga/cpu.c`) und enden mit einer Meldung und Code 20.
 - `MUIBasic5'040` startet `mb5'040`, und `mb5`, wenn es das nicht gibt. Die Laufzeitdateien `mb5rt.*` sind für beide dieselben.
 - Sprünge nach vorn schätzt der Codegenerator jetzt aus den Plätzen des letzten Durchgangs minus der Verschiebung bis hierher. Fertig ist er wie bisher erst, wenn sich kein Platz mehr ändert; dann ist die Verschiebung überall 0.
+
+## 2027-01-02: GUI-Builder (M8)
+- Eigenes Textformat `.mbgui` statt Code als Quelle: Der Builder liest das Programm nie zurück, er erneuert nur den markierten Teil. So kann eigener Code die Oberfläche nicht beschädigen und umgekehrt.
+- Die Vorschau baut dieselben MUI-Objekte in C (`ide/src/preview.c`) wie das Programm in BASIC (`core/src/mb5_guibas.c`). Wer das eine ändert, ändert das andere mit.
+- Das Programm enthält seine Hilfsroutinen selbst; die nötigen Routinen von MUI, Intuition und Utility kennt die Laufzeit ohne `.bmap`.
+- „Programm“ schreibt nur die `.mbgui`, der BASIC-Text kommt ungespeichert in ein Register.

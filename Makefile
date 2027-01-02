@@ -275,6 +275,10 @@ test-host: | $(BUILD)
 	python3 tests/core/debug.py $(BUILD)/mb5.host
 	python3 tests/run/library.py $(BUILD)/mb5.host $(BUILD)
 	python3 tests/core/fd.py $(BUILD)/mb5.host
+	python3 tools/make_module.py check
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_gui.host core/src/mb5_gui.c core/src/mb5_lex.c tests/core/test_gui.c
+	$(BUILD)/test_gui.host tests/emu/muigui/demo.mbgui
+	python3 tests/core/gui.py $(BUILD)/mb5.host
 	python3 tests/core/say.py $(BUILD)/mb5.host
 	python3 tests/core/saysave.py $(BUILD)/mb5.host
 	python3 tests/core/devices.py $(BUILD)/mb5.host
