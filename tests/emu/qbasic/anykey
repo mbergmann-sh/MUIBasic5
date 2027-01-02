@@ -1,0 +1,2 @@
+; for "Press any key to continue"
+MB5TEST:build/hand w400 k64 w100 k64

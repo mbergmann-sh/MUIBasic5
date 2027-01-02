@@ -297,6 +297,15 @@ static const char *translated(const struct message *m, long *length)
     return "";
 }
 
+void build_add(const char *name, LONG at, const char *text)
+{
+    char line[16];
+    const char *columns[4] = {name, line, text, NULL};
+
+    snprintf(line, sizeof line, "%ld", at);
+    DoMethod(gui_messages, MUIM_List_InsertSingle, (IPTR)columns, MUIV_List_Insert_Bottom);
+}
+
 void build_show(const char *file, const char *source, const char *shown)
 {
     LONG size;

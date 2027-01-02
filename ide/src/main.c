@@ -89,6 +89,12 @@ static void open_file(const char *path)
         ask(MSG_REQ_OK, "%s", gui_status_text());
 }
 
+static void convert_file(const char *path)
+{
+    if (!convert_qbasic(path))
+        ask(MSG_REQ_OK, "%s", gui_status_text());
+}
+
 void handle(ULONG id)
 {
     struct doc *d = doc_current();
@@ -131,6 +137,10 @@ void handle(ULONG id)
     case ID_FDCONVERT:
         doc_directory(d, path);
         gui_file(path, MSG_ASL_FD, FALSE, "#?.fd", build_convert);
+        break;
+    case ID_QBASIC:
+        doc_directory(d, path);
+        gui_file(path, MSG_ASL_QBASIC, FALSE, "#?.bas", convert_file);
         break;
     case ID_PREFS:      prefs_open(); break;
     case ID_PREFS_WIN_SAVE: case ID_PREFS_SAVE: prefs_save(); break;

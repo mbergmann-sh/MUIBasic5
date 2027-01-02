@@ -17,12 +17,7 @@ static LONG untitled;
 
 /* ------------------------------------------------------------- files --- */
 
-struct text {
-    char *s;
-    long  used, room;
-};
-
-static int collect(void *ctx, const char *s, long length)
+int text_add(void *ctx, const char *s, long length)
 {
     struct text *t = ctx;
     char *more;
@@ -139,6 +134,16 @@ static void label_it(struct doc *d)
     set(d->tab, MUIA_Text_Contents, d->label);
     set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
     gui_position();
+}
+
+/* A new text made from another file: its name, and where it belongs. */
+void doc_call(struct doc *d, const char *name, const char *from)
+{
+    snprintf(d->name, sizeof d->name, "%s", name);
+    full_path(d->home, from);
+    *PathPart((STRPTR)d->home) = '\0';
+    set(d->editor, MUIA_MB5Editor_Modified, TRUE);
+    label_it(d);
 }
 
 void docs_dialect(void)
@@ -361,7 +366,7 @@ struct doc *doc_open(const char *path)
     }
     tokenised = mb5_tok_is((unsigned char *)data, size);
     if (tokenised) {
-        result = mb5_tok_list((unsigned char *)data, size, collect, &plain, &line);
+        result = mb5_tok_list((unsigned char *)data, size, text_add, &plain, &line);
         FreeVec(data);
         data = plain.s;
         if (result != MB5_TOK_OK) {
@@ -583,6 +588,6 @@ void doc_directory(const struct doc *d, char *path)
         strcpy(path, d->path);
         *PathPart((STRPTR)path) = '\0';
     } else {
-        snprintf(path, PATH_SIZE, "%s", prefs_path());
+        snprintf(path, PATH_SIZE, "%s", *d->home ? d->home : prefs_path());
     }
 }

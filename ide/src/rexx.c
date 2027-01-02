@@ -47,6 +47,11 @@ COMMAND(rx_changed)  { return reply_number(doc_changed(doc_current())); }
 COMMAND(rx_lines)    { return reply_number(value(doc_current()->editor, MUIA_MB5Editor_Lines)); }
 COMMAND(rx_convert)  { build_convert((char *)arg[0]); return RETURN_OK; }
 
+COMMAND(rx_qbasic)
+{
+    return convert_qbasic((char *)arg[0]) ? RETURN_OK : RETURN_WARN;
+}
+
 COMMAND(rx_new)
 {
     if (arg[0])
@@ -174,6 +179,7 @@ COMMAND(rx_menu)
         {"FIND", ID_FIND}, {"PREFERENCES", ID_PREFS}, {"COMMANDS", ID_COMMANDS},
         {"SHOWCOMMAND", ID_COMMANDS_SHOW}, {"DIRECT", ID_DIRECT}, {"ABOUT", ID_ABOUT},
         {"OPEN", ID_OPEN}, {"SAVEAS", ID_SAVEAS}, {"FDCONVERT", ID_FDCONVERT},
+        {"QBASIC", ID_QBASIC},
         {"DEBUG", ID_DEBUG}, {"SAVEPREFS", ID_PREFS_SAVE}, {"MUIPREFS", ID_PREFS_MUI}, {"ABOUTMUI", ID_ABOUTMUI}
     };
     ULONG i;
@@ -270,6 +276,7 @@ const struct MUI_Command rexx_commands[] = {
     LINE("JUMP",     "NUMBER/A/N",           1, rx_jump),
     LINE("STATUS",   NULL,                   0, rx_status),
     LINE("CONVERT",  "FILE/A",               1, rx_convert),
+    LINE("QBASIC",   "FILE/A",               1, rx_qbasic),
     LINE("MENU",     "ITEM/A",               1, rx_menu),
     LINE("DEBUG",    "ACTION/A",             1, rx_debug),
     LINE("WHERE",    NULL,                   0, rx_where),

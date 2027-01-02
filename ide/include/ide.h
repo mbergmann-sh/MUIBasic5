@@ -29,7 +29,7 @@ enum {                              /* menu items, buttons and other events */
     ID_NEW3 = 100, ID_NEW2, ID_OPEN, ID_SAVE, ID_SAVEAS, ID_QUIT,
     ID_UNDO, ID_REDO, ID_CUT, ID_COPY, ID_PASTE, ID_FIND, ID_FINDNEXT, ID_REPLACE,
     ID_RUN, ID_CPU, ID_CPU_LAST = ID_CPU + 4, ID_FPU, ID_DEBUG, ID_DIRECT,
-    ID_FDCONVERT, ID_MUIGUI, ID_REACTION, ID_GADTOOLS,
+    ID_FDCONVERT, ID_QBASIC, ID_MUIGUI, ID_REACTION, ID_GADTOOLS,
     ID_PREFS, ID_PREFS_SAVE, ID_PREFS_SAVEAS, ID_PREFS_LOAD, ID_PREFS_MUI,
     ID_MANUAL, ID_COMMANDS, ID_ABOUT, ID_ABOUTMUI,
     ID_COMPILE, ID_NEW, ID_JUMP, ID_STOP,
@@ -74,6 +74,7 @@ struct doc {
     char    path[PATH_SIZE];        /* "" if it was never saved */
     char    name[108];              /* to show */
     char    label[116];             /* on the tab */
+    char    home[PATH_SIZE];        /* where a new one belongs, or "" */
     BOOL    tokenised;              /* the file is; saving makes it plain */
     int     dialect;                /* that REM $DIALECT asks for, or 0 */
 };
@@ -100,6 +101,9 @@ void        docs_no_line(void);          /* no line is marked as the current one
 /* Calls stop() for every breakpoint, if it is not NULL; returns their number. */
 LONG        docs_stops(void (*stop)(struct doc *d, LONG line));
 char       *doc_text(struct doc *d);               /* FreeVec() it */
+void        doc_call(struct doc *d, const char *name, const char *from);
+struct text { char *s; long used, room; };          /* starts as {NULL, 0, 0} */
+int         text_add(void *text, const char *s, long length);  /* FreeVec() its s */
 char       *read_file(const char *path, LONG *size);   /* FreeVec() it */
 BOOL        write_file(const char *path, const char *text);
 
@@ -120,9 +124,14 @@ BOOL  build_message(LONG n, char *buffer, LONG size);
 void  build_jump(LONG n);           /* message n, -1 the active one */
 void  run_program(const char *command, const char *title, const char *directory);
 
+void  build_add(const char *name, LONG line, const char *text);     /* a message */
+
 /* Lists the messages in a file and deletes it; source is the copy of name. */
 void  build_show(const char *file, const char *source, const char *name);
 void  build_scratch(char *path, const char *name);      /* a file in T: */
+
+/* ---- convert.c */
+BOOL    convert_qbasic(const char *path);       /* FALSE: the status tells why */
 
 /* ---- debug.c */
 Object *debug_window(void);

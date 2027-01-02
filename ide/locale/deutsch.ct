@@ -512,3 +512,33 @@ keine Klasse:
 MSG_E_COMBINATION
 Argumente passen nicht zusammen:
 ;
+MSG_MENU_QBASIC
+QBasic-Programm umwandeln...
+;
+MSG_ASL_QBASIC
+QBasic-Programme auswählen
+;
+MSG_STATUS_QBASIC
+%s ist ein neuer Text, noch nicht gespeichert. Änderungen: %ld
+;
+MSG_ERR_QBINARY
+%s ist nicht als Text gespeichert. In QuickBASIC: Save As, Text
+;
+MSG_Q_RENAMED
+%s ist ein Wort von MUIBasic5, der Name hat eine Ziffer bekommen
+;
+MSG_Q_LEFT_OUT
+%s ist für die Hardware eines PC und wurde weggelassen
+;
+MSG_Q_ZERO
+%s liest die Hardware eines PC und ist jetzt immer 0
+;
+MSG_Q_MISSING
+%s gibt es in MUIBasic5 noch nicht
+;
+MSG_Q_DELAY
+%s ... NEXT ohne Inhalt ist jetzt eine Pause, 10000 Durchläufe dauern eine Sekunde
+;
+MSG_Q_INCLUDE
+%s: diese Datei auch umwandeln und von Hand einfügen
+;

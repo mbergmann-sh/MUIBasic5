@@ -514,3 +514,33 @@ not a class:
 MSG_E_COMBINATION (169//)
 arguments do not go together:
 ;
+MSG_MENU_QBASIC (170//)
+Convert QBasic program...
+;
+MSG_ASL_QBASIC (171//)
+Choose QBasic programs
+;
+MSG_STATUS_QBASIC (172//)
+%s is a new text, not saved yet. Changes: %ld
+;
+MSG_ERR_QBINARY (173//)
+%s is not saved as text. In QuickBASIC: Save As, Text
+;
+MSG_Q_RENAMED (174//)
+%s is a word of MUIBasic5, the name has got a digit
+;
+MSG_Q_LEFT_OUT (175//)
+%s is for the hardware of a PC and was left out
+;
+MSG_Q_ZERO (176//)
+%s reads the hardware of a PC and is always 0 now
+;
+MSG_Q_MISSING (177//)
+%s is not there in MUIBasic5 yet
+;
+MSG_Q_DELAY (178//)
+%s ... NEXT without anything inside is a pause now, 10000 rounds last one second
+;
+MSG_Q_INCLUDE (179//)
+%s: convert this file, too, and insert it by hand
+;
