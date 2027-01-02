@@ -2099,6 +2099,15 @@ int mb5_link(struct mb5_machine *m)
     long v, *more;
     int i, size, place;
 
+    for (i = 0; i < m->symbols; i++)
+        if (!m->symbol[i].state && m->symbol[i].common) {
+            if (!mb5_machine_zeros(m, 0))
+                return 0;
+            m->symbol[i].value = m->size;
+            m->symbol[i].state = MB5_SYM_PLACE;
+            if (!mb5_machine_zeros(m, m->symbol[i].common))
+                return 0;
+        }
     for (i = 0; i < m->refs; i++) {
         r = &m->ref[i];
         s = r->symbol < 0 ? NULL : &m->symbol[r->symbol];

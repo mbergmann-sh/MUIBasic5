@@ -3,3 +3,4 @@ local/
 local.mk
 *.o
 __pycache__/
+!tests/core/objects/*.o

@@ -7,3 +7,5 @@
 *.asc -text
 *.bas -text
 *.out -text
+*.o binary
+*.lib binary

@@ -1,0 +1,3 @@
+Object files for tests/core/test_hunk.c, made from the sources here (our own):
+  vasmm68k_mot -Fhunk -no-opt -o first.o first.s       and the same for the others
+  three.lib is third.o, unused.o and second.o, one behind the other

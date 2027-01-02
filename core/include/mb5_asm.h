@@ -23,6 +23,7 @@ struct mb5_symbol {
     unsigned char state;                         /* MB5_SYM_ */
     unsigned char weak;                          /* set: may change */
     unsigned char public;                        /* others may use it */
+    long          common;                        /* so much memory if nobody defines it */
 };
 enum { MB5_SYM_UNKNOWN, MB5_SYM_PLACE, MB5_SYM_NUMBER };
 
