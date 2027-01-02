@@ -1,0 +1,12 @@
+; IDE: OK below an explanation, after the Help key and after the menu
+;   tools\run-uae.ps1 tests\emu\idehelpok.script -Timeout 240
+;       -Files tests\emu\idehelpok,build\Catalogs,ide\help
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Stack 65536
+Rx MB5TEST:idehelpok/ok.rexx >MB5TEST:idehelpok/ok.out
+Type MB5TEST:idehelpok/ok.out
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?

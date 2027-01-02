@@ -4,6 +4,8 @@ Stand: 2. Januar 2027 · Mit Michaels Zustimmung in `main`: M0 bis M7, der QBasi
 
 Mit Michaels Zustimmung in `main` (Zweig `help-key`): Die Help-Taste im Hauptfenster erklärt das markierte Schlüsselwort oder das am Cursor, im Emulator geprüft (`tests/emu/idehelp.script`, 5 Fälle) und von Michael ausprobiert. Reihenfolge nach Michaels Antwort vom 2.1.2027: danach M8 (MUI-GUI-Builder), dann `ASSEM` und `EXTERNAL` mit eigenem kleinen Assembler und eigenem Einbinden von Objektdateien.
 
+Zweig `help-ok`, wartet auf Michaels Zustimmung: „OK“ unter der Erklärung eines Befehls, Verhalten in `GUI.md`. Im Emulator (68040, OS 3.2) mit Tastatur und Maus geprüft, `tests/emu/idehelpok.script`, 4 Fälle richtig.
+
 ## Aussehen, Syntax unter der Maus, „Neu“ (Zweig `ide-prefs`)
 - Fertig, Beschreibung in `GUI.md`: Syntaxfarben in den Voreinstellungen, Zeilennummern und Toolbar nach MUI, Syntax unter der Maus in der Statusleiste, neues Programm in AmigaBASIC, MUIBasic5, QuickBASIC oder ACE.
 - Behoben: Nach dem Rückgängigmachen der ersten Änderung blieb die Zeile ohne Farben.
