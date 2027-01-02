@@ -128,11 +128,19 @@ static void name_it(struct doc *d, const char *path)
         snprintf(d->name, sizeof d->name, txt(MSG_UNTITLED), (long)++untitled);
 }
 
+/* Most words of QBasic are words of MUIBasic5. */
+static void colours_of(struct doc *d)
+{
+    int dialect = build_dialect(d);
+
+    set(d->editor, MUIA_MB5Editor_Dialect, dialect == MB5_QBASIC ? MB5_MB5 : dialect);
+}
+
 static void label_it(struct doc *d)
 {
     snprintf(d->label, sizeof d->label, "%s%s", d->name, doc_changed(d) ? " *" : "");
     set(d->tab, MUIA_Text_Contents, d->label);
-    set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
+    colours_of(d);
     gui_position();
 }
 
@@ -146,12 +154,15 @@ void doc_call(struct doc *d, const char *name, const char *from)
     label_it(d);
 }
 
-void docs_dialect(void)
+void docs_settings(void)
 {
     struct doc *d;
 
     EACH(d)
-        set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
+    {
+        colours_of(d);
+        prefs_editor(d->editor);
+    }
     gui_position();
 }
 
@@ -161,7 +172,8 @@ BOOL doc_changed(const struct doc *d)
 }
 
 /* Called by notifications: 0 the cursor has moved, 1 another page,
- * 2 and an editor: its text was changed or saved, 3 breakpoints. */
+ * 2 and an editor: its text was changed or saved, 3 breakpoints,
+ * 4 and a word: the mouse is over it. */
 static ULONG changed(struct Hook *h __asm__("a0"), Object *o __asm__("a2"),
                      IPTR *what __asm__("a1"))
 {
@@ -169,6 +181,10 @@ static ULONG changed(struct Hook *h __asm__("a0"), Object *o __asm__("a2"),
 
     (void)h;
     (void)o;
+    if (what[0] == 4) {                          /* the word below the mouse */
+        gui_hint(commands_syntax((const char *)what[1]));
+        return 0;
+    }
     if (what[0] == 3) {
         debug_stops();
         return 0;
@@ -208,6 +224,7 @@ struct doc *doc_add(const char *path, const char *text, BOOL tokenised)
     End;
     column = !d->editor ? NULL : MB5LineNumbersObject,
         MUIA_Font, MUIV_Font_Fixed,
+        MUIA_Background, MUII_TextBack,
         MUIA_MB5LineNumbers_Editor, (Tag)d->editor,
         MUIA_MB5LineNumbers_Slider, (Tag)slider,
     End;
@@ -234,7 +251,8 @@ struct doc *doc_add(const char *path, const char *text, BOOL tokenised)
         FreeVec(d);
         return NULL;
     }
-    set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
+    colours_of(d);
+    prefs_editor(d->editor);
     DoMethod(d->editor, MUIM_MB5Editor_SetText, (IPTR)text);
 
     outer = (Object *)value(gui_pages, MUIA_Parent);
@@ -257,6 +275,8 @@ struct doc *doc_add(const char *path, const char *text, BOOL tokenised)
              (IPTR)app, 4, MUIM_CallHook, (IPTR)&docs_changed, 2, (IPTR)d->editor);
     DoMethod(d->editor, MUIM_Notify, MUIA_MB5Editor_Marks, MUIV_EveryTime,
              (IPTR)app, 3, MUIM_CallHook, (IPTR)&docs_changed, 3);
+    DoMethod(d->editor, MUIM_Notify, MUIA_MB5Editor_Word, MUIV_EveryTime,
+             (IPTR)app, 4, MUIM_CallHook, (IPTR)&docs_changed, 4, MUIV_TriggerValue);
     doc_show(d);
     return d;
 }
@@ -410,13 +430,18 @@ static void comment(char *to, LONG size, const char *format, const char *text)
 }
 
 /* A new text for programs that run on this system. */
-struct doc *doc_template(int system)
+struct doc *doc_template(int system, int dialect)
 {
+    static const char *const names[] = {"", "AMIGABASIC", "ACE", "", "MB5"};
     char text[1024] = "", date[24];
     LONG size = sizeof text;
     struct ClockData when;
     ULONG seconds, micros;
 
+    /* This line goes with the text wherever it is saved. */
+    if (dialect)
+        snprintf(text, size, "REM $DIALECT %s\n",
+                 dialect == MB5_QBASIC ? "QBASIC" : names[dialect]);
     CurrentTime(&seconds, &micros);
     Amiga2Date(seconds, &when);
     snprintf(date, sizeof date, "%04d-%02d-%02d", when.year % 10000, when.month % 100, when.mday % 100);
@@ -440,7 +465,7 @@ char *doc_text(struct doc *d)
 
     if (dialect != d->dialect) {                 /* typed since the last time */
         d->dialect = dialect;
-        set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
+        colours_of(d);
         gui_position();
     }
     return text;

@@ -43,6 +43,7 @@ struct conv {
     mb5_q_note    note;
     void         *note_ctx;
     int           failed;
+    int           keep;         /* line numbers; 2: SCREEN 0 is written */
 };
 
 /* Words of MUIBasic5 that QBasic has, too. */
@@ -470,6 +471,11 @@ static void convert(struct conv *c, const char *s, long length)
     int i = 0, next, start = 1, after = 0, k;
     long n;
 
+    if (c->keep == 1 && mb5_dialect_of(s, length) == MB5_QBASIC) {
+        c->keep = 2;
+        put_text(c, "SCREEN 0 ' $DIALECT MB5\n");
+        return;
+    }
     tokens_of(c, s, length);
     for (n = 0; c->tokens && c->tok[0].cls == MB5_T_COMMENT && n + 8 <= c->tok[0].length; n++)
         if (same(c->tok[0].s + n, 8, "$INCLUDE"))
@@ -537,13 +543,15 @@ static void all_lines(struct conv *c, const char *text, long length,
         c->line = start;
         if (!c->failed)
             what(c, line, used);
+        for (; c->keep && what == convert && start < n; start++)
+            put_text(c, "\n");                   /* for the lines that end with _ */
         c->line = n;
     }
     free(line);
 }
 
-int mb5_qbasic(const char *text, long length, mb5_q_out out, void *ctx,
-               mb5_q_note note, void *note_ctx)
+static int whole(const char *text, long length, int keep, mb5_q_out out, void *ctx,
+                 mb5_q_note note, void *note_ctx)
 {
     struct conv c;
     struct word *w;
@@ -553,9 +561,11 @@ int mb5_qbasic(const char *text, long length, mb5_q_out out, void *ctx,
     c.ctx = ctx;
     c.note = note;
     c.note_ctx = note_ctx;
+    c.keep = keep;
     all_lines(&c, text, length, collect);
-    put_text(&c, "REM $DIALECT MB5\n"
-                 "SCREEN 0                     ' the screen of a PC\n");
+    if (!keep)
+        put_text(&c, "REM $DIALECT MB5\n"
+                     "SCREEN 0                     ' the screen of a PC\n");
     all_lines(&c, text, length, convert);
     while (c.words) {
         w = c.words;
@@ -564,6 +574,18 @@ int mb5_qbasic(const char *text, long length, mb5_q_out out, void *ctx,
     }
     free(c.tok);
     return !c.failed;
+}
+
+int mb5_qbasic(const char *text, long length, mb5_q_out out, void *ctx,
+               mb5_q_note note, void *note_ctx)
+{
+    return whole(text, length, 0, out, ctx, note, note_ctx);
+}
+
+int mb5_qbasic_lines(const char *text, long length, mb5_q_out out, void *ctx,
+                     mb5_q_note note, void *note_ctx)
+{
+    return whole(text, length, 1, out, ctx, note, note_ctx);
 }
 
 int mb5_q_is_text(const char *data, long length)
@@ -595,7 +617,8 @@ const char *mb5_q_text(enum mb5_note note)
 int mb5_dialect_of(const char *text, long length)
 {
     static const struct { const char *name; int dialect; } names[] = {
-        {"AMIGABASIC", MB5_AMIGABASIC}, {"ACE", MB5_ACE}, {"MB5", MB5_MB5}
+        {"AMIGABASIC", MB5_AMIGABASIC}, {"ACE", MB5_ACE}, {"MB5", MB5_MB5},
+        {"QBASIC", MB5_QBASIC}
     };
     long at, n, i, k;
     int line;
@@ -605,6 +628,8 @@ int mb5_dialect_of(const char *text, long length)
         n = line_length(text + at, length - at);
         for (i = at; i < at + n && (text[i] == ' ' || text[i] == '\t'); i++)
             ;
+        if (at + n - i > 10 && same(text + i, 9, "SCREEN 0 "))
+            i += 9;                              /* from mb5_qbasic_lines() */
         if (i < at + n && (text[i] == '\'' || (at + n - i > 4 && same(text + i, 3, "REM")))) {
             i += text[i] == '\'' ? 1 : 3;
             while (i < at + n && text[i] == ' ')

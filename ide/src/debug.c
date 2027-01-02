@@ -441,7 +441,8 @@ void debug_event(ULONG signals)
 static BOOL start(struct doc *doc)
 {
     char tool[PATH_SIZE], console[256], *text;
-    int dialect, n;
+    const char *dialect;
+    int n;
     BOOL good;
 
     own_path(tool, "mb5");
@@ -450,7 +451,7 @@ static BOOL start(struct doc *doc)
     snprintf(d.name, sizeof d.name, "%s", doc->name);
     doc_directory(doc, d.directory);
     text = doc_text(doc);
-    dialect = build_dialect(doc);                /* doc_text() looks for it */
+    dialect = build_dialect_word(doc);           /* doc_text() looks for it */
     good = text && write_file(d.source, text);
     FreeVec(text);
     if (!good) {
@@ -460,7 +461,7 @@ static BOOL start(struct doc *doc)
     n = snprintf(d.command, sizeof d.command,
                  "\"%s\" --errors \"%s\" --debugger %s --dialect %s%s%s%s --run \"%s\"",
                  tool, d.errors, d.port_name,
-                 dialect == MB5_ACE ? "ace" : dialect == MB5_MB5 ? "mb5" : "amigabasic",
+                 dialect,
                  *d.directory ? " -I \"" : "", d.directory, *d.directory ? "\"" : "", d.source);
     if (n < 0 || n >= (int)sizeof d.command)
         return FALSE;

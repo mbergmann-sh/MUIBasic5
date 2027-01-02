@@ -11,10 +11,10 @@ MSG_MENU_NEW (1//)
 New
 ;
 MSG_MENU_NEW3 (2//)
-Project for AmigaOS 3.x
+Program for AmigaOS 3.x...
 ;
 MSG_MENU_NEW2 (3//)
-Project for AmigaOS 2.x
+Program for AmigaOS 2.x...
 ;
 MSG_MENU_OPEN (4//)
 Open...
@@ -543,4 +543,37 @@ MSG_Q_DELAY (178//)
 ;
 MSG_Q_INCLUDE (179//)
 %s: convert this file, too, and insert it by hand
+;
+MSG_PREFS_EDITOR (180//)
+Editor
+;
+MSG_PREFS_KEYWORDS (181//)
+_Keywords
+;
+MSG_PREFS_TEXTS (182//)
+_Texts
+;
+MSG_PREFS_NUMBERS (183//)
+Num_bers
+;
+MSG_PREFS_COMMENTS (184//)
+Co_mments
+;
+MSG_PREFS_HOVER (185//)
+S_yntax of the word below the mouse in the status line
+;
+MSG_PREFS_FACTORY (186//)
+_Default colours
+;
+MSG_NEW_TITLE (187//)
+New program
+;
+MSG_NEW_LANGUAGE (188//)
+Language
+;
+MSG_NEW_SYSTEM (189//)
+System
+;
+MSG_NEW_OK (190//)
+_Create
 ;

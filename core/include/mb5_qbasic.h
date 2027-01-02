@@ -28,6 +28,11 @@ int mb5_q_is_text(const char *data, long length);
 int mb5_qbasic(const char *text, long length, mb5_q_out out, void *ctx,
                mb5_q_note note, void *note_ctx);
 
+/* The same for a program that stays one for QBasic and is made into MB5 whenever
+ * it runs: every line keeps its number. Its REM $DIALECT QBASIC becomes SCREEN 0. */
+int mb5_qbasic_lines(const char *text, long length, mb5_q_out out, void *ctx,
+                     mb5_q_note note, void *note_ctx);
+
 /* English text, with %s for the word. */
 const char *mb5_q_text(enum mb5_note note);
 

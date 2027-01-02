@@ -32,11 +32,11 @@ enum {                              /* menu items, buttons and other events */
     ID_FDCONVERT, ID_QBASIC, ID_MUIGUI, ID_REACTION, ID_GADTOOLS,
     ID_PREFS, ID_PREFS_SAVE, ID_PREFS_SAVEAS, ID_PREFS_LOAD, ID_PREFS_MUI,
     ID_MANUAL, ID_COMMANDS, ID_ABOUT, ID_ABOUTMUI,
-    ID_COMPILE, ID_NEW, ID_JUMP, ID_STOP,
+    ID_COMPILE, ID_NEW, ID_NEW_OK, ID_NEW_CANCEL, ID_JUMP, ID_STOP,
     ID_DEBUG_GO, ID_DEBUG_STEP, ID_DEBUG_OVER, ID_DEBUG_OUT, ID_DEBUG_PAUSE,
     ID_DEBUG_END, ID_DEBUG_JUMP,
     ID_FIND_NEXT, ID_FIND_REPLACE, ID_FIND_ALL,
-    ID_PREFS_WIN_SAVE, ID_PREFS_WIN_USE, ID_PREFS_WIN_CANCEL,
+    ID_PREFS_WIN_SAVE, ID_PREFS_WIN_USE, ID_PREFS_WIN_CANCEL, ID_PREFS_WIN_COLOURS,
     ID_COMMANDS_FILTER, ID_COMMANDS_SHOW
 };
 
@@ -58,6 +58,8 @@ void own_path(char *path, const char *name);
 BOOL gui_open(void);
 void gui_status(const char *format, ...);
 const char *gui_status_text(void);
+void gui_hint(const char *text);    /* in place of the status, until it is "" */
+const char *gui_hint_text(void);
 void gui_position(void);            /* cursor, processor, language, title */
 void gui_target(int cpu, int fpu);  /* marks the menu items */
 void gui_get_target(int *cpu, int *fpu);
@@ -83,7 +85,7 @@ BOOL        docs_init(void);
 void        docs_exit(void);
 struct doc *doc_current(void);
 struct doc *doc_add(const char *path, const char *text, BOOL tokenised);
-struct doc *doc_template(int system);              /* 2 or 3 */
+struct doc *doc_template(int system, int dialect);              /* 2 or 3 */
 struct doc *doc_open(const char *path);            /* tells about errors */
 BOOL        doc_save(struct doc *d);
 BOOL        doc_save_as(struct doc *d);
@@ -94,7 +96,7 @@ void        doc_show(struct doc *d);
 void        doc_goto(struct doc *d, LONG line, LONG column, BOOL mark);
 struct doc *doc_find(const char *path);
 struct doc *docs_named(const char *name);           /* as on the tab, or NULL */
-void        docs_dialect(void);                     /* colours after a change */
+void        docs_settings(void);                    /* after a change of them */
 void        doc_directory(const struct doc *d, char *path);
 BOOL        docs_may_quit(void);
 void        docs_no_line(void);          /* no line is marked as the current one */
@@ -118,6 +120,7 @@ void  build_direct(struct doc *d);
 BOOL  build_working(void);
 LONG  build_result(void);
 int   build_dialect(const struct doc *d);
+const char *build_dialect_word(const struct doc *d);
 BOOL  build_target_name(const struct doc *d, char *path);
 LONG  build_messages(void);
 BOOL  build_message(LONG n, char *buffer, LONG size);
@@ -132,6 +135,7 @@ void  build_scratch(char *path, const char *name);      /* a file in T: */
 
 /* ---- convert.c */
 BOOL    convert_qbasic(const char *path);       /* FALSE: the status tells why */
+void    convert_notes(const char *name, const char *text);
 
 /* ---- debug.c */
 Object *debug_window(void);
@@ -151,6 +155,10 @@ void    debug_calls(char *to, LONG size);
 
 /* ---- find.c */
 Object *find_window(void);
+Object *new_window(void);
+void    new_open(int system);         /* 2, 3, or 0 for the one of the last time */
+void    new_make(void);
+void    new_close(void);
 void    find_open(BOOL replace);
 BOOL    find_next(void);
 void    find_replace(void);
@@ -164,6 +172,8 @@ void    prefs_open(void);
 void    prefs_save(void);
 void    prefs_use(void);
 void    prefs_cancel(void);
+void    prefs_colours(void);        /* back to ours, in the window */
+void    prefs_editor(Object *editor);   /* gives it colours and so on */
 void    prefs_save_as(void);
 void    prefs_load(void);
 void    prefs_write(const char *file);
@@ -178,6 +188,8 @@ Object *commands_text_window(void);
 void    commands_open(void);
 void    commands_filter(void);
 void    commands_show(void);
+/* How to write a command, in one line; "" if it is not known */
+const char *commands_syntax(const char *word);
 void    commands_exit(void);
 
 /* ---- rexx.c */
