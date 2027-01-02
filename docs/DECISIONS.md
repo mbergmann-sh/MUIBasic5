@@ -271,3 +271,10 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
   - Farbe, Größe und Drehung von `DRAW` gelten für das nächste `DRAW` weiter, die Farbe bis zum nächsten `COLOR`.
 - **Füllen mit Muster oder in `VIEW`** rechnet die Laufzeit selbst und braucht dafür gut ein Byte je Punkt. Sonst füllt auf dem Amiga weiter `Flood()`.
 - **`LINE` mit Linienmuster** geht im Dialekt MB5 auch in einem Fenster des Amiga (übersetzt, nicht getestet).
+
+## 2. Januar 2027: Zahlen und Texte in ACE und MB5
+- `MOD` und `NOT` nehmen in den Dialekten ACE und MB5 auch LONG. Das Original meldet dort Fehler 6 (gemessen); im Dialekt AMIGABASIC bleibt es dabei. Grund: Testprogramme von ACE und QBasic brauchen es.
+- `&H` mit mehr als vier Stellen ist in ACE und MB5 ein LONG, `&HFFFF` bleibt -1, `&H0000FFFF` ist 65535. In MB5 macht ein `&` dahinter wie in QBasic immer einen LONG. Was ACE bei `&HFFFF` liefert, ist ungeprüft.
+- `RINSTR` mit einem Anfang unter 1 ergibt 0 statt eines Fehlers, damit eine Suchschleife rückwärts von selbst endet. Ungeprüft an ACE.
+- `REPEAT$` und `REPLACE$` sind nicht wie in ACE auf 1023 Zeichen begrenzt, sondern wie alle Texte auf 32767 (Fehler 15).
+- `SIZEOF(STRING)` ist 1024 wie die Textgröße von ACE, obwohl unsere Texte keine feste Größe haben.

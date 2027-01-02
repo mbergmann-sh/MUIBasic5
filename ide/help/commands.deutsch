@@ -16,6 +16,12 @@ Fügt einer Fläche eine Ecke hinzu, höchstens 20. AREAFILL zeichnet die Fläche. S
 @AREAFILL
 >AREAFILL [mode]
 Füllt die Fläche, deren Ecken AREA gesetzt hat. Modus 0 nimmt Farbe und Muster, Modus 1 invertiert den Untergrund.
+@ARG$
+>ARG$(n)
+Wort n der Befehlszeile, mit der das Programm gestartet wurde; 0 ist das Programm selbst (ACE, MB5).
+@ARGCOUNT
+>ARGCOUNT
+Die Zahl der Wörter hinter dem Programm in der Befehlszeile. ARG$ liefert sie (ACE, MB5).
 @AS
 >OPEN name$ FOR INPUT AS #n
 >FIELD #n, width AS a$
@@ -25,6 +31,9 @@ Teil von OPEN, FIELD und NAME. In MB5 auch der Typ einer Variablen: INTEGER, LON
 @ASC
 >ASC(text$)
 Code des ersten Zeichens. Ein leerer Text ergibt Fehler 5. Umgekehrt arbeitet CHR$.
+@ASSERT
+>ASSERT condition [, message$]
+Beendet das Programm mit ASSERT FAILED, wenn die Bedingung nicht wahr ist. Gut für die Fehlersuche (ACE, MB5).
 @ATN
 >ATN(number)
 Der Winkel zu diesem Tangens, im Bogenmaß. 4*ATN(1) ist Pi.
@@ -35,6 +44,9 @@ Teil von OPTION: der kleinste Index von Feldern.
 @BEEP
 >BEEP
 Ein kurzer Ton, und der Bildschirm blitzt.
+@BIN$
+>BIN$(number)
+Die Zahl im Zweiersystem: BIN$(10) ist 1010 (ACE, MB5).
 @BREAK
 >ON BREAK GOSUB label
 >BREAK ON
@@ -146,6 +158,9 @@ Werte für READ. Texte brauchen Anführungszeichen nur bei Komma, Doppelpunkt oder
 @DATE$
 >DATE$
 Das Datum als Monat-Tag-Jahr: 01-31-2027.
+@DAY
+>DAY
+Der Wochentag, 0 ist Sonntag und 6 ist Samstag (ACE, MB5).
 @DECLARE
 >DECLARE FUNCTION name[&]() LIBRARY
 >DECLARE SUB name (a, b$)
@@ -216,6 +231,9 @@ Teil eines IF-Blocks: eine weitere Bedingung, wenn die vorigen falsch waren. In 
 >END IF
 >END SUB
 Beendet das Programm und schließt die Dateien. END IF und END SUB schließen einen Block.
+@ENDSWITH
+>ENDSWITH(text$, end$)
+-1, wenn text$ mit end$ endet, sonst 0 (ACE, MB5).
 @EOF
 >EOF(n)
 Wahr (-1), wenn Datei n bis zum Ende gelesen ist. Vor jedem INPUT # abfragen.
@@ -255,6 +273,9 @@ Zeigt ein Verzeichnis an.
 @FIX
 >FIX(number)
 Schneidet die Nachkommastellen ab: FIX(-2.7) ist -2.
+@FMT$
+>FMT$(format$ [, value ...])
+Setzt Werte in einen Text ein: %d Zahl, %u ohne Vorzeichen, %x hexadezimal, %s Text, %c Zeichen, %% ein Prozentzeichen. %5d nimmt 5 Stellen, %05d füllt sie mit Nullen (ACE, MB5).
 @FN
 >DEF FNname(a) = expression
 Jede mit DEF festgelegte Funktion hat einen Namen, der mit FN beginnt.
@@ -369,6 +390,9 @@ Ganze Zahlen bis 2147483647; der Name braucht dann kein &. Nur ACE.
 >LOOP WHILE condition
 >LOOP UNTIL condition
 Ende einer Schleife, die mit DO beginnt. Nur MB5.
+@LPAD$
+>LPAD$(text$, width, fill$)
+Füllt den Text links auf diese Breite auf (ACE, MB5).
 @LPOS
 >LPOS(0)
 Die Spalte des Druckers.
@@ -635,6 +659,12 @@ Eine Bemerkung für den Leser.
 >statements
 >UNTIL condition
 Wiederholt die Anweisungen, bis die Bedingung wahr ist, mindestens einmal. Nur ACE.
+@REPEAT$
+>REPEAT$(text$, count)
+Der Text so viele Male hintereinander (ACE, MB5).
+@REPLACE$
+>REPLACE$(text$, search$, new$)
+Der Text mit new$ überall dort, wo search$ stand (ACE, MB5).
 @RESET
 >RESET
 >MENU RESET
@@ -650,13 +680,22 @@ Ende einer Fehlerroutine: den Befehl wiederholen, danach weitermachen oder bei e
 @RETURN
 >RETURN [label]
 Zurück aus GOSUB oder stattdessen zu einer Marke.
+@REVERSE$
+>REVERSE$(text$)
+Der Text rückwärts (ACE, MB5).
 @RIGHT$
 >RIGHT$(text$, count)
 Die letzten Zeichen eines Textes.
+@RINSTR
+>RINSTR([start,] text$, search$)
+Wie INSTR, findet aber die letzte Stelle und sucht ab start rückwärts (ACE, MB5).
 @RND
 >RND
 >RND(number)
 Eine Zufallszahl von 0 bis unter 1. INT(RND*6)+1 würfelt. RND(0) wiederholt die letzte.
+@RPAD$
+>RPAD$(text$, width, fill$)
+Füllt den Text rechts auf diese Breite auf (ACE, MB5).
 @RSET
 >LSET a$ = text$
 >RSET a$ = text$
@@ -699,15 +738,25 @@ Führt die Anweisungen hinter dem ersten CASE aus, das zum Wert passt. Nur MB5.
 >SHARED a, b$, array()
 >DIM SHARED a(10)
 In einem SUB: Diese Variablen des Hauptprogramms sind benutzbar.
+@SHL
+>SHL(number, bits)
+Schiebt die Bits nach links: SHL(1, 4) ist 16 (ACE, MB5).
 @SHORTINT
 >SHORTINT name, name = number
 Ganze Zahlen von -32768 bis 32767; der Name braucht dann kein %. Nur ACE.
+@SHR
+>SHR(number, bits)
+Schiebt die Bits nach rechts, das Vorzeichen bleibt: SHR(256, 4) ist 16 (ACE, MB5).
 @SIN
 >SIN(angle)
 Sinus eines Winkels im Bogenmaß. Grad mal 3.14159/180 ergibt das Bogenmaß.
 @SINGLE
 >SINGLE name, name = number
 Zahlen mit Nachkommastellen, sieben Stellen; der Name braucht dann kein !. Nur ACE.
+@SIZEOF
+>SIZEOF(type)
+>SIZEOF(variable)
+Bytes, die eine Variable dieses Typs im Speicher belegt, zum Beispiel ist SIZEOF(LONGINT) 4 (ACE, MB5).
 @SLEEP
 >SLEEP
 >SLEEP FOR seconds
@@ -726,6 +775,9 @@ In PRINT: so viele Leerzeichen.
 @SQR
 >SQR(number)
 Die Quadratwurzel. Eine negative Zahl ergibt Fehler 5.
+@STARTSWITH
+>STARTSWITH(text$, start$)
+-1, wenn text$ mit start$ beginnt, sonst 0 (ACE, MB5).
 @STATIC
 >SUB name(a) STATIC
 Teil von SUB: Seine Variablen behalten ihren Wert zwischen den Aufrufen.

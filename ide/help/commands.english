@@ -16,6 +16,12 @@ Adds a corner to an area, up to 20. AREAFILL draws the area. STEP counts from th
 @AREAFILL
 >AREAFILL [mode]
 Fills the area whose corners AREA has set. Mode 0 uses colour and pattern, mode 1 inverts what is there.
+@ARG$
+>ARG$(n)
+Word n of the command line the program was started with; 0 is the program itself (ACE, MB5).
+@ARGCOUNT
+>ARGCOUNT
+The number of words behind the program in the command line. ARG$ returns them (ACE, MB5).
 @AS
 >OPEN name$ FOR INPUT AS #n
 >FIELD #n, width AS a$
@@ -25,6 +31,9 @@ Part of OPEN, FIELD and NAME. In MB5 also the type of a variable: INTEGER, LONG,
 @ASC
 >ASC(text$)
 Code of the first character. An empty text is error 5. CHR$ is the other way round.
+@ASSERT
+>ASSERT condition [, message$]
+Ends the program with ASSERT FAILED if the condition is not true. Good for finding mistakes (ACE, MB5).
 @ATN
 >ATN(number)
 The angle with this tangent, in radians. 4*ATN(1) is pi.
@@ -35,6 +44,9 @@ Part of OPTION: the lowest index of arrays.
 @BEEP
 >BEEP
 A short tone and a flash of the screen.
+@BIN$
+>BIN$(number)
+The number in binary: BIN$(10) is 1010 (ACE, MB5).
 @BREAK
 >ON BREAK GOSUB label
 >BREAK ON
@@ -146,6 +158,9 @@ Values for READ. Texts need quotes only with commas, colons or spaces at the edg
 @DATE$
 >DATE$
 The date as month-day-year: 01-31-2027.
+@DAY
+>DAY
+Day of the week, 0 is Sunday and 6 is Saturday (ACE, MB5).
 @DECLARE
 >DECLARE FUNCTION name[&]() LIBRARY
 >DECLARE SUB name (a, b$)
@@ -216,6 +231,9 @@ Part of an IF block: another condition if those before were false. Written as on
 >END IF
 >END SUB
 Ends the program and closes the files. END IF and END SUB close a block.
+@ENDSWITH
+>ENDSWITH(text$, end$)
+-1 if text$ ends with end$, otherwise 0 (ACE, MB5).
 @EOF
 >EOF(n)
 True (-1) when file n has been read to its end. Ask before every INPUT #.
@@ -255,6 +273,9 @@ Lists a directory.
 @FIX
 >FIX(number)
 Cuts off the decimals: FIX(-2.7) is -2.
+@FMT$
+>FMT$(format$ [, value ...])
+Puts values into a text: %d number, %u without sign, %x hexadecimal, %s text, %c character, %% a percent sign. %5d takes 5 places, %05d fills them with zeros (ACE, MB5).
 @FN
 >DEF FNname(a) = expression
 Every function made with DEF has a name that begins with FN.
@@ -369,6 +390,9 @@ Whole numbers up to 2147483647; the name needs no & then. ACE only.
 >LOOP WHILE condition
 >LOOP UNTIL condition
 End of a loop that starts with DO. MB5 only.
+@LPAD$
+>LPAD$(text$, width, fill$)
+Fills the text on its left side up to this width (ACE, MB5).
 @LPOS
 >LPOS(0)
 The column of the printer.
@@ -635,6 +659,12 @@ A remark for the reader.
 >statements
 >UNTIL condition
 Repeats the statements until the condition is true, at least once. ACE only.
+@REPEAT$
+>REPEAT$(text$, count)
+The text so many times (ACE, MB5).
+@REPLACE$
+>REPLACE$(text$, search$, new$)
+The text with new$ wherever search$ was (ACE, MB5).
 @RESET
 >RESET
 >MENU RESET
@@ -650,13 +680,22 @@ End of an error routine: repeat the command, go on behind it, or at a label.
 @RETURN
 >RETURN [label]
 Back from GOSUB, or to a label instead.
+@REVERSE$
+>REVERSE$(text$)
+The text backwards (ACE, MB5).
 @RIGHT$
 >RIGHT$(text$, count)
 The last characters of a text.
+@RINSTR
+>RINSTR([start,] text$, search$)
+Like INSTR, but finds the last place, searching backwards from start (ACE, MB5).
 @RND
 >RND
 >RND(number)
 A random number from 0 to below 1. INT(RND*6)+1 throws a die. RND(0) repeats the last one.
+@RPAD$
+>RPAD$(text$, width, fill$)
+Fills the text on its right side up to this width (ACE, MB5).
 @RSET
 >LSET a$ = text$
 >RSET a$ = text$
@@ -699,15 +738,25 @@ Runs the statements behind the first CASE that fits the value. MB5 only.
 >SHARED a, b$, array()
 >DIM SHARED a(10)
 In a SUB: these variables of the main program can be used.
+@SHL
+>SHL(number, bits)
+Shifts the bits to the left: SHL(1, 4) is 16 (ACE, MB5).
 @SHORTINT
 >SHORTINT name, name = number
 Whole numbers from -32768 to 32767; the name needs no % then. ACE only.
+@SHR
+>SHR(number, bits)
+Shifts the bits to the right, the sign stays: SHR(256, 4) is 16 (ACE, MB5).
 @SIN
 >SIN(angle)
 Sine of an angle in radians. Degrees times 3.14159/180 are radians.
 @SINGLE
 >SINGLE name, name = number
 Numbers with decimals, seven digits; the name needs no ! then. ACE only.
+@SIZEOF
+>SIZEOF(type)
+>SIZEOF(variable)
+Bytes a variable of this type takes in memory, for example SIZEOF(LONGINT) is 4 (ACE, MB5).
 @SLEEP
 >SLEEP
 >SLEEP FOR seconds
@@ -726,6 +775,9 @@ In PRINT: this many spaces.
 @SQR
 >SQR(number)
 The square root. A negative number is error 5.
+@STARTSWITH
+>STARTSWITH(text$, start$)
+-1 if text$ starts with start$, otherwise 0 (ACE, MB5).
 @STATIC
 >SUB name(a) STATIC
 Part of SUB: its variables keep their values between calls.

@@ -896,6 +896,33 @@ static void divide(struct comp *c, int modulo)
     push_register(c, &a);
 }
 
+/* MOD with at least one LONG. The 68000 leaves it to the interpreter. */
+static void wide_modulo(struct comp *c)
+{
+    struct entry b = pop(c), a = pop(c);
+    int rest;
+
+    if (c->target->cpu == MB5_68000) {
+        c->bad = 1;
+        return;
+    }
+    convert(c, &a, '&');
+    convert(c, &b, '&');
+    to_register(c, &a);
+    to_register(c, &b);
+    word(c, 0x4A80 | (unsigned)b.reg);           /* tst.l */
+    leave(c, EQ);
+    with_source(c, 0x2000, &b);                  /* move.l b,d0 */
+    word(c, 0x5280);                             /* addq.l #1,d0: see divide() */
+    leave(c, EQ);
+    rest = new_register(c);
+    word(c, 0x4C40 | (unsigned)b.reg);           /* divsl.l db,dr:da */
+    word(c, (unsigned)a.reg << 12 | 0x0800 | (unsigned)rest);
+    free_entry(c, &b);
+    c->used &= ~(1U << a.reg);
+    push(c, REGISTER, '&', 0, rest);
+}
+
 static void logic(struct comp *c, int op)
 {
     struct entry b = pop(c), a = pop(c);
@@ -1386,6 +1413,21 @@ static long fast(struct comp *c, long pc)
         break;
     case MB5_C_INTDIV: case MB5_C_MOD:
         divide(c, op == MB5_C_MOD);
+        break;
+    case MB5_C_WIDEMOD:
+        if (c->top >= 2 && c->stack[c->top - 1].type == '%' &&
+            c->stack[c->top - 2].type == '%')
+            divide(c, 1);
+        else
+            wide_modulo(c);
+        break;
+    case MB5_C_WIDENOT:
+        e = pop(c);
+        if (e.type != '%')
+            convert(c, &e, '&');
+        to_register(c, &e);
+        word(c, (e.type == '%' ? 0x4640 : 0x4680) | (unsigned)e.reg);
+        push_register(c, &e);
         break;
     case MB5_C_AND: case MB5_C_OR: case MB5_C_XOR: case MB5_C_EQV: case MB5_C_IMP:
         logic(c, op);

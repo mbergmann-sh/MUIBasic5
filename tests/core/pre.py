@@ -82,6 +82,10 @@ def main():
         with open(os.path.join(d, 't.b'), 'w') as f:
             f.write('PRINT ABC\n')
         check('-D', run('-D', 'ABC=7', '--pre', 't.b').lstrip('\n'), 'PRINT 7\n')
+        with open(os.path.join(d, 'args.b'), 'w') as f:
+            f.write('PRINT ARGCOUNT; ARG$(0); "|"; ARG$(1); "|"; ARG$(2); "|"; ARG$(3); "|"\n')
+        check('ARG$', run('--run', 'args.b', 'one', 'two words'), ' 2 args.b|one|two words||')
+        check('no ARG$', run('--run', 'args.b'), ' 0 args.b||||')
         # the source is never overwritten, whatever the target is called
         for to in ('t.b', './t.b', 'bad.b'):
             with open(os.path.join(d, to), 'rb') as f:

@@ -26,6 +26,14 @@ Stand: 2. Januar 2027 · M0 bis M5 sind in `main`. M6 (Oberfläche) und M7 (Debu
 - Behoben: `DEF FNname` ergab in den Dialekten ACE und MB5 immer 0 (Commit 6294a1a, Test `tests/run/deffn.b`). In `main` und `m6-ide` steckt der Fehler noch.
 - Offene Frage an Michael: Der Dialekt MB5 kennt jetzt vorläufig `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, `REDIM`, `SCREEN` mit ein bis vier Zahlen, `DRAW`, `PMAP` sowie `VIEW` und `WINDOW` für Grafik. Soll das so bleiben?
 
+## Fehlende ACE-Befehle (Zweig `ace-words`, baut auf `qbasic-converter` auf)
+- Fertig: `STARTSWITH`, `ENDSWITH`, `RINSTR`, `LPAD$`, `RPAD$`, `REPEAT$`, `REVERSE$`, `REPLACE$`, `BIN$`, `FMT$`, `SHL`, `SHR`, `ASSERT`, `DAY`, `ARG$`, `ARGCOUNT`, `SIZEOF` (Typen und einfache Variablen). `OPTION` mit den Schaltern von ACE wird angenommen und hat keine Wirkung, auch `t+` nicht. Argumente für ein Programm: `mb5 --run DATEI ARGUMENT...`.
+- In ACE und MB5 rechnen `MOD` und `NOT` auch mit LONG, `&H` hat bis zu acht Stellen, und `RANDOMIZE` mit derselben Zahl ergibt in ACE dieselbe Folge.
+- PC: `make test-host` ohne Fehler, `tests/run/expected.py` 246 richtig. Von den Testprogrammen von ACE 3.0.1 (ohne Fehler-, Fenster- und Gadget-Tests) laufen 123 wie dort erwartet; den übrigen fehlen vor allem `STRUCT`, `CLASS`, `ATOM`, `ALLOC`, `BIND` und `INVOKE`.
+- vamos: `tests/run/compiled.py` 152 richtig, 4 Abweichungen, alle bei `sleepfor.b`: Beim Vergleichslauf auf dem PC dauerte die Pause länger als erlaubt. Allein wiederholt 4 von 4 richtig.
+- Nicht getestet: diese Befehle im Emulator. 55 Wörter von ACE sind noch offen.
+- Nächster Schritt: `ALLOC`, `FREE`, `CSTR` und `STRUCT`.
+
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).
 - `tests/emu/ide.script`: Ein Programm wird über ARexx geschrieben, übersetzt, berichtigt und gestartet; dazu 50 Start/Ende-Zyklen. Bestanden. `tests/emu/idehand.script`: dasselbe mit Maus und Tastatur, mit Bildern. Bestanden.

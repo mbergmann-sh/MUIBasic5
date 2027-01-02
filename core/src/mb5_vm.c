@@ -857,6 +857,18 @@ static void modulo(struct mb5_vm *vm)
     push_integer(vm, b ? a % b : 0);
 }
 
+static void wide_modulo(struct mb5_vm *vm)
+{
+    struct value *b = &vm->stack[vm->top - 1], *a = b - 1;
+    int type = a->type == '%' && b->type == '%' ? '%' : '&';
+    int64_t k = whole(vm, b, 2147483647.0), i = whole(vm, a, 2147483647.0);
+
+    clear_stack(vm, vm->top - 2);
+    if (!k && !vm->hot.error)
+        fail(vm, 11);
+    push_whole(vm, type, k ? i % k : 0);
+}
+
 static void logic(struct mb5_vm *vm, int op)
 {
     struct value *b = &vm->stack[vm->top - 1], *a = b - 1;
@@ -1750,7 +1762,7 @@ static void push_based(struct mb5_vm *vm, int shift)
 {
     struct value *v = pop(vm);
     uint32_t n = (uint32_t)whole(vm, v, 2147483647.0);
-    char text[12];
+    char text[32];
     int i = sizeof text;
 
     if (v->type == '%')
@@ -1918,6 +1930,185 @@ static void instr(struct mb5_vm *vm, int count)
     drop_text(a);
     drop_text(b);
     push_integer(vm, at);
+}
+
+/* The last place that is not behind from. */
+static void rinstr(struct mb5_vm *vm, int count)
+{
+    struct mb5_string *b = pop_text(vm), *a = pop_text(vm);
+    long i = length_of(a) - length_of(b) + 1, from = count == 3 ? pop_long(vm) : i;
+
+    if (from < i)
+        i = from;
+    if (!length_of(b))
+        i = 0;
+    while (i > 0 && memcmp(chars(a) + i - 1, chars(b), (size_t)length_of(b)))
+        i--;
+    drop_text(a);
+    drop_text(b);
+    push_integer(vm, i > 0 ? i : 0);
+}
+
+/* LPAD$, RPAD$, REPEAT$ and REVERSE$ */
+static void fill_text(struct mb5_vm *vm, int keyword)
+{
+    int pads = keyword == MB5_K_LPAD_S || keyword == MB5_K_RPAD_S;
+    struct mb5_string *with = pads ? pop_text(vm) : NULL, *s, *to;
+    long n = keyword == MB5_K_REVERSE_S ? 1 : pop_integer(vm), length, i, more = 0;
+
+    s = pop_text(vm);
+    length = length_of(s);
+    if (pads) {
+        more = length_of(with) && n > length ? n - length : 0;
+        n = 1;
+    }
+    to = new_text(vm, NULL, n > 0 ? length * n + more : 0);
+    if (to && pads) {
+        memset(to->s, more ? chars(with)[0] : ' ', (size_t)to->length);
+        memcpy(to->s + (keyword == MB5_K_LPAD_S ? more : 0), chars(s), (size_t)length);
+    } else if (to) {
+        for (i = 0; i < to->length; i++)
+            to->s[i] = chars(s)[keyword == MB5_K_REVERSE_S ? length - 1 - i : i % length];
+    }
+    drop_text(s);
+    drop_text(with);
+    push(vm, '$')->u.s = to;
+}
+
+static void replace(struct mb5_vm *vm)
+{
+    struct mb5_string *by = pop_text(vm), *what = pop_text(vm), *s = pop_text(vm), *to = NULL;
+    long i, n, length = length_of(what);
+    int pass;
+
+    for (pass = 0; pass < 2; pass++) {           /* counts, then copies */
+        for (i = n = 0; i < length_of(s); )
+            if (length && i + length <= length_of(s) &&
+                !memcmp(chars(s) + i, chars(what), (size_t)length)) {
+                if (pass)
+                    memcpy(to->s + n, chars(by), (size_t)length_of(by));
+                n += length_of(by);
+                i += length;
+            } else {
+                if (pass)
+                    to->s[n] = chars(s)[i];
+                n++;
+                i++;
+            }
+        if (!pass && (!(to = new_text(vm, NULL, n)) || vm->hot.error))
+            break;
+    }
+    drop_text(by);
+    drop_text(what);
+    drop_text(s);
+    push(vm, '$')->u.s = to;
+}
+
+/* FMT$: writes to to, if it is not NULL, and returns the length. */
+static long formatted(struct mb5_vm *vm, const struct mb5_string *f, struct value *v,
+                      int count, char *to)
+{
+    const char *s = chars(f), *end = s + length_of(f), *at, *text;
+    long n = 0, width, most, length, gap;
+    int left, zero, sign;
+    char number[16], c;
+    uint32_t u;
+
+    while (s < end) {
+        at = s;
+        if (*s++ != '%') {
+            if (to)
+                to[n] = *at;
+            n++;
+            continue;
+        }
+        left = zero = sign = 0;
+        width = 0;
+        most = -1;
+        if (s < end && *s == '-')
+            left = *s++;
+        if (s < end && *s == '0')
+            zero = *s++;
+        for (; s < end && *s >= '0' && *s <= '9' && width < 10000; s++)
+            width = width * 10 + *s - '0';
+        if (s < end && *s == '.')
+            for (s++, most = 0; s < end && *s >= '0' && *s <= '9' && most < 10000; s++)
+                most = most * 10 + *s - '0';
+        if (s < end && *s == 'l')
+            s++;
+        c = s < end ? *s++ : 0;
+        if (c == '%') {
+            text = "%";
+            length = 1;
+        } else if (!c || !strchr("duxsc", c)) {  /* stays as it is */
+            text = at;
+            length = s - at;
+            width = 0;
+        } else if (!count) {
+            fail(vm, 5);
+            return 0;
+        } else if (c == 's') {
+            if (v->type != '$') {
+                fail(vm, 13);
+                return 0;
+            }
+            text = chars(v->u.s);
+            length = length_of(v->u.s);
+            if (most >= 0 && most < length)
+                length = most;
+            zero = 0;
+            v++;
+            count--;
+        } else {
+            u = (uint32_t)whole(vm, v++, 2147483647.0);
+            count--;
+            length = 0;
+            sign = c == 'd' && u >> 31;
+            if (sign)
+                u = 0 - u;
+            if (c == 'c')
+                number[sizeof number - ++length] = (char)u;
+            else
+                do {
+                    number[sizeof number - ++length] =
+                        "0123456789ABCDEF"[u % (c == 'x' ? 16 : 10)];
+                    u /= c == 'x' ? 16 : 10;
+                } while (u);
+            if (sign && !zero)
+                number[sizeof number - ++length] = '-';
+            text = number + sizeof number - length;
+            sign = sign && zero;
+        }
+        gap = width > length + sign ? width - length - sign : 0;
+        if (to) {
+            if (sign)
+                to[n] = '-';
+            if (!left)
+                memset(to + n + sign, zero ? '0' : ' ', (size_t)gap);
+            memcpy(to + n + sign + (left ? 0 : gap), text, (size_t)length);
+            if (left)
+                memset(to + n + sign + length, ' ', (size_t)gap);
+        }
+        n += sign + gap + length;
+    }
+    return n;
+}
+
+static void format(struct mb5_vm *vm, int count)
+{
+    struct value *v = vm->stack + vm->top - count;
+    struct mb5_string *to = NULL;
+    long n = 0;
+
+    if (v->type != '$')
+        fail(vm, 13);
+    else
+        n = formatted(vm, v->u.s, v + 1, count - 1, NULL);
+    to = new_text(vm, NULL, vm->hot.error ? 0 : n);
+    if (to && !vm->hot.error)
+        formatted(vm, v->u.s, v + 1, count - 1, to->s);
+    clear_stack(vm, vm->top - count);
+    push(vm, '$')->u.s = to;
 }
 
 static void two_digits(char *s, int n)
@@ -2505,6 +2696,7 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         break;
     case MB5_K_HEX_S: push_based(vm, 4); break;
     case MB5_K_OCT_S: push_based(vm, 3); break;
+    case MB5_K_BIN_S: push_based(vm, 1); break;
     case MB5_K_MKI_S: case MB5_K_MKL_S: case MB5_K_MKS_S: case MB5_K_MKD_S:
         make_bytes(vm, keyword);
         break;
@@ -2514,6 +2706,64 @@ static void function(struct mb5_vm *vm, int keyword, int count)
     case MB5_K_INSTR:
         instr(vm, count);
         break;
+    case MB5_K_RINSTR:
+        rinstr(vm, count);
+        break;
+    case MB5_K_STARTSWITH: case MB5_K_ENDSWITH: {
+        struct mb5_string *part = pop_text(vm);
+
+        s = pop_text(vm);
+        k = length_of(part);
+        n = length_of(s) - k;
+        push_integer(vm, n < 0 || memcmp(chars(s) + (keyword == MB5_K_ENDSWITH ? n : 0),
+                                         chars(part), (size_t)k) ? 0 : -1);
+        drop_text(s);
+        drop_text(part);
+        break;
+    }
+    case MB5_K_LPAD_S: case MB5_K_RPAD_S: case MB5_K_REPEAT_S: case MB5_K_REVERSE_S:
+        fill_text(vm, keyword);
+        break;
+    case MB5_K_REPLACE_S:
+        replace(vm);
+        break;
+    case MB5_K_FMT_S:
+        format(vm, count);
+        break;
+    case MB5_K_SHL: case MB5_K_SHR:
+        k = pop_integer(vm) & 63;                /* as the processor does it */
+        n = pop_long(vm);
+        if (keyword == MB5_K_SHL)
+            n = k > 31 ? 0 : (int32_t)((uint32_t)n << k);
+        else
+            n = n < 0 ? ~(~n >> (k > 30 ? 31 : k)) : n >> (k > 30 ? 31 : k);
+        push_long(vm, n);
+        break;
+    case MB5_K_ARG_S: {
+        const char *word;
+
+        n = pop_integer(vm);
+        word = vm->host.argument ? vm->host.argument(vm->host.ctx, (int)n) : NULL;
+        push_text(vm, word ? word : "", word ? (long)strlen(word) : 0);
+        break;
+    }
+    case MB5_K_ARGCOUNT:
+        for (n = 0; vm->host.argument && vm->host.argument(vm->host.ctx, (int)n + 1); n++)
+            ;
+        push_integer(vm, n);
+        break;
+    case MB5_K_DAY: {
+        int year, month, day;
+
+        vm->host.clock(vm->host.ctx, &year, &month, &day);
+        if (month < 3) {                         /* the year starts in March */
+            month += 12;
+            year--;
+        }
+        push_integer(vm, (day + (13 * month + 3) / 5 + year + year / 4 - year / 100 +
+                          year / 400 + 1) % 7);
+        break;
+    }
     case MB5_K_EOF: case MB5_K_LOC: case MB5_K_LOF:
         f = file_at(vm, pop_integer(vm));
         if (f && (f->kind == 'S' || f->kind == 'L') && keyword != MB5_K_LOF)
@@ -3894,6 +4144,15 @@ void mb5_vm_step(struct mb5_vm *vm)
     case MB5_C_GE:
         compare(vm, op);
         break;
+    case MB5_C_WIDEMOD:
+        wide_modulo(vm);
+        break;
+    case MB5_C_WIDENOT:
+        if (vm->stack[vm->top - 1].type == '%')
+            push_integer(vm, ~pop_integer(vm));
+        else
+            push_long(vm, ~pop_long(vm));
+        break;
     case MB5_C_NOT:                      /* 16 bits only, NOT 100000 fails */
         push_integer(vm, ~pop_integer(vm));
         break;
@@ -3967,10 +4226,11 @@ void mb5_vm_step(struct mb5_vm *vm)
         break;
     case MB5_C_RANDOMIZE:
         vm->hot.pc++;
-        a = c[0] == 2 ? ask_seed(vm) : c[0] ? pop_integer(vm)
+        a = c[0] == 2 ? ask_seed(vm) : c[0] == 3 ? pop_long(vm) : c[0] ? pop_integer(vm)
                  : (long)vm->host.clock(vm->host.ctx, NULL, NULL, NULL);
         if (!vm->hot.error)
-            vm->random = (vm->random & 0xFF0000) | ((uint32_t)a & 0xFFFF);
+            vm->random = c[0] == 3 ? (uint32_t)a & 0xFFFFFF       /* ACE: all of it */
+                       : (vm->random & 0xFF0000) | ((uint32_t)a & 0xFFFF);
         break;
     case MB5_C_CHANNEL:
         a = pop_integer(vm);

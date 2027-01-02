@@ -428,8 +428,17 @@ int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
     }
 }
 
+char **host_args;
+int host_arg_count;
+
+static const char *argument(void *ctx, int n)
+{
+    (void)ctx;
+    return n >= 0 && n < host_arg_count ? host_args[n] : NULL;
+}
+
 const struct mb5_host host_stdio = {
     NULL, write_text, read_line, key, console, graphic, outside, open_file, read_file, put_file,
     seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break,
-    event
+    event, argument
 };

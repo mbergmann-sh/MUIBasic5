@@ -704,10 +704,37 @@ static void string(struct gen *g, const struct mb5_node *n)
     emit1(g, MB5_C_TEXT, text_constant(g, n->text + 1, length));
 }
 
+/* ACE and MB5: &H with more than four digits, or with & behind it in MB5, is a
+ * LONG. Returns 0 if n is no such number. */
+static int long_hex(const struct gen *g, const struct mb5_node *n, uint32_t *value)
+{
+    long i, digits = n->length - 2;
+    int c, marked = n->length > 3 && n->text[n->length - 1] == '&';
+
+    if (g->tree->dialect == MB5_AMIGABASIC || n->length < 3 || n->text[0] != '&' ||
+        upper((unsigned char)n->text[1]) != 'H')
+        return 0;
+    digits -= marked;
+    if (digits < 5 && !marked)
+        return 0;
+    for (*value = 0, i = 2; i < digits + 2; i++) {
+        c = upper((unsigned char)n->text[i]);
+        if (*value >> 28)
+            return 0;
+        *value = *value << 4 | (uint32_t)(c <= '9' ? c - '0' : c - 'A' + 10);
+    }
+    return 1;
+}
+
 static void number(struct gen *g, const struct mb5_node *n)
 {
     struct mb5_constant c;
+    uint32_t value;
 
+    if (long_hex(g, n, &value)) {
+        emit1(g, MB5_C_LONG, (int32_t)value);
+        return;
+    }
     if (mb5_num_constant(n->text, n->length, &c) < 0) {
         error(g, MB5_E_SYNTAX, n, n->text, n->length);
         return;
@@ -792,6 +819,24 @@ static void reference(struct gen *g, const struct mb5_node *n)
     }
 }
 
+/* SIZEOF; -1 for what has no fixed size. ACE gives every string 1024 bytes. */
+static long size_of(struct gen *g, const struct mb5_node *n)
+{
+    int type = 0;
+
+    if (n->kind == MB5_N_WORD)
+        switch (n->op) {
+        case MB5_K_BYTE:     return 1;
+        case MB5_K_SHORTINT: return 2;
+        case MB5_K_LONGINT: case MB5_K_ADDRESS: case MB5_K_SINGLE: return 4;
+        case MB5_K_STRING:   return 1024;
+        }
+    else if (n->kind == MB5_N_NAME)
+        type = type_of(g, n);
+    return type == '%' ? 2 : type == '&' || type == '!' ? 4 : type == '#' ? 8
+         : type == '$' ? 1024 : -1;
+}
+
 static void function(struct gen *g, const struct mb5_node *n)
 {
     int count;
@@ -803,6 +848,13 @@ static void function(struct gen *g, const struct mb5_node *n)
         emit2(g, MB5_C_BOUND, n->op == MB5_K_UBOUND,
               variable(g, n->child, 1));
         emit(g, count);
+        return;
+    case MB5_K_SIZEOF:
+        size = size_of(g, n->child);
+        if (size < 0)
+            unsupported(g, n->op);
+        emit1(g, MB5_C_INTEGER, size < 0 ? 0 : (int32_t)size);
+        emit1(g, MB5_C_CONVERT, '&');
         return;
     case MB5_K_VARPTR:
         reference(g, n->child);
@@ -905,14 +957,15 @@ static void expression(struct gen *g, const struct mb5_node *n)
     case MB5_N_UNARY:
         expression(g, n->child);
         if (n->op == MB5_K_NOT)
-            emit(g, MB5_C_NOT);
+            emit(g, g->tree->dialect == MB5_AMIGABASIC ? MB5_C_NOT : MB5_C_WIDENOT);
         else if (n->op == MB5_OP_SIGN + '-')
             emit(g, MB5_C_NEG);
         break;
     case MB5_N_BINARY:
         expression(g, n->child);
         expression(g, n->child->next);
-        emit(g, binary_op(n->op));
+        emit(g, n->op == MB5_K_MOD && g->tree->dialect != MB5_AMIGABASIC
+                    ? MB5_C_WIDEMOD : binary_op(n->op));
         break;
     case MB5_N_FUNCTION:
         function(g, n);
@@ -955,6 +1008,30 @@ static void fix(struct gen *g, const struct mb5_node *n)
         emit1(g, MB5_C_FIXED, (int32_t)size);
         emit(g, MB5_C_ASSIGN);
     }
+}
+
+static long hole(struct gen *g, int op);
+static void patch(struct gen *g, long at);
+
+/* ASSERT condition, message */
+static void assert_statement(struct gen *g, const struct mb5_node *v)
+{
+    long wrong, good;
+
+    expression(g, v);
+    wrong = hole(g, MB5_C_JFALSE);
+    good = hole(g, MB5_C_JUMP);
+    patch(g, wrong);
+    emit1(g, MB5_C_TEXT, v->next ? text_constant(g, "ASSERT FAILED: ", 15)
+                                 : text_constant(g, "ASSERT FAILED", 13));
+    emit(g, MB5_C_PRINT);
+    if (v->next) {
+        expression(g, v->next);
+        emit(g, MB5_C_PRINT);
+    }
+    emit(g, MB5_C_NEWLINE);
+    emit(g, MB5_C_END);
+    patch(g, good);
 }
 
 static void print_statement(struct gen *g, const struct mb5_node *n)
@@ -1985,6 +2062,9 @@ static void command(struct gen *g, const struct mb5_node *n)
     case MB5_K_END:
         emit(g, MB5_C_END);
         break;
+    case MB5_K_ASSERT:
+        assert_statement(g, v);
+        break;
     case MB5_K_STOP:
         emit(g, MB5_C_STOP);
         break;
@@ -2047,13 +2127,15 @@ static void command(struct gen *g, const struct mb5_node *n)
          * expression it would be too large from 9:06 on */
         count = v && !v->next && v->kind == MB5_N_FUNCTION &&
                 v->op == MB5_K_TIMER && !v->child ? 0 : arguments(g, v);
-        emit1(g, MB5_C_RANDOMIZE, v || g->tree->dialect == MB5_ACE ? count : 2);
+        emit1(g, MB5_C_RANDOMIZE, !v && g->tree->dialect != MB5_ACE ? 2
+                                 : count && g->tree->dialect == MB5_ACE ? 3 : count);
         break;
     case MB5_K_OPTION:
         if (is_word(v, MB5_K_BASE) && v->next->kind == MB5_N_NUMBER)
             emit1(g, MB5_C_BASE, v->next->text[0] == '1');
-        else
-            unsupported(g, n->op);
+        else if (v && v->length == 7 && upper((unsigned char)v->text[0]) == 'D')
+            unsupported(g, n->op);               /* OPTION DIALECT */
+        /* else switches of the compiler of ACE: there is nothing to switch here */
         break;
     case MB5_K_DEFINT: case MB5_K_DEFLNG: case MB5_K_DEFSNG: case MB5_K_DEFDBL:
     case MB5_K_DEFSTR:

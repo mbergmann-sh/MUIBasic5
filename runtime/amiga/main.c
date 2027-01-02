@@ -184,6 +184,8 @@ int main(int argc, char **argv)
 
     host.save = cannot_save;
     host_init();
+    host_args = argv;
+    host_arg_count = argc;                       /* 0 from the Workbench */
     scr_title = argc && *argv[0] ? argv[0] : NULL;
     vm = mb5_vm_new(&host);
     now = calloc(1, sizeof *now);

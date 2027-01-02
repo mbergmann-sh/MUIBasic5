@@ -86,6 +86,8 @@ static long scan_number(const struct mb5_lexer *lx, long p)
             do {
                 c = upper(at(lx, ++p));
             } while (is_digit(c) || (c >= 'A' && c <= 'F'));
+            if (lx->dialect == MB5_MB5 && c == '&')
+                p++;                             /* QBasic: a LONG */
         } else {
             if (c == 'O')
                 p++;

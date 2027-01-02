@@ -743,10 +743,10 @@ static struct mb5_node *function(struct parser *p)
         n->type = MB5_TY_LONG;
         advance(p);
         expect_op(p, '(');
-        if (p->at.tok.cls == MB5_T_KEYWORD)
-            add(n, take(p, MB5_N_WORD));
-        else
-            add(n, variable(p));
+        key = p->at.tok.cls == MB5_T_KEYWORD ? p->at.tok.keyword : -1;
+        add(n, key >= 0 ? take(p, MB5_N_WORD) : variable(p));
+        if (key >= 0 && n->child)
+            n->child->op = key;
         expect_op(p, ')');
         return n;
     }

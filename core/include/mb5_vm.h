@@ -68,6 +68,8 @@ struct mb5_host {
     /* Keyword TIMER: report MB5_ON_TIMER every so many seconds, 0 never again.
      * Keyword 0: poll() has to be called soon, something is waiting. */
     void  (*event)(void *ctx, int keyword, double seconds);
+    /* ARG$: word n of the command line, 0 is the program. NULL: there is none. */
+    const char *(*argument)(void *ctx, int n);
 };
 
 enum mb5_vm_status {
