@@ -6,7 +6,12 @@ Mit Michaels Zustimmung in `main` (Zweig `help-key`): Die Help-Taste im Hauptfen
 
 Mit Michaels Zustimmung in `main` (Zweig `help-ok`): „OK“ unter der Erklärung eines Befehls, Verhalten in `GUI.md`, im Emulator geprüft (`tests/emu/idehelpok.script`, 4 Fälle). Dazu behoben: Seit „Gehe zu Zeile“ (29d6444) fehlte das Debuggerfenster; `tests/emu/idedebug.script` bestanden.
 
-## M8: MUI-GUI-Builder (Zweig `gui-builder`, wartet auf Michaels Test)
+## GUI-Builder nach Michaels Test (Zweig `gui-groups`)
+- „Vertikal“ und „Horizontal“, „In Gruppe setzen“, „Gruppe auflösen“, Meldungen mit dem Namen des Objekts und dem nächsten Schritt.
+- PC: `make test-host` ohne Fehler, `test_gui` 92 richtig. Emulierter 68040 (`tests/emu/idegroups.script`): mit `MUIBasic5` und `MUIBasic5'040` bestanden.
+- Zeilen im Baum mit der Maus ziehen: eingebaut, **nicht getestet**. Im Testaufbau startet auch beim Beispiel `DragnDrop` von MUI kein Ziehen mit erzeugten Mausbewegungen; das muss Michael mit der Hand prüfen. Dasselbe Verschieben über `BUILDER DROP` ist geprüft.
+
+## M8: MUI-GUI-Builder (mit Michaels Zustimmung in `main`)
 - Fertig: Modell, Dateien `.mbgui`, erzeugtes Programm, Fenster mit Baum, Eigenschaften, Vorschau und Menüs. Beschreibung: `GUIBUILDER.md`.
 - PC: `make test-host` ohne Fehler, darin `test_gui` 74 und `gui.py` 19 richtig. vamos: `compiled.py` 188, `library.py` 27 richtig, 0 falsch.
 - Abnahme im emulierten 68040, OS 3.2 (`tests/emu/idebuilder.script`): Ein Programm mit zwei Fenstern, Liste und Menü entsteht über die ARexx-Befehle des Builders, erneutes Erzeugen lässt eigenen Code unverändert, das kompilierte Programm läuft. Mit der Maus und Tastatur: Objekt einfügen, Namen ändern, Rückgängig.
