@@ -159,6 +159,14 @@ int build_dialect(const struct doc *d)
          ? MB5_ACE : MB5_AMIGABASIC;
 }
 
+/* For the command line; mb5 makes MB5 of a text for QBasic by itself. */
+const char *build_dialect_word(const struct doc *d)
+{
+    int dialect = build_dialect(d);
+
+    return dialect == MB5_ACE ? "ace" : dialect == MB5_AMIGABASIC ? "amigabasic" : "mb5";
+}
+
 /* Name of the program: that of the text without its ending. */
 BOOL build_target_name(const struct doc *d, char *path)
 {
@@ -222,22 +230,26 @@ BOOL build_compile(struct doc *d, const char *to)
         snprintf(job.to, sizeof job.to, "%s/%s.exe", scratch, d->name);
     text = doc_text(d);
     good = text && write_file(job.source, text);
-    FreeVec(text);
     if (!good) {
+        FreeVec(text);
         gui_status(txt(MSG_ERR_WRITE), job.source);
         return FALSE;
     }
-    dialect = build_dialect(d) == MB5_ACE ? "ace" : build_dialect(d) == MB5_MB5 ? "mb5"
-            : "amigabasic";
+    dialect = build_dialect_word(d);
     n = snprintf(job.command, sizeof job.command,
                  "\"%s\" --errors \"%s\" --dialect %s --cpu %s %s-O%d%s%s%s --compile \"%s\" \"%s\"",
                  tool, job.errors, dialect, cpus[cpu], fpu ? "--fpu " : "", prefs_level(),
                  *job.directory ? " -I \"" : "", job.directory, *job.directory ? "\"" : "",
                  job.source, job.to);
-    if (n < 0 || n >= (int)sizeof job.command)
+    if (n < 0 || n >= (int)sizeof job.command) {
+        FreeVec(text);
         return FALSE;
+    }
     gui_status(txt(MSG_STATUS_COMPILING), d->name);
     DoMethod(gui_messages, MUIM_List_Clear);
+    if (build_dialect(d) == MB5_QBASIC)
+        convert_notes(d->name, text);
+    FreeVec(text);
     result = -1;
     return start();
 }
@@ -420,8 +432,7 @@ void build_direct(struct doc *d)
         return;
     }
     snprintf(command, sizeof command, "\"%s\" --dialect %s --direct \"%s\"", tool,
-             build_dialect(d) == MB5_ACE ? "ace" : build_dialect(d) == MB5_MB5 ? "mb5"
-             : "amigabasic", source);
+             build_dialect_word(d), source);
     doc_directory(d, directory);
     run_program(command, d->name, directory);
 }

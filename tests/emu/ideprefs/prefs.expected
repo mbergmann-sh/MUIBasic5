@@ -1,0 +1,28 @@
+PRINT: PRINT a; b$, c  |  PRINT USING mask$; a  |  PRINT #n, a
+text: 
+comment: 
+TO: FOR i = 1 TO 10
+TO is no longer: 
+behind TAB: PRINT a; b$, c  |  PRINT USING mask$; a  |  PRINT #n, a
+TAB: 
+CHR$: CHR$(code)
+WHILE: WHILE condition  |  WEND
+below the text: 
+line numbers: 
+XPRINT: 
+PRINT again: PRINT a; b$, c  |  PRINT USING mask$; a  |  PRINT #n, a
+file 1
+colours 1
+0 REM $DIALECT AMIGABASIC
+0 REM $DIALECT MB5
+0 REM $DIALECT QBASIC
+0 REM $DIALECT ACE
+PASCAL 5
+compile 0
+ideqb.bas|2|DEF SEG ist für die Hardware eines PC und wurde weggelassen
+ideqb.bas|11:6|Typen passen nicht: text expected
+compile 0
+ideqb.bas|2|DEF SEG ist für die Hardware eines PC und wurde weggelassen
+ 2 
+ 4 
+ 6 

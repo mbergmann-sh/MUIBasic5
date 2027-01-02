@@ -209,6 +209,19 @@ int source_load(struct source *to, const char *name)
     to->length = 0;
     if (!data)
         return 20;
+    if (!mb5_tok_is(data, size) &&
+        mb5_dialect_of((const char *)data, size) == MB5_QBASIC) {
+        int good = mb5_qbasic_lines((const char *)data, size, to_memory, &text, NULL, NULL);
+
+        free(data);
+        if (!good) {
+            free(text.s);
+            return 20;
+        }
+        to->s = text.s;
+        to->length = text.used;
+        return 0;
+    }
     if (!mb5_tok_is(data, size)) {
         to->s = (char *)data;
         to->length = size;
@@ -232,19 +245,20 @@ int source_load(struct source *to, const char *name)
 
 int source_dialect(const char *name, int dialect)
 {
-    long length = (long)strlen(name);
+    long length = name ? (long)strlen(name) : 0;
     char start[1000];
+    int asked = 0;
     FILE *f;
 
-    if (dialect)
-        return dialect;
-    f = *name ? fopen(name, "rb") : NULL;
+    f = name && *name ? fopen(name, "rb") : NULL;
     if (f) {
-        dialect = mb5_dialect_of(start, (long)fread(start, 1, sizeof start, f));
+        asked = mb5_dialect_of(start, (long)fread(start, 1, sizeof start, f));
         fclose(f);
-        if (dialect)
-            return dialect;
     }
+    if (asked == MB5_QBASIC)                     /* source_load() has made this of it */
+        return MB5_MB5;
+    if (dialect || asked)
+        return dialect ? dialect : asked;
     return length > 2 && name[length - 2] == '.' &&
            (name[length - 1] == 'b' || name[length - 1] == 'B')
          ? MB5_ACE : MB5_AMIGABASIC;

@@ -290,3 +290,9 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - Passt keine `METHOD`, endet das Programm wie dokumentiert mit `NO APPLICABLE METHOD`. Bei einem Platz in der Liste zählt die nächste erweiterte Klasse, bei mehreren nur genaue Treffer.
 - `@Sub` und `BIND` liefern die Adresse eines Blocks, den nur `INVOKE` versteht, keinen Maschinencode. Für Hooks und Tasks des Systems braucht es `CALLBACK` und `TASKPROC`, die noch fehlen.
 - `INVOKE` prüft mehr als ACE: fremde Adresse Fehler 5, falsche Zahl von Werten Fehler 37. Zahlen werden in den Typ des Parameters umgewandelt. `INVOKABLE` ist erlaubt, aber nicht nötig.
+
+## 2027-01-02: Aussehen, „Neu“ und QuickBASIC in der Oberfläche
+- **Syntaxfarben** stehen in unseren Voreinstellungen, weil MUI dafür keine Seite hat. MUI speichert Poppen-Objekte nicht über `MUIA_ObjectID`; die `MUI_PenSpec` stehen deshalb als Buchstaben in unsichtbaren Textfeldern. `MUI_ObtainPen()` liefert auch gute Werte unter 0, nur -1 ist ein Fehler.
+- **Wort unter der Maus:** Ein Zeitgeber von MUI fragt alle 200 ms nach dem Mauszeiger, aber nur im sichtbaren Editor und im aktiven Fenster. Mausereignisse gehen nicht, weil TextEditor.mcc sie nur an sich selbst meldet.
+- **Dialekt eines neuen Programms** steht als `REM $DIALECT` im Text. So gilt er auch in der Shell, und es braucht keine zweite Datei.
+- **`REM $DIALECT QBASIC`** (Michael: „ja, einverstanden“): Ein solcher Text bleibt, wie er ist. `mb5` wandelt ihn beim Laden um (`mb5_qbasic_lines()`): Jede Zeile behält ihre Nummer, die Zeile mit `REM $DIALECT` wird zu `SCREEN 0`. Die Zeile gilt auch dann, wenn `--dialect` etwas anderes sagt. Die Shell meldet die Änderungen nicht, `mb5 --qbasic` zeigt sie.

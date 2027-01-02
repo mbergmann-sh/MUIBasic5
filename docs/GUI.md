@@ -11,7 +11,7 @@ Vorgabe von Michael vom 1.1.2027 (Skizze und Nachricht). Gebaut wird die IDE in 
 ## Menüs
 | Menü | Punkt | Wirkung |
 |---|---|---|
-| **Project** | New... | Untermenü: Projekt für AmigaOS 2.x oder AmigaOS 3.x |
+| **Project** | New... | Untermenü: Programm für AmigaOS 2.x oder AmigaOS 3.x; danach fragt ein Fenster nach der Sprache (siehe unten) |
 | | Open... | vorhandenen Quellcode öffnen |
 | | Save... | Code im aktiven Editor speichern |
 | | Save as... | Code im aktiven Editor unter neuem Namen speichern |
@@ -42,6 +42,29 @@ In der Skizze steht „Save...“ zweimal, in der Beschreibung einmal. Hier einm
 ## Entschieden am 1.1.2027
 - **Kein Ziel AmigaOS 1.3.** Erzeugte Programme laufen ab AmigaOS 2.0. Die Skizze nannte 1.3 oder 3.x; die Auswahl unter „New...“ heißt deshalb „AmigaOS 2.x“ oder „AmigaOS 3.x“. FDConvert unterstützt weiterhin die FD-Dateien von 1.3.
 - **Menü „Edit“** und das Häkchen **„FPU verwenden“** ergänzt, beides fehlte in der Skizze. Michael ist einverstanden.
+
+## Neues Programm (Wunsch von Michael, 2.1.2027)
+Das Menü „Neu“ und das erste Bild der Toolbar öffnen ein Fenster mit Sprache und System. „Anlegen“ macht daraus einen neuen Text.
+- **Sprachen:** AmigaBASIC, MUIBasic5, QuickBASIC, ACE. Die Wahl steht als `REM $DIALECT …` in der ersten Zeile und wird so mit dem Programm gespeichert.
+- **QuickBASIC:** Der Text bleibt QuickBASIC. Beim Starten, Kompilieren und im Debugger wandelt `mb5` ihn jedes Mal um; Zeilennummern in Meldungen sind die des Textes. Was auf dem Amiga nicht geht (`DEF SEG`, `PEEK`, `$INCLUDE`), steht nach dem Kompilieren in den Meldungen.
+- „QBasic-Programm umwandeln...“ gibt es weiterhin. Es macht aus einem alten Programm dauerhaft eines für MUIBasic5.
+
+## Aussehen nach MUI (Wunsch von Michael, 2.1.2027)
+Alles, was MUI einstellen kann, kommt aus den MUI-Einstellungen („MUI Prefs...“). Die Oberfläche legt keine eigenen Farben, Rahmen oder Schriften fest.
+
+| Teil | woher |
+|---|---|
+| Fenster, Gruppen, Rahmen, Knöpfe, Listen, Register, Eingabefelder, Hilfeblasen, Statusleiste, Debugger | MUI-Einstellungen |
+| Editor: Schrift, Hintergrund, Cursor, normale Textfarbe | Seite „TextEditor“ der MUI-Einstellungen |
+| Zeilennummern | feste Schrift, Textfarbe und Texthintergrund von MUI, auch Muster und Bilder |
+| Toolbar | Rahmen, Hintergrund und Abstände von MUI; die Bilder sind eingebaut und haben eine feste Größe |
+| Farben für Schlüsselwörter, Texte, Zahlen, Kommentare | eigene Voreinstellungen, Gruppe „Editor“; „Standardfarben“ stellt unsere wieder ein |
+| Haltepunkt und aktuelle Zeile im Debugger | Farbe der Texte und Farbe der Schlüsselwörter |
+
+MUI hat keine Einstellung für Syntaxfarben, darum stehen sie in unseren Voreinstellungen.
+
+## Syntax unter der Maus (Vorschlag von Michael, 2.1.2027)
+Steht der Mauszeiger auf einem Schlüsselwort, zeigt die Statusleiste dessen Schreibweisen, sonst wieder ihren alten Text. Die Angaben kommen aus derselben Datei wie „Commands...“. Abschaltbar in den Voreinstellungen, Gruppe „Editor“; ab Werk ist es an. Nur im aktiven Fenster, nicht bei Proportionalschrift. Zu lange Zeilen werden gekürzt, ein breiteres Fenster zeigt mehr.
 
 ## Offen
 - Tastenkürzel, Inhalt von Statusleiste und Toolbar: noch festzulegen.

@@ -9,10 +9,10 @@ MSG_MENU_NEW
 Neu
 ;
 MSG_MENU_NEW3
-Projekt für AmigaOS 3.x
+Programm für AmigaOS 3.x...
 ;
 MSG_MENU_NEW2
-Projekt für AmigaOS 2.x
+Programm für AmigaOS 2.x...
 ;
 MSG_MENU_OPEN
 Öffnen...
@@ -541,4 +541,37 @@ MSG_Q_DELAY
 ;
 MSG_Q_INCLUDE
 %s: diese Datei auch umwandeln und von Hand einfügen
+;
+MSG_PREFS_EDITOR
+Editor
+;
+MSG_PREFS_KEYWORDS
+Schlüssel_wörter
+;
+MSG_PREFS_TEXTS
+_Texte
+;
+MSG_PREFS_NUMBERS
+_Zahlen
+;
+MSG_PREFS_COMMENTS
+Ko_mmentare
+;
+MSG_PREFS_HOVER
+S_yntax des Worts unter der Maus in der Statusleiste
+;
+MSG_PREFS_FACTORY
+Standard_farben
+;
+MSG_NEW_TITLE
+Neues Programm
+;
+MSG_NEW_LANGUAGE
+Sprache
+;
+MSG_NEW_SYSTEM
+System
+;
+MSG_NEW_OK
+A_nlegen
 ;

@@ -1,6 +1,14 @@
 # Status
 
-Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zustimmung in `main`. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 144 richtig, 0 falsch; die zusammengeführte Fassung lief noch nicht im Emulator. Weitere ACE-Befehle sind auf `ace-words`.
+Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zustimmung in `main`. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 144 richtig, 0 falsch; die zusammengeführte Fassung lief noch nicht im Emulator. Weitere ACE-Befehle sind auf `ace-words`, Aussehen und „Neu“ auf `ide-prefs`; beide noch nicht in `main`.
+
+## Aussehen, Syntax unter der Maus, „Neu“ (Zweig `ide-prefs`)
+- Fertig, Beschreibung in `GUI.md`: Syntaxfarben in den Voreinstellungen, Zeilennummern und Toolbar nach MUI, Syntax unter der Maus in der Statusleiste, neues Programm in AmigaBASIC, MUIBasic5, QuickBASIC oder ACE.
+- Behoben: Nach dem Rückgängigmachen der ersten Änderung blieb die Zeile ohne Farben.
+- PC: `make test-host` ohne Fehler, `tests/qbasic/convert.py` 82 richtig.
+- Emulierter 68040, OS 3.2: `tests/emu/ideprefs.script` und `tests/emu/ide.script` bestanden. Ein Lauf von `ide.script` davor meldete eine Abweichung: Im Text stand ein Punkt, den das Skript nicht schreibt, vermutlich ein Tastendruck im Testfenster. Der nächste Lauf mit demselben Programm war richtig.
+- Nicht getestet: Farbe mit der Maus im Farbfenster wählen, „Standardfarben“, Häkchen für die Syntaxanzeige ausschalten, „Anlegen“ und „Abbrechen“ mit der Maus, Hintergrund mit Muster oder Bild, dunkler Hintergrund, QuickBASIC-Text im Debugger.
+- Kleinigkeit: In einem QuickBASIC-Text sind auch Wörter farbig, die nur MUIBasic5 kennt (etwa `handle`).
 
 ## M7: Debugger
 - Fertig: Haltepunkte, Schritt, Überspringen, Heraus, Anhalten, Variablen, Aufrufliste, `STOP`, `TRON`. Das Programm läuft im Interpreter (`mb5 --debugger`), die Oberfläche bleibt bedienbar. Aufbau: `DECISIONS.md`, ARexx-Befehle: `AREXX.md`.
@@ -159,13 +167,13 @@ Zusätzlich gelesen: 275 von 294 ACE-Beispielen und Hilfsprogrammen. Gründe fü
 ## M1, Punkt 2 und 3: AmigaBASIC und Tokenformat
 - `tools/run-amigabasic.ps1` startet AmigaBASIC unter Kickstart 1.3 und holt die Ausgaben nach `build/amigabasic/<Name>/`. 7 Läufe: 4 vollständig, 3 endeten an Fehlern in den Testprogrammen (korrigiert).
 - Tokenformat bestimmt (`docs/TOKENFORMAT.md`), Prototyp `tests/amigabasic/tokfile.py`. Gleich wie das Original: 11 von 11 Beispielen (2490 Zeilen) und 7 von 7 eigenen Programmen; 3 Zeilen weichen absichtlich ab, weil das Original dort vier Zeichen verliert.
-- Vorschlag an amiga-mui/texteditor: Entwurf in `local/texteditor-src/proposal-amiga-mui.txt`, nicht abgeschickt. Wartet auf Michael.
+- Vorschlag an amiga-mui/texteditor: von Michael eingestellt am 2.1.2027: https://github.com/amiga-mui/texteditor/issues/41
 
 ## M1, Punkt 4: Zahlen
 - Rund 230 Ausdrücke im Original gemessen, Regeln in `docs/NUMBERS.md`, Vergleichswerte in `tests/amigabasic/original/`.
 
 ## Abnahme M1
-Für alle vier Punkte ist der Weg entschieden (`DECISIONS.md`). Der Editor erreicht das Ziel auf dem 68030/50 nur mit den zwei Änderungen an TextEditor.mcc. Ob sie an amiga-mui gehen, entscheidet Michael.
+Für alle vier Punkte ist der Weg entschieden (`DECISIONS.md`). Der Editor erreicht das Ziel auf dem 68030/50 nur mit den zwei Änderungen an TextEditor.mcc. Sie sind dort vorgeschlagen (Issue 41).
 
 ## Erledigt in M0
 - `make` baut `build/MUIBasic5` unter Windows (`cmd.exe`, `C:\amiga-gcc`, gcc 16.2.0b) ohne Warnungen.
@@ -212,5 +220,4 @@ Siehe M4.
 ## Offene Fragen
 - WinUAE-Fenster am 1.1.2027: 12 von 15 hat das Testskript selbst hart beendet, 3 endeten früh mit Exitcode 0 (Michael hat einige Fenster geschlossen). Kein Absturz in Ereignisanzeige, WER oder WinUAE-Ordner nachweisbar. Ein weiterer Lauf mit normalem Schließen verlief ohne Auffälligkeit.
 - Im Testsystem ist TextEditor.mcc 15.55 installiert. `MUIM_TextEditor_TestPos` gibt es laut Projektbeschreibung erst ab 15.56.
-- Vorschlag an amiga-mui/texteditor abschicken? Entwurf liegt bereit.
 - Oberfläche der IDE: Vorgabe in `GUI.md`. Offen sind dort Tastenkürzel, Statusleiste und Toolbar.

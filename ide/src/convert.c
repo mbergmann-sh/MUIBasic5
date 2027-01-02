@@ -40,6 +40,28 @@ static void note(void *ctx, long line, enum mb5_note what, const char *word, lon
     w->count++;
 }
 
+static int nothing(void *ctx, const char *s, long length)
+{
+    return 1;
+}
+
+static void note_change(void *ctx, long line, enum mb5_note what, const char *word, long length)
+{
+    char shown[80], message[256];
+
+    if (what != MB5_Q_LEFT_OUT && what != MB5_Q_ZERO && what != MB5_Q_INCLUDE)
+        return;                                  /* does the same as before */
+    snprintf(shown, sizeof shown, "%.*s", (int)length, word);
+    snprintf(message, sizeof message, txt(MSG_Q_RENAMED + what), shown);
+    build_add(ctx, line, message);
+}
+
+/* A text that stays one for QBasic: what will not work on an Amiga. */
+void convert_notes(const char *name, const char *text)
+{
+    mb5_qbasic_lines(text, strlen(text), nothing, NULL, note_change, (void *)name);
+}
+
 BOOL convert_qbasic(const char *path)
 {
     struct work w;

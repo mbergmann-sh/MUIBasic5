@@ -12,7 +12,8 @@
 enum mb5_dialect {
     MB5_AMIGABASIC = 1,
     MB5_ACE        = 2,
-    MB5_MB5        = 4     /* both, and our own words */
+    MB5_MB5        = 4,    /* both, and our own words */
+    MB5_QBASIC     = 8     /* only asked for in a text: mb5_qbasic_lines() makes MB5 of it */
 };
 
 /* MB5_K_PRINT and so on; $ is written _S, a period _ */

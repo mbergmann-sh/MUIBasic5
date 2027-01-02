@@ -104,8 +104,11 @@ void handle(ULONG id)
     if (!d)
         return;
     switch (id) {
-    case ID_NEW: case ID_NEW3: doc_template(3); break;
-    case ID_NEW2:       doc_template(2); break;
+    case ID_NEW:        new_open(0); break;
+    case ID_NEW3:       new_open(3); break;
+    case ID_NEW2:       new_open(2); break;
+    case ID_NEW_OK:     new_make(); break;
+    case ID_NEW_CANCEL: new_close(); break;
     case ID_OPEN:
         doc_directory(d, path);
         gui_file(path, MSG_ASL_OPEN, FALSE, "~(#?.info)", open_file);
@@ -146,6 +149,7 @@ void handle(ULONG id)
     case ID_PREFS_WIN_SAVE: case ID_PREFS_SAVE: prefs_save(); break;
     case ID_PREFS_WIN_USE: prefs_use(); break;
     case ID_PREFS_WIN_CANCEL: prefs_cancel(); break;
+    case ID_PREFS_WIN_COLOURS: prefs_colours(); break;
     case ID_PREFS_SAVEAS: prefs_save_as(); break;
     case ID_PREFS_LOAD: prefs_load(); break;
     case ID_PREFS_MUI:  DoMethod(app, MUIM_Application_OpenConfigWindow, 0, 0); break;
