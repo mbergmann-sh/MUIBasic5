@@ -175,6 +175,7 @@ void handle(ULONG id)
     case ID_COMMANDS:   commands_open(); break;
     case ID_COMMANDS_FILTER: commands_filter(); break;
     case ID_COMMANDS_SHOW: commands_show(); break;
+    case ID_COMMANDS_OK: commands_ok(); break;
     case ID_COMMANDS_WORD:
         commands_word((const char *)value(doc_current()->editor, MUIA_MB5Editor_WordHere));
         break;
