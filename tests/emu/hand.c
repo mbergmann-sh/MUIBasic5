@@ -6,6 +6,7 @@
  *     r R   right button down, up                  kN   key with raw code N
  *     aX,Y  pointer to X,Y of the active window, below 0 counted from right and bottom
  *     iX,Y  the same without its borders
+ *     dX,Y  moves the pointer like a mouse, in small steps: only this can drag in MUI
  *     wN    wait N ticks (1/50 s)                 o    open a window, show its clicks
  */
 #include <devices/input.h>
@@ -40,6 +41,31 @@ static void send(int class, int code, int qualifier, APTR address, int subclass)
     io->io_Length = sizeof e;
     io->io_Data = &e;
     DoIO((struct IORequest *)io);
+}
+
+static void move(int x, int y, int held)
+{
+    static struct InputEvent e;
+    int step;
+
+    while (x || y) {
+        memset(&e, 0, sizeof e);
+        e.ie_Class = IECLASS_RAWMOUSE;
+        e.ie_Code = IECODE_NOBUTTON;
+        e.ie_Qualifier = IEQUALIFIER_RELATIVEMOUSE | held;
+        step = x > 2 ? 2 : x < -2 ? -2 : x;
+        x -= step;
+        e.ie_X = step;
+        step = y > 2 ? 2 : y < -2 ? -2 : y;
+        y -= step;
+        e.ie_Y = step;
+        io->io_Command = IND_WRITEEVENT;
+        io->io_Flags = 0;
+        io->io_Length = sizeof e;
+        io->io_Data = &e;
+        DoIO((struct IORequest *)io);
+        Delay(1);
+    }
 }
 
 static void button(int code, int qualifier)
@@ -97,6 +123,9 @@ int main(int argc, char **argv)
                 }
             }
             send(IECLASS_NEWPOINTERPOS, IECODE_NOBUTTON, held, &to, IESUBCLASS_PIXEL);
+            break;
+        case 'd':
+            move(atoi(s + 1), strchr(s, ',') ? atoi(strchr(s, ',') + 1) : 0, held);
             break;
         case 'l':
             held = IEQUALIFIER_LEFTBUTTON;

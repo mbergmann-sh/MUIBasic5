@@ -4,7 +4,7 @@ Tools, „MUI GUI-Builder“ (Amiga+J). Auch eine `.mbgui`-Datei, die mit „Öf
 
 ## Fenster
 - Links stehen die 18 Arten von Objekten. Ein Klick fügt eins in das gewählte Objekt ein oder dahinter, wenn es dort nicht hineinpasst. Der erste Menüpunkt legt Menüleiste und Menü mit an.
-- In der Mitte steht der Baum: Art, Name, Text. Darunter: Hoch, Runter (auch in Gruppen hinein und heraus), Verdoppeln, Löschen.
+- In der Mitte steht der Baum: Art, Name, Text. Darunter: Hoch, Runter (auch in Gruppen hinein und heraus), Verdoppeln, Löschen, „In Gruppe setzen“ (eine neue Gruppe um das gewählte Objekt), „Gruppe auflösen“ (der Inhalt bleibt). Zeilen lassen sich mit der Maus ziehen: Unter der Zeile einer Gruppe kommt das Objekt in die Gruppe, sonst hinter das Objekt darüber.
 - Rechts stehen die Eigenschaften des gewählten Objekts. Änderungen gelten sofort.
 - „Vorschau“ zeigt das Fenster des gewählten Objekts mit echten MUI-Objekten; noch ein Klick schließt sie. Nach Texteingaben erneuert sie sich mit RETURN.
 - „Rückgängig“ nimmt die letzten 30 Schritte zurück. Tippen in einem Feld ist ein Schritt.

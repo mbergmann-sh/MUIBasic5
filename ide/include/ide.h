@@ -41,7 +41,7 @@ enum {                              /* menu items, buttons and other events */
     ID_COMMANDS_OK,
     ID_GUI_SELECT, ID_GUI_REFRESH, ID_GUI_NEW, ID_GUI_OPEN, ID_GUI_SAVE, ID_GUI_SAVEAS,
     ID_GUI_UNDO, ID_GUI_UP, ID_GUI_DOWN, ID_GUI_TWICE, ID_GUI_DELETE, ID_GUI_PROGRAM,
-    ID_GUI_PREVIEW, ID_GUI_UNSHOW,
+    ID_GUI_PREVIEW, ID_GUI_UNSHOW, ID_GUI_WRAP, ID_GUI_UNWRAP, ID_GUI_DROP,
     ID_GUI_ADD, ID_GUI_ADD_LAST = ID_GUI_ADD + 31       /* and a kind of object */
 };
 
