@@ -9,6 +9,7 @@
  *   mb5 --code FILE    print the intermediate code
  *   mb5 --run FILE     run a program
  *   mb5 --compile FILE TO  make a program for the Amiga
+ *   mb5 --qbasic FILE TO   make a program for the dialect mb5 from one for QBasic
  *   mb5                direct mode
  *   mb5 --direct FILE  load a program and go to direct mode
  *
@@ -21,7 +22,8 @@
  * -I DIRECTORY (for #include) and -D NAME or -D NAME=VALUE (like #define) in
  * front are for the preprocessor of ACE programs.
  * --dialect amigabasic|ace|mb5 may stand in front. Without it, files that end
- * with .b are ACE and all others AmigaBASIC.
+ * with .b are ACE and all others AmigaBASIC, except those with REM $DIALECT ACE,
+ * MB5 or AMIGABASIC in one of the first lines.
  *
  * Exit codes are those of AmigaDOS: 0 good, 10 error in the program, 20 the
  * tool could not work.
@@ -32,6 +34,7 @@
 #include "bmap.h"
 #include "debug.h"
 #include "mb5_parse.h"
+#include "mb5_qbasic.h"
 #include "mb5_tok.h"
 #include "mb5_host.h"
 #include "exe.h"
@@ -230,12 +233,65 @@ int source_load(struct source *to, const char *name)
 int source_dialect(const char *name, int dialect)
 {
     long length = (long)strlen(name);
+    char start[1000];
+    FILE *f;
 
     if (dialect)
         return dialect;
+    f = *name ? fopen(name, "rb") : NULL;
+    if (f) {
+        dialect = mb5_dialect_of(start, (long)fread(start, 1, sizeof start, f));
+        fclose(f);
+        if (dialect)
+            return dialect;
+    }
     return length > 2 && name[length - 2] == '.' &&
            (name[length - 1] == 'b' || name[length - 1] == 'B')
          ? MB5_ACE : MB5_AMIGABASIC;
+}
+
+struct notes {
+    const char *name;
+    int         count;
+};
+
+static void print_note(void *ctx, long line, enum mb5_note note, const char *word, long length)
+{
+    struct notes *n = ctx;
+    const char *text = mb5_q_text(note), *at = strstr(text, "%s");
+
+    printf("%s:%ld: ", n->name, line);
+    fwrite(text, 1, (size_t)(at - text), stdout);
+    fwrite(word, 1, (size_t)length, stdout);
+    puts(at + 2);
+    n->count++;
+}
+
+static int from_qbasic(const char *name, const char *to)
+{
+    struct notes notes;
+    long size;
+    unsigned char *data;
+    FILE *f;
+    int good;
+
+    if (keep(name, to) || !(data = load(name, &size)))
+        return 20;
+    if (!mb5_q_is_text((const char *)data, size)) {
+        fprintf(stderr, "%s: is not saved as text. In QuickBASIC: Save As, Text\n", name);
+        free(data);
+        return 10;
+    }
+    notes.name = name;
+    notes.count = 0;
+    f = fopen(to, "wb");
+    good = f && mb5_qbasic((const char *)data, size, to_file, f, print_note, &notes);
+    if (f && fclose(f))
+        good = 0;
+    free(data);
+    if (!good)
+        fprintf(stderr, "mb5: cannot write %s\n", to);
+    return good ? notes.count ? 5 : 0 : 20;
 }
 
 static void print_tree(const struct mb5_node *n, int depth)
@@ -458,6 +514,8 @@ int main(int argc, char **argv)
         return make_bmap(argv[2], argc == 4 ? argv[3] : NULL);
     if (argc == 4 && !strcmp(argv[1], "--tok"))
         return tokenise(argv[2], argv[3]);
+    if (argc == 4 && !strcmp(argv[1], "--qbasic"))
+        return from_qbasic(argv[2], argv[3]);
     if (argc == 3 && dialect >= 0) {
         if (!strcmp(argv[1], "--list"))
             return list(argv[2]);
@@ -480,6 +538,7 @@ int main(int argc, char **argv)
                     "       mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] [-O0|-O1|-O2] "
                     "[--runtime DIRECTORY] --compile FILE TO\n"
                     "       mb5 --tok FILE TO\n"
+                    "       mb5 --qbasic FILE TO\n"
                     "       mb5 --bmap FILE.fd [FILE.bmap]\n");
     return 20;
 }

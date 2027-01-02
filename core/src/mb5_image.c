@@ -6,7 +6,8 @@
  * values, texts, line numbers, words of code, place of the tables, of the
  * code, of the 68k code, processor (1: 68020 or better),
  * names of files at the end of the texts. Tables in that order: variables (type array common
- * shared, scope, name), SUBs (type fn suffix 0, params, first, pc, end, name),
+ * shared, scope, name, local), SUBs (type fn suffix again, params, first, pc,
+ * end, name, result, from, to, locals),
  * DATA (text, length, quoted, line), texts (text, length), numbers (number,
  * pc). Names and texts end with a 0.
  */
@@ -15,7 +16,7 @@
 #include "mb5_image.h"
 
 #define MAGIC   0x4D423550L      /* MB5P */
-#define VERSION 8
+#define VERSION 11
 #define HEADER  14
 
 void mb5_image_bytes(struct mb5_image *m, const void *s, long length)
@@ -104,18 +105,23 @@ long mb5_image_start(struct mb5_image *m, const struct mb5_program *p, int cpu)
         mb5_image_bytes(m, four, 4);
         mb5_image_long(m, p->var[i].scope);
         mb5_image_long(m, 0);
+        mb5_image_long(m, p->var[i].local);
     }
     for (i = 0; i < p->subs; i++) {
         four[0] = p->sub[i].type;
         four[1] = p->sub[i].fn;
         four[2] = p->sub[i].suffix;
-        four[3] = 0;
+        four[3] = (char)p->sub[i].again;
         mb5_image_bytes(m, four, 4);
         mb5_image_long(m, p->sub[i].params);
         mb5_image_long(m, p->sub[i].first);
         mb5_image_long(m, p->sub[i].pc);
         mb5_image_long(m, p->sub[i].end);
         mb5_image_long(m, 0);
+        mb5_image_long(m, p->sub[i].result);
+        mb5_image_long(m, p->sub[i].from);
+        mb5_image_long(m, p->sub[i].to);
+        mb5_image_long(m, p->sub[i].locals);
     }
     for (i = 0; i < p->datas; i++) {
         mb5_image_long(m, 0);
@@ -132,10 +138,10 @@ long mb5_image_start(struct mb5_image *m, const struct mb5_program *p, int cpu)
         mb5_image_long(m, p->number[i].pc);
     }
     at = tables + 8;
-    for (i = 0; i < p->vars; i++, at += 12)     /* only CHAIN needs names */
+    for (i = 0; i < p->vars; i++, at += 16)     /* only CHAIN needs names */
         if (p->var[i].name && !p->var[i].scope)
             text(m, at, p->var[i].name, (long)strlen(p->var[i].name));
-    at += p->subs * 24L - 8;
+    at += p->subs * 40L - 8;
     for (i = 0; i < p->datas; i++, at += 16)
         text(m, at, p->data[i].text, p->data[i].length);
     for (i = 0; i < p->texts; i++, at += 8)
@@ -208,16 +214,17 @@ int mb5_image_open(struct mb5_program *p, const unsigned char **native,
     if (!p->var || !p->sub || !p->data || !p->text || !p->number)
         return 0;
     w += w[9] / 4;
-    for (i = 0; i < p->vars; i++, w += 3) {
+    for (i = 0; i < p->vars; i++, w += 4) {
         four = (const char *)w;
         p->var[i].type = four[0];
         p->var[i].array = four[1];
         p->var[i].common = four[2];
         p->var[i].shared = four[3];
         p->var[i].scope = (int)w[1];
+        p->var[i].local = (int)w[3];
         p->var[i].name = w[2] ? (char *)data + w[2] : NULL;
     }
-    for (i = 0; i < p->subs; i++, w += 6) {
+    for (i = 0; i < p->subs; i++, w += 10) {
         four = (const char *)w;
         p->sub[i].type = four[0];
         p->sub[i].fn = four[1];
@@ -226,6 +233,11 @@ int mb5_image_open(struct mb5_program *p, const unsigned char **native,
         p->sub[i].first = (int)w[2];
         p->sub[i].pc = w[3];
         p->sub[i].end = w[4];
+        p->sub[i].again = four[3];
+        p->sub[i].result = (int)w[6];
+        p->sub[i].from = (int)w[7];
+        p->sub[i].to = (int)w[8];
+        p->sub[i].locals = (int)w[9];
     }
     for (i = 0; i < p->datas; i++, w += 4) {
         p->data[i].text = (char *)data + w[0];

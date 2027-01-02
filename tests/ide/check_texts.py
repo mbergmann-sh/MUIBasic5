@@ -47,6 +47,10 @@ listed = source[source.index('const char *mb5_error_text('):]
 errors = re.findall(r'"([^"]*)"', listed[:listed.index('};')])
 if errors != [text for name, _, text in cd if name.startswith('MSG_E_')]:
     wrong.append('MSG_E_...: not the texts of mb5_error_text()')
+listed = read('core/src/mb5_qbasic.c', 'utf-8').split('const char *mb5_q_text(')[1]
+if re.findall(r'"([^"]*)"', listed[:listed.index('};')]) != \
+        [text for name, _, text in cd if name.startswith('MSG_Q_')]:
+    wrong.append('MSG_Q_...: not the texts of mb5_q_text()')
 
 with open('compat/matrix.csv', newline='') as f:
     works = {r['word'] for r in csv.DictReader(f) if r['interpreter'] != 'open'}

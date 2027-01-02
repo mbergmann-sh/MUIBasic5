@@ -230,3 +230,44 @@ Vorläufig, von Michael noch nicht bestätigt.
 - **Ohne Haltepunkt im gestarteten Text** hält das Programm vor der ersten Anweisung, sonst läuft es bis zum Haltepunkt.
 - **Zeilennummern:** `NEXT` und `END SUB` haben jetzt ihre eigene Zeile. Das gilt auch für Fehlermeldungen; vorher nannten sie bei `NEXT` die Zeile von `FOR`.
 - **`TRON`** zeigt im Debugger die laufende Zeile. Ohne Debugger hat es keine Wirkung.
+- **Wörter aus ACE als Grundlage für den QBasic-Umwandler:** `CONST`, `EXIT FOR/WHILE/REPEAT`, `REPEAT … UNTIL`, `CASE … END CASE` und Variablen mit vorangestelltem Typ (`SHORTINT`, `LONGINT`, `SINGLE`, `STRING`) laufen in Interpreter und Compiler (`tests/run/blocks.b`).
+- **SUB-Argumente:** Im Dialekt ACE werden sie in den Typ des Parameters umgewandelt und als Wert übergeben, wie es `ace.txt` beschreibt. Im Dialekt MB5 werden sie umgewandelt, passt der Typ, kann die SUB die Variable wie in AmigaBASIC ändern. Im Dialekt AMIGABASIC bleibt es beim gemessenen Fehler 13.
+- **Abweichung von ACE:** `SIZE` hinter `STRING` hat keine Wirkung, unsere Texte wachsen mit. `STRING … ADDRESS` fehlt noch.
+
+## 2027-01-02: Sprachelemente aus QBasic im Dialekt MB5
+Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigenen Commit.
+- **`DO … LOOP` mit `WHILE` oder `UNTIL` an beiden Enden, `EXIT DO`, `SELECT CASE`** gibt es nur im Dialekt MB5. In AMIGABASIC und ACE sind `DO`, `LOOP`, `SELECT` und `TYPE` keine Wörter und dürfen Namen sein.
+- **Grund:** Umgewandelte Programme bleiben so lesbar. Umgeschrieben in `WHILE` und `GOTO` erkennt der Autor sein Programm nicht wieder.
+- `SELECT CASE` rechnet den Wert einmal aus; der erste passende Fall zählt. Zahlen, die keine einfache Variable sind, werden als DOUBLE verglichen.
+- **`TYPE … END TYPE`, `AS Typ`, `STRING * n`, `DIM a(1 TO n)`** (nur MB5): Der Parser löst jeden Verbund in einzelne Variablen auf, aus `DIM bar(9) AS Place` werden `bar.x(9)` und `bar.y(9)`. Zuweisung, `SWAP`, `LEN`, `ERASE`, `LBOUND`/`UBOUND` und SUB-Argumente gehen mit ganzen Verbunden.
+  - Abweichungen von QBasic: Ein Text mit fester Länge ist leer, solange nichts zugewiesen wurde (dort CHR$(0)). Ein Verbund liegt nicht zusammenhängend im Speicher; `GET #` und `PUT #` mit Verbunden fehlen noch.
+- **`FUNCTION … END FUNCTION`** (nur MB5) und SUBs mit Ergebnis wie in ACE. In MB5 kann auch eine Funktion ihre Argumente ändern, wie in QBasic; `(x)` verhindert das.
+- **SUBs dürfen sich in MB5 und ACE selbst aufrufen**, ihre Variablen sind bei jedem Aufruf neu. Mit `STATIC` behalten sie in MB5 ihre Werte; ACE beachtet `STATIC` laut `ref.txt` nicht. Im Dialekt AMIGABASIC bleibt alles wie gemessen: Werte bleiben erhalten, ein zweiter Aufruf ist Fehler 36.
+  - Umsetzung: Ruft sich eine SUB selbst auf, legt die Laufzeit ihre Variablen beiseite und holt sie danach zurück. Zeiger darauf ziehen mit um. Nur dieser Fall kostet Zeit, übersetzte Programme greifen weiter direkt auf die Variablen zu. Höchstens 20000 Aufrufe ineinander, sonst Fehler 7.
+- **`CONST` in einer SUB** gilt in MB5 nur dort.
+
+## 2027-01-02: QBasic-Umwandler (vorläufig, Michael muss noch zustimmen)
+- **Wenig umschreiben, viel verstehen.** Der Dialekt MB5 kann fast die ganze Sprache von QBasic. `mb5 --qbasic ALT NEU` (`core/src/mb5_qbasic.c`) setzt deshalb nur `REM $DIALECT MB5` und `SCREEN 0` davor, benennt Namen um, die in MUIBasic5 reserviert sind, setzt `CALL` hinter `THEN` und `ELSE` ein und lässt Zugriffe auf PC-Hardware weg (`DEF SEG`, `POKE`, `OUT`; `PEEK` und `INP` werden 0). Zu jeder Änderung gibt es eine Meldung mit Zeile. Ein vorhandenes Programm überschreibt er nicht.
+- **Bildschirm des PC:** `SCREEN` mit ein bis vier Zahlen schaltet ihn in MB5 ein. AmigaBASIC verlangt dort fünf, es gibt also keinen Konflikt. Zeichen sind die der Codeseite 437, `INKEY$` liefert für Sondertasten zwei Zeichen, `WIDTH 80,43` stellt Zeilen ein, `LOCATE` hinter der letzten Zeile ist Fehler 5.
+  - Die Logik steht ohne AmigaOS-Aufrufe in `runtime/src/mb5_pc.c`. Auf dem PC wird am Programmende gedruckt, was auf dem Bildschirm steht; das prüfen die Tests.
+  - Buchstaben kommen aus topaz, Rahmen werden berechnet, die übrigen Zeichen sind selbst gezeichnet.
+  - Auflösung: erst Amiga-Modi (mehr als 256 Zeilen mit Interlace), sonst die Grafikkarte, sonst ein Screenmode-Requester. `SetEnv MUIBasic5 rtg` nimmt zuerst die Grafikkarte, `ask` fragt immer.
+- **`SOUND`** wartet dort wie auf dem PC, bis der vorige Ton zu Ende ist. Viele Programme nutzen das als Pause. Über 15 kHz und bei Frequenz 0 bleibt es still; 0 steht nicht in der Dokumentation, aber `SORTDEMO.BAS` benutzt es.
+- **`REM $DIALECT MB5`** (auch `ACE`, `AMIGABASIC`) in einer der ersten zehn Zeilen legt den Dialekt eines Programms fest. Für AmigaBASIC ist das ein Kommentar.
+- **`DIM` mit festen Grenzen in einer `SUB … STATIC`** ist in MB5 beim zweiten Aufruf kein Fehler, das Feld behält seine Werte (wie in QBasic). `REDIM` legt ein Feld neu an.
+- **`PLAY`** rechnet `runtime/src/mb5_play.c` in Töne um. Regeln aus den QBasic-Büchern; ungeprüft ist die Stimmung (hier hat das A der Oktave 2 440 Hz, damit beginnt Oktave 3 mit 523 Hz). Im Hintergrund (`MB`) warten bis zu 64 Töne und Pausen, sonst wie bei `SOUND` höchstens 14.
+- **Leere Schleifen** (`FOR i = 1 TO 1000: NEXT i`) macht der Umwandler zu Pausen, 10000 Durchläufe sind eine Sekunde. Grund: Alte Spiele messen damit die Geschwindigkeit des PC. `NIBBLES.BAS` teilt durch diese Zeit und endet auf schnellen Rechnern sonst mit Fehler 11.
+- **`SLEEP FOR`** aus ACE wartet jetzt wirklich so lange. Vorher fiel die Zahl weg. Kurze Pausen werden zusammengezählt, weil die Uhr des Amiga nur 50 Schritte je Sekunde hat.
+- **Grafik des PC** (`runtime/src/mb5_pcdraw.c`): Nach `SCREEN` 1 bis 13 zeichnen `PSET`, `LINE`, `CIRCLE`, `PAINT`, `GET`, `PUT`, `POINT` und `PALETTE` wie in QBasic, in `SCREEN 0` sind sie Fehler 5. `PALETTE` mit vier Zahlen bleibt der Befehl von AmigaBASIC.
+  - Bilder liegen im Feld wie auf dem PC (Breite in Bits, Höhe, je Zeile eine Ebene nach der anderen, niedrigstes Byte zuerst). Sonst wären Bilder aus `DATA` falsch.
+  - Ein negatives Seitenverhältnis bei `CIRCLE` gilt ohne Vorzeichen (ungeprüft, `GORILLA.BAS` benutzt -1.57).
+  - Auf dem PC zeichnet die Laufzeit in den Speicher. Mit `MB5_PICTURE=datei` schreibt sie das letzte Bild als PPM.
+- **`TIMER`** lässt sich auf dem DOS-Bildschirm höchstens 1000-mal je Sekunde abfragen. `GORILLA.BAS` zählt damit die Geschwindigkeit des Rechners und wartet auf schnelleren länger; mit 1000 stimmt sein Tempo.
+- **`DEF FNa` in ACE und MB5:** `FNa` ist dort ein Name, damit Variablen `fname$` heißen dürfen. Er ist die Funktion, wenn es `DEF FNa` oder `DEF FN a` gibt. In AmigaBASIC ist `FNa` immer `FN a`.
+- **`LTRIM$`, `RTRIM$`, `TRIM$`** entfernen Leerzeichen und Tabulatoren, wie die ACE-Dokumentation sagt.
+- **`VIEW`, `WINDOW`, `PMAP`, `POINT(n)`, `DRAW`** (`runtime/src/mb5_pcdraw.c`), nur im Dialekt MB5 und nur nach `SCREEN` 1 bis 13; `DRAW` und `PMAP` sind dort neue Wörter. Vorläufig wie die anderen Wörter aus QBasic, bis Michael zugestimmt hat. Belegt aus dem Handbuch von QuickBASIC 4.5, Kapitel 5.5 bis 5.10.
+  - `WINDOW` ohne Nummer ist das von QBasic, mit Nummer weiter das Fenster des Amiga.
+  - Ungeprüft: Der Rahmen von `VIEW` liegt einen Punkt außerhalb; `DRAW` gleicht beim Drehen aus, dass die Punkte nicht quadratisch sind; nach `VIEW` und `WINDOW` bleibt der letzte Punkt an seiner Stelle auf dem Bildschirm; nach `CLS` ist er in der Mitte.
+  - Farbe, Größe und Drehung von `DRAW` gelten für das nächste `DRAW` weiter, die Farbe bis zum nächsten `COLOR`.
+- **Füllen mit Muster oder in `VIEW`** rechnet die Laufzeit selbst und braucht dafür gut ein Byte je Punkt. Sonst füllt auf dem Amiga weiter `Flood()`.
+- **`LINE` mit Linienmuster** geht im Dialekt MB5 auch in einem Fenster des Amiga (übersetzt, nicht getestet).

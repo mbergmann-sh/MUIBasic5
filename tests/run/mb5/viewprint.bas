@@ -1,0 +1,28 @@
+' VIEW PRINT, CLS 0 and PLAY as in QBasic
+DECLARE SUB Show (a() AS ANY, n%)
+SCREEN 0
+PRINT "first line"
+LOCATE 10, 1: PRINT "line 10"
+VIEW PRINT 3 TO 6
+PRINT CSRLIN;
+FOR i = 1 TO 6: PRINT "row"; i: NEXT
+LOCATE 8, 1
+ON ERROR GOTO wrong
+VIEW PRINT 6 TO 3
+VIEW PRINT 1 TO 26
+PLAY "H"
+t = TIMER
+PLAY "MFT240L8CC"
+t = TIMER - t
+IF t > .2 AND t < .6 THEN ok$ = "waits"
+t = TIMER
+PLAY "MBL1CC"
+IF TIMER - t < .3 THEN ok$ = ok$ + " and does not"
+VIEW PRINT
+LOCATE 12, 1: PRINT ok$; e
+VIEW PRINT 12 TO 14: CLS : PRINT "only this": VIEW PRINT
+LOCATE 15, 1: PRINT "last"
+END
+wrong: e = e * 10 + ERR: RESUME NEXT
+SUB Show (a(), n%) STATIC
+END SUB

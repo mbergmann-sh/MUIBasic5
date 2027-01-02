@@ -66,6 +66,7 @@ static const struct entry {
 
     {MENU,  0, 0,               MSG_MENU_TOOLS,        NULL},
     {ITEM,  0, ID_FDCONVERT,    MSG_MENU_FDCONVERT,    "B"},
+    {ITEM,  0, ID_QBASIC,       MSG_MENU_QBASIC,       "5"},
     {BAR,   0, 0,               0,                     NULL},
     {ITEM,  1, ID_MUIGUI,       MSG_MENU_MUIGUI,       "J"},
     {ITEM,  1, ID_REACTION,     MSG_MENU_REACTION,     "W"},

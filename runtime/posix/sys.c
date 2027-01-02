@@ -31,6 +31,7 @@ int sys_key(int wait)
     if (!raw && !tcgetattr(0, &before)) {
         t = before;
         t.c_lflag &= ~(tcflag_t)(ICANON | ECHO);
+        t.c_iflag &= ~(tcflag_t)ICRNL;           /* Return is 13, as on the Amiga */
         raw = !tcsetattr(0, TCSANOW, &t);
     }
     if (!wait && poll(&in, 1, 0) != 1)

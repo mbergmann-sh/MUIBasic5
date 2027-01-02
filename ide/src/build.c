@@ -151,7 +151,7 @@ void build_exit(void)
 int build_dialect(const struct doc *d)
 {
     LONG n = strlen(d->path);
-    int wanted = prefs_dialect();
+    int wanted = d->dialect ? d->dialect : prefs_dialect();
 
     if (wanted)
         return wanted;
@@ -295,6 +295,15 @@ static const char *translated(const struct message *m, long *length)
         if ((*length = message_is(m, mb5_error_text((enum mb5_error_code)i))))
             return txt(MSG_E_NONE + i);
     return "";
+}
+
+void build_add(const char *name, LONG at, const char *text)
+{
+    char line[16];
+    const char *columns[4] = {name, line, text, NULL};
+
+    snprintf(line, sizeof line, "%ld", at);
+    DoMethod(gui_messages, MUIM_List_InsertSingle, (IPTR)columns, MUIV_List_Insert_Bottom);
 }
 
 void build_show(const char *file, const char *source, const char *shown)

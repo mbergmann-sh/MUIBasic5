@@ -221,6 +221,16 @@ extern struct Library *LocaleBase;
 #define MSG_E_TYPE_UNKNOWN 167
 #define MSG_E_NOT_A_CLASS 168
 #define MSG_E_COMBINATION 169
+#define MSG_MENU_QBASIC 170
+#define MSG_ASL_QBASIC 171
+#define MSG_STATUS_QBASIC 172
+#define MSG_ERR_QBINARY 173
+#define MSG_Q_RENAMED 174
+#define MSG_Q_LEFT_OUT 175
+#define MSG_Q_ZERO 176
+#define MSG_Q_MISSING 177
+#define MSG_Q_DELAY 178
+#define MSG_Q_INCLUDE 179
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -400,6 +410,16 @@ extern struct Library *LocaleBase;
 #define MSG_E_TYPE_UNKNOWN_STR "unknown type:"
 #define MSG_E_NOT_A_CLASS_STR "not a class:"
 #define MSG_E_COMBINATION_STR "arguments do not go together:"
+#define MSG_MENU_QBASIC_STR "Convert QBasic program..."
+#define MSG_ASL_QBASIC_STR "Choose QBasic programs"
+#define MSG_STATUS_QBASIC_STR "%s is a new text, not saved yet. Changes: %ld"
+#define MSG_ERR_QBINARY_STR "%s is not saved as text. In QuickBASIC: Save As, Text"
+#define MSG_Q_RENAMED_STR "%s is a word of MUIBasic5, the name has got a digit"
+#define MSG_Q_LEFT_OUT_STR "%s is for the hardware of a PC and was left out"
+#define MSG_Q_ZERO_STR "%s reads the hardware of a PC and is always 0 now"
+#define MSG_Q_MISSING_STR "%s is not there in MUIBasic5 yet"
+#define MSG_Q_DELAY_STR "%s ... NEXT without anything inside is a pause now, 10000 rounds last one second"
+#define MSG_Q_INCLUDE_STR "%s: convert this file, too, and insert it by hand"
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -587,6 +607,16 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_E_TYPE_UNKNOWN, (STRPTR)MSG_E_TYPE_UNKNOWN_STR },
     { MSG_E_NOT_A_CLASS, (STRPTR)MSG_E_NOT_A_CLASS_STR },
     { MSG_E_COMBINATION, (STRPTR)MSG_E_COMBINATION_STR },
+    { MSG_MENU_QBASIC, (STRPTR)MSG_MENU_QBASIC_STR },
+    { MSG_ASL_QBASIC, (STRPTR)MSG_ASL_QBASIC_STR },
+    { MSG_STATUS_QBASIC, (STRPTR)MSG_STATUS_QBASIC_STR },
+    { MSG_ERR_QBINARY, (STRPTR)MSG_ERR_QBINARY_STR },
+    { MSG_Q_RENAMED, (STRPTR)MSG_Q_RENAMED_STR },
+    { MSG_Q_LEFT_OUT, (STRPTR)MSG_Q_LEFT_OUT_STR },
+    { MSG_Q_ZERO, (STRPTR)MSG_Q_ZERO_STR },
+    { MSG_Q_MISSING, (STRPTR)MSG_Q_MISSING_STR },
+    { MSG_Q_DELAY, (STRPTR)MSG_Q_DELAY_STR },
+    { MSG_Q_INCLUDE, (STRPTR)MSG_Q_INCLUDE_STR },
 };
 
 
@@ -941,6 +971,26 @@ static const char MUIBasic5_Block[] =
     MSG_E_NOT_A_CLASS_STR ""
      "\x00\x00\x00\xa9" "\x00\x1e"
     MSG_E_COMBINATION_STR "\x00"
+     "\x00\x00\x00\xaa" "\x00\x1a"
+    MSG_MENU_QBASIC_STR "\x00"
+     "\x00\x00\x00\xab" "\x00\x16"
+    MSG_ASL_QBASIC_STR ""
+     "\x00\x00\x00\xac" "\x00\x2e"
+    MSG_STATUS_QBASIC_STR "\x00"
+     "\x00\x00\x00\xad" "\x00\x36"
+    MSG_ERR_QBINARY_STR "\x00"
+     "\x00\x00\x00\xae" "\x00\x34"
+    MSG_Q_RENAMED_STR "\x00"
+     "\x00\x00\x00\xaf" "\x00\x30"
+    MSG_Q_LEFT_OUT_STR "\x00"
+     "\x00\x00\x00\xb0" "\x00\x32"
+    MSG_Q_ZERO_STR "\x00"
+     "\x00\x00\x00\xb1" "\x00\x20"
+    MSG_Q_MISSING_STR ""
+     "\x00\x00\x00\xb2" "\x00\x50"
+    MSG_Q_DELAY_STR ""
+     "\x00\x00\x00\xb3" "\x00\x32"
+    MSG_Q_INCLUDE_STR "\x00"
 
 };
 

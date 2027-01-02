@@ -5,6 +5,7 @@
 #include <string.h>
 #include "ide.h"
 #include "mb5_lex.h"
+#include "mb5_qbasic.h"
 #include "mb5_tok.h"
 
 static struct List docs;
@@ -16,12 +17,7 @@ static LONG untitled;
 
 /* ------------------------------------------------------------- files --- */
 
-struct text {
-    char *s;
-    long  used, room;
-};
-
-static int collect(void *ctx, const char *s, long length)
+int text_add(void *ctx, const char *s, long length)
 {
     struct text *t = ctx;
     char *more;
@@ -140,6 +136,16 @@ static void label_it(struct doc *d)
     gui_position();
 }
 
+/* A new text made from another file: its name, and where it belongs. */
+void doc_call(struct doc *d, const char *name, const char *from)
+{
+    snprintf(d->name, sizeof d->name, "%s", name);
+    full_path(d->home, from);
+    *PathPart((STRPTR)d->home) = '\0';
+    set(d->editor, MUIA_MB5Editor_Modified, TRUE);
+    label_it(d);
+}
+
 void docs_dialect(void)
 {
     struct doc *d;
@@ -189,6 +195,7 @@ struct doc *doc_add(const char *path, const char *text, BOOL tokenised)
         return NULL;
     name_it(d, path);
     d->tokenised = tokenised;
+    d->dialect = mb5_dialect_of(text, strlen(text));
     strcpy(d->label, d->name);
     slider = ScrollbarObject, End;
     wide = ScrollbarObject, MUIA_Group_Horiz, TRUE, End;
@@ -359,7 +366,7 @@ struct doc *doc_open(const char *path)
     }
     tokenised = mb5_tok_is((unsigned char *)data, size);
     if (tokenised) {
-        result = mb5_tok_list((unsigned char *)data, size, collect, &plain, &line);
+        result = mb5_tok_list((unsigned char *)data, size, text_add, &plain, &line);
         FreeVec(data);
         data = plain.s;
         if (result != MB5_TOK_OK) {
@@ -428,7 +435,15 @@ struct doc *doc_template(int system)
 
 char *doc_text(struct doc *d)
 {
-    return (char *)DoMethod(d->editor, MUIM_MB5Editor_GetText);
+    char *text = (char *)DoMethod(d->editor, MUIM_MB5Editor_GetText);
+    int dialect = text ? mb5_dialect_of(text, strlen(text)) : d->dialect;
+
+    if (dialect != d->dialect) {                 /* typed since the last time */
+        d->dialect = dialect;
+        set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
+        gui_position();
+    }
+    return text;
 }
 
 BOOL doc_save_to(struct doc *d, const char *path)
@@ -573,6 +588,6 @@ void doc_directory(const struct doc *d, char *path)
         strcpy(path, d->path);
         *PathPart((STRPTR)path) = '\0';
     } else {
-        snprintf(path, PATH_SIZE, "%s", prefs_path());
+        snprintf(path, PATH_SIZE, "%s", *d->home ? d->home : prefs_path());
     }
 }

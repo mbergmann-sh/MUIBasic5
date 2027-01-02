@@ -20,7 +20,8 @@ Fills the area whose corners AREA has set. Mode 0 uses colour and pattern, mode 
 >OPEN name$ FOR INPUT AS #n
 >FIELD #n, width AS a$
 >NAME old$ AS new$
-Part of OPEN, FIELD and NAME.
+>DIM a AS INTEGER, b(5) AS STRING * 10
+Part of OPEN, FIELD and NAME. In MB5 also the type of a variable: INTEGER, LONG, SINGLE, DOUBLE, STRING, STRING * length or a TYPE.
 @ASC
 >ASC(text$)
 Code of the first character. An empty text is error 5. CHR$ is the other way round.
@@ -45,6 +46,15 @@ Calls a routine when the user wants to stop the program. ON switches it on, OFF 
 >name a, b$
 >CALL address&(a%, b&)
 Calls a SUB, a function of a library or machine code. Without CALL there are no parentheses.
+@CASE
+>SELECT CASE value
+>CASE value, value TO value, IS < value
+>CASE ELSE
+>END SELECT
+>CASE
+>condition : statements
+>END CASE
+Runs the statements behind the first case that fits. SELECT CASE: MB5 only. CASE with conditions: ACE and MB5.
 @CDBL
 >CDBL(number)
 Turns the number into DOUBLE, with 16 digits.
@@ -76,7 +86,8 @@ Rounds to a LONG integer, up to about 2 billion.
 Closes files. Without a number it closes all.
 @CLS
 >CLS
-Clears the output window. The next text starts at the top left.
+>CLS 0
+Clears the output window. The next text starts at the top left. In MB5 after SCREEN 0 it clears the lines of VIEW PRINT only, CLS 0 clears all.
 @COLLISION
 >COLLISION(id)
 >ON COLLISION GOSUB label
@@ -90,6 +101,9 @@ Colours for text and drawing. PALETTE mixes them.
 @COMMON
 >COMMON a, b$, field()
 Variables that the next program gets with CHAIN. Both programs need it.
+@CONST
+>CONST name = number, name = number
+Gives a number a name that cannot change. It is valid in every SUB. ACE only.
 @CONT
 >CONT
 Direct mode: goes on after STOP or a break.
@@ -134,7 +148,8 @@ Values for READ. Texts need quotes only with commas, colons or spaces at the edg
 The date as month-day-year: 01-31-2027.
 @DECLARE
 >DECLARE FUNCTION name[&]() LIBRARY
-Tells that a function of a library gives a result. Its type sign is that of the result.
+>DECLARE SUB name (a, b$)
+Tells that a function of a library gives a result. Its type sign is that of the result. Without LIBRARY only a hint (ACE and MB5).
 @DEF
 >DEF FNname[(a, b)] = expression
 Defines a function of one line. The program must reach it before the first call.
@@ -178,7 +193,18 @@ The type of all names that begin with these letters and have no type sign.
 Direct mode: deletes lines. Also part of CHAIN MERGE.
 @DIM
 >DIM [SHARED] a(n[,m ...]), b$(k)
-Makes arrays with the indexes 0 to n. Without DIM the highest index is 10. SHARED makes them known in all SUBs.
+>DIM a(1 TO n) AS type
+Makes arrays with the indexes 0 to n. Without DIM the highest index is 10. SHARED makes them known in all SUBs. TO and AS: MB5 only.
+@DO
+>DO
+>DO WHILE condition
+>DO UNTIL condition
+>statements
+>LOOP
+Repeats the statements. Without a condition until EXIT DO. MB5 only.
+@DRAW
+>DRAW commands$
+After SCREEN 1 to 13 (MB5): draws from the last point. U D L R E F G H n go up, down, left, right and diagonally, M x,y to a point, M +x,-y by so much. B before it: without drawing, N: and back again. C n colour, S n size (4 is normal), A n or TA n turned by 90 or 1 degrees, P colour, border fills.
 @ELSE
 >IF condition THEN ... ELSE ...
 Part of IF: what happens if the condition is false.
@@ -212,7 +238,11 @@ The number of the last error.
 ON ERROR sends errors to a routine that ends with RESUME. GOTO 0 switches it off. ERROR causes an error.
 @EXIT
 >EXIT SUB
-Leaves a SUB before its end.
+>EXIT FOR
+>EXIT WHILE
+>EXIT REPEAT
+>EXIT DO
+Leaves a SUB or a loop before its end. Loops: ACE and MB5, DO: MB5 only.
 @EXP
 >EXP(number)
 e raised to this power. LOG is the other way round.
@@ -239,7 +269,10 @@ Repeats the lines up to NEXT and counts i. If the start is already beyond the en
 Free memory: of the system, of the stack, for variables.
 @FUNCTION
 >DECLARE FUNCTION name&() LIBRARY
-Part of DECLARE.
+>FUNCTION name (a, b$) [STATIC]
+>name = value
+>END FUNCTION
+Part of DECLARE. In MB5 also a subprogram that gives a value and may call itself.
 @GET
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
@@ -284,6 +317,9 @@ Deletes a file.
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])
 Lowest and highest index of an array.
+@LCASE$
+>LCASE$(text$)
+The text with small letters a to z (ACE, MB5).
 @LEFT$
 >LEFT$(text$, count)
 The first characters of a text.
@@ -298,10 +334,10 @@ Gives a value to a variable. The word can be left out.
 >LIBRARY CLOSE
 Opens a library of the system. Its functions then work like SUBs. It needs the file graphics.bmap; FDConvert in the menu Tools makes it.
 @LINE
->LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b]]
+>LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b][, style]]
 >LINE INPUT ["text";] a$
 >LINE INPUT #n, a$
-Draws a line, with b a box, with bf a filled box. LINE INPUT reads a whole line with commas and quotes.
+Draws a line, with b a box, with bf a filled box. LINE INPUT reads a whole line with commas and quotes. style (MB5) has 16 bits, one for each dot.
 @LIST
 >LIST [from][-to]
 >LLIST
@@ -325,6 +361,14 @@ The size of the file in bytes.
 @LOG
 >LOG(number)
 The natural logarithm. LOG(x)/LOG(10) is the common one.
+@LONGINT
+>LONGINT name, name = number
+Whole numbers up to 2147483647; the name needs no & then. ACE only.
+@LOOP
+>LOOP
+>LOOP WHILE condition
+>LOOP UNTIL condition
+End of a loop that starts with DO. MB5 only.
 @LPOS
 >LPOS(0)
 The column of the printer.
@@ -336,6 +380,9 @@ Like PRINT, but on the printer.
 >LSET a$ = text$
 >RSET a$ = text$
 Put a text into a variable without changing its length, at the left or right. Needed for FIELD.
+@LTRIM$
+>LTRIM$(text$)
+The text without spaces and tabs at its beginning (ACE, MB5).
 @MENU
 >MENU id, item, state[, text$]
 >MENU RESET
@@ -497,10 +544,13 @@ At least one must be true. Works on each bit: 12 OR 10 is 14.
 Part of OPEN and WINDOW.
 @PAINT
 >PAINT [STEP](x,y)[, colour[, border]]
-Fills an area from this point up to the border colour.
+Fills an area from this point up to the border colour. After SCREEN 1 to 13 (MB5) the colour may be a text with a pattern.
 @PALETTE
 >PALETTE number, red, green, blue
-Mixes a colour. The parts are 0 to 1, such as .5.
+>PALETTE number, colour
+>PALETTE USING array%
+>PALETTE
+Mixes a colour. The parts are 0 to 1, such as .5. After SCREEN 1 to 13 (MB5) the colour is one of a PC: 0 to 15, in SCREEN 9 0 to 63. Alone it sets the first colours again.
 @PATTERN
 >PATTERN [line][, area%]
 Pattern for lines, 16 bits, and for areas, an INTEGER array with 2, 4, 8 ... values.
@@ -519,9 +569,16 @@ Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
 >PEEKW(address)
 >PEEKL(address)
 Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
+@PLAY
+>PLAY music$
+Plays notes as in QBasic (MB5): A to G with # or - and a length, O octave, < > other octave, L length, T tempo, P pause, N number, MB in the background, MF waits.
+@PMAP
+>PMAP(n, what)
+After SCREEN 1 to 13 (MB5): turns a number of WINDOW into dots, what 0 for x and 1 for y, or dots into such a number, 2 for x and 3 for y.
 @POINT
 >POINT(x, y)
-The colour number of a point, -1 outside of the window.
+>POINT(n)
+The colour number of a point, -1 outside of the window. POINT(n) after SCREEN 1 to 13 (MB5): x and y of the last point, with 0 and 1 in dots, with 2 and 3 in numbers of WINDOW.
 @POKE
 >POKE address, value
 >POKEW address, value
@@ -566,10 +623,18 @@ Starts another row of random numbers. Without a number the program asks for it.
 @READ
 >READ a, b$
 Takes the next values from DATA.
+@REDIM
+>REDIM a(n)
+Like DIM, but the array may be there already: it is made new and empty (MB5).
 @REM
 >REM text
 >' text
 A remark for the reader.
+@REPEAT
+>REPEAT
+>statements
+>UNTIL condition
+Repeats the statements until the condition is true, at least once. ACE only.
 @RESET
 >RESET
 >MENU RESET
@@ -596,6 +661,9 @@ A random number from 0 to below 1. INT(RND*6)+1 throws a die. RND(0) repeats the
 >LSET a$ = text$
 >RSET a$ = text$
 Put a text into a variable without changing its length, at the left or right. Needed for FIELD.
+@RTRIM$
+>RTRIM$(text$)
+The text without spaces and tabs at its end (ACE, MB5).
 @RUN
 >RUN [label]
 >RUN name$[, R]
@@ -612,10 +680,18 @@ Speaks. TRANSLATE$ makes the phonemes. Needs narrator.device, which AmigaOS 3.2 
 @SCREEN
 >SCREEN id, width, height, depth, mode
 >SCREEN CLOSE id
-Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is low, 2 high resolution, 3 and 4 the same with interlace. WINDOW needs the id to open there.
+>SCREEN mode
+>SCREEN(line, column [, 1])
+Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is low, 2 high resolution, 3 and 4 the same with interlace. WINDOW needs the id to open there. In MB5 SCREEN with one to four numbers gives the screen of a PC as in QBasic: SCREEN 0 for text in 16 colours. Characters and keys are those of a PC then, too.
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Moves a part of the picture, right and down if positive.
+@SELECT
+>SELECT CASE value
+>CASE value, value TO value, IS < value
+>CASE ELSE
+>END SELECT
+Runs the statements behind the first CASE that fits the value. MB5 only.
 @SGN
 >SGN(number)
 -1, 0 or 1: negative, zero, positive.
@@ -623,12 +699,19 @@ Moves a part of the picture, right and down if positive.
 >SHARED a, b$, array()
 >DIM SHARED a(10)
 In a SUB: these variables of the main program can be used.
+@SHORTINT
+>SHORTINT name, name = number
+Whole numbers from -32768 to 32767; the name needs no % then. ACE only.
 @SIN
 >SIN(angle)
 Sine of an angle in radians. Degrees times 3.14159/180 are radians.
+@SINGLE
+>SINGLE name, name = number
+Numbers with decimals, seven digits; the name needs no ! then. ACE only.
 @SLEEP
 >SLEEP
-Waits for a key, the mouse or an event and needs no computing time.
+>SLEEP FOR seconds
+Waits for a key, the mouse or an event and needs no computing time. With FOR (ACE, MB5) it waits that long, parts of a second, too.
 @SOUND
 >SOUND frequency, duration[, volume[, voice]]
 >SOUND WAIT
@@ -662,6 +745,9 @@ The number as a text. Positive numbers begin with a space.
 @STRIG
 >STRIG(n)
 Fire button: 0 and 2 tell if it was pressed since the last call, 1 and 3 if it is pressed now.
+@STRING
+>STRING name, name = text$
+Texts; the name needs no $ then. ACE only.
 @STRING$
 >STRING$(count, code)
 >STRING$(count, text$)
@@ -669,7 +755,7 @@ A text that repeats one character.
 @SUB
 >SUB name(a, b$, array(1)) STATIC
 >END SUB
-Starts a subprogram with variables of its own. For an array the number of dimensions stands in parentheses.
+Starts a subprogram with variables of its own. For an array the number of dimensions stands in parentheses. Without STATIC (ACE and MB5) the variables are new in every call, and it may call itself.
 @SWAP
 >SWAP a, b
 Exchanges two variables of the same type.
@@ -701,6 +787,9 @@ Part of FOR.
 @TRANSLATE$
 >TRANSLATE$(text$)
 Turns English text into phonemes for SAY. Needs translator.library, which AmigaOS 3.2 does not have.
+@TRIM$
+>TRIM$(text$)
+The text without spaces and tabs at both ends (ACE, MB5).
 @TROFF
 >TRON
 >TROFF
@@ -709,6 +798,13 @@ Show every line before it runs, or stop that.
 >TRON
 >TROFF
 Show every line before it runs, or stop that.
+@TYPE
+>TYPE name
+>member AS type
+>END TYPE
+>DIM a AS name
+>a.member = value
+Makes a type of several members. Whole records can be assigned, swapped and passed to a SUB. MB5 only.
 @UBOUND
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])
@@ -716,6 +812,11 @@ Lowest and highest index of an array.
 @UCASE$
 >UCASE$(text$)
 The text in capital letters.
+@UNTIL
+>REPEAT
+>statements
+>UNTIL condition
+End of a REPEAT loop. ACE only.
 @USING
 >PRINT USING "###.##"; a
 >PRINT USING "\  \"; a$
@@ -726,6 +827,12 @@ The number at the start of a text, 0 if there is none.
 @VARPTR
 >VARPTR(variable)
 The address of a variable or an element of an array.
+@VIEW
+>VIEW PRINT line TO line
+>VIEW PRINT
+>VIEW [SCREEN] (x1,y1)-(x2,y2)[, colour[, border]]
+>VIEW
+After SCREEN 0 (MB5): only these lines scroll. Without numbers it is the whole screen again. VIEW without PRINT: graphics only in this part, whose corner is then 0,0, with SCREEN it is not.
 @WAIT
 >SOUND WAIT
 Part of SOUND.
@@ -745,13 +852,15 @@ Repeats the lines between them as long as the condition is true.
 >WIDTH columns[, zone]
 >WIDTH #n, columns
 >WIDTH LPRINT columns
-Length of a line before text goes on in the next one, and the width of the columns of PRINT.
+>WIDTH columns, lines
+Length of a line before text goes on in the next one, and the width of the columns of PRINT. After SCREEN 0 (MB5) it sets 40 or 80 columns and 25, 43 or 50 lines.
 @WINDOW
 >WINDOW id[, title$[, (x1,y1)-(x2,y2)[, type[, screen]]]]
 >WINDOW CLOSE id
 >WINDOW OUTPUT id
 >WINDOW(n)
-Opens a window or makes it the one for output. The type is a sum: 1 size, 2 drag, 4 depth, 8 close gadget, 16 contents are kept. WINDOW(0) is the active window, (1) that for output, (2) and (3) width and height, (4) and (5) the place of the next text, (6) the highest colour, (7) the address of the window, (8) that of its RastPort.
+>WINDOW [SCREEN] (x1,y1)-(x2,y2)
+Opens a window or makes it the one for output. The type is a sum: 1 size, 2 drag, 4 depth, 8 close gadget, 16 contents are kept. WINDOW(0) is the active window, (1) that for output, (2) and (3) width and height, (4) and (5) the place of the next text, (6) the highest colour, (7) the address of the window, (8) that of its RastPort. Without a number, after SCREEN 1 to 13 (MB5): own numbers for the corners; y grows upwards, with SCREEN downwards. WINDOW alone ends that.
 @WRITE
 >WRITE a, b$
 >WRITE #n, a, b$

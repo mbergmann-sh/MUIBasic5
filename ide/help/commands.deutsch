@@ -20,7 +20,8 @@ Füllt die Fläche, deren Ecken AREA gesetzt hat. Modus 0 nimmt Farbe und Muster, 
 >OPEN name$ FOR INPUT AS #n
 >FIELD #n, width AS a$
 >NAME old$ AS new$
-Teil von OPEN, FIELD und NAME.
+>DIM a AS INTEGER, b(5) AS STRING * 10
+Teil von OPEN, FIELD und NAME. In MB5 auch der Typ einer Variablen: INTEGER, LONG, SINGLE, DOUBLE, STRING, STRING * Länge oder ein TYPE.
 @ASC
 >ASC(text$)
 Code des ersten Zeichens. Ein leerer Text ergibt Fehler 5. Umgekehrt arbeitet CHR$.
@@ -45,6 +46,15 @@ Ruft eine Routine auf, wenn der Benutzer das Programm abbrechen will. ON schalte
 >name a, b$
 >CALL address&(a%, b&)
 Ruft ein SUB, eine Funktion einer Library oder Maschinencode auf. Ohne CALL stehen keine Klammern.
+@CASE
+>SELECT CASE value
+>CASE value, value TO value, IS < value
+>CASE ELSE
+>END SELECT
+>CASE
+>condition : statements
+>END CASE
+Führt die Anweisungen hinter dem ersten passenden Fall aus. SELECT CASE: nur MB5. CASE mit Bedingungen: ACE und MB5.
 @CDBL
 >CDBL(number)
 Wandelt die Zahl in DOUBLE um, mit 16 Stellen.
@@ -76,7 +86,8 @@ Rundet auf eine lange Ganzzahl (LONG), bis rund 2 Milliarden.
 Schließt Dateien. Ohne Nummer werden alle geschlossen.
 @CLS
 >CLS
-Löscht das Ausgabefenster. Der nächste Text beginnt links oben.
+>CLS 0
+Löscht das Ausgabefenster. Der nächste Text beginnt links oben. In MB5 löscht es nach SCREEN 0 nur die Zeilen von VIEW PRINT, CLS 0 löscht alles.
 @COLLISION
 >COLLISION(id)
 >ON COLLISION GOSUB label
@@ -90,6 +101,9 @@ Farben für Text und Zeichnung. PALETTE mischt sie.
 @COMMON
 >COMMON a, b$, field()
 Variablen, die das nächste Programm bei CHAIN bekommt. Beide Programme brauchen die Zeile.
+@CONST
+>CONST name = number, name = number
+Gibt einer Zahl einen festen Namen. Er gilt auch in jeder SUB. Nur ACE.
 @CONT
 >CONT
 Direktmodus: Macht nach STOP oder einem Abbruch weiter.
@@ -134,7 +148,8 @@ Werte für READ. Texte brauchen Anführungszeichen nur bei Komma, Doppelpunkt oder
 Das Datum als Monat-Tag-Jahr: 01-31-2027.
 @DECLARE
 >DECLARE FUNCTION name[&]() LIBRARY
-Gibt an, dass eine Funktion einer Library ein Ergebnis liefert. Ihr Typzeichen ist das des Ergebnisses.
+>DECLARE SUB name (a, b$)
+Gibt an, dass eine Funktion einer Library ein Ergebnis liefert. Ihr Typzeichen ist das des Ergebnisses. Ohne LIBRARY nur ein Hinweis (ACE und MB5).
 @DEF
 >DEF FNname[(a, b)] = expression
 Legt eine einzeilige Funktion fest. Das Programm muss die Zeile vor dem ersten Aufruf erreichen.
@@ -178,7 +193,18 @@ Der Typ aller Namen, die mit diesen Buchstaben beginnen und kein Typzeichen habe
 Direktmodus: Löscht Zeilen. Auch Teil von CHAIN MERGE.
 @DIM
 >DIM [SHARED] a(n[,m ...]), b$(k)
-Legt Felder mit den Indizes 0 bis n an. Ohne DIM ist der höchste Index 10. SHARED macht sie in allen SUBs bekannt.
+>DIM a(1 TO n) AS type
+Legt Felder mit den Indizes 0 bis n an. Ohne DIM ist der höchste Index 10. SHARED macht sie in allen SUBs bekannt. TO und AS: nur MB5.
+@DO
+>DO
+>DO WHILE condition
+>DO UNTIL condition
+>statements
+>LOOP
+Wiederholt die Anweisungen. Ohne Bedingung bis EXIT DO. Nur MB5.
+@DRAW
+>DRAW commands$
+Nach SCREEN 1 bis 13 (MB5): zeichnet ab dem letzten Punkt. U D L R E F G H n gehen nach oben, unten, links, rechts und schräg, M x,y zu einem Punkt, M +x,-y um so viel weiter. B davor: ohne Zeichnen, N: und wieder zurück. C n Farbe, S n Größe (4 ist normal), A n oder TA n um je 90 oder 1 Grad gedreht, P Farbe, Rand füllt.
 @ELSE
 >IF condition THEN ... ELSE ...
 Teil von IF: was geschieht, wenn die Bedingung falsch ist.
@@ -212,7 +238,11 @@ Die Nummer des letzten Fehlers.
 ON ERROR leitet Fehler zu einer Routine, die mit RESUME endet. GOTO 0 schaltet das ab. ERROR löst einen Fehler aus.
 @EXIT
 >EXIT SUB
-Verlässt ein SUB vor seinem Ende.
+>EXIT FOR
+>EXIT WHILE
+>EXIT REPEAT
+>EXIT DO
+Verlässt eine SUB oder eine Schleife vor dem Ende. Schleifen: ACE und MB5, DO: nur MB5.
 @EXP
 >EXP(number)
 e hoch diese Zahl. Umgekehrt arbeitet LOG.
@@ -239,7 +269,10 @@ Wiederholt die Zeilen bis NEXT und zählt dabei i. Liegt der Start schon hinter d
 Freier Speicher: des Systems, des Stapels, für Variablen.
 @FUNCTION
 >DECLARE FUNCTION name&() LIBRARY
-Teil von DECLARE.
+>FUNCTION name (a, b$) [STATIC]
+>name = value
+>END FUNCTION
+Teil von DECLARE. In MB5 auch ein Unterprogramm, das einen Wert liefert und sich selbst aufrufen darf.
 @GET
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
@@ -284,6 +317,9 @@ Löscht eine Datei.
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])
 Kleinster und größter Index eines Feldes.
+@LCASE$
+>LCASE$(text$)
+Der Text mit Kleinbuchstaben a bis z (ACE, MB5).
 @LEFT$
 >LEFT$(text$, count)
 Die ersten Zeichen eines Textes.
@@ -298,10 +334,10 @@ Weist einer Variablen einen Wert zu. Das Wort kann man weglassen.
 >LIBRARY CLOSE
 Öffnet eine Library des Systems. Ihre Funktionen gehen dann wie SUBs. Dazu gehört die Datei graphics.bmap; FDConvert im Menü Werkzeuge erzeugt sie.
 @LINE
->LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b]]
+>LINE [[STEP](x1,y1)]-[STEP](x2,y2)[, colour[, b][, style]]
 >LINE INPUT ["text";] a$
 >LINE INPUT #n, a$
-Zeichnet eine Linie, mit b einen Rahmen, mit bf ein gefülltes Rechteck. LINE INPUT liest eine ganze Zeile mit Kommas und Anführungszeichen.
+Zeichnet eine Linie, mit b einen Rahmen, mit bf ein gefülltes Rechteck. LINE INPUT liest eine ganze Zeile mit Kommas und Anführungszeichen. style (MB5) hat 16 Bits, eines für jeden Punkt.
 @LIST
 >LIST [from][-to]
 >LLIST
@@ -325,6 +361,14 @@ Die Größe der Datei in Bytes.
 @LOG
 >LOG(number)
 Der natürliche Logarithmus. LOG(x)/LOG(10) ist der Zehnerlogarithmus.
+@LONGINT
+>LONGINT name, name = number
+Ganze Zahlen bis 2147483647; der Name braucht dann kein &. Nur ACE.
+@LOOP
+>LOOP
+>LOOP WHILE condition
+>LOOP UNTIL condition
+Ende einer Schleife, die mit DO beginnt. Nur MB5.
 @LPOS
 >LPOS(0)
 Die Spalte des Druckers.
@@ -336,6 +380,9 @@ Wie PRINT, aber auf dem Drucker.
 >LSET a$ = text$
 >RSET a$ = text$
 Setzen einen Text in eine Variable ein, ohne ihre Länge zu ändern, links- oder rechtsbündig. Nötig bei FIELD.
+@LTRIM$
+>LTRIM$(text$)
+Der Text ohne Leerzeichen und Tabulatoren am Anfang (ACE, MB5).
 @MENU
 >MENU id, item, state[, text$]
 >MENU RESET
@@ -497,10 +544,13 @@ Mindestens eines muss wahr sein. Arbeitet auf jedem Bit: 12 OR 10 ist 14.
 Teil von OPEN und WINDOW.
 @PAINT
 >PAINT [STEP](x,y)[, colour[, border]]
-Füllt eine Fläche ab diesem Punkt bis zur Randfarbe.
+Füllt eine Fläche ab diesem Punkt bis zur Randfarbe. Nach SCREEN 1 bis 13 (MB5) darf die Farbe ein Text mit einem Muster sein.
 @PALETTE
 >PALETTE number, red, green, blue
-Mischt eine Farbe. Die Anteile sind 0 bis 1, etwa .5.
+>PALETTE number, colour
+>PALETTE USING array%
+>PALETTE
+Mischt eine Farbe. Die Anteile sind 0 bis 1, etwa .5. Nach SCREEN 1 bis 13 (MB5) ist es eine Farbe des PC: 0 bis 15, bei SCREEN 9 0 bis 63. Allein stellt es die ersten Farben wieder her.
 @PATTERN
 >PATTERN [line][, area%]
 Muster für Linien, 16 Bit, und für Flächen, ein INTEGER-Feld mit 2, 4, 8 ... Werten.
@@ -519,9 +569,16 @@ Lesen 1, 2 oder 4 Bytes aus dem Speicher. PEEKW und PEEKL brauchen eine gerade A
 >PEEKW(address)
 >PEEKL(address)
 Lesen 1, 2 oder 4 Bytes aus dem Speicher. PEEKW und PEEKL brauchen eine gerade Adresse.
+@PLAY
+>PLAY music$
+Spielt Noten wie in QBasic (MB5): A bis G mit # oder - und Länge, O Oktave, < > andere Oktave, L Länge, T Tempo, P Pause, N Nummer, MB im Hintergrund, MF wartet.
+@PMAP
+>PMAP(n, what)
+Nach SCREEN 1 bis 13 (MB5): rechnet eine Zahl von WINDOW in Punkte um, mit 0 für x und 1 für y, oder Punkte in eine solche Zahl, mit 2 für x und 3 für y.
 @POINT
 >POINT(x, y)
-Die Farbnummer eines Punktes, -1 außerhalb des Fensters.
+>POINT(n)
+Die Farbnummer eines Punktes, -1 außerhalb des Fensters. POINT(n) nach SCREEN 1 bis 13 (MB5): x und y des letzten Punktes, mit 0 und 1 in Punkten, mit 2 und 3 in Zahlen von WINDOW.
 @POKE
 >POKE address, value
 >POKEW address, value
@@ -566,10 +623,18 @@ Beginnt eine andere Folge von Zufallszahlen. Ohne Zahl fragt das Programm danach
 @READ
 >READ a, b$
 Holt die nächsten Werte aus DATA.
+@REDIM
+>REDIM a(n)
+Wie DIM, das Feld darf aber schon da sein: Es wird neu und leer angelegt (MB5).
 @REM
 >REM text
 >' text
 Eine Bemerkung für den Leser.
+@REPEAT
+>REPEAT
+>statements
+>UNTIL condition
+Wiederholt die Anweisungen, bis die Bedingung wahr ist, mindestens einmal. Nur ACE.
 @RESET
 >RESET
 >MENU RESET
@@ -596,6 +661,9 @@ Eine Zufallszahl von 0 bis unter 1. INT(RND*6)+1 würfelt. RND(0) wiederholt die 
 >LSET a$ = text$
 >RSET a$ = text$
 Setzen einen Text in eine Variable ein, ohne ihre Länge zu ändern, links- oder rechtsbündig. Nötig bei FIELD.
+@RTRIM$
+>RTRIM$(text$)
+Der Text ohne Leerzeichen und Tabulatoren am Ende (ACE, MB5).
 @RUN
 >RUN [label]
 >RUN name$[, R]
@@ -612,10 +680,18 @@ Spricht. Die Lautschrift macht TRANSLATE$. Braucht narrator.device, das bei Amig
 @SCREEN
 >SCREEN id, width, height, depth, mode
 >SCREEN CLOSE id
-Öffnet einen Bildschirm, id 1 bis 4. Tiefe 1 bis 5 ergibt 2 bis 32 Farben. Modus 1 ist niedrige, 2 hohe Auflösung, 3 und 4 dasselbe mit Interlace. WINDOW braucht die id, um dort zu öffnen.
+>SCREEN mode
+>SCREEN(line, column [, 1])
+Öffnet einen Bildschirm, id 1 bis 4. Tiefe 1 bis 5 ergibt 2 bis 32 Farben. Modus 1 ist niedrige, 2 hohe Auflösung, 3 und 4 dasselbe mit Interlace. WINDOW braucht die id, um dort zu öffnen. In MB5 liefert SCREEN mit ein bis vier Zahlen den Bildschirm eines PC wie in QBasic: SCREEN 0 für Text in 16 Farben. Auch Zeichen und Tasten sind dann die eines PC.
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
+@SELECT
+>SELECT CASE value
+>CASE value, value TO value, IS < value
+>CASE ELSE
+>END SELECT
+Führt die Anweisungen hinter dem ersten CASE aus, das zum Wert passt. Nur MB5.
 @SGN
 >SGN(number)
 -1, 0 oder 1: negativ, null, positiv.
@@ -623,12 +699,19 @@ Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
 >SHARED a, b$, array()
 >DIM SHARED a(10)
 In einem SUB: Diese Variablen des Hauptprogramms sind benutzbar.
+@SHORTINT
+>SHORTINT name, name = number
+Ganze Zahlen von -32768 bis 32767; der Name braucht dann kein %. Nur ACE.
 @SIN
 >SIN(angle)
 Sinus eines Winkels im Bogenmaß. Grad mal 3.14159/180 ergibt das Bogenmaß.
+@SINGLE
+>SINGLE name, name = number
+Zahlen mit Nachkommastellen, sieben Stellen; der Name braucht dann kein !. Nur ACE.
 @SLEEP
 >SLEEP
-Wartet auf Taste, Maus oder ein Ereignis und braucht dabei keine Rechenzeit.
+>SLEEP FOR seconds
+Wartet auf Taste, Maus oder ein Ereignis und braucht dabei keine Rechenzeit. Mit FOR (ACE, MB5) wartet es so lange, auch Bruchteile einer Sekunde.
 @SOUND
 >SOUND frequency, duration[, volume[, voice]]
 >SOUND WAIT
@@ -662,6 +745,9 @@ Die Zahl als Text. Positive Zahlen beginnen mit einem Leerzeichen.
 @STRIG
 >STRIG(n)
 Feuerknopf: 0 und 2 sagen, ob er seit dem letzten Aufruf gedrückt wurde, 1 und 3, ob er jetzt gedrückt ist.
+@STRING
+>STRING name, name = text$
+Texte; der Name braucht dann kein $. Nur ACE.
 @STRING$
 >STRING$(count, code)
 >STRING$(count, text$)
@@ -669,7 +755,7 @@ Ein Text, der ein Zeichen wiederholt.
 @SUB
 >SUB name(a, b$, array(1)) STATIC
 >END SUB
-Beginnt ein Unterprogramm mit eigenen Variablen. Bei einem Feld steht die Zahl der Dimensionen in Klammern.
+Beginnt ein Unterprogramm mit eigenen Variablen. Bei einem Feld steht die Zahl der Dimensionen in Klammern. Ohne STATIC (ACE und MB5) sind die Variablen bei jedem Aufruf neu, und es darf sich selbst aufrufen.
 @SWAP
 >SWAP a, b
 Vertauscht zwei Variablen gleichen Typs.
@@ -701,6 +787,9 @@ Teil von FOR.
 @TRANSLATE$
 >TRANSLATE$(text$)
 Macht aus englischem Text Lautschrift für SAY. Braucht translator.library, die bei AmigaOS 3.2 fehlt.
+@TRIM$
+>TRIM$(text$)
+Der Text ohne Leerzeichen und Tabulatoren an beiden Enden (ACE, MB5).
 @TROFF
 >TRON
 >TROFF
@@ -709,6 +798,13 @@ Zeigen jede Zeile an, bevor sie läuft, oder beenden das.
 >TRON
 >TROFF
 Zeigen jede Zeile an, bevor sie läuft, oder beenden das.
+@TYPE
+>TYPE name
+>member AS type
+>END TYPE
+>DIM a AS name
+>a.member = value
+Macht aus mehreren Bestandteilen einen Typ. Ganze Verbunde lassen sich zuweisen, tauschen und an eine SUB übergeben. Nur MB5.
 @UBOUND
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])
@@ -716,6 +812,11 @@ Kleinster und größter Index eines Feldes.
 @UCASE$
 >UCASE$(text$)
 Der Text in Großbuchstaben.
+@UNTIL
+>REPEAT
+>statements
+>UNTIL condition
+Ende einer REPEAT-Schleife. Nur ACE.
 @USING
 >PRINT USING "###.##"; a
 >PRINT USING "\  \"; a$
@@ -726,6 +827,12 @@ Die Zahl am Anfang eines Textes, 0, wenn dort keine steht.
 @VARPTR
 >VARPTR(variable)
 Die Adresse einer Variablen oder eines Feldelements.
+@VIEW
+>VIEW PRINT line TO line
+>VIEW PRINT
+>VIEW [SCREEN] (x1,y1)-(x2,y2)[, colour[, border]]
+>VIEW
+Nach SCREEN 0 (MB5): Nur diese Zeilen rollen. Ohne Zahlen gilt wieder der ganze Bildschirm. VIEW ohne PRINT: Grafik nur in diesem Teil, dessen Ecke dann 0,0 ist, mit SCREEN nicht.
 @WAIT
 >SOUND WAIT
 Teil von SOUND.
@@ -745,13 +852,15 @@ Wiederholt die Zeilen dazwischen, solange die Bedingung wahr ist.
 >WIDTH columns[, zone]
 >WIDTH #n, columns
 >WIDTH LPRINT columns
-Länge einer Zeile, nach der Text in der nächsten weitergeht, und die Breite der Spalten von PRINT.
+>WIDTH columns, lines
+Länge einer Zeile, nach der Text in der nächsten weitergeht, und die Breite der Spalten von PRINT. Nach SCREEN 0 (MB5) stellt es 40 oder 80 Spalten und 25, 43 oder 50 Zeilen ein.
 @WINDOW
 >WINDOW id[, title$[, (x1,y1)-(x2,y2)[, type[, screen]]]]
 >WINDOW CLOSE id
 >WINDOW OUTPUT id
 >WINDOW(n)
-Öffnet ein Fenster oder macht es zum Ausgabefenster. Der Typ ist eine Summe: 1 Größe, 2 verschieben, 4 Tiefe, 8 Schließsymbol, 16 Inhalt bleibt erhalten. WINDOW(0) ist das aktive Fenster, (1) das für die Ausgabe, (2) und (3) Breite und Höhe, (4) und (5) die Stelle des nächsten Textes, (6) die höchste Farbe, (7) die Adresse des Fensters, (8) die seines RastPorts.
+>WINDOW [SCREEN] (x1,y1)-(x2,y2)
+Öffnet ein Fenster oder macht es zum Ausgabefenster. Der Typ ist eine Summe: 1 Größe, 2 verschieben, 4 Tiefe, 8 Schließsymbol, 16 Inhalt bleibt erhalten. WINDOW(0) ist das aktive Fenster, (1) das für die Ausgabe, (2) und (3) Breite und Höhe, (4) und (5) die Stelle des nächsten Textes, (6) die höchste Farbe, (7) die Adresse des Fensters, (8) die seines RastPorts. Ohne Nummer, nach SCREEN 1 bis 13 (MB5): eigene Zahlen für die Ecken; y wächst nach oben, mit SCREEN nach unten. WINDOW allein beendet das.
 @WRITE
 >WRITE a, b$
 >WRITE #n, a, b$

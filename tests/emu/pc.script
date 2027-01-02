@@ -1,0 +1,20 @@
+; The screen of a PC, for programs that come from QBasic. Needs build/hand, see
+; tools/run-event-tests.sh. If build/sortdemo.txt is there (SORTDEMO.BAS of QBasic,
+; not in the repository), it is converted, run and compiled.
+;   tools\run-uae.ps1 tests\emu\pc.script -Files tests\emu\pc -Timeout 240
+FailAt 30
+Stack 65536
+CD MB5TEST:pc
+Echo "characters"
+Run >NIL: Execute charkeys
+MB5TEST:build/mb5 --run chars.bas
+If EXISTS MB5TEST:build/sortdemo.txt
+  Echo "SORTDEMO"
+  MB5TEST:build/mb5 --qbasic MB5TEST:build/sortdemo.txt sort.bas
+  Run >NIL: Execute sortkeys run
+  MB5TEST:build/mb5 --run sort.bas
+  MB5TEST:build/mb5 --cpu 68040 --fpu --compile sort.bas sort040
+  Run >NIL: Execute sortkeys 040
+  sort040
+EndIf
+Echo "end"

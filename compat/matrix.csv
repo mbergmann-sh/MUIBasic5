@@ -28,7 +28,7 @@ BUTTON_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/t
 BYTE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 CALL,yes,yes,observed,measured,compared,compared,tests/run/subs.bas,original ran it
 CALLBACK,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-CASE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+CASE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 CDBL,yes,yes,observed,measured,compared,compared,tests/amigabasic/arith.bas,original ran it
 CHAIN,yes,yes,observed,unverified,compared,compared,tests/run/chain1.bas,token only
 CHDIR,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran it
@@ -45,7 +45,7 @@ CLS,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran 
 COLLISION,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
 COLOR,yes,yes,observed,measured,untested,compared,tests/amigabasic/syntax.py,original ran it
 COMMON,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
-CONST,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+CONST,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 CONT,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 COS,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 CSNG,yes,yes,observed,measured,compared,compared,tests/amigabasic/arith.bas,original ran it
@@ -69,6 +69,8 @@ DEFSTR,yes,yes,observed,unverified,compared,compared,tests/run/misc.bas,token on
 DELETE,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 DIALECT,no,no,-,unverified,open,open,,own word
 DIM,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
+DO,no,no,-,QBasic manual,tested,tested,tests/run/mb5/blocks.bas,own word as in QBasic
+DRAW,no,no,-,QBasic books,tested,tested,tests/run/mb5/pcview.bas,own word as in QBasic
 ELSE,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 ELSEIF,yes,yes,observed,measured,compared,compared,tests/amigabasic/blocks.bas,original ran it
 END,yes,yes,observed,measured,compared,compared,tests/run/link3.bas,original ran it
@@ -118,7 +120,7 @@ INVOKABLE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tes
 INVOKE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 KILL,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LBOUND,yes,yes,observed,measured,compared,compared,tests/run/link2.bas,original ran it
-LCASE$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+LCASE$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,letters A to Z like UCASE$
 LEFT$,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 LEN,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LET,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
@@ -132,12 +134,13 @@ LOC,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran
 LOCATE,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran it
 LOF,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LOG,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
-LONGINT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+LONGINT,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
+LOOP,no,no,-,QBasic manual,tested,tested,tests/run/mb5/blocks.bas,own word as in QBasic
 LPAD$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 LPOS,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
 LPRINT,yes,yes,observed,unverified,tested,untested,tests/core/direct.py,token only
 LSET,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-LTRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+LTRIM$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,spaces and tabs as in the documentation of ACE
 MENU,yes,yes,observed,measured,tested,tested,tests/emu/mouse.bas,original ran it
 MERGE,yes,yes,observed,unverified,compared,no text,tests/run/chain4.bas,token only
 MESSAGE,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
@@ -186,6 +189,8 @@ PATTERN,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,or
 PEEK,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
 PEEKL,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
 PEEKW,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
+PLAY,no,no,-,QBasic books,tested,tested,tests/run/mb5/viewprint.bas,own word as in QBasic
+PMAP,no,no,-,QBasic books,tested,tested,tests/run/mb5/pcview.bas,own word as in QBasic
 POINT,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 POKE,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 POKEL,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
@@ -201,8 +206,9 @@ PTAB,yes,yes,observed,measured,tested,compared,tests/amigabasic/ptab1.bas,origin
 PUT,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 RANDOMIZE,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
 READ,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
+REDIM,no,no,-,QBasic manual,tested,tested,tests/run/mb5/pcscreen.bas,own word as in QBasic
 REM,yes,yes,observed,measured,tested,tested,tests/run/subs.bas,original ran it
-REPEAT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+REPEAT,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 REPEAT$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 REPLACE$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 RESET,yes,yes,observed,measured,tested,tested,tests/amigabasic/events.bas,original ran it
@@ -215,7 +221,7 @@ RINSTR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/
 RND,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
 RPAD$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 RSET,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-RTRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+RTRIM$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,spaces and tabs as in the documentation of ACE
 RUN,yes,yes,observed,unverified,compared,compared,tests/run/link4.bas,token only
 SADD,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 SAVE,yes,yes,observed,measured,compared,no text,tests/amigabasic/blocks.bas,original ran it
@@ -223,15 +229,16 @@ SAY,yes,yes,observed,measured,tested,compared,tests/amigabasic/say1.bas,original
 SCREEN,yes,yes,observed,measured,tested,compared,tests/emu/picture.bas,original ran it
 SCROLL,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 SCROLLER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+SELECT,no,no,-,QBasic manual,tested,tested,tests/run/mb5/blocks.bas,own word as in QBasic
 SERIAL,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 SETATTR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SGN,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 SHARED,yes,yes,observed,measured,compared,compared,tests/run/subs.bas,original ran it
 SHL,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-SHORTINT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+SHORTINT,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 SHR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SIN,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
-SINGLE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+SINGLE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 SIZE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SIZEOF,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SLEEP,yes,yes,observed,demos,tested,tested,tests/emu/mouse.bas,used by programs of the Extras disk
@@ -247,7 +254,7 @@ STICK,yes,yes,observed,measured,untested,untested,tests/amigabasic/syntax.py,ori
 STOP,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
 STR$,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 STRIG,yes,yes,observed,measured,untested,untested,tests/amigabasic/syntax.py,original ran it
-STRING,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+STRING,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 STRING$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 STRING_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 STRUCT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
@@ -264,16 +271,18 @@ TIME$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ra
 TIMER,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 TO,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 TRANSLATE$,yes,yes,observed,measured,tested,compared,tests/amigabasic/say1.bas,original ran it
-TRIM$,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+TRIM$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,spaces and tabs as in the documentation of ACE
 TROFF,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,shows the lines only in the debugger
 TRON,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,shows the lines only in the debugger
+TYPE,no,no,-,QBasic manual,tested,tested,tests/run/mb5/types.bas,own word as in QBasic
 TYPECASE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 UBOUND,yes,yes,observed,measured,compared,compared,tests/run/link2.bas,original ran it
 UCASE$,yes,yes,observed,measured,compared,compared,tests/run/text.bas,original ran it
-UNTIL,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+UNTIL,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 USING,yes,yes,observed,measured,compared,compared,tests/run/using.bas,original ran it
 VAL,yes,yes,observed,measured,compared,compared,tests/run/val.bas,original ran it
 VARPTR,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
+VIEW,no,no,-,QBasic books,tested,tested,tests/run/mb5/viewprint.bas,own word as in QBasic
 WAIT,yes,yes,observed,measured,tested,tested,tests/amigabasic/held1.bas,original ran it
 WAVE,yes,yes,observed,measured,tested,tested,tests/emu/sound.bas,original ran it
 WEND,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it

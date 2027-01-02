@@ -12,8 +12,10 @@
 #include <graphics/gfxbase.h>
 #include <graphics/gfxmacros.h>
 #include <graphics/modeid.h>
+#include <libraries/asl.h>
 #include <intuition/intuitionbase.h>
 #include <intuition/screens.h>
+#include <proto/asl.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <proto/graphics.h>
@@ -26,11 +28,13 @@
 #include "mb5_native.h"
 #include "mb5_area.h"
 #include "mb5_object.h"
+#include "mb5_pcdraw.h"
 #include "mb5_screen.h"
 #include "shadow.h"
 
 #define POINTS  MB5_POINTS              /* of AREA */
 #define SCREENS 4
+#define PC      SCREENS                 /* its place behind those of SCREEN */
 #define KEYS    64
 
 /* The port for all messages uses this signal. mb5_68k.c knows it, too: bit 5
@@ -49,7 +53,7 @@ struct win {
     struct Window   *w;
     struct RastPort *rp;                /* of the window or its shadow */
     struct shadow    shadow;
-    int              screen;            /* 1 to 4, 0: public screen */
+    int              screen;            /* 1 to 4, 0: public screen, 5: of a PC */
     int              placed;
     WORD             x, y, width, height;       /* inside */
     char            *title;
@@ -73,6 +77,7 @@ const char *scr_title;
 struct IntuitionBase *IntuitionBase;
 struct GfxBase       *GfxBase;
 struct Library       *KeymapBase;
+struct Library       *AslBase;
 struct Device        *TimerBase;
 
 static struct win      *wins;
@@ -82,17 +87,18 @@ static int              asks;           /* the program looks at WINDOW(7) */
 static struct MsgPort   port;
 static struct Task     *me;
 static struct TextFont *font;
-static struct Screen   *screens[SCREENS];
+static struct Screen   *screens[SCREENS + 1];
 static struct Screen   *shared;         /* public screen, locked */
-static int              depths[SCREENS];
+static int              depths[SCREENS + 1];
 static int              shadows;        /* for windows on the public screen */
+static int              asks_mode;      /* for the screen of a PC */
 static int              classic, foreign;       /* options, see prepare() */
 static int              ready, ever;    /* was there ever a window */
 static int              stopped;
 static int              noticed;        /* something SLEEP wakes up for */
 static int              again;          /* an event waits: no SLEEP now */
 static int              happened;       /* MB5_ON_..., for the next scr_poll() */
-static UBYTE            keys[KEYS];
+static UWORD            keys[KEYS];
 static int              key_in, key_out;
 
 /* ------------------------------------------------------ start and end --- */
@@ -132,6 +138,7 @@ static int prepare(void)
     n = GetVar((CONST_STRPTR)"MUIBasic5", (STRPTR)wish, sizeof wish, 0);
     classic = n > 0 && strstr(wish, "classic") != NULL;
     foreign = n > 0 && strstr(wish, "rtg") != NULL;
+    asks_mode = n > 0 && strstr(wish, "ask") != NULL;
     start_port(&port);
     ready = 1;
     return 1;
@@ -240,7 +247,7 @@ void scr_close(int wait)
     }
     no_ticks();
     free_menus();
-    for (i = 0; i < SCREENS; i++)
+    for (i = 0; i <= SCREENS; i++)
         shut_screen(i);
     sh_end();
     if (shared)
@@ -276,9 +283,22 @@ static void put_key(int c)
     if (c == 3)
         stopped = 1;
     else if (next != key_out) {
-        keys[key_in] = (UBYTE)c;
+        keys[key_in] = (UWORD)c;
         key_in = next;
     }
+}
+
+/* Second code of a special key on a PC, or 0. Page up, page down, Home and End
+ * are the arrows with Shift. */
+static int pc_code(UWORD code, UWORD qualifier)
+{
+    static const UBYTE arrow[2][4] = {{72, 80, 77, 75}, {73, 81, 79, 71}};
+
+    if (code >= 0x50 && code <= 0x59)            /* F1 to F10 */
+        return code - 0x50 + 59;
+    if (code >= 0x4C && code <= 0x4F)
+        return arrow[(qualifier & (IEQUALIFIER_LSHIFT | IEQUALIFIER_RSHIFT)) != 0][code - 0x4C];
+    return code == 0x46 ? 83 : 0;                /* Del */
 }
 
 static void raw_key(const struct IntuiMessage *m)
@@ -289,6 +309,10 @@ static void raw_key(const struct IntuiMessage *m)
 
     if (m->Code & IECODE_UP_PREFIX)
         return;
+    if (screens[PC] && (i = pc_code(m->Code, m->Qualifier)) != 0) {
+        put_key(256 + i);
+        return;
+    }
     switch (m->Code) {
     case 0x4C: put_key(28); return;              /* up, down, right, left */
     case 0x4D: put_key(29); return;
@@ -1953,6 +1977,7 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
     long x = a[0].n, y = a[1].n, x2 = a[2].n, y2 = a[3].n, from_x = 0, from_y = 0;
     struct RastPort *rp;
     WORD text_x, text_y;
+    UWORD dots;
     struct win *w;
     unsigned i;
 
@@ -2013,6 +2038,8 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         w->dirty = 1;
         touched(w);
     }
+    if (keyword == MB5_K_PAINT && a[2].type == '$')
+        return 5;                                /* a pattern: only after SCREEN 1 to 13 */
     rp = w->rp;
     max = colours(w);
     colour = keyword == MB5_K_PRESET ? w->back : w->front;
@@ -2041,6 +2068,9 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         plot(rp, x, y);
         break;
     case MB5_K_LINE:
+        dots = rp->LinePtrn;
+        if (count > 5 && a[5].type)
+            SetDrPt(rp, (UWORD)a[5].n);          /* dialect MB5, as in QBasic */
         if (word == MB5_BOXFILL) {
             box(rp, x, y, x2, y2);
         } else {
@@ -2051,6 +2081,7 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
                 Draw(rp, x2, y2);
             }
         }
+        SetDrPt(rp, dots);
         from_x = x;
         from_y = y;
         x = x2;
@@ -2288,4 +2319,331 @@ int scr_console(int keyword, const long *arg, int count)
         break;
     }
     return 0;
+}
+
+/* ------------------------------------------------- the screen of a PC --- */
+
+static unsigned char   glyph[256][8];
+static UBYTE          *strip_of_text;            /* chip memory, one line */
+static struct win     *pc;
+static int             high;                     /* of a character */
+
+/* The letters come from topaz. */
+static int make_glyphs(void)
+{
+    static UBYTE latin[256][8];
+    const UBYTE *data = font->tf_CharData;
+    const ULONG *place = font->tf_CharLoc;
+    int c, y, i, bit, wide;
+
+    if (!strip_of_text)
+        strip_of_text = AllocMem(80 * 16, MEMF_CHIP);
+    if (!strip_of_text)
+        return 0;
+    memset(latin, 0, sizeof latin);
+    for (c = font->tf_LoChar; c <= font->tf_HiChar; c++) {
+        bit = (int)(place[c - font->tf_LoChar] >> 16);
+        wide = (int)(place[c - font->tf_LoChar] & 0xFFFF);
+        for (y = 0; y < 8; y++)
+            for (i = 0; i < wide && i < 8; i++)
+                if (data[y * font->tf_Modulo + (bit + i) / 8] & (0x80 >> ((bit + i) & 7)))
+                    latin[c][y] |= (UBYTE)(0x80 >> i);
+    }
+    pc_glyphs(glyph, latin);
+    return 1;
+}
+
+static struct Screen *pc_try(const struct pc_mode *m, long height, ULONG id)
+{
+    struct Screen *s = id == (ULONG)INVALID_ID ? NULL
+                     : new_screen(m->width, height, m->depth, id);
+
+    if (s)
+        high = (int)(height / m->rows);
+    return s;
+}
+
+/* There a line may have 16 dots, as on a PC. */
+static struct Screen *pc_card(const struct pc_mode *m)
+{
+    struct Screen *s = m->mode ? NULL
+                     : pc_try(m, m->rows * 16L, card_mode(m->width, m->rows * 16L, m->depth));
+
+    return s ? s : pc_try(m, m->height, card_mode(m->width, m->height, m->depth));
+}
+
+/* The user chooses. */
+static struct Screen *pc_ask(const struct pc_mode *m)
+{
+    struct ScreenModeRequester *r;
+    struct Screen *s = NULL;
+
+    AslBase = OpenLibrary((CONST_STRPTR)"asl.library", 38);
+    if (!AslBase)
+        return NULL;
+    r = AllocAslRequestTags(ASL_ScreenModeRequest,
+        ASLSM_TitleText, (ULONG)(scr_title ? scr_title : "BASIC"),
+        ASLSM_MinWidth, m->width, ASLSM_MinHeight, m->height, ASLSM_MinDepth, m->depth,
+        ASLSM_InitialDisplayWidth, m->width, ASLSM_InitialDisplayHeight, m->height,
+        ASLSM_InitialDisplayDepth, m->depth,
+        TAG_DONE);
+    if (r && AslRequestTags(r, TAG_DONE))
+        s = pc_try(m, m->height, r->sm_DisplayID);
+    if (r)
+        FreeAslRequest(r);
+    CloseLibrary(AslBase);
+    AslBase = NULL;
+    return s;
+}
+
+int dev_open(const struct pc_mode *m)
+{
+    int lines;
+    struct Screen *s = NULL;
+
+    dev_close();                                 /* frees the strip, too */
+    if (!prepare() || !make_glyphs())
+        return 0;
+    lines = GfxBase->DisplayFlags & PAL ? 256 : 200;
+    if (asks_mode)
+        s = pc_ask(m);
+    if (!s && foreign)
+        s = pc_card(m);
+    if (!s)
+        s = pc_try(m, m->height, m->width <= 320 ? (m->height <= lines ? LORES_KEY : LORESLACE_KEY)
+                                                 : m->height <= lines ? HIRES_KEY : HIRESLACE_KEY);
+    if (!s && !foreign)
+        s = pc_card(m);
+    if (!s && !asks_mode)
+        s = pc_ask(m);
+    if (!s) {
+        dev_close();
+        return 0;
+    }
+    screens[PC] = s;
+    depths[PC] = m->depth;
+    ShowTitle(s, FALSE);
+    pc = find(0);
+    if (!pc)
+        pc = new_win(0);
+    if (pc)
+        pc->w = OpenWindowTags(NULL,
+            WA_Left, 0, WA_Top, 0, WA_Width, s->Width, WA_Height, s->Height,
+            WA_CustomScreen, (ULONG)s,
+            WA_Flags, WFLG_GIMMEZEROZERO | WFLG_BORDERLESS | WFLG_BACKDROP | WFLG_ACTIVATE |
+                      WFLG_SMART_REFRESH | WFLG_RMBTRAP,
+            WA_NoCareRefresh, TRUE,
+            TAG_DONE);
+    if (!pc || !pc->w) {
+        dev_close();
+        return 0;
+    }
+    pc->rp = pc->w->RPort;
+    pc->w->UserPort = &port;
+    ModifyIDCMP(pc->w, IDCMP & ~IDCMP_CLOSEWINDOW);
+    pc->screen = PC + 1;
+    pc->placed = 1;
+    pc->front = m->depth == 8 ? 15 : m->depth > 3 ? 7 : colours(pc);
+    pc->back = 0;
+    SetFont(pc->rp, font);
+    SetAPen(pc->rp, pc->front);
+    SetDrMd(pc->rp, JAM2);
+    pc->last_x = (WORD)(m->width / 2);
+    pc->last_y = (WORD)(m->height / 2);
+    output = pc;
+    ever = 1;
+    return 1;
+}
+
+void dev_close(void)
+{
+    if (ready > 0)
+        shut_screen(PC);
+    pc = NULL;
+    if (strip_of_text) {
+        WaitBlit();
+        FreeMem(strip_of_text, 80 * 16);
+    }
+    strip_of_text = NULL;
+}
+
+void dev_text(int column, int row, const unsigned char *s, int count, int front, int back)
+{
+    int i, y;
+    UBYTE *to, g;
+
+    if (!pc || !pc->w || !strip_of_text)
+        return;
+    WaitBlit();                                  /* the line before is drawn */
+    for (y = 0; y < high; y++) {
+        to = strip_of_text + y * 80;
+        g = (UBYTE)(y * 8 / high);
+        for (i = 0; i < count; i++)
+            to[i] = glyph[s[i]][g];
+    }
+    SetAPen(pc->rp, front);
+    SetBPen(pc->rp, back);
+    BltTemplate((PLANEPTR)strip_of_text, 0, 80, pc->rp, column * 8, row * high,
+                count * 8, high);
+    SetAPen(pc->rp, pc->front);
+    SetBPen(pc->rp, 0);
+}
+
+void dev_scroll(int from, int to, int back)
+{
+    if (!pc || !pc->w)
+        return;
+    SetBPen(pc->rp, back);
+    ScrollRaster(pc->rp, 0, high, 0, from * high, pc->w->GZZWidth - 1, to * high - 1);
+    SetBPen(pc->rp, 0);
+}
+
+void dev_clear(int back)
+{
+    if (pc && pc->w)
+        SetRast(pc->rp, back);
+}
+
+void dev_cursor(int column, int row)
+{
+    if (!pc || !pc->w)
+        return;
+    SetDrMd(pc->rp, COMPLEMENT);
+    box(pc->rp, column * 8, (row + 1) * high - high / 4, column * 8 + 7, (row + 1) * high - 1);
+    SetDrMd(pc->rp, JAM2);
+}
+
+void dev_colour(int number, int red, int green, int blue)
+{
+    struct ViewPort *v;
+
+    if (!screens[PC] || number >= 1 << depths[PC])
+        return;
+    v = &screens[PC]->ViewPort;
+    if (GfxBase->LibNode.lib_Version >= 39)
+        SetRGB32(v, number, red * 0x01010101UL, green * 0x01010101UL, blue * 0x01010101UL);
+    else if (number < 32)
+        SetRGB4(v, number, red >> 4, green >> 4, blue >> 4);
+}
+
+/* The pen for graphics; 0 if there is no window. */
+static int pc_pen(int colour)
+{
+    if (!pc || !pc->w)
+        return 0;
+    SetAPen(pc->rp, colour);
+    return 1;
+}
+
+static int pc_inside(long x, long y)
+{
+    return pc && pc->w && x >= 0 && y >= 0 && x < pc->w->GZZWidth && y < pc->w->GZZHeight;
+}
+
+void dev_plot(long x, long y, int colour)
+{
+    if (pc_inside(x, y) && pc_pen(colour)) {
+        WritePixel(pc->rp, x, y);
+        SetAPen(pc->rp, pc->front);
+    }
+}
+
+void dev_line(long x1, long y1, long x2, long y2, int colour)
+{
+    if (!pc_pen(colour))
+        return;
+    Move(pc->rp, x1, y1);
+    Draw(pc->rp, x2, y2);
+    SetAPen(pc->rp, pc->front);
+}
+
+void dev_box(long x1, long y1, long x2, long y2, int colour)
+{
+    if (!pc_pen(colour))
+        return;
+    box(pc->rp, x1, y1, x2, y2);
+    SetAPen(pc->rp, pc->front);
+}
+
+int dev_paint(long x, long y, int colour, int border)
+{
+    if (!pc_inside(x, y))
+        return 1;
+    if (!fill_memory(pc, 0))
+        return 0;
+    pc_pen(colour);
+    pc->rp->AOlPen = (UBYTE)border;
+    Flood(pc->rp, 0, x, y);
+    SetAPen(pc->rp, pc->front);
+    return 1;
+}
+
+int dev_point(long x, long y)
+{
+    return pc_inside(x, y) ? (int)ReadPixel(pc->rp, x, y) & ((1 << depths[PC]) - 1) : -1;
+}
+
+int dev_get(long x, long y, long width, long height, unsigned char *to)
+{
+    struct picture p;
+    const UBYTE *from;
+    long i, k;
+    int plane;
+
+    if (!pc || !pc->w)
+        return 1;
+    if (!new_picture(&p, width, height, depths[PC]))
+        return 0;
+    ClipBlit(pc->rp, x, y, &p.rp, 0, 0, width, height, 0xC0);
+    WaitBlit();
+    for (plane = 0; plane < depths[PC]; plane++)
+        for (k = 0; k < height; k++) {
+            from = (const UBYTE *)p.bitmap.Planes[plane] + k * p.words * 2;
+            for (i = 0; i < width; i++)
+                if (from[i >> 3] & (0x80 >> (i & 7)))
+                    to[k * width + i] |= (UBYTE)(1 << plane);
+        }
+    FreeMem(p.memory, p.size);
+    return 1;
+}
+
+int dev_put(long x, long y, long width, long height, const unsigned char *from, int action)
+{
+    struct picture p;
+    UBYTE *to;
+    long i, k;
+    int plane;
+    ULONG minterm = action == MB5_K_PSET ? 0xC0 : action == MB5_K_PRESET ? 0x30
+                  : action == MB5_K_AND ? 0x80 : action == MB5_K_OR ? 0xE0 : 0x60;
+
+    if (!pc || !pc->w)
+        return 1;
+    if (!new_picture(&p, width, height, depths[PC]))
+        return 0;
+    for (plane = 0; plane < depths[PC]; plane++)
+        for (k = 0; k < height; k++) {
+            to = (UBYTE *)p.bitmap.Planes[plane] + k * p.words * 2;
+            for (i = 0; i < width; i++)
+                if (from[k * width + i] >> plane & 1)
+                    to[i >> 3] |= (UBYTE)(0x80 >> (i & 7));
+        }
+    BltBitMapRastPort(&p.bitmap, 0, 0, pc->rp, x, y, width, height, minterm);
+    WaitBlit();
+    FreeMem(p.memory, p.size);
+    return 1;
+}
+
+int  dev_key(int wait) { return scr_key(wait); }
+void dev_beep(void) { DisplayBeep(screens[PC]); }
+
+int dev_wait(double seconds)
+{
+    LONG n = seconds > .1 ? 5 : (LONG)(seconds * 50);
+
+    Delay(n > 0 ? n : 1);
+    if (me && (me->tc_SigRecvd & WAKE)) {
+        look_after();
+        keep();
+    }
+    return !stopped && !(SetSignal(0, 0) & SIGBREAKF_CTRL_C);
 }

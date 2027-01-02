@@ -226,8 +226,8 @@ static void collect(struct checker *c, const struct mb5_node *n)
         case MB5_N_SUB:
             e = find_global(c, E_SUB, n);
             old = e ? e->node : NULL;
-            if (n->op == MB5_K_SUB && old && old->kind == MB5_N_SUB &&
-                old->op == MB5_K_SUB)
+            if (n->op != MB5_K_METHOD && old && old->kind == MB5_N_SUB &&
+                old->op != MB5_K_METHOD)
                 error_name(c, MB5_E_NAME_TWICE, n);
             enter(c, E_SUB, n);
             c->scope = n;
@@ -254,6 +254,15 @@ static int class_of_type(int type)
 
 static int class_of(const struct checker *c, const struct mb5_node *n);
 
+/* CONST may name other constants, also in a circle. */
+static int class_of_constant(const struct mb5_node *n)
+{
+    while (n && n->kind == MB5_N_BINARY && n->op == MB5_OP_SIGN + '+')
+        n = n->child;
+    return !n || n->kind == MB5_N_NAME ? V_UNKNOWN
+         : n->kind == MB5_N_STRING ? V_STRING : V_NUMBER;
+}
+
 static int class_of_name(const struct checker *c, const struct mb5_node *n)
 {
     const struct mb5_node *scope = c->scope;
@@ -271,13 +280,21 @@ static int class_of_name(const struct checker *c, const struct mb5_node *n)
     }
     while (!(n->flags & MB5_F_FN)) {
         for (e = c->table[hash(n->text, n->length)]; e; e = e->next) {
+            if (e->kind == E_SUB && e->scope == scope && e->node->kind == MB5_N_SUB &&
+                e->node->op == MB5_K_FUNCTION && e->node->type &&
+                same(e->node->text, e->node->length, n->text, n->length))
+                return class_of_type(e->node->type);     /* FUNCTION a$, a */
             if (e->scope != scope || e->node->suffix ||
                 !same(e->node->text, e->node->length, n->text, n->length))
                 continue;
             if (e->kind == E_CONST)
-                return V_NUMBER;
-            if ((e->kind == E_VARIABLE || e->kind == E_SUB) && e->node->type)
-                return class_of_type(e->node->type);
+                return class_of_constant(e->node->child);
+            if ((e->kind == E_VARIABLE || e->kind == E_SUB) && e->node->type) {
+                l = class_of_type(e->node->type);
+                /* in MB5 a SUB may have its own variable with this name */
+                return e->kind == E_VARIABLE && !scope && c->scope &&
+                       c->tree->dialect == MB5_MB5 ? V_UNKNOWN : l;
+            }
         }
         if (!scope)
             break;
@@ -399,7 +416,7 @@ static void check_call(struct checker *c, const struct mb5_node *n, int call)
         return;
     }
     s = e->node;
-    if (!fn && (s->kind != MB5_N_SUB || s->op != MB5_K_SUB))
+    if (!fn && (s->kind != MB5_N_SUB || (s->op != MB5_K_SUB && s->op != MB5_K_FUNCTION)))
         return;
     if (!fn && !call && n->kind != MB5_N_INDEX)
         return;

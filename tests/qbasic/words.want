@@ -1,0 +1,40 @@
+REM $DIALECT MB5
+SCREEN 0                     ' the screen of a PC
+' Test for the converter: äöü +-+ #
+DEFINT A-Z
+DECLARE SUB Show (A$, B)
+DECLARE SUB Beeps ()
+DECLARE FUNCTION Twice% (N)
+'$INCLUDE: 'other.bi'
+TYPE Thing
+  Area1 AS INTEGER
+  Menu1 AS STRING * 4
+END TYPE
+DIM One AS Thing, Window1
+Mouse2 = 3: Mouse1 = 4                 ' Mouse is a word of MUIBasic5, Mouse1 is taken
+Pattern$ = "³Mouse³": One.Area1 = 7: One.Menu1 = "abcdef"
+IF Mouse2 = 3 THEN CALL Show(Pattern$, Mouse2) ELSE CALL Beeps
+IF Mouse2 = 4 THEN CALL Show(Pattern$, Mouse2) ELSE CALL Beeps: PRINT "both"
+IF Mouse2 = 3 THEN CALL Beeps
+IF Mouse2 = 3 THEN Object = 5: PRINT Object
+' DEF SEG = 0
+IF Mouse2 = 3 THEN unused% = 0
+Key1 = 0 + 1: PRINT Key1
+PRINT One.Area1; One.Menu1; Mouse1;       Twice%(Mouse2)
+READ A$, B$: PRINT A$; "/"; B$
+DATA Mouse, "{x}" : ' menu
+REM Wave Ä
+IF INKEY$ = CHR$(0) + "H" THEN BLOAD "c"
+t# = TIMER: SLEEP FOR ((1000) - (1)) / 10000      ' waits
+IF TIMER - t# > .05 AND TIMER - t# < .3 THEN PRINT "waited"
+100 Show "end", 1
+END
+SUB Beeps
+  PRINT "beeps"
+END SUB
+SUB Show (A$, B)
+  PRINT A$; B
+END SUB
+FUNCTION Twice% (N)
+  Twice% = 2 * N
+END FUNCTION

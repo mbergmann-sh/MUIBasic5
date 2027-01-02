@@ -36,6 +36,7 @@ static unsigned        ours;            /* the voices we have got */
 static struct wave    *wave[4];
 static int             queued[4];
 static int             waiting[4];      /* in held */
+static int             limit = LIMIT;
 static int             holds;           /* after SOUND WAIT */
 static struct note    *held, **last = &held;
 
@@ -163,7 +164,7 @@ static int room(int voice)
 {
     ULONG mine = 1UL << port->mp_SigBit;
 
-    for (sweep(); queued[voice] && queued[voice] + waiting[voice] >= LIMIT; sweep())
+    for (sweep(); queued[voice] && queued[voice] + waiting[voice] >= limit; sweep())
         if (Wait(mine | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) {
             SetSignal(SIGBREAKF_CTRL_C, SIGBREAKF_CTRL_C);
             return 0;
@@ -253,6 +254,8 @@ int snd_play(int keyword, int form, struct mb5_arg *a, int count)
         return 7;
     return prepare() && get_voice(voice) ? play(&t) : 0;
 }
+
+void snd_limit(int tones) { limit = tones ? tones : LIMIT; }
 
 void snd_quiet(int wait)
 {

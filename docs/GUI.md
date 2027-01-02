@@ -23,6 +23,7 @@ Vorgabe von Michael vom 1.1.2027 (Skizze und Nachricht). Gebaut wird die IDE in 
 | | Run in Debugger | im Debugger starten |
 | | Breakpoint on/off | Haltepunkt in der Zeile des Cursors; zusätzlich zu Michaels Vorgabe |
 | **Tools** | FDConvert | FD-Dateien in `.bmap` umwandeln |
+| | Convert QBasic program... | Programm für QBasic wird ein neuer Text, die alte Datei bleibt; Änderungen stehen in den Meldungen |
 | | MUI GUI-Builder | |
 | | ReAction GUI-Builder | kommt später |
 | | GadTools GUI-Builder | kommt später |

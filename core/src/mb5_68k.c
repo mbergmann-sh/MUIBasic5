@@ -249,7 +249,8 @@ static int operation(struct comp *c, long pc)
         return 1;
     case MB5_C_END: case MB5_C_STOP: case MB5_C_SYSTEM: case MB5_C_JFALSE:
     case MB5_C_GOSUB: case MB5_C_RETURN: case MB5_C_ONGOTO: case MB5_C_ONGOSUB:
-    case MB5_C_RESUME: case MB5_C_CONT: case MB5_C_CALL: case MB5_C_ENDSUB:
+    case MB5_C_RESUME: case MB5_C_CONT: case MB5_C_CALL: case MB5_C_CALLF:
+    case MB5_C_ENDSUB:
     case MB5_C_DEFFN: case MB5_C_FN: case MB5_C_ENDFN: case MB5_C_FORTEST:
     case MB5_C_FORNEXT: case MB5_C_ITEM: case MB5_C_ERROR:
         step_and_jump(c, pc);
@@ -1617,6 +1618,9 @@ static void look(struct comp *c)
         case MB5_C_REFARRAY:
             c->var[code[1]] |= CHECK_DIMS;
             break;
+        case MB5_C_DIMTO:
+            c->base = 1;
+            /* fall through */
         case MB5_C_DIM: case MB5_C_ELEMENT: case MB5_C_REFELEMENT:
             if (!c->dims[code[1]])
                 c->dims[code[1]] = (int)code[2];

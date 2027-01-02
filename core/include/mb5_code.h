@@ -23,17 +23,19 @@ enum mb5_op {
 
 /* Form of a graphics command: MB5_FORM() of the word that belongs to it (CLOSE,
  * OUTPUT, PSET, XOR ..., MB5_BOX or MB5_BOXFILL), and STEP. MB5_PERIOD: SOUND as in
- * ACE, which wants a period instead of a frequency. */
+ * ACE, which wants a period instead of a frequency. MB5_PC: SCREEN as in QBasic,
+ * with less than five numbers. MB5_PLANE: WINDOW as there, which has no number. */
 enum { MB5_STEP1 = 1, MB5_STEP2 = 2, MB5_BOX = 1000, MB5_BOXFILL,
-       MB5_PERIOD };
+       MB5_PERIOD, MB5_PC, MB5_PLANE };
 /* CALL of something that is no SUB: a function, rules of ACE; the type of the
  * function is in the upper byte. */
 enum { MB5_OUT_FUNCTION = 1, MB5_OUT_ACE = 2 };
 #define MB5_FORM(word)  (((word) + 1) << 8)
 #define MB5_WORD(form)  (((form) >> 8) - 1)
 
-/* A variable, array or hidden value. Every SUB has its own ones, and they
- * keep their values between two calls (STATIC). */
+/* A variable, array or hidden value. Every SUB has its own ones. In AmigaBASIC
+ * they keep their values between two calls (STATIC); local ones do not, and a
+ * call from inside the SUB puts them aside. */
 struct mb5_var {
     char  *name;          /* in capitals, without type character */
     char   type;          /* MB5_TY_ */
@@ -41,6 +43,7 @@ struct mb5_var {
     char   common;        /* COMMON, for CHAIN */
     char   shared;        /* DIM SHARED */
     int    scope;         /* 0 main program, n SUB or DEF FN n-1 */
+    int    local;         /* 0, or 1 + its number among those of the SUB */
 };
 
 struct mb5_sub {
@@ -51,6 +54,11 @@ struct mb5_sub {
     int    params;        /* they are the variables first ... */
     int    first;
     long   pc, end;       /* the code of a SUB */
+    int    result;        /* variable with the value of a FUNCTION, or -1 */
+    int    again;         /* may call itself */
+    int    from, to;      /* its variables that are no parameters, with others
+                             between them */
+    int    locals;
 };
 
 struct mb5_data {

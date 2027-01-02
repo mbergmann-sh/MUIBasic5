@@ -19,6 +19,7 @@
  */
 #define A  MB5_AMIGABASIC
 #define C  MB5_ACE
+#define M  MB5_MB5     /* in front of the others */
 #define AC (MB5_AMIGABASIC | MB5_ACE)
 
 struct syntax {
@@ -42,16 +43,19 @@ static const struct syntax commands[] = {
     {MB5_K_CLEAR,      C,  0, "<ALLOC>/{,N}"},
     {MB5_K_CLEAR,      A,  0, "{,N}"},
     {MB5_K_CLOSE,      AC, 0, "[f{,f}]"},
+    {MB5_K_CLS,        M,  0, "[n]"},
     {MB5_K_CLS,        AC, 0, ""},
     {MB5_K_COLLISION,  AC, 0, "<ON|OFF|STOP>"},
     {MB5_K_COLOR,      C,  0, "N[,N[,N]]"},
     {MB5_K_COLOR,      A,  0, "N[,N]"},
     {MB5_K_CONT,       AC, 0, ""},
     {MB5_K_DELETE,     AC, 0, "[l][-[l]]"},
+    {MB5_K_DRAW,       M,  0, "s"},
     {MB5_K_ERASE,      C,  0, "v{,v}"},
     {MB5_K_ERASE,      A,  0, "a{,a}"},
     {MB5_K_ERROR,      C,  0, "<ON|OFF|STOP>/n"},
     {MB5_K_ERROR,      A,  0, "n"},
+    {MB5_K_EXIT,       M,  0, "<SUB|FOR|DO|WHILE|REPEAT|FUNCTION|METHOD>"},
     {MB5_K_EXIT,       C,  0, "<SUB|FOR|WHILE|REPEAT|METHOD>"},
     {MB5_K_EXIT,       A,  0, "<SUB>"},
     {MB5_K_FIELD,      AC, 0, "f,n<AS>v{,n<AS>v}"},
@@ -61,15 +65,18 @@ static const struct syntax commands[] = {
     {MB5_K_FREE,       C,  0, "n"},
     {MB5_K_GADGET,     C,  0, "<CLOSE|WAIT|OUTPUT>n/<ON|OFF|STOP>/<MOD>n{,X}/"
                               "<SETATTR>n{,x}/<FONT>s,n/n,o[,X[,R[,t{,X}]]]"},
+    {MB5_K_GET,        M,  0, "p-p,a/f,x[,n]"},
     {MB5_K_GET,        C,  0, "f,x[,n]"},
     {MB5_K_GET,        A,  0, "q-p,a/f[,n]"},
     {MB5_K_KILL,       AC, 0, "s"},
     {MB5_K_LIBRARY,    AC, 0, "<CLOSE>[x]/x"},
+    {MB5_K_LINE,       M,  0, "[p][-p][,N[,[<B|BF>][,n]]]"},
     {MB5_K_LINE,       C,  0, "[p][-p][,N[,<B|BF>]]"},
     {MB5_K_LINE,       A,  0, "[p]-p[,N[,<B|BF>]]"},
     {MB5_K_LIST,       AC, 0, "[l][-[l]][,s]"},
     {MB5_K_LLIST,      AC, 0, "[l][-[l]]"},
     {MB5_K_LOAD,       AC, 0, "[s[,<R>]]"},
+    {MB5_K_LOCATE,     M,  0, "N[,N[,N[,N[,N]]]]"},
     {MB5_K_LOCATE,     AC, 0, "N[,N]"},
     {MB5_K_LSET,       AC, 0, "v=s"},
     {MB5_K_MENU,       C,  0, "<ON|OFF|STOP|RESET|CLEAR|WAIT>/n,n,n[,S[,s]]"},
@@ -99,15 +106,19 @@ static const struct syntax commands[] = {
     {MB5_K_OBJECT_VY,       AC, 0, "n,n"},
     {MB5_K_OBJECT_X,        AC, 0, "n,n"},
     {MB5_K_OBJECT_Y,        AC, 0, "n,n"},
+    {MB5_K_PAINT,      M,  0, "p[,X[,N[,S]]]"},
     {MB5_K_PAINT,      AC, 0, "p[,N[,N]]"},
+    {MB5_K_PALETTE,    M,  0, "<USING>a/[n,n[,n,n]]"},
     {MB5_K_PALETTE,    AC, 0, "n,n,n,n"},
     {MB5_K_PATTERN,    C,  0, "<RESTORE>/N[,a]"},
     {MB5_K_PATTERN,    A,  0, "N[,a]"},
+    {MB5_K_PLAY,       M,  0, "s"},
     {MB5_K_POKE,       AC, 0, "n,n"},
     {MB5_K_POKEL,      AC, 0, "n,n"},
     {MB5_K_POKEW,      AC, 0, "n,n"},
     {MB5_K_PRESET,     AC, 0, "p[,n]"},
     {MB5_K_PSET,       AC, 0, "p[,n]"},
+    {MB5_K_PUT,        M,  0, "p,v[,<PSET|PRESET|AND|OR|XOR>]/f,x[,n]"},
     {MB5_K_PUT,        C,  0, "f,x[,n]"},
     {MB5_K_PUT,        A,  0, "q,v[,<PSET|PRESET|AND|OR|XOR>]/f[,n]"},
     {MB5_K_RANDOMIZE,  AC, 0, "[n]"},
@@ -119,6 +130,7 @@ static const struct syntax commands[] = {
     {MB5_K_RUN,        AC, 0, "[x[,<R>]]"},
     {MB5_K_SAVE,       AC, 0, "[s[,<A|P|B>]]"},
     {MB5_K_SAY,        AC, 0, "s[,a]"},
+    {MB5_K_SCREEN,     M,  0, "<CLOSE|FORWARD|BACK>n/N[,N[,N[,N[,N]]]]"},
     {MB5_K_SCREEN,     C,  0, "<CLOSE|FORWARD|BACK>n/n,n,n,n,n"},
     {MB5_K_SCREEN,     A,  0, "<CLOSE>n/n,n,n,n,n"},
     {MB5_K_SCROLL,     AC, 0, "r,n,n"},
@@ -134,8 +146,11 @@ static const struct syntax commands[] = {
     {MB5_K_TIMER,      AC, 0, "<ON|OFF|STOP>"},
     {MB5_K_TROFF,      AC, 0, ""},
     {MB5_K_TRON,       AC, 0, ""},
+    {MB5_K_VIEW,       M,  0, "<PRINT>[n<TO>n]/<SCREEN>r[,N[,N]]/r[,N[,N]]/"},
     {MB5_K_WAVE,       AC, 0, "n,[<SIN>][x[,n]]"},
     {MB5_K_WIDTH,      AC, 0, "<LPRINT>N[,N]/#n,N[,N]/X[,N[,N]]"},
+    {MB5_K_WINDOW,     M,  0, "<CLOSE|OUTPUT>n/<ON|OFF|STOP>/<SCREEN>r/r/"
+                              "n[,S[,R[,N[,N]]]]/"},
     {MB5_K_WINDOW,     C,  0, "<CLOSE|OUTPUT>n/<ON|OFF|STOP>/"
                               "n[,S[,R[,N[,N]]]]"},
     {MB5_K_WINDOW,     A,  0, "<CLOSE|OUTPUT>n/n[,S[,R[,N[,N]]]]"},
@@ -225,6 +240,8 @@ static const struct syntax functions[] = {
     {MB5_K_PEEK,        AC, '%', "(n)"},
     {MB5_K_PEEKL,       AC, '&', "(n)"},
     {MB5_K_PEEKW,       AC, '%', "(n)"},
+    {MB5_K_PMAP,        M,  '!', "(n,n)"},
+    {MB5_K_POINT,       M,  '%', "(n[,n])"},
     {MB5_K_POINT,       AC, '%', "(n,n)"},
     {MB5_K_POS,         C,  '%', "[(n)]"},
     {MB5_K_POS,         A,  '%', "(n)"},
@@ -241,6 +258,7 @@ static const struct syntax functions[] = {
     {MB5_K_RTRIM_S,     C,  '$', "(s)"},
     {MB5_K_SADD,        AC, '&', "(s)"},
     {MB5_K_SAY,         C,  '%', "(n)"},
+    {MB5_K_SCREEN,      M,  '&', "(n[,n[,n]])"},
     {MB5_K_SCREEN,      C,  '&', "(n)"},
     {MB5_K_SCROLLER_KIND, C, '%', ""},
     {MB5_K_SERIAL,      C,  '&', "(n,n)"},
@@ -276,4 +294,5 @@ static const struct syntax functions[] = {
 
 #undef A
 #undef C
+#undef M
 #undef AC

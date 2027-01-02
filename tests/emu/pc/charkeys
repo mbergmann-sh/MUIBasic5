@@ -1,0 +1,5 @@
+MB5TEST:build/hand w150
+Execute MB5TEST:shot chars
+MB5TEST:build/hand k16 w10 k76 w10 k80 w10 k32 k53 k68 w100
+Execute MB5TEST:shot lines
+MB5TEST:build/hand k68

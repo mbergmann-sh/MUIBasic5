@@ -1,6 +1,6 @@
 # Status
 
-Stand: 2. Januar 2027 · M0 bis M7 sind in `main`, M6 (Oberfläche) und M7 (Debugger) seit heute mit Michaels Zustimmung. Dazu zwei Korrekturen: falsche Sprünge bei `-O1` (`tests/run/mb5/jumps.bas`) und `DEF FNname`, das in den Dialekten ACE und MB5 immer 0 ergab (`tests/run/deffn.b`). Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 92 richtig, 0 falsch; im Emulator nicht erneut gelaufen. Der QBasic-Umwandler ist auf Zweig `qbasic-converter`, weitere ACE-Befehle sind auf `ace-words`.
+Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zustimmung in `main`. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 144 richtig, 0 falsch; die zusammengeführte Fassung lief noch nicht im Emulator. Weitere ACE-Befehle sind auf `ace-words`.
 
 ## M7: Debugger
 - Fertig: Haltepunkte, Schritt, Überspringen, Heraus, Anhalten, Variablen, Aufrufliste, `STOP`, `TRON`. Das Programm läuft im Interpreter (`mb5 --debugger`), die Oberfläche bleibt bedienbar. Aufbau: `DECISIONS.md`, ARexx-Befehle: `AREXX.md`.
@@ -8,7 +8,21 @@ Stand: 2. Januar 2027 · M0 bis M7 sind in `main`, M6 (Oberfläche) und M7 (Debu
 - Emulierter 68040, OS 3.2 (`tests/emu/idedebug.script`): bestanden. Ein Tippfehler in einer SUB wird nur mit dem Debugger gefunden und behoben; während ein Programm läuft, wird ein zweites geschrieben und übersetzt; dazu Anhalten, neuer Haltepunkt im laufenden Programm, Haltepunkt mit der Maus, Laufzeitfehler, Beenden bei laufendem Programm.
 - Nicht getestet: „Jede Zeile verfolgen“ und `TRON` in der Oberfläche, Doppelklick in der Aufrufliste, `#include`-Dateien, Programme mit Fenstern und Ereignissen im Debugger.
 - Grenzen: Variablen lassen sich nur ansehen, nicht ändern. Wartet ein Programm auf eine Eingabe, wirkt „Anhalten“ erst danach. Übersetzte Programme kann der Debugger nicht verfolgen.
-- Nächster Schritt: M8 (GUI-Builder).
+- Nächster Schritt: Umwandler für QBasic, er hat nach Michaels Wunsch Vorrang vor den GUI-Buildern (M8).
+
+## QBasic-Umwandler (Zweig `qbasic-converter`)
+- Fertig: `mb5 --qbasic ALT NEU`, die Sprachteile dafür im Dialekt MB5, der Textbildschirm eines PC, `REM $DIALECT` in Shell und Oberfläche (`DECISIONS.md`).
+- PC: `make test-host` ohne Fehler, `tests/qbasic/convert.py` 63 richtig, `SORTDEMO.BAS` mit allen sechs Verfahren richtig, `NIBBLES.BAS` und `GORILLA.BAS` bis zum Spielende. vamos: `tests/run/compiled.py build/mb5.host build/vamos` 144 richtig, 0 falsch.
+- Emulierter 68040, OS 3.2 (`tests/emu/pc.script`): Zeichen, Farben, Tasten, 50 Zeilen, Pausen mit `SOUND`; `SORTDEMO.BAS` mit Quicksort, interpretiert und kompiliert. `tests/emu/idedebug.script`: Der Lauf meldete eine falsche Erwartung im Test (`start` statt `breakpoint`); sie ist berichtigt, die Ausgabe dieses Laufs stimmt mit ihr überein.
+- Emulierter 68040 (`tests/emu/nibbles.script`): `NIBBLES.BAS` bis „Game Over“, interpretiert und kompiliert. Das Skript meldete „pc keys - no output“; das war die Erwartung eines anderen Tests im selben Ordner, `nibkeys` liegt jetzt in `tests/emu/nibbles` (seitdem nicht wiederholt).
+- Emulierter 68040 (`tests/emu/gorilla.script`): `GORILLA.BAS` bis zum Spielende, interpretiert und kompiliert; Grafik aus `tests/run/mb5/pcdraw.bas` mit denselben Werten wie auf dem PC.
+- Nicht getestet: Klang und Stimmung von `PLAY`, Steuerung der Schlange von Hand, Punkte sammeln; DOS-Bildschirm auf der Grafikkarte und mit Screenmode-Requester, andere Prozessoren, echte Hardware.
+- `VIEW`, `WINDOW`, `PMAP`, `POINT(n)`, `DRAW`, Linienmuster bei `LINE` und Muster bei `PAINT` sind da (`tests/run/mb5/pcview.bas`, auf dem PC, in vamos und auf dem emulierten 68040, interpretiert und kompiliert, mit denselben Werten). Werte aus dem Handbuch von QuickBASIC 4.5 stimmen.
+- Fehlt noch: die Farben 32 bis 255 von `SCREEN 13`; `X` und `=` in `DRAW`, die `VARPTR$` brauchen (Fehler 5).
+- Menüpunkt „QBasic-Programm umwandeln...“ (Amiga+5, ARexx `QBASIC`): Das Ergebnis ist ein neuer, ungespeicherter Text, die alte Datei bleibt; die Änderungen stehen mit der Zeile im neuen Text in den Meldungen. Emulierter 68040 (`tests/emu/qbasic.script`): Menü, Dateiauswahl, Meldungen, Start des neuen Programms, Ablehnen einer Datei, die kein Text ist. Bestanden. Nicht getestet: mehrere Dateien auf einmal, Doppelklick auf eine dieser Meldungen.
+- Nicht mit einem PC verglichen: welche Punkte ein Kreis hat (nach einer Explosion in `GORILLA.BAS` bleiben einzelne Punkte stehen), negatives Seitenverhältnis bei `CIRCLE`.
+- Behoben: `DEF FNname` ergab in den Dialekten ACE und MB5 immer 0 (Commit 6294a1a, Test `tests/run/deffn.b`). In `main` und `m6-ide` steckt der Fehler noch.
+- Offene Frage an Michael: Der Dialekt MB5 kennt jetzt vorläufig `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, `REDIM`, `SCREEN` mit ein bis vier Zahlen, `DRAW`, `PMAP` sowie `VIEW` und `WINDOW` für Grafik. Soll das so bleiben?
 
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).

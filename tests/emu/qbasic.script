@@ -1,0 +1,24 @@
+; Convert QBasic program in the IDE; graphics with VIEW, WINDOW and DRAW compared
+; with the PC, interpreted and compiled. Before that:
+;   sed "/^OPEN .pcview.tmp. FOR INPUT/,/^CLOSE :/d" tests/run/mb5/pcview.bas > build/pcview.txt
+; Needs build/hand, see tools/run-event-tests.sh.
+;   tools\run-uae.ps1 tests\emu\qbasic.script -Timeout 300
+;       -Files tests\emu\qbasic,build\Catalogs,ide\help
+FailAt 30
+Stack 65536
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+CD MB5TEST:qbasic
+Run >NIL: Execute anykey
+MB5TEST:build/mb5 --dialect mb5 --run MB5TEST:build/pcview.txt
+Echo "interpreted: $RC"
+Copy pcview.tmp pcview.out
+Delete >NIL: pcview.tmp
+MB5TEST:build/mb5 --dialect mb5 --cpu 68040 --fpu --compile MB5TEST:build/pcview.txt pcview
+Run >NIL: Execute anykey
+pcview
+Echo "compiled: $RC"
+Copy pcview.tmp pcview040.out
+Rx convert.rexx
