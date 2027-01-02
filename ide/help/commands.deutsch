@@ -86,6 +86,9 @@ Ein Feld einer STRUCT oder CLASS mit einem Byte, 0 bis 255 (ACE, MB5).
 >name a, b$
 >CALL address&(a%, b&)
 Ruft ein SUB, eine Funktion einer Library oder Maschinencode auf. Ohne CALL stehen keine Klammern.
+@CALLBACK
+>SUB name(ADDRESS hook, ADDRESS object, ADDRESS message) CALLBACK
+Eine SUB, die das System aufruft, zum Beispiel MUI. @name ist die Adresse für h_Entry einer Struktur Hook. Was an name zugewiesen wird, geht an das System zurück. Das Programm selbst kann sie nicht aufrufen (ACE).
 @CASE
 >SELECT CASE value
 >CASE value, value TO value, IS < value
@@ -950,6 +953,9 @@ In PRINT: Der Text geht in dieser Spalte weiter.
 @TAN
 >TAN(angle)
 Tangens eines Winkels im Bogenmaß.
+@TASKPROC
+>SUB name TASKPROC
+Eine SUB, die als eigener Task läuft. @name ist die Adresse für AddTask. Darin gibt es Zahlen, Speicher und Bibliotheken, aber kein PRINT, keine Dateien und Fenster. Variablen für beide Seiten sind GLOBAL. Am Ende wartet die SUB, bis das Programm den Task entfernt (ACE).
 @THEN
 >IF condition THEN ...
 Teil von IF. Ein einzelner Name nach THEN ist eine Sprungmarke.

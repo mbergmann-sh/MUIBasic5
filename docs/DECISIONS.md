@@ -311,3 +311,9 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - Mit `WINDOW ON` meldet das Schließsymbol nur noch das Ereignis, das Programm schließt das Fenster selbst. Ohne `WINDOW ON` bleibt es wie bisher.
 - `MESSAGE` schickt eine gewöhnliche Exec-Nachricht mit Länge, Text und 0 am Ende über einen öffentlichen Port. Der Aufbau ist unser eigener. Ob Programme, die mit ACE übersetzt wurden, ihn verstehen, ist ungeprüft.
 - `OPTION DIALECT` wirkt wie `REM $DIALECT`: in einer der ersten zehn Zeilen, am Zeilenanfang.
+
+## 2027-01-02: CALLBACK und TASKPROC
+- `@Name` liefert bei einer solchen SUB echten 68k-Code: Er sichert alle Register außer D0 und ruft den Interpreter oder die Laufzeit wieder auf. Der Wert der SUB ist immer LONG. Ruft ein fremder Task einen Hook auf, kommt 0 zurück, und die SUB läuft nicht.
+- Ein Programm ist für einen Task gebaut: Texte, Speicherverwaltung und Zwischenwerte vertragen keine zwei zugleich. Deshalb ist immer nur ein Task im Programm. Wer warten muss, schickt dem anderen Strg-E, wie Fenster und Zeitgeber; spätestens nach einem Bild (1/50 s) wird gewechselt. In Bibliotheken und bei `SLEEP` läuft der andere weiter. Bei Routinen von Exec nicht, damit `Forbid()` und `RemTask()` wirken; Ausnahmen sind `Wait`, `WaitPort`, `DoIO`, `WaitIO`, `ObtainSemaphore`.
+- Jeder Task bekommt 16 KByte eigenen Stack, denn ACE-Programme geben ihm oft nur 4 KByte. In einem Task sind `PRINT`, Dateien und Fenster Fehler 73, in ACE stürzen sie ab. Ein Fehler im Task beendet das Programm mit seiner Zeile.
+- Am Programmende werden übrig gebliebene Tasks entfernt. Ein Task, der gestartet wurde, aber noch nie gelaufen ist, wird dabei nicht erkannt.

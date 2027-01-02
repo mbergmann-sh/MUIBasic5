@@ -178,6 +178,7 @@ struct mb5_vm {
     int                       breath;     /* see events() */
     struct mb5_string        *held[HELD]; /* texts SADD gave an address of */
     int                       holds;
+    int                       thread;     /* the SUB of a task is running */
     int                       trace;      /* TRON */
     mb5_watch                 watch;
     void                     *watcher;
@@ -4157,6 +4158,8 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
         free(spare);
         return 7;
     }
+    if (vm->host.hook)
+        vm->host.hook(vm->host.ctx, vm, -1, 0);
     if (chained)
         hand_over(vm, p, slot, spare);
     else if (!vm->chained || !vm->chain.files)
@@ -4276,6 +4279,8 @@ void mb5_vm_free(struct mb5_vm *vm)
 
     if (!vm)
         return;
+    if (vm->host.hook)
+        vm->host.hook(vm->host.ctx, vm, -1, 0);
     clear_stack(vm, 0);
     close_all(vm);
     while (vm->frames)
@@ -4624,7 +4629,7 @@ void mb5_vm_step(struct mb5_vm *vm)
         vm->hot.channel = 0;
         vm->hot.pc += 2;
         a = vm->host.poll(vm->host.ctx);
-        if (a || vm->waiting)
+        if ((a || vm->waiting) && !vm->thread)
             events(vm, (int)a);
         /* unless the routine of an event comes first */
         if (vm->watch && vm->hot.pc == vm->hot.stmt + 3)
@@ -5062,6 +5067,22 @@ void mb5_vm_step(struct mb5_vm *vm)
         a = pop_long(vm);
         push_long(vm, a ? a : handle(vm, c[0], 0));
         break;
+    case MB5_C_HOOK:
+        vm->hot.pc += 2;
+        a = pop_long(vm);
+        if (!a) {
+            void *at = vm->host.hook && !vm->thread
+                     ? vm->host.hook(vm->host.ctx, vm, c[0], c[1]) : NULL;
+
+            a = (long)(uintptr_t)at;
+            if (!at)
+                fail(vm, 7);
+        }
+        push_long(vm, a);
+        break;
+    case MB5_C_LEAVE:
+        vm->hot.status = MB5_VM_LEFT;
+        break;
     case MB5_C_INVOKE:
         vm->hot.pc += 2;
         invoke(vm, c[0], c[1]);
@@ -5119,11 +5140,8 @@ void mb5_enter(struct mb5_vm *vm, const void *place)
 }
 #endif
 
-enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm)
+static void go_on(struct mb5_vm *vm)
 {
-    vm->hot.status = -1;
-    if (vm->hot.error)                               /* mb5_vm_raise() */
-        handle_error(vm);
     while (vm->hot.status < 0) {
         if (vm->hot.native)
             mb5_enter(vm, vm->hot.native + MB5_PLACE(vm->hot.code[vm->hot.pc]));
@@ -5132,6 +5150,110 @@ enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm)
         if (vm->hot.error && vm->hot.status < 0)
             handle_error(vm);
     }
+}
+
+long mb5_vm_enter(struct mb5_vm *vm, long pc, const long *arg)
+{
+    struct mb5_hot was = vm->hot;
+    long value = 0;
+    int i;
+
+    if (was.status >= 0)                         /* the program is ending */
+        return 0;
+    vm->hot.error = 0;
+    for (i = 0; arg && i < 3; i++)
+        push_long(vm, arg[i]);
+    vm->hot.pc = (int32_t)pc;
+    go_on(vm);
+    if (vm->hot.status == MB5_VM_LEFT) {
+        if (arg)
+            value = pop_long(vm);
+        vm->hot.pc = was.pc;
+        vm->hot.stmt = was.stmt;
+        vm->hot.error = was.error;
+        vm->hot.channel = was.channel;
+        vm->hot.status = -1;
+    }
+    vm->hot.sp = was.sp;
+    return value;
+}
+
+/* What one task has for itself */
+struct mb5_thread {
+    struct mb5_hot     hot;
+    struct mb5_host    host;
+    struct value       stack[STACK];
+    int                top;
+    struct frame      *frame;
+    int                frames, frame_room;
+    int                keyword, handling, notes, thread;
+    long               handler;
+    struct mb5_string *using;
+    long               using_pos;
+    int                using_any;
+    mb5_watch          watch;
+};
+
+struct mb5_thread *mb5_thread_new(const struct mb5_vm *vm, const struct mb5_host *host,
+                                  const volatile unsigned char *signal)
+{
+    struct mb5_thread *t = calloc(1, sizeof *t);
+
+    if (t) {
+        t->hot = vm->hot;
+        t->hot.signal = signal;
+        t->hot.status = -1;
+        t->hot.error = 0;
+        t->hot.channel = 0;
+        t->host = *host;
+        t->handler = -1;
+        t->thread = 1;
+    }
+    return t;
+}
+
+void mb5_thread_free(struct mb5_vm *vm, struct mb5_thread *t)
+{
+    (void)vm;
+    while (t->top > 0)
+        drop(&t->stack[--t->top]);
+    while (t->frames > 0)
+        free(t->frame[--t->frames].saved);       /* numbers; texts are not for tasks */
+    free(t->frame);
+    free(t);
+}
+
+#define PARTS \
+    PART(hot) PART(host) PART(top) PART(frame) PART(frames) PART(frame_room) \
+    PART(keyword) PART(handling) PART(notes) PART(thread) PART(handler) PART(using) \
+    PART(using_pos) PART(using_any) PART(watch)
+
+void mb5_vm_switch(struct mb5_vm *vm, struct mb5_thread *from, struct mb5_thread *to)
+{
+#define PART(x) from->x = vm->x;
+    PARTS
+#undef PART
+    memcpy(from->stack, vm->stack, (size_t)vm->top * sizeof *vm->stack);
+#define PART(x) vm->x = to->x;
+    PARTS
+#undef PART
+    memcpy(vm->stack, to->stack, (size_t)vm->top * sizeof *vm->stack);
+}
+
+void mb5_vm_blame(const struct mb5_vm *vm, struct mb5_thread *to)
+{
+    if (vm->hot.status == MB5_VM_ERROR || vm->hot.status == MB5_VM_UNSUPPORTED) {
+        to->hot.error = vm->hot.status == MB5_VM_ERROR ? vm->err : 73;
+        to->hot.stmt = vm->hot.stmt;
+    }
+}
+
+enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm)
+{
+    vm->hot.status = -1;
+    if (vm->hot.error)                           /* mb5_vm_raise() */
+        handle_error(vm);
+    go_on(vm);
     if (vm->watch && (vm->hot.status == MB5_VM_ERROR ||
                       vm->hot.status == MB5_VM_UNSUPPORTED))
         vm->watch(vm->watcher, vm, MB5_AT_ERROR);

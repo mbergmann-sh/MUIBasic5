@@ -137,6 +137,9 @@ OP(DISPATCH, -1)   /* 1 for a value, arguments, number of places; the places (+2
                       CLASS, otherwise an atom); for every METHOD its SUB and the hash
                       for each place; arguments -> [value] */
 OP(HANDLE, 1)      /* SUB; address -> address that INVOKE knows, new if it was 0 */
+OP(HOOK, 2)        /* code, 1 for TASKPROC; address -> address of 68k code that runs it,
+                      new if it was 0 */
+OP(LEAVE, 0)       /* the end of such code; CALLBACK: value -> */
 OP(INVOKE, 2)      /* arguments, 1 for a value; address, arguments -> [value] */
 OP(OBJECT, 1)      /* size; address -> address, of new memory if it was 0 */
 OP(RECORD, 3)      /* 1 for PUT, size, 1 with record number;

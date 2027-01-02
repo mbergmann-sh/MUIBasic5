@@ -1202,6 +1202,8 @@ static void look_after(void)
     }
 }
 
+int scr_listens(void) { return me != NULL; }
+
 int scr_poll(void)
 {
     int was;

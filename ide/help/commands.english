@@ -86,6 +86,9 @@ A member of a STRUCT or CLASS with one byte, 0 to 255 (ACE, MB5).
 >name a, b$
 >CALL address&(a%, b&)
 Calls a SUB, a function of a library or machine code. Without CALL there are no parentheses.
+@CALLBACK
+>SUB name(ADDRESS hook, ADDRESS object, ADDRESS message) CALLBACK
+A SUB that the system calls, for example MUI. @name is the address for h_Entry of a struct Hook. What is assigned to name goes back to the system. The program itself cannot call it (ACE).
 @CASE
 >SELECT CASE value
 >CASE value, value TO value, IS < value
@@ -950,6 +953,9 @@ In PRINT: goes on at this column.
 @TAN
 >TAN(angle)
 Tangent of an angle in radians.
+@TASKPROC
+>SUB name TASKPROC
+A SUB that runs as a task of its own. @name is the address for AddTask. Inside there are numbers, memory and libraries, but no PRINT, files or windows. Variables for both sides are GLOBAL. At the end the SUB waits until the program removes the task (ACE).
 @THEN
 >IF condition THEN ...
 Part of IF. A single name after THEN is a label.

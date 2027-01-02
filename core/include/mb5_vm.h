@@ -28,6 +28,7 @@ enum {
 #define MB5_EVENTS 8
 
 /* Error numbers are those of AmigaBASIC; 0 means that all went well. */
+struct mb5_vm;
 struct mb5_host {
     void *ctx;
     /* screen; printer is 1 for LPRINT */
@@ -76,6 +77,9 @@ struct mb5_host {
     void  (*release)(void *ctx, void *memory);
     /* HANDLE: what the system knows this file by, or 0 */
     long  (*handle)(void *ctx, void *file);
+    /* CALLBACK, or TASKPROC with task: 68k code that calls mb5_vm_enter() for the
+     * code at pc. NULL: no memory. pc < 0: none of it is needed any longer. */
+    void *(*hook)(void *ctx, struct mb5_vm *vm, long pc, int task);
 };
 
 enum mb5_vm_status {
@@ -86,7 +90,8 @@ enum mb5_vm_status {
     MB5_VM_ERROR,           /* mb5_vm_error() */
     MB5_VM_UNSUPPORTED,     /* mb5_vm_keyword(), -1 if it is no keyword */
     MB5_VM_CHAIN,           /* CHAIN or RUN, see mb5_vm_chain() */
-    MB5_VM_PROGRAM          /* LIST and others, see mb5_vm_chain() */
+    MB5_VM_PROGRAM,         /* LIST and others, see mb5_vm_chain() */
+    MB5_VM_LEFT             /* only inside of mb5_vm_enter() */
 };
 
 struct mb5_chain {
@@ -100,8 +105,6 @@ struct mb5_chain {
     const char *from, *to;  /* lines (to delete first), or NULL */
     long        line;       /* where to start, 0 at the beginning */
 };
-
-struct mb5_vm;
 
 struct mb5_vm *mb5_vm_new(const struct mb5_host *host);
 void mb5_vm_free(struct mb5_vm *vm);
@@ -118,6 +121,21 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *program);
  * number. */
 int mb5_vm_direct(struct mb5_vm *vm, const struct mb5_program *program);
 enum mb5_vm_status mb5_vm_run(struct mb5_vm *vm);
+
+/* The system calls a SUB with CALLBACK while the program is in a library: arg has its
+ * three addresses. NULL: the SUB of a task. Returns its value. */
+long mb5_vm_enter(struct mb5_vm *vm, long pc, const long *arg);
+
+/* TASKPROC: where a task is in the program; variables, files and memory are for all
+ * tasks. Only one of them may be in mb5_vm_... at a time, and mb5_vm_switch() keeps
+ * in from where the last one was. host is what the new one may use. */
+struct mb5_thread;
+struct mb5_thread *mb5_thread_new(const struct mb5_vm *vm, const struct mb5_host *host,
+                                  const volatile unsigned char *signal);
+void mb5_thread_free(struct mb5_vm *vm, struct mb5_thread *t);
+void mb5_vm_switch(struct mb5_vm *vm, struct mb5_thread *from, struct mb5_thread *to);
+/* After an error in a task: the program of to has it as soon as it runs. */
+void mb5_vm_blame(const struct mb5_vm *vm, struct mb5_thread *to);
 
 /* What MB5_VM_CHAIN or MB5_VM_PROGRAM asked for did not work: the next
  * mb5_vm_run() goes on with this error, which ON ERROR can catch. */

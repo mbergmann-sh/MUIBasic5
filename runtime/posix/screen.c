@@ -35,6 +35,8 @@ static double now(void)
     return sys_clock(NULL, NULL, NULL);          /* wrong at midnight */
 }
 
+int scr_listens(void) { return 0; }
+
 int scr_poll(void)
 {
     double t;

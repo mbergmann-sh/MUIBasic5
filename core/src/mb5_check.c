@@ -668,6 +668,14 @@ static void walk(struct checker *c, struct mb5_node *n)
                 check_method(c, n);
             else if (has_word(n, MB5_K_TASKPROC) && n->child->child)
                 error_name(c, MB5_E_ARGUMENTS, n);
+            else if (has_word(n, MB5_K_CALLBACK)) {      /* three numbers, as LONG */
+                int count = 0;
+
+                for (v = n->child->child; v; v = v->next)
+                    count++;
+                if (count != 3)
+                    error_name(c, MB5_E_ARGUMENTS, n);
+            }
             c->scope = n;
             walk(c, n->child);
             c->scope = NULL;

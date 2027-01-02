@@ -1,0 +1,26 @@
+; The commands of ACE on the emulated Amiga, interpreted and compiled. Make the
+; directory first: python3 tests/emu/acewords.py build/mb5.host FD-DIRECTORY
+;   tools\run-uae.ps1 tests\emu\acewords.script -Files build\acewords -Timeout 240
+FailAt 30
+Stack 65536
+CD MB5TEST:acewords
+Avail FLUSH >NIL:
+Execute all.script
+Type ports.out
+Type taskerr.out
+Type taskerrc.out
+Echo "windows"
+Run >NIL: MB5TEST:build/mb5 --run acewin.b
+Wait 4
+Execute MB5TEST:shot acewin1
+Wait 3
+Execute MB5TEST:shot acewin2
+Wait 16
+Type acewin.out
+MB5TEST:build/mb5 --cpu 68040 --fpu --compile acewin.b acewin_x
+Run >NIL: acewin_x
+Wait 3
+Execute MB5TEST:shot acewin3
+Wait 20
+Type acewin.out
+Echo "end"

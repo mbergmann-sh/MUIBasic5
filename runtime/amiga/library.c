@@ -4,6 +4,7 @@
 #include <dos/dosextens.h>
 #include <exec/execbase.h>
 #include <proto/exec.h>
+#include "mb5_hook.h"
 #include "mb5_library.h"
 
 void *nat_open(const char *name) { return OpenLibrary((CONST_STRPTR)name, 0); }
@@ -46,6 +47,7 @@ __asm(
 "_to_code:\n"
 "	link	a6,#0\n"
 "	movem.l	d2-d7/a2-a5,-(sp)\n"
+"	move.l	_to_code_sp,-(sp)\n"             /* a CALLBACK may get here again */
 "	move.l	sp,_to_code_sp\n"
 "	move.l	12(a6),a0\n"
 "	move.l	16(a6),d0\n"
@@ -60,6 +62,7 @@ __asm(
 "	move.l	8(a6),a0\n"
 "	jsr	(a0)\n"
 "	move.l	_to_code_sp,sp\n"
+"	move.l	(sp)+,_to_code_sp\n"
 "	movem.l	(sp)+,d2-d7/a2-a5\n"
 "	move.l	(sp)+,a6\n"
 "	rts\n"
@@ -68,7 +71,10 @@ __asm(
 
 void nat_library(void *base, int offset, const long *reg, long *result)
 {
+    int out = hook_out(base, offset, reg[9]);
+
     to_library(reg, (long)base + offset, base, result);
+    hook_in(out);
 }
 
 /* The code may just have been written by the program. */

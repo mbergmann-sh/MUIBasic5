@@ -59,6 +59,7 @@ struct mb5_sub {
     int    from, to;      /* its variables that are no parameters, with others
                              between them */
     int    locals;
+    int    entry;         /* only for the system: MB5_K_CALLBACK, MB5_K_TASKPROC */
 };
 
 struct mb5_data {

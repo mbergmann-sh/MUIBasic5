@@ -15,6 +15,7 @@
 #include "mb5_library.h"
 #include "mb5_say.h"
 #include "mb5_com.h"
+#include "mb5_hook.h"
 #include "mb5_port.h"
 #include "mb5_pc.h"
 #include "mb5_sys.h"
@@ -79,6 +80,7 @@ int host_break(void)
 static int poll_break(void *ctx)
 {
     (void)ctx;
+    hook_yield();
     return host_break();
 }
 
@@ -210,7 +212,10 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
         return pc_cell(arg, count);
     if (keyword == MB5_K_SLEEP) {
         fflush(stdout);
-        return pc_sleep(arg[0].d);
+        hook_release();                          /* other tasks run on */
+        i = pc_sleep(arg[0].d);
+        hook_take();
+        return i;
     }
     if (keyword == MB5_K_PLAY)
         return pc_play(arg[0].s, arg[0].n);
@@ -253,7 +258,8 @@ static int outside(void *ctx, const char *name, int flags, long address, const l
                    int count, long *result)
 {
     (void)ctx;
-    fflush(stdout);
+    if (!hook_inside())
+        fflush(stdout);
     return lib_call(name, flags, address, arg, count, result);
 }
 
@@ -495,8 +501,67 @@ static long handle_of(void *ctx, void *file)
     return sys_handle(file);
 }
 
+static void *hook(void *ctx, struct mb5_vm *vm, long pc, int task)
+{
+    (void)ctx;
+    if (pc >= 0)
+        return hook_entry(vm, pc, task);
+    hook_forget(vm);
+    return NULL;
+}
+
+/* In another task there is neither a shell nor a window of the program. */
+static int task_poll(void *ctx)
+{
+    (void)ctx;
+    hook_yield();
+    return 0;
+}
+static int task_text(void *ctx, int to_printer, const char *s, long length)
+{
+    (void)ctx, (void)to_printer, (void)s, (void)length;
+    return 0;
+}
+static long task_line(void *ctx, char *buffer, long size)
+{
+    (void)ctx, (void)buffer, (void)size;
+    return 0;
+}
+static int task_key(void *ctx, int wait) { (void)ctx, (void)wait; return -1; }
+static int task_console(void *ctx, int keyword, const long *arg, int count)
+{
+    (void)ctx, (void)keyword, (void)arg, (void)count;
+    return 73;
+}
+static int task_graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int count)
+{
+    (void)ctx, (void)keyword, (void)form, (void)arg, (void)count;
+    return 73;
+}
+static void *task_open(void *ctx, const char *name, int mode, int *error)
+{
+    (void)ctx, (void)name, (void)mode;
+    *error = 73;
+    return NULL;
+}
+static int task_command(void *ctx, int keyword, const char *a, const char *b)
+{
+    (void)ctx, (void)keyword, (void)a, (void)b;
+    return 73;
+}
+static void task_event(void *ctx, int keyword, double seconds)
+{
+    (void)ctx, (void)keyword, (void)seconds;
+}
+
+const struct mb5_host host_task = {
+    NULL, task_text, task_line, task_key, task_console, task_graphic, outside, task_open,
+    read_file, put_file, seek_file, size_file, close_file, task_command, NULL, clock_now,
+    memory, task_poll, task_event, argument, allocate, release, handle_of, NULL
+};
+
 const struct mb5_host host_stdio = {
     NULL, write_text, read_line, key, console, graphic, outside, open_file, read_file, put_file,
     seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break,
-    event, argument, allocate, release, handle_of
+    event, argument, allocate, release, handle_of, hook
 };

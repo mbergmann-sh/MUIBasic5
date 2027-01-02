@@ -611,6 +611,8 @@ static struct spot *memory_spot(struct gen *g, const struct mb5_node *n)
 
 /* ------------------------------------------------------ first pass --- */
 
+static int is_word(const struct mb5_node *n, int op);
+
 static void new_sub(struct gen *g, const struct mb5_node *n, int fn)
 {
     const struct mb5_node *v;
@@ -625,6 +627,11 @@ static void new_sub(struct gen *g, const struct mb5_node *n, int fn)
     s->type = (char)type_of(g, n);
     s->suffix = (char)n->suffix;
     s->fn = (char)fn;
+    for (v = n->child; v; v = v->next)
+        if (is_word(v, MB5_K_CALLBACK) || is_word(v, MB5_K_TASKPROC))
+            s->entry = v->op;
+    if (s->entry)
+        s->type = '&';                           /* the value is for d0 */
     s->first = g->p->vars;
     s->result = -1;
     s->again = fn != 1 && g->tree->dialect != MB5_AMIGABASIC;
@@ -1540,6 +1547,7 @@ static void address(struct gen *g, const struct mb5_node *n)
     struct mb5_node whole;
     struct member m;
     int sub;
+    long over, code;
 
     if (n->kind == MB5_N_MEMBER) {
         if (member_place(g, n, &m))
@@ -1563,8 +1571,21 @@ static void address(struct gen *g, const struct mb5_node *n)
         g->handle && (sub = find_sub(g, n, 0)) >= 0) {
         if (g->handle[sub] < 0)
             g->handle[sub] = new_var(g, NULL, '&', 0, 0);
-        emit1(g, MB5_C_LOAD, g->handle[sub]);
-        emit1(g, MB5_C_HANDLE, sub);
+        if (g->p->sub[sub].entry) {
+            over = hole(g, MB5_C_JUMP);
+            code = g->p->size;
+            if (g->p->sub[sub].entry == MB5_K_CALLBACK)
+                emit2(g, MB5_C_CALLF, sub, g->p->sub[sub].params);
+            else
+                emit2(g, MB5_C_CALL, sub, 0);
+            emit(g, MB5_C_LEAVE);
+            patch(g, over);
+            emit1(g, MB5_C_LOAD, g->handle[sub]);
+            emit2(g, MB5_C_HOOK, (int32_t)code, g->p->sub[sub].entry == MB5_K_TASKPROC);
+        } else {
+            emit1(g, MB5_C_LOAD, g->handle[sub]);
+            emit1(g, MB5_C_HANDLE, sub);
+        }
         emit1(g, MB5_C_STORE, g->handle[sub]);
         emit1(g, MB5_C_LOAD, g->handle[sub]);
         return;

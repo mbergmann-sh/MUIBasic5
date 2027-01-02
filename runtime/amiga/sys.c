@@ -146,6 +146,13 @@ static struct GfxBase *gfx(void)
     return base;
 }
 
+unsigned long sys_frames(void)
+{
+    const struct GfxBase *base = gfx();
+
+    return base ? base->VBCounter : 0;
+}
+
 int sys_chipset(void)
 {
     const struct GfxBase *base = gfx();

@@ -26,6 +26,8 @@ int  scr_console(int keyword, const long *arg, int count);
 
 /* Looks after the windows and the timer: bits MB5_ON_... */
 int  scr_poll(void);
+/* Does scr_poll() take Ctrl-E away? */
+int  scr_listens(void);
 
 /* See event() in struct mb5_host. */
 void scr_event(int keyword, double seconds);

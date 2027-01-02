@@ -1635,6 +1635,10 @@ static void look(struct comp *c)
                 if (MB5_OPERATION(p->code[i]) == MB5_C_STMT)
                     c->mark[i] |= POLL;
             break;
+        case MB5_C_HOOK:                         /* other tasks get their turn */
+            c->windows = c->events = 1;
+            mark(c, pc, code[1], 1);
+            break;
         case MB5_C_ONGOTO: case MB5_C_ONGOSUB:
             for (i = 0; i < code[1]; i++)
                 mark(c, pc, code[2 + i], 1);

@@ -27,7 +27,7 @@ BUTTON,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/
 BUTTON_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 BYTE,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,0 to 255; the sign in ACE is unverified
 CALL,yes,yes,observed,measured,compared,compared,tests/run/subs.bas,original ran it
-CALLBACK,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+CALLBACK,no,yes,-,ACE tests,tested,tested,tests/run/callback.b,ACE 3.0.1 docs/ace.txt
 CASE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 CDBL,yes,yes,observed,measured,compared,compared,tests/amigabasic/arith.bas,original ran it
 CHAIN,yes,yes,observed,unverified,compared,compared,tests/run/chain1.bas,token only
@@ -264,7 +264,7 @@ SWAP,yes,yes,observed,measured,compared,compared,tests/run/text.bas,original ran
 SYSTEM,yes,yes,observed,measured,compared,compared,tests/run/chain5.bas,original ran it
 TAB,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 TAN,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
-TASKPROC,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+TASKPROC,no,yes,-,ACE tests,untested,untested,,ACE 3.0.1 docs/ace.txt
 TEXT_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 THEN,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 TIME$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
