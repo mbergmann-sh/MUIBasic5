@@ -143,6 +143,7 @@ with tempfile.TemporaryDirectory() as d:
         test('one SUB ' + s, t.count('SUB %s\n' % s) == 1 and 'CALL %s\n' % s in t)
     test('quotes', '"All " + CHR$(34) + "kinds" + CHR$(34)' in t)
     run('--gui', source, program)
+    test('title', 'MUIA_Application_Title, MUIKeep("All ' in t)
     test('made again it is the same', text(program) == t)
     # own code around the part stays, and only what is new comes in front of it
     mine = t.replace('SUB Slid\n  REM', '\tsub  slid static\n  PRINT "mine"\n  REM').replace(
@@ -167,6 +168,10 @@ with tempfile.TemporaryDirectory() as d:
     code, out = run('--gui', source, program)
     test('a word of BASIC: ' + out, code == 10 and 'word of BASIC' in out and
          text(program) == 'PRINT 1\n')
+    save(source, EVERY.replace(' Title = "All ""kinds"""\n', ''))
+    run('--gui', source, program)
+    test('without a title it is the name of the file',
+         'MUIA_Application_Title, MUIKeep("every")' in text(program))
     sample = os.path.join(here, '../emu/muigui/demo')
     save(program, text(sample + '.bas'))
     code, out = run('--gui', sample + '.mbgui', program)

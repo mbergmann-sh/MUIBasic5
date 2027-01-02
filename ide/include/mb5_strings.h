@@ -262,6 +262,106 @@ extern struct Library *LocaleBase;
 #define MSG_GOTO_LINE 208
 #define MSG_GOTO_OK 209
 #define MSG_COMMANDS_OK 210
+#define MSG_GUI_TITLE 211
+#define MSG_GUI_NEW 212
+#define MSG_GUI_OPEN 213
+#define MSG_GUI_SAVE 214
+#define MSG_GUI_SAVEAS 215
+#define MSG_GUI_UNDO 216
+#define MSG_GUI_PREVIEW 217
+#define MSG_GUI_PROGRAM 218
+#define MSG_GUI_INSERT 219
+#define MSG_GUI_OBJECTS 220
+#define MSG_GUI_PROPERTIES 221
+#define MSG_GUI_UP 222
+#define MSG_GUI_DOWN 223
+#define MSG_GUI_TWICE 224
+#define MSG_GUI_DELETE 225
+#define MSG_GUI_NAME 226
+#define MSG_GUI_UNTITLED 227
+#define MSG_GUI_ENTRIES 228
+#define MSG_GUI_ASL_OPEN 229
+#define MSG_GUI_ASL_SAVE 230
+#define MSG_GUI_HINT_EVENT 231
+#define MSG_GUI_HINT_ENTRIES 232
+#define MSG_GUI_READY 233
+#define MSG_GUI_NO_PLACE 234
+#define MSG_GUI_NO_PREVIEW 235
+#define MSG_GUI_BAD_FILE 236
+#define MSG_GUI_BAD 237
+#define MSG_GUI_MADE 238
+#define MSG_GUI_SAVED 239
+#define MSG_GUIK_APPLICATION 240
+#define MSG_GUIK_WINDOW 241
+#define MSG_GUIK_GROUP 242
+#define MSG_GUIK_REGISTER 243
+#define MSG_GUIK_LABEL 244
+#define MSG_GUIK_TEXT 245
+#define MSG_GUIK_BUTTON 246
+#define MSG_GUIK_STRING 247
+#define MSG_GUIK_CHECK 248
+#define MSG_GUIK_CYCLE 249
+#define MSG_GUIK_RADIO 250
+#define MSG_GUIK_SLIDER 251
+#define MSG_GUIK_GAUGE 252
+#define MSG_GUIK_LIST 253
+#define MSG_GUIK_SPACE 254
+#define MSG_GUIK_LINE 255
+#define MSG_GUIK_MENUS 256
+#define MSG_GUIK_MENU 257
+#define MSG_GUIK_ITEM 258
+#define MSG_GUIK_SEPARATOR 259
+#define MSG_GUIP_TITLE 260
+#define MSG_GUIP_VERSION 261
+#define MSG_GUIP_AUTHOR 262
+#define MSG_GUIP_COPYRIGHT 263
+#define MSG_GUIP_DESCRIPTION 264
+#define MSG_GUIP_BASE 265
+#define MSG_GUIP_DIRECTION 266
+#define MSG_GUIP_OPEN 267
+#define MSG_GUIP_ONCLOSE 268
+#define MSG_GUIP_ID 269
+#define MSG_GUIP_COLUMNS 270
+#define MSG_GUIP_FRAME 271
+#define MSG_GUIP_SAMESIZE 272
+#define MSG_GUIP_SPACING 273
+#define MSG_GUIP_TITLES 274
+#define MSG_GUIP_TEXT 275
+#define MSG_GUIP_ALIGN 276
+#define MSG_GUIP_ONCLICK 277
+#define MSG_GUIP_MAXLEN 278
+#define MSG_GUIP_ACCEPT 279
+#define MSG_GUIP_SECRET 280
+#define MSG_GUIP_ONENTER 281
+#define MSG_GUIP_CHECKED 282
+#define MSG_GUIP_ONCHANGE 283
+#define MSG_GUIP_ENTRIES 284
+#define MSG_GUIP_ACTIVE 285
+#define MSG_GUIP_MIN 286
+#define MSG_GUIP_MAX 287
+#define MSG_GUIP_VALUE 288
+#define MSG_GUIP_ONSELECT 289
+#define MSG_GUIP_ONDOUBLECLICK 290
+#define MSG_GUIP_KEY 291
+#define MSG_GUIP_CHECKABLE 292
+#define MSG_GUIP_DISABLED 293
+#define MSG_GUIP_ONCHOOSE 294
+#define MSG_GUIP_HELP 295
+#define MSG_GUIP_WEIGHT 296
+#define MSG_GUIP_WIDTH 297
+#define MSG_GUIP_HEIGHT 298
+#define MSG_GUIC_VERTICAL 299
+#define MSG_GUIC_HORIZONTAL 300
+#define MSG_GUIC_LEFT 301
+#define MSG_GUIC_CENTER 302
+#define MSG_GUIC_RIGHT 303
+#define MSG_GUIW_NAME 304
+#define MSG_GUIW_KEYWORD 305
+#define MSG_GUIW_TWICE 306
+#define MSG_GUIW_WINDOW 307
+#define MSG_GUIW_EVENT 308
+#define MSG_GUIW_NUMBER 309
+#define MSG_GUIW_RESERVED 310
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -482,6 +582,106 @@ extern struct Library *LocaleBase;
 #define MSG_GOTO_LINE_STR "Line (1 to %ld):"
 #define MSG_GOTO_OK_STR "_Go"
 #define MSG_COMMANDS_OK_STR "_OK"
+#define MSG_GUI_TITLE_STR "MUI GUI builder: %s%s"
+#define MSG_GUI_NEW_STR "_New"
+#define MSG_GUI_OPEN_STR "_Open..."
+#define MSG_GUI_SAVE_STR "_Save"
+#define MSG_GUI_SAVEAS_STR "Save _as..."
+#define MSG_GUI_UNDO_STR "_Undo"
+#define MSG_GUI_PREVIEW_STR "Pre_view"
+#define MSG_GUI_PROGRAM_STR "_Program"
+#define MSG_GUI_INSERT_STR "Insert"
+#define MSG_GUI_OBJECTS_STR "Objects"
+#define MSG_GUI_PROPERTIES_STR "Properties"
+#define MSG_GUI_UP_STR "Up"
+#define MSG_GUI_DOWN_STR "Down"
+#define MSG_GUI_TWICE_STR "Double"
+#define MSG_GUI_DELETE_STR "Delete"
+#define MSG_GUI_NAME_STR "Name"
+#define MSG_GUI_UNTITLED_STR "untitled"
+#define MSG_GUI_ENTRIES_STR "First|Second"
+#define MSG_GUI_ASL_OPEN_STR "Open user interface"
+#define MSG_GUI_ASL_SAVE_STR "Save user interface as"
+#define MSG_GUI_HINT_EVENT_STR "Name of a SUB. It is added to the program if it is missing.\n*QUIT ends the program, *CLOSE closes the window,\n*OPEN and a name opens a window."
+#define MSG_GUI_HINT_ENTRIES_STR "Several entries with | between them: red|green|blue"
+#define MSG_GUI_READY_STR "Choose an object, then insert, change or move."
+#define MSG_GUI_NO_PLACE_STR "There is no place for it here."
+#define MSG_GUI_NO_PREVIEW_STR "MUI cannot show this window."
+#define MSG_GUI_BAD_FILE_STR "%s, line %ld: this is no user interface (%s)."
+#define MSG_GUI_BAD_STR "%s %s: %s"
+#define MSG_GUI_MADE_STR "%s: the user interface is up to date."
+#define MSG_GUI_SAVED_STR "%s is saved."
+#define MSG_GUIK_APPLICATION_STR "Application"
+#define MSG_GUIK_WINDOW_STR "Window"
+#define MSG_GUIK_GROUP_STR "Group"
+#define MSG_GUIK_REGISTER_STR "Register"
+#define MSG_GUIK_LABEL_STR "Label"
+#define MSG_GUIK_TEXT_STR "Text"
+#define MSG_GUIK_BUTTON_STR "Button"
+#define MSG_GUIK_STRING_STR "String"
+#define MSG_GUIK_CHECK_STR "Checkmark"
+#define MSG_GUIK_CYCLE_STR "Cycle"
+#define MSG_GUIK_RADIO_STR "Radio buttons"
+#define MSG_GUIK_SLIDER_STR "Slider"
+#define MSG_GUIK_GAUGE_STR "Gauge"
+#define MSG_GUIK_LIST_STR "List"
+#define MSG_GUIK_SPACE_STR "Space"
+#define MSG_GUIK_LINE_STR "Line"
+#define MSG_GUIK_MENUS_STR "Menus"
+#define MSG_GUIK_MENU_STR "Menu"
+#define MSG_GUIK_ITEM_STR "Menu item"
+#define MSG_GUIK_SEPARATOR_STR "Separator"
+#define MSG_GUIP_TITLE_STR "Title"
+#define MSG_GUIP_VERSION_STR "Version"
+#define MSG_GUIP_AUTHOR_STR "Author"
+#define MSG_GUIP_COPYRIGHT_STR "Copyright"
+#define MSG_GUIP_DESCRIPTION_STR "Description"
+#define MSG_GUIP_BASE_STR "Name for ARexx"
+#define MSG_GUIP_DIRECTION_STR "Direction"
+#define MSG_GUIP_OPEN_STR "Open at the start"
+#define MSG_GUIP_ONCLOSE_STR "When closed"
+#define MSG_GUIP_ID_STR "ID of the window"
+#define MSG_GUIP_COLUMNS_STR "Columns"
+#define MSG_GUIP_FRAME_STR "Frame"
+#define MSG_GUIP_SAMESIZE_STR "Same size"
+#define MSG_GUIP_SPACING_STR "Gap in pixels"
+#define MSG_GUIP_TITLES_STR "Titles"
+#define MSG_GUIP_TEXT_STR "Text"
+#define MSG_GUIP_ALIGN_STR "Alignment"
+#define MSG_GUIP_ONCLICK_STR "When clicked"
+#define MSG_GUIP_MAXLEN_STR "Most letters"
+#define MSG_GUIP_ACCEPT_STR "Only these letters"
+#define MSG_GUIP_SECRET_STR "Hidden"
+#define MSG_GUIP_ONENTER_STR "On RETURN"
+#define MSG_GUIP_CHECKED_STR "Checked"
+#define MSG_GUIP_ONCHANGE_STR "When changed"
+#define MSG_GUIP_ENTRIES_STR "Entries"
+#define MSG_GUIP_ACTIVE_STR "Chosen entry"
+#define MSG_GUIP_MIN_STR "Smallest value"
+#define MSG_GUIP_MAX_STR "Greatest value"
+#define MSG_GUIP_VALUE_STR "Value"
+#define MSG_GUIP_ONSELECT_STR "When chosen"
+#define MSG_GUIP_ONDOUBLECLICK_STR "On a double click"
+#define MSG_GUIP_KEY_STR "Shortcut"
+#define MSG_GUIP_CHECKABLE_STR "With checkmark"
+#define MSG_GUIP_DISABLED_STR "Disabled"
+#define MSG_GUIP_ONCHOOSE_STR "When chosen"
+#define MSG_GUIP_HELP_STR "Bubble help"
+#define MSG_GUIP_WEIGHT_STR "Weight"
+#define MSG_GUIP_WIDTH_STR "Width in pixels"
+#define MSG_GUIP_HEIGHT_STR "Height in pixels"
+#define MSG_GUIC_VERTICAL_STR "vertical"
+#define MSG_GUIC_HORIZONTAL_STR "horizontal"
+#define MSG_GUIC_LEFT_STR "left"
+#define MSG_GUIC_CENTER_STR "center"
+#define MSG_GUIC_RIGHT_STR "right"
+#define MSG_GUIW_NAME_STR "this is no name"
+#define MSG_GUIW_KEYWORD_STR "the name is a word of BASIC"
+#define MSG_GUIW_TWICE_STR "two things have this name"
+#define MSG_GUIW_WINDOW_STR "there is no window"
+#define MSG_GUIW_EVENT_STR "this event is not known"
+#define MSG_GUIW_NUMBER_STR "this is no number"
+#define MSG_GUIW_RESERVED_STR "names with GUI or MUI in front are taken"
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -710,6 +910,106 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_GOTO_LINE, (STRPTR)MSG_GOTO_LINE_STR },
     { MSG_GOTO_OK, (STRPTR)MSG_GOTO_OK_STR },
     { MSG_COMMANDS_OK, (STRPTR)MSG_COMMANDS_OK_STR },
+    { MSG_GUI_TITLE, (STRPTR)MSG_GUI_TITLE_STR },
+    { MSG_GUI_NEW, (STRPTR)MSG_GUI_NEW_STR },
+    { MSG_GUI_OPEN, (STRPTR)MSG_GUI_OPEN_STR },
+    { MSG_GUI_SAVE, (STRPTR)MSG_GUI_SAVE_STR },
+    { MSG_GUI_SAVEAS, (STRPTR)MSG_GUI_SAVEAS_STR },
+    { MSG_GUI_UNDO, (STRPTR)MSG_GUI_UNDO_STR },
+    { MSG_GUI_PREVIEW, (STRPTR)MSG_GUI_PREVIEW_STR },
+    { MSG_GUI_PROGRAM, (STRPTR)MSG_GUI_PROGRAM_STR },
+    { MSG_GUI_INSERT, (STRPTR)MSG_GUI_INSERT_STR },
+    { MSG_GUI_OBJECTS, (STRPTR)MSG_GUI_OBJECTS_STR },
+    { MSG_GUI_PROPERTIES, (STRPTR)MSG_GUI_PROPERTIES_STR },
+    { MSG_GUI_UP, (STRPTR)MSG_GUI_UP_STR },
+    { MSG_GUI_DOWN, (STRPTR)MSG_GUI_DOWN_STR },
+    { MSG_GUI_TWICE, (STRPTR)MSG_GUI_TWICE_STR },
+    { MSG_GUI_DELETE, (STRPTR)MSG_GUI_DELETE_STR },
+    { MSG_GUI_NAME, (STRPTR)MSG_GUI_NAME_STR },
+    { MSG_GUI_UNTITLED, (STRPTR)MSG_GUI_UNTITLED_STR },
+    { MSG_GUI_ENTRIES, (STRPTR)MSG_GUI_ENTRIES_STR },
+    { MSG_GUI_ASL_OPEN, (STRPTR)MSG_GUI_ASL_OPEN_STR },
+    { MSG_GUI_ASL_SAVE, (STRPTR)MSG_GUI_ASL_SAVE_STR },
+    { MSG_GUI_HINT_EVENT, (STRPTR)MSG_GUI_HINT_EVENT_STR },
+    { MSG_GUI_HINT_ENTRIES, (STRPTR)MSG_GUI_HINT_ENTRIES_STR },
+    { MSG_GUI_READY, (STRPTR)MSG_GUI_READY_STR },
+    { MSG_GUI_NO_PLACE, (STRPTR)MSG_GUI_NO_PLACE_STR },
+    { MSG_GUI_NO_PREVIEW, (STRPTR)MSG_GUI_NO_PREVIEW_STR },
+    { MSG_GUI_BAD_FILE, (STRPTR)MSG_GUI_BAD_FILE_STR },
+    { MSG_GUI_BAD, (STRPTR)MSG_GUI_BAD_STR },
+    { MSG_GUI_MADE, (STRPTR)MSG_GUI_MADE_STR },
+    { MSG_GUI_SAVED, (STRPTR)MSG_GUI_SAVED_STR },
+    { MSG_GUIK_APPLICATION, (STRPTR)MSG_GUIK_APPLICATION_STR },
+    { MSG_GUIK_WINDOW, (STRPTR)MSG_GUIK_WINDOW_STR },
+    { MSG_GUIK_GROUP, (STRPTR)MSG_GUIK_GROUP_STR },
+    { MSG_GUIK_REGISTER, (STRPTR)MSG_GUIK_REGISTER_STR },
+    { MSG_GUIK_LABEL, (STRPTR)MSG_GUIK_LABEL_STR },
+    { MSG_GUIK_TEXT, (STRPTR)MSG_GUIK_TEXT_STR },
+    { MSG_GUIK_BUTTON, (STRPTR)MSG_GUIK_BUTTON_STR },
+    { MSG_GUIK_STRING, (STRPTR)MSG_GUIK_STRING_STR },
+    { MSG_GUIK_CHECK, (STRPTR)MSG_GUIK_CHECK_STR },
+    { MSG_GUIK_CYCLE, (STRPTR)MSG_GUIK_CYCLE_STR },
+    { MSG_GUIK_RADIO, (STRPTR)MSG_GUIK_RADIO_STR },
+    { MSG_GUIK_SLIDER, (STRPTR)MSG_GUIK_SLIDER_STR },
+    { MSG_GUIK_GAUGE, (STRPTR)MSG_GUIK_GAUGE_STR },
+    { MSG_GUIK_LIST, (STRPTR)MSG_GUIK_LIST_STR },
+    { MSG_GUIK_SPACE, (STRPTR)MSG_GUIK_SPACE_STR },
+    { MSG_GUIK_LINE, (STRPTR)MSG_GUIK_LINE_STR },
+    { MSG_GUIK_MENUS, (STRPTR)MSG_GUIK_MENUS_STR },
+    { MSG_GUIK_MENU, (STRPTR)MSG_GUIK_MENU_STR },
+    { MSG_GUIK_ITEM, (STRPTR)MSG_GUIK_ITEM_STR },
+    { MSG_GUIK_SEPARATOR, (STRPTR)MSG_GUIK_SEPARATOR_STR },
+    { MSG_GUIP_TITLE, (STRPTR)MSG_GUIP_TITLE_STR },
+    { MSG_GUIP_VERSION, (STRPTR)MSG_GUIP_VERSION_STR },
+    { MSG_GUIP_AUTHOR, (STRPTR)MSG_GUIP_AUTHOR_STR },
+    { MSG_GUIP_COPYRIGHT, (STRPTR)MSG_GUIP_COPYRIGHT_STR },
+    { MSG_GUIP_DESCRIPTION, (STRPTR)MSG_GUIP_DESCRIPTION_STR },
+    { MSG_GUIP_BASE, (STRPTR)MSG_GUIP_BASE_STR },
+    { MSG_GUIP_DIRECTION, (STRPTR)MSG_GUIP_DIRECTION_STR },
+    { MSG_GUIP_OPEN, (STRPTR)MSG_GUIP_OPEN_STR },
+    { MSG_GUIP_ONCLOSE, (STRPTR)MSG_GUIP_ONCLOSE_STR },
+    { MSG_GUIP_ID, (STRPTR)MSG_GUIP_ID_STR },
+    { MSG_GUIP_COLUMNS, (STRPTR)MSG_GUIP_COLUMNS_STR },
+    { MSG_GUIP_FRAME, (STRPTR)MSG_GUIP_FRAME_STR },
+    { MSG_GUIP_SAMESIZE, (STRPTR)MSG_GUIP_SAMESIZE_STR },
+    { MSG_GUIP_SPACING, (STRPTR)MSG_GUIP_SPACING_STR },
+    { MSG_GUIP_TITLES, (STRPTR)MSG_GUIP_TITLES_STR },
+    { MSG_GUIP_TEXT, (STRPTR)MSG_GUIP_TEXT_STR },
+    { MSG_GUIP_ALIGN, (STRPTR)MSG_GUIP_ALIGN_STR },
+    { MSG_GUIP_ONCLICK, (STRPTR)MSG_GUIP_ONCLICK_STR },
+    { MSG_GUIP_MAXLEN, (STRPTR)MSG_GUIP_MAXLEN_STR },
+    { MSG_GUIP_ACCEPT, (STRPTR)MSG_GUIP_ACCEPT_STR },
+    { MSG_GUIP_SECRET, (STRPTR)MSG_GUIP_SECRET_STR },
+    { MSG_GUIP_ONENTER, (STRPTR)MSG_GUIP_ONENTER_STR },
+    { MSG_GUIP_CHECKED, (STRPTR)MSG_GUIP_CHECKED_STR },
+    { MSG_GUIP_ONCHANGE, (STRPTR)MSG_GUIP_ONCHANGE_STR },
+    { MSG_GUIP_ENTRIES, (STRPTR)MSG_GUIP_ENTRIES_STR },
+    { MSG_GUIP_ACTIVE, (STRPTR)MSG_GUIP_ACTIVE_STR },
+    { MSG_GUIP_MIN, (STRPTR)MSG_GUIP_MIN_STR },
+    { MSG_GUIP_MAX, (STRPTR)MSG_GUIP_MAX_STR },
+    { MSG_GUIP_VALUE, (STRPTR)MSG_GUIP_VALUE_STR },
+    { MSG_GUIP_ONSELECT, (STRPTR)MSG_GUIP_ONSELECT_STR },
+    { MSG_GUIP_ONDOUBLECLICK, (STRPTR)MSG_GUIP_ONDOUBLECLICK_STR },
+    { MSG_GUIP_KEY, (STRPTR)MSG_GUIP_KEY_STR },
+    { MSG_GUIP_CHECKABLE, (STRPTR)MSG_GUIP_CHECKABLE_STR },
+    { MSG_GUIP_DISABLED, (STRPTR)MSG_GUIP_DISABLED_STR },
+    { MSG_GUIP_ONCHOOSE, (STRPTR)MSG_GUIP_ONCHOOSE_STR },
+    { MSG_GUIP_HELP, (STRPTR)MSG_GUIP_HELP_STR },
+    { MSG_GUIP_WEIGHT, (STRPTR)MSG_GUIP_WEIGHT_STR },
+    { MSG_GUIP_WIDTH, (STRPTR)MSG_GUIP_WIDTH_STR },
+    { MSG_GUIP_HEIGHT, (STRPTR)MSG_GUIP_HEIGHT_STR },
+    { MSG_GUIC_VERTICAL, (STRPTR)MSG_GUIC_VERTICAL_STR },
+    { MSG_GUIC_HORIZONTAL, (STRPTR)MSG_GUIC_HORIZONTAL_STR },
+    { MSG_GUIC_LEFT, (STRPTR)MSG_GUIC_LEFT_STR },
+    { MSG_GUIC_CENTER, (STRPTR)MSG_GUIC_CENTER_STR },
+    { MSG_GUIC_RIGHT, (STRPTR)MSG_GUIC_RIGHT_STR },
+    { MSG_GUIW_NAME, (STRPTR)MSG_GUIW_NAME_STR },
+    { MSG_GUIW_KEYWORD, (STRPTR)MSG_GUIW_KEYWORD_STR },
+    { MSG_GUIW_TWICE, (STRPTR)MSG_GUIW_TWICE_STR },
+    { MSG_GUIW_WINDOW, (STRPTR)MSG_GUIW_WINDOW_STR },
+    { MSG_GUIW_EVENT, (STRPTR)MSG_GUIW_EVENT_STR },
+    { MSG_GUIW_NUMBER, (STRPTR)MSG_GUIW_NUMBER_STR },
+    { MSG_GUIW_RESERVED, (STRPTR)MSG_GUIW_RESERVED_STR },
 };
 
 
@@ -1146,6 +1446,206 @@ static const char MUIBasic5_Block[] =
     MSG_GOTO_OK_STR "\x00"
      "\x00\x00\x00\xd2" "\x00\x04"
     MSG_COMMANDS_OK_STR "\x00"
+     "\x00\x00\x00\xd3" "\x00\x16"
+    MSG_GUI_TITLE_STR "\x00"
+     "\x00\x00\x00\xd4" "\x00\x04"
+    MSG_GUI_NEW_STR ""
+     "\x00\x00\x00\xd5" "\x00\x08"
+    MSG_GUI_OPEN_STR ""
+     "\x00\x00\x00\xd6" "\x00\x06"
+    MSG_GUI_SAVE_STR "\x00"
+     "\x00\x00\x00\xd7" "\x00\x0c"
+    MSG_GUI_SAVEAS_STR "\x00"
+     "\x00\x00\x00\xd8" "\x00\x06"
+    MSG_GUI_UNDO_STR "\x00"
+     "\x00\x00\x00\xd9" "\x00\x08"
+    MSG_GUI_PREVIEW_STR ""
+     "\x00\x00\x00\xda" "\x00\x08"
+    MSG_GUI_PROGRAM_STR ""
+     "\x00\x00\x00\xdb" "\x00\x06"
+    MSG_GUI_INSERT_STR ""
+     "\x00\x00\x00\xdc" "\x00\x08"
+    MSG_GUI_OBJECTS_STR "\x00"
+     "\x00\x00\x00\xdd" "\x00\x0a"
+    MSG_GUI_PROPERTIES_STR ""
+     "\x00\x00\x00\xde" "\x00\x02"
+    MSG_GUI_UP_STR ""
+     "\x00\x00\x00\xdf" "\x00\x04"
+    MSG_GUI_DOWN_STR ""
+     "\x00\x00\x00\xe0" "\x00\x06"
+    MSG_GUI_TWICE_STR ""
+     "\x00\x00\x00\xe1" "\x00\x06"
+    MSG_GUI_DELETE_STR ""
+     "\x00\x00\x00\xe2" "\x00\x04"
+    MSG_GUI_NAME_STR ""
+     "\x00\x00\x00\xe3" "\x00\x08"
+    MSG_GUI_UNTITLED_STR ""
+     "\x00\x00\x00\xe4" "\x00\x0c"
+    MSG_GUI_ENTRIES_STR ""
+     "\x00\x00\x00\xe5" "\x00\x14"
+    MSG_GUI_ASL_OPEN_STR "\x00"
+     "\x00\x00\x00\xe6" "\x00\x16"
+    MSG_GUI_ASL_SAVE_STR ""
+     "\x00\x00\x00\xe7" "\x00\x8e"
+    MSG_GUI_HINT_EVENT_STR ""
+     "\x00\x00\x00\xe8" "\x00\x34"
+    MSG_GUI_HINT_ENTRIES_STR "\x00"
+     "\x00\x00\x00\xe9" "\x00\x2e"
+    MSG_GUI_READY_STR ""
+     "\x00\x00\x00\xea" "\x00\x1e"
+    MSG_GUI_NO_PLACE_STR ""
+     "\x00\x00\x00\xeb" "\x00\x1c"
+    MSG_GUI_NO_PREVIEW_STR ""
+     "\x00\x00\x00\xec" "\x00\x2e"
+    MSG_GUI_BAD_FILE_STR "\x00"
+     "\x00\x00\x00\xed" "\x00\x0a"
+    MSG_GUI_BAD_STR "\x00"
+     "\x00\x00\x00\xee" "\x00\x26"
+    MSG_GUI_MADE_STR "\x00"
+     "\x00\x00\x00\xef" "\x00\x0c"
+    MSG_GUI_SAVED_STR ""
+     "\x00\x00\x00\xf0" "\x00\x0c"
+    MSG_GUIK_APPLICATION_STR "\x00"
+     "\x00\x00\x00\xf1" "\x00\x06"
+    MSG_GUIK_WINDOW_STR ""
+     "\x00\x00\x00\xf2" "\x00\x06"
+    MSG_GUIK_GROUP_STR "\x00"
+     "\x00\x00\x00\xf3" "\x00\x08"
+    MSG_GUIK_REGISTER_STR ""
+     "\x00\x00\x00\xf4" "\x00\x06"
+    MSG_GUIK_LABEL_STR "\x00"
+     "\x00\x00\x00\xf5" "\x00\x04"
+    MSG_GUIK_TEXT_STR ""
+     "\x00\x00\x00\xf6" "\x00\x06"
+    MSG_GUIK_BUTTON_STR ""
+     "\x00\x00\x00\xf7" "\x00\x06"
+    MSG_GUIK_STRING_STR ""
+     "\x00\x00\x00\xf8" "\x00\x0a"
+    MSG_GUIK_CHECK_STR "\x00"
+     "\x00\x00\x00\xf9" "\x00\x06"
+    MSG_GUIK_CYCLE_STR "\x00"
+     "\x00\x00\x00\xfa" "\x00\x0e"
+    MSG_GUIK_RADIO_STR "\x00"
+     "\x00\x00\x00\xfb" "\x00\x06"
+    MSG_GUIK_SLIDER_STR ""
+     "\x00\x00\x00\xfc" "\x00\x06"
+    MSG_GUIK_GAUGE_STR "\x00"
+     "\x00\x00\x00\xfd" "\x00\x04"
+    MSG_GUIK_LIST_STR ""
+     "\x00\x00\x00\xfe" "\x00\x06"
+    MSG_GUIK_SPACE_STR "\x00"
+     "\x00\x00\x00\xff" "\x00\x04"
+    MSG_GUIK_LINE_STR ""
+     "\x00\x00\x01\x00" "\x00\x06"
+    MSG_GUIK_MENUS_STR "\x00"
+     "\x00\x00\x01\x01" "\x00\x04"
+    MSG_GUIK_MENU_STR ""
+     "\x00\x00\x01\x02" "\x00\x0a"
+    MSG_GUIK_ITEM_STR "\x00"
+     "\x00\x00\x01\x03" "\x00\x0a"
+    MSG_GUIK_SEPARATOR_STR "\x00"
+     "\x00\x00\x01\x04" "\x00\x06"
+    MSG_GUIP_TITLE_STR "\x00"
+     "\x00\x00\x01\x05" "\x00\x08"
+    MSG_GUIP_VERSION_STR "\x00"
+     "\x00\x00\x01\x06" "\x00\x06"
+    MSG_GUIP_AUTHOR_STR ""
+     "\x00\x00\x01\x07" "\x00\x0a"
+    MSG_GUIP_COPYRIGHT_STR "\x00"
+     "\x00\x00\x01\x08" "\x00\x0c"
+    MSG_GUIP_DESCRIPTION_STR "\x00"
+     "\x00\x00\x01\x09" "\x00\x0e"
+    MSG_GUIP_BASE_STR ""
+     "\x00\x00\x01\x0a" "\x00\x0a"
+    MSG_GUIP_DIRECTION_STR "\x00"
+     "\x00\x00\x01\x0b" "\x00\x12"
+    MSG_GUIP_OPEN_STR "\x00"
+     "\x00\x00\x01\x0c" "\x00\x0c"
+    MSG_GUIP_ONCLOSE_STR "\x00"
+     "\x00\x00\x01\x0d" "\x00\x10"
+    MSG_GUIP_ID_STR ""
+     "\x00\x00\x01\x0e" "\x00\x08"
+    MSG_GUIP_COLUMNS_STR "\x00"
+     "\x00\x00\x01\x0f" "\x00\x06"
+    MSG_GUIP_FRAME_STR "\x00"
+     "\x00\x00\x01\x10" "\x00\x0a"
+    MSG_GUIP_SAMESIZE_STR "\x00"
+     "\x00\x00\x01\x11" "\x00\x0e"
+    MSG_GUIP_SPACING_STR "\x00"
+     "\x00\x00\x01\x12" "\x00\x06"
+    MSG_GUIP_TITLES_STR ""
+     "\x00\x00\x01\x13" "\x00\x04"
+    MSG_GUIP_TEXT_STR ""
+     "\x00\x00\x01\x14" "\x00\x0a"
+    MSG_GUIP_ALIGN_STR "\x00"
+     "\x00\x00\x01\x15" "\x00\x0c"
+    MSG_GUIP_ONCLICK_STR ""
+     "\x00\x00\x01\x16" "\x00\x0c"
+    MSG_GUIP_MAXLEN_STR ""
+     "\x00\x00\x01\x17" "\x00\x12"
+    MSG_GUIP_ACCEPT_STR ""
+     "\x00\x00\x01\x18" "\x00\x06"
+    MSG_GUIP_SECRET_STR ""
+     "\x00\x00\x01\x19" "\x00\x0a"
+    MSG_GUIP_ONENTER_STR "\x00"
+     "\x00\x00\x01\x1a" "\x00\x08"
+    MSG_GUIP_CHECKED_STR "\x00"
+     "\x00\x00\x01\x1b" "\x00\x0c"
+    MSG_GUIP_ONCHANGE_STR ""
+     "\x00\x00\x01\x1c" "\x00\x08"
+    MSG_GUIP_ENTRIES_STR "\x00"
+     "\x00\x00\x01\x1d" "\x00\x0c"
+    MSG_GUIP_ACTIVE_STR ""
+     "\x00\x00\x01\x1e" "\x00\x0e"
+    MSG_GUIP_MIN_STR ""
+     "\x00\x00\x01\x1f" "\x00\x0e"
+    MSG_GUIP_MAX_STR ""
+     "\x00\x00\x01\x20" "\x00\x06"
+    MSG_GUIP_VALUE_STR "\x00"
+     "\x00\x00\x01\x21" "\x00\x0c"
+    MSG_GUIP_ONSELECT_STR "\x00"
+     "\x00\x00\x01\x22" "\x00\x12"
+    MSG_GUIP_ONDOUBLECLICK_STR "\x00"
+     "\x00\x00\x01\x23" "\x00\x08"
+    MSG_GUIP_KEY_STR ""
+     "\x00\x00\x01\x24" "\x00\x0e"
+    MSG_GUIP_CHECKABLE_STR ""
+     "\x00\x00\x01\x25" "\x00\x08"
+    MSG_GUIP_DISABLED_STR ""
+     "\x00\x00\x01\x26" "\x00\x0c"
+    MSG_GUIP_ONCHOOSE_STR "\x00"
+     "\x00\x00\x01\x27" "\x00\x0c"
+    MSG_GUIP_HELP_STR "\x00"
+     "\x00\x00\x01\x28" "\x00\x06"
+    MSG_GUIP_WEIGHT_STR ""
+     "\x00\x00\x01\x29" "\x00\x10"
+    MSG_GUIP_WIDTH_STR "\x00"
+     "\x00\x00\x01\x2a" "\x00\x10"
+    MSG_GUIP_HEIGHT_STR ""
+     "\x00\x00\x01\x2b" "\x00\x08"
+    MSG_GUIC_VERTICAL_STR ""
+     "\x00\x00\x01\x2c" "\x00\x0a"
+    MSG_GUIC_HORIZONTAL_STR ""
+     "\x00\x00\x01\x2d" "\x00\x04"
+    MSG_GUIC_LEFT_STR ""
+     "\x00\x00\x01\x2e" "\x00\x06"
+    MSG_GUIC_CENTER_STR ""
+     "\x00\x00\x01\x2f" "\x00\x06"
+    MSG_GUIC_RIGHT_STR "\x00"
+     "\x00\x00\x01\x30" "\x00\x10"
+    MSG_GUIW_NAME_STR "\x00"
+     "\x00\x00\x01\x31" "\x00\x1c"
+    MSG_GUIW_KEYWORD_STR "\x00"
+     "\x00\x00\x01\x32" "\x00\x1a"
+    MSG_GUIW_TWICE_STR "\x00"
+     "\x00\x00\x01\x33" "\x00\x12"
+    MSG_GUIW_WINDOW_STR ""
+     "\x00\x00\x01\x34" "\x00\x18"
+    MSG_GUIW_EVENT_STR "\x00"
+     "\x00\x00\x01\x35" "\x00\x12"
+    MSG_GUIW_NUMBER_STR "\x00"
+     "\x00\x00\x01\x36" "\x00\x28"
+    MSG_GUIW_RESERVED_STR ""
 
 };
 

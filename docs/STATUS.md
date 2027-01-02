@@ -4,9 +4,15 @@ Stand: 2. Januar 2027 · Mit Michaels Zustimmung in `main`: M0 bis M7, der QBasi
 
 Mit Michaels Zustimmung in `main` (Zweig `help-key`): Die Help-Taste im Hauptfenster erklärt das markierte Schlüsselwort oder das am Cursor, im Emulator geprüft (`tests/emu/idehelp.script`, 5 Fälle) und von Michael ausprobiert. Reihenfolge nach Michaels Antwort vom 2.1.2027: danach M8 (MUI-GUI-Builder), dann `ASSEM` und `EXTERNAL` mit eigenem kleinen Assembler und eigenem Einbinden von Objektdateien.
 
-Zweig `help-ok`, wartet auf Michaels Zustimmung: „OK“ unter der Erklärung eines Befehls, Verhalten in `GUI.md`. Im Emulator (68040, OS 3.2) mit Tastatur und Maus geprüft, `tests/emu/idehelpok.script`, 4 Fälle richtig.
+Mit Michaels Zustimmung in `main` (Zweig `help-ok`): „OK“ unter der Erklärung eines Befehls, Verhalten in `GUI.md`, im Emulator geprüft (`tests/emu/idehelpok.script`, 4 Fälle). Dazu behoben: Seit „Gehe zu Zeile“ (29d6444) fehlte das Debuggerfenster; `tests/emu/idedebug.script` bestanden.
 
-Auf demselben Zweig behoben: Seit „Gehe zu Zeile“ (29d6444) legte `gui_open()` das Debuggerfenster nicht mehr an, „Im Debugger starten“ griff ins Leere. `tests/emu/idedebug.script` ist auf diesem Stand bestanden.
+## M8: MUI-GUI-Builder (Zweig `gui-builder`, wartet auf Michaels Test)
+- Fertig: Modell, Dateien `.mbgui`, erzeugtes Programm, Fenster mit Baum, Eigenschaften, Vorschau und Menüs. Beschreibung: `GUIBUILDER.md`.
+- PC: `make test-host` ohne Fehler, darin `test_gui` 74 und `gui.py` 19 richtig. vamos: `compiled.py` 188, `library.py` 27 richtig, 0 falsch.
+- Abnahme im emulierten 68040, OS 3.2 (`tests/emu/idebuilder.script`): Ein Programm mit zwei Fenstern, Liste und Menü entsteht über die ARexx-Befehle des Builders, erneutes Erzeugen lässt eigenen Code unverändert, das kompilierte Programm läuft. Mit der Maus und Tastatur: Objekt einfügen, Namen ändern, Rückgängig.
+- Nicht getestet: `MUIBasic5'040` mit dem Builder, Dateirequester und Rückfrage bei ungespeicherten Änderungen, die Auswahl von Ereignissen im Popup, Vorschau für alle 18 Arten, Doppelklick in der Liste des erzeugten Programms, echte Hardware.
+- Falle beim Testen: Nach einem Zweigwechsel `make runtime` laufen lassen. Mit alten `mb5rt.*` endet ein erzeugtes Programm sofort mit Fehler 35.
+- Nächster Schritt: `ASSEM` und `EXTERNAL`.
 
 ## Aussehen, Syntax unter der Maus, „Neu“ (Zweig `ide-prefs`)
 - Fertig, Beschreibung in `GUI.md`: Syntaxfarben in den Voreinstellungen, Zeilennummern und Toolbar nach MUI, Syntax unter der Maus in der Statusleiste, neues Programm in AmigaBASIC, MUIBasic5, QuickBASIC oder ACE.

@@ -81,6 +81,18 @@ const char *mb5_gui_get(const struct mb5_gui *item, const char *name);   /* neve
 long mb5_gui_number(const struct mb5_gui *item, const char *name);
 int mb5_gui_set(struct mb5_gui *item, const char *name, const char *value);
 
+/* Editing. A new object goes into the chosen one, or behind the nearest one around it
+ * where it fits. A menu makes its MENUS and an item its menu. NULL: no place or memory. */
+struct mb5_gui *mb5_gui_add(struct mb5_gui *root, struct mb5_gui *chosen,
+                            enum mb5_gui_kind kind, const char *name);
+/* One place up or down, into groups and out of them; 0: there is none. */
+int mb5_gui_move(struct mb5_gui *item, int down);
+struct mb5_gui *mb5_gui_twice(struct mb5_gui *root, struct mb5_gui *item);  /* behind it */
+/* A name nobody has: name and a number. */
+void mb5_gui_free_name(const struct mb5_gui *root, const char *name, char to[32]);
+int mb5_gui_rename(struct mb5_gui *root, struct mb5_gui *item, const char *name);
+                                                        /* *OPEN of a window goes with it */
+
 /* On an error NULL, with its line and an English text in message. */
 struct mb5_gui *mb5_gui_read(const char *text, long length, long *line,
                              char message[80]);

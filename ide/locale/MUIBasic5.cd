@@ -637,3 +637,303 @@ _Go
 MSG_COMMANDS_OK (210//)
 _OK
 ;
+MSG_GUI_TITLE (211//)
+MUI GUI builder: %s%s
+;
+MSG_GUI_NEW (212//)
+_New
+;
+MSG_GUI_OPEN (213//)
+_Open...
+;
+MSG_GUI_SAVE (214//)
+_Save
+;
+MSG_GUI_SAVEAS (215//)
+Save _as...
+;
+MSG_GUI_UNDO (216//)
+_Undo
+;
+MSG_GUI_PREVIEW (217//)
+Pre_view
+;
+MSG_GUI_PROGRAM (218//)
+_Program
+;
+MSG_GUI_INSERT (219//)
+Insert
+;
+MSG_GUI_OBJECTS (220//)
+Objects
+;
+MSG_GUI_PROPERTIES (221//)
+Properties
+;
+MSG_GUI_UP (222//)
+Up
+;
+MSG_GUI_DOWN (223//)
+Down
+;
+MSG_GUI_TWICE (224//)
+Double
+;
+MSG_GUI_DELETE (225//)
+Delete
+;
+MSG_GUI_NAME (226//)
+Name
+;
+MSG_GUI_UNTITLED (227//)
+untitled
+;
+MSG_GUI_ENTRIES (228//)
+First|Second
+;
+MSG_GUI_ASL_OPEN (229//)
+Open user interface
+;
+MSG_GUI_ASL_SAVE (230//)
+Save user interface as
+;
+MSG_GUI_HINT_EVENT (231//)
+Name of a SUB. It is added to the program if it is missing.\n*QUIT ends the program, *CLOSE closes the window,\n*OPEN and a name opens a window.
+;
+MSG_GUI_HINT_ENTRIES (232//)
+Several entries with | between them: red|green|blue
+;
+MSG_GUI_READY (233//)
+Choose an object, then insert, change or move.
+;
+MSG_GUI_NO_PLACE (234//)
+There is no place for it here.
+;
+MSG_GUI_NO_PREVIEW (235//)
+MUI cannot show this window.
+;
+MSG_GUI_BAD_FILE (236//)
+%s, line %ld: this is no user interface (%s).
+;
+MSG_GUI_BAD (237//)
+%s %s: %s
+;
+MSG_GUI_MADE (238//)
+%s: the user interface is up to date.
+;
+MSG_GUI_SAVED (239//)
+%s is saved.
+;
+MSG_GUIK_APPLICATION (240//)
+Application
+;
+MSG_GUIK_WINDOW (241//)
+Window
+;
+MSG_GUIK_GROUP (242//)
+Group
+;
+MSG_GUIK_REGISTER (243//)
+Register
+;
+MSG_GUIK_LABEL (244//)
+Label
+;
+MSG_GUIK_TEXT (245//)
+Text
+;
+MSG_GUIK_BUTTON (246//)
+Button
+;
+MSG_GUIK_STRING (247//)
+String
+;
+MSG_GUIK_CHECK (248//)
+Checkmark
+;
+MSG_GUIK_CYCLE (249//)
+Cycle
+;
+MSG_GUIK_RADIO (250//)
+Radio buttons
+;
+MSG_GUIK_SLIDER (251//)
+Slider
+;
+MSG_GUIK_GAUGE (252//)
+Gauge
+;
+MSG_GUIK_LIST (253//)
+List
+;
+MSG_GUIK_SPACE (254//)
+Space
+;
+MSG_GUIK_LINE (255//)
+Line
+;
+MSG_GUIK_MENUS (256//)
+Menus
+;
+MSG_GUIK_MENU (257//)
+Menu
+;
+MSG_GUIK_ITEM (258//)
+Menu item
+;
+MSG_GUIK_SEPARATOR (259//)
+Separator
+;
+MSG_GUIP_TITLE (260//)
+Title
+;
+MSG_GUIP_VERSION (261//)
+Version
+;
+MSG_GUIP_AUTHOR (262//)
+Author
+;
+MSG_GUIP_COPYRIGHT (263//)
+Copyright
+;
+MSG_GUIP_DESCRIPTION (264//)
+Description
+;
+MSG_GUIP_BASE (265//)
+Name for ARexx
+;
+MSG_GUIP_DIRECTION (266//)
+Direction
+;
+MSG_GUIP_OPEN (267//)
+Open at the start
+;
+MSG_GUIP_ONCLOSE (268//)
+When closed
+;
+MSG_GUIP_ID (269//)
+ID of the window
+;
+MSG_GUIP_COLUMNS (270//)
+Columns
+;
+MSG_GUIP_FRAME (271//)
+Frame
+;
+MSG_GUIP_SAMESIZE (272//)
+Same size
+;
+MSG_GUIP_SPACING (273//)
+Gap in pixels
+;
+MSG_GUIP_TITLES (274//)
+Titles
+;
+MSG_GUIP_TEXT (275//)
+Text
+;
+MSG_GUIP_ALIGN (276//)
+Alignment
+;
+MSG_GUIP_ONCLICK (277//)
+When clicked
+;
+MSG_GUIP_MAXLEN (278//)
+Most letters
+;
+MSG_GUIP_ACCEPT (279//)
+Only these letters
+;
+MSG_GUIP_SECRET (280//)
+Hidden
+;
+MSG_GUIP_ONENTER (281//)
+On RETURN
+;
+MSG_GUIP_CHECKED (282//)
+Checked
+;
+MSG_GUIP_ONCHANGE (283//)
+When changed
+;
+MSG_GUIP_ENTRIES (284//)
+Entries
+;
+MSG_GUIP_ACTIVE (285//)
+Chosen entry
+;
+MSG_GUIP_MIN (286//)
+Smallest value
+;
+MSG_GUIP_MAX (287//)
+Greatest value
+;
+MSG_GUIP_VALUE (288//)
+Value
+;
+MSG_GUIP_ONSELECT (289//)
+When chosen
+;
+MSG_GUIP_ONDOUBLECLICK (290//)
+On a double click
+;
+MSG_GUIP_KEY (291//)
+Shortcut
+;
+MSG_GUIP_CHECKABLE (292//)
+With checkmark
+;
+MSG_GUIP_DISABLED (293//)
+Disabled
+;
+MSG_GUIP_ONCHOOSE (294//)
+When chosen
+;
+MSG_GUIP_HELP (295//)
+Bubble help
+;
+MSG_GUIP_WEIGHT (296//)
+Weight
+;
+MSG_GUIP_WIDTH (297//)
+Width in pixels
+;
+MSG_GUIP_HEIGHT (298//)
+Height in pixels
+;
+MSG_GUIC_VERTICAL (299//)
+vertical
+;
+MSG_GUIC_HORIZONTAL (300//)
+horizontal
+;
+MSG_GUIC_LEFT (301//)
+left
+;
+MSG_GUIC_CENTER (302//)
+center
+;
+MSG_GUIC_RIGHT (303//)
+right
+;
+MSG_GUIW_NAME (304//)
+this is no name
+;
+MSG_GUIW_KEYWORD (305//)
+the name is a word of BASIC
+;
+MSG_GUIW_TWICE (306//)
+two things have this name
+;
+MSG_GUIW_WINDOW (307//)
+there is no window
+;
+MSG_GUIW_EVENT (308//)
+this event is not known
+;
+MSG_GUIW_NUMBER (309//)
+this is no number
+;
+MSG_GUIW_RESERVED (310//)
+names with GUI or MUI in front are taken
+;

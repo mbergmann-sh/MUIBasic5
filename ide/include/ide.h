@@ -38,7 +38,11 @@ enum {                              /* menu items, buttons and other events */
     ID_FIND_NEXT, ID_FIND_REPLACE, ID_FIND_ALL, ID_GOTO, ID_GOTO_OK, ID_GOTO_CANCEL,
     ID_PREFS_WIN_SAVE, ID_PREFS_WIN_USE, ID_PREFS_WIN_CANCEL, ID_PREFS_WIN_COLOURS,
     ID_COMMANDS_FILTER, ID_COMMANDS_SHOW, ID_COMMANDS_WORD,
-    ID_COMMANDS_OK
+    ID_COMMANDS_OK,
+    ID_GUI_SELECT, ID_GUI_REFRESH, ID_GUI_NEW, ID_GUI_OPEN, ID_GUI_SAVE, ID_GUI_SAVEAS,
+    ID_GUI_UNDO, ID_GUI_UP, ID_GUI_DOWN, ID_GUI_TWICE, ID_GUI_DELETE, ID_GUI_PROGRAM,
+    ID_GUI_PREVIEW, ID_GUI_UNSHOW,
+    ID_GUI_ADD, ID_GUI_ADD_LAST = ID_GUI_ADD + 31       /* and a kind of object */
 };
 
 extern Object *app, *win;
@@ -199,6 +203,22 @@ void    commands_word(const char *word);         /* the list with this one, and 
 /* How to write a command, in one line; "" if it is not known */
 const char *commands_syntax(const char *word);
 void    commands_exit(void);
+
+/* ---- builder.c */
+Object *builder_window(void);
+BOOL    builder_open(const char *file);         /* NULL: only the window */
+BOOL    builder_is_file(const char *name);      /* .mbgui? */
+BOOL    builder_handle(ULONG id);               /* ID_MUIGUI, ID_GUI_... */
+BOOL    builder_command(const char *action, const char *v, char *answer, LONG size);
+BOOL    builder_may_quit(void);
+void    builder_close(void);                    /* before the application goes */
+void    builder_exit(void);                     /* and after it */
+
+/* ---- preview.c */
+struct mb5_gui;
+BOOL    preview_open(const struct mb5_gui *w);  /* this window, in place of another one */
+void    preview_close(void);
+BOOL    preview_is_open(void);
 
 /* ---- rexx.c */
 extern const struct MUI_Command rexx_commands[];

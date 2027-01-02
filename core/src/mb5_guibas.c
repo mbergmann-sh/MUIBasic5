@@ -15,6 +15,7 @@ struct made {
     long                  length, size;
     int                   bad;
     const struct mb5_gui *root;
+    char                  name[64];      /* of the file, without .mbgui */
 };
 
 static void put(struct made *m, const char *s, long n)
@@ -267,9 +268,11 @@ static void object(struct made *m, const struct mb5_gui *g)
     switch (g->kind) {
     case MB5_GUI_APPLICATION:
         s = mb5_gui_get(g, "Title");
-        tag_text(m, "MUIA_Application_Title", "MUIKeep", *s ? s : "MUIBasic5");
+        if (!*s)
+            s = m->name;
+        tag_text(m, "MUIA_Application_Title", "MUIKeep", s);
         say(m, "  MUITag MUIA_Application_Version, MUIKeep(\"$VER: \" + ");
-        text(m, *s ? s : "MUIBasic5");
+        text(m, s);
         say(m, " + \" \" + ");
         text(m, mb5_gui_get(g, "Version"));
         say(m, ")\n");
@@ -646,6 +649,25 @@ static void stubs(struct made *m, const char *old, const char *stop)
         }
 }
 
+/* "Work:x/demo.mbgui" is demo: the title of an application that has none */
+static void short_name(char *to, size_t size, const char *from)
+{
+    const char *s;
+    size_t n;
+
+    for (s = from; *s; s++)
+        if (*s == '/' || *s == ':')
+            from = s + 1;
+    s = strrchr(from, '.');
+    n = s && s > from ? (size_t)(s - from) : strlen(from);
+    if (n >= size)
+        n = size - 1;
+    memcpy(to, from, n);
+    to[n] = '\0';
+    if (!n)
+        strcpy(to, "MUIBasic5");
+}
+
 char *mb5_gui_program(const struct mb5_gui *root, const char *old, const char *name)
 {
     static const char fresh[] =
@@ -656,10 +678,11 @@ char *mb5_gui_program(const struct mb5_gui *root, const char *old, const char *n
         "GuiRun\n"
         "GuiDispose\n"
         "END\n\n";
-    struct made m = {NULL, 0, 0, 0, NULL};
+    struct made m = {0};
     const char *begin, *end = NULL;
 
     m.root = root;
+    short_name(m.name, sizeof m.name, name);
     if (!old || !*old)
         old = fresh;
     begin = line_with(old, MARK_BEGIN);

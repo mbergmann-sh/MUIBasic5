@@ -1,0 +1,12 @@
+; M8: the GUI builder makes a program with two windows, a list and a menu
+;   tools\run-uae.ps1 tests\emu\idebuilder.script -Timeout 300
+;       -Files tests\emu\idebuilder,build\Catalogs,ide\help
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Stack 65536
+Rx MB5TEST:idebuilder/builder.rexx >MB5TEST:idebuilder/builder.out
+Type MB5TEST:idebuilder/builder.out
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?

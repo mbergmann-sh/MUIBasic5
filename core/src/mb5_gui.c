@@ -269,6 +269,180 @@ struct mb5_gui *mb5_gui_copy(const struct mb5_gui *g)
     return n;
 }
 
+/* ------------------------------------------------------------- editing --- */
+
+void mb5_gui_free_name(const struct mb5_gui *root, const char *name, char to[32])
+{
+    const struct mb5_gui *g;
+    size_t n = strlen(name);
+    long number = 1;
+
+    if (n > 20)
+        n = 20;
+    memcpy(to, name, n);
+    do {
+        sprintf(to + n, "%ld", number++);
+        for (g = root; g && !same(g->name, to); g = mb5_gui_next(g, root))
+            ;
+    } while (g);
+}
+
+static struct mb5_gui *put_in(struct mb5_gui *parent, enum mb5_gui_kind kind, const char *name)
+{
+    struct mb5_gui *g = mb5_gui_new(kind, name);
+
+    if (g)                                       /* the menus are the first of a window */
+        mb5_gui_insert(parent, kind == MB5_GUI_MENUS ? NULL : last_child(parent), g);
+    return g;
+}
+
+/* The window around it; of the application the last one. */
+static struct mb5_gui *window_of(struct mb5_gui *root, struct mb5_gui *g)
+{
+    while (g && g->kind != MB5_GUI_WINDOW)
+        g = g->parent;
+    return g ? g : last_child(root);
+}
+
+struct mb5_gui *mb5_gui_add(struct mb5_gui *root, struct mb5_gui *chosen,
+                            enum mb5_gui_kind kind, const char *name)
+{
+    struct mb5_gui *parent = chosen ? chosen : root, *after = NULL, *g;
+
+    while (parent && !mb5_gui_fits(parent->kind, kind)) {
+        after = parent;
+        parent = parent->parent;
+    }
+    if (!parent) {
+        after = NULL;
+        parent = window_of(root, chosen);
+        if (!parent)
+            return NULL;
+        if (kind >= MB5_GUI_MENU) {
+            for (g = parent->child; g && g->kind != MB5_GUI_MENUS; g = g->next)
+                ;
+            parent = g ? g : put_in(parent, MB5_GUI_MENUS, "");
+            if (parent && kind != MB5_GUI_MENU)
+                parent = parent->child ? last_child(parent) : put_in(parent, MB5_GUI_MENU, "");
+        }
+        if (!parent || !mb5_gui_fits(parent->kind, kind))
+            return NULL;
+    }
+    if (kind == MB5_GUI_MENUS) {                 /* one for each window */
+        if (parent->child && parent->child->kind == MB5_GUI_MENUS)
+            return NULL;
+        return put_in(parent, kind, name);
+    }
+    if (!after)
+        return put_in(parent, kind, name);
+    g = mb5_gui_new(kind, name);
+    if (g)
+        mb5_gui_insert(parent, after, g);
+    return g;
+}
+
+static struct mb5_gui *before(const struct mb5_gui *g)
+{
+    struct mb5_gui *b = g->parent->child;
+
+    if (b == g)
+        return NULL;
+    while (b->next != g)
+        b = b->next;
+    return b;
+}
+
+/* As the first or the last in a group or a window. */
+static int move_into(struct mb5_gui *parent, struct mb5_gui *g, int first)
+{
+    struct mb5_gui *after = first ? NULL : last_child(parent);
+
+    if (first && parent->child && parent->child->kind == MB5_GUI_MENUS)
+        after = parent->child;                   /* they stay the first */
+    mb5_gui_remove(g);
+    mb5_gui_insert(parent, after, g);
+    return 1;
+}
+
+int mb5_gui_move(struct mb5_gui *g, int down)
+{
+    struct mb5_gui *parent = g->parent, *after, *other;
+
+    if (!parent || g->kind == MB5_GUI_MENUS)
+        return 0;
+    other = down ? g->next : before(g);
+    if (other && mb5_gui_fits(other->kind, g->kind))
+        return move_into(other, g, down);
+    if (other && other->kind != MB5_GUI_MENUS) {
+        after = down ? other : before(other);
+    } else {
+        /* out of it, or to the next menu or window */
+        for (; parent->parent && !mb5_gui_fits(parent->parent->kind, g->kind);
+             parent = parent->parent) {
+            other = down ? parent->next : before(parent);
+            if (other && mb5_gui_fits(other->kind, g->kind))
+                return move_into(other, g, down);
+        }
+        after = down ? parent : before(parent->parent ? parent : g);
+        parent = parent->parent;
+        if (!parent)
+            return 0;
+    }
+    mb5_gui_remove(g);
+    mb5_gui_insert(parent, after, g);
+    return 1;
+}
+
+struct mb5_gui *mb5_gui_twice(struct mb5_gui *root, struct mb5_gui *item)
+{
+    struct mb5_gui *copy, *g;
+    char base[32], fresh[32];
+    size_t n;
+
+    if (!item->parent || item->kind == MB5_GUI_MENUS)
+        return NULL;
+    copy = mb5_gui_copy(item);
+    if (!copy)
+        return NULL;
+    mb5_gui_insert(item->parent, item, copy);
+    for (g = copy; g; g = mb5_gui_next(g, copy))
+        if (*g->name) {
+            strcpy(base, g->name);
+            *g->name = 0;
+            for (n = strlen(base); n > 1 && base[n - 1] >= '0' && base[n - 1] <= '9'; )
+                base[--n] = 0;
+            mb5_gui_free_name(root, base, fresh);
+            strcpy(g->name, fresh);
+        }
+    return copy;
+}
+
+int mb5_gui_rename(struct mb5_gui *root, struct mb5_gui *item, const char *name)
+{
+    const struct mb5_gui_about *a;
+    struct mb5_gui *g;
+    const char *v;
+    char old[32], event[48];
+    int i;
+
+    strcpy(old, item->name);
+    memset(item->name, 0, sizeof item->name);
+    for (i = 0; name[i] && i < (int)sizeof item->name - 1; i++)
+        item->name[i] = name[i];
+    if (item->kind != MB5_GUI_WINDOW || !*old)
+        return 1;
+    for (g = root; g; g = mb5_gui_next(g, root))
+        for (i = 0; (a = mb5_gui_about(g->kind, i)) != NULL; i++) {
+            v = mb5_gui_get(g, a->name);
+            if (a->type == MB5_GUI_P_EVENT && !strncmp(v, "*OPEN ", 6) && same(v + 6, old)) {
+                sprintf(event, "*OPEN %s", item->name);
+                if (!mb5_gui_set(g, a->name, event))
+                    return 0;
+            }
+        }
+    return 1;
+}
+
 /* ------------------------------------------------------------ the file --- */
 
 static int letter(int c)
