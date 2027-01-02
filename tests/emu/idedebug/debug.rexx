@@ -82,6 +82,22 @@ address command 'Execute MB5TEST:shot error'
 'MESSAGES';                say 'messages' result
 'MESSAGE 1';               say substr(result, pos('|', result))
 
+/* a program says itself that it is for MUIBasic5 */
+'NEW'
+'TYPE "REM $DIALECT MB5" LINE'
+'TYPE "DO: n = n + 1: LOOP UNTIL n = 3" LINE'
+'DEBUG START'; call stands; say word(place, 1)
+'DEBUG GO';   call gone
+'COMPILE T:idedebug3'
+do 30
+    'BUSY'
+    if result = 0 then leave
+    address command 'Wait 1'
+end
+'RESULT';                  say 'dialect' result
+address command 'Execute MB5TEST:shot dialect'
+'CLOSE FORCE'
+
 /* quit while a program runs */
 'CLOSE FORCE'
 'DEBUG START'; call stands

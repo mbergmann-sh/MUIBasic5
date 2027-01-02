@@ -75,6 +75,7 @@ struct doc {
     char    name[108];              /* to show */
     char    label[116];             /* on the tab */
     BOOL    tokenised;              /* the file is; saving makes it plain */
+    int     dialect;                /* that REM $DIALECT asks for, or 0 */
 };
 extern struct Hook docs_changed;
 BOOL        docs_init(void);

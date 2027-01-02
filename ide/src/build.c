@@ -151,7 +151,7 @@ void build_exit(void)
 int build_dialect(const struct doc *d)
 {
     LONG n = strlen(d->path);
-    int wanted = prefs_dialect();
+    int wanted = d->dialect ? d->dialect : prefs_dialect();
 
     if (wanted)
         return wanted;
