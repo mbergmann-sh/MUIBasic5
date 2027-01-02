@@ -75,7 +75,7 @@ def main():
         ROOT + '/tests/amigabasic/%s.bas' % n for n in ('first', 'arith', 'format')] + [
         ROOT + '/tests/emu/functions.bas', ROOT + '/tests/emu/whole.bas', ROOT + '/tests/emu/real.bas',
         ROOT + '/tests/emu/rest.bas'] + [p for p in sorted(glob.glob(ROOT + '/tests/run/*.b'))
-                                         if not p.endswith('library.b')] + sorted(
+                                         if not p.endswith(('library.b', 'known.b'))] + sorted(
                                              glob.glob(ROOT + '/tests/run/mb5/*.bas'))
     good = wrong = 0
     for path in programs:

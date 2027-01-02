@@ -10,6 +10,7 @@
  *   mb5 --run FILE     run a program
  *   mb5 --compile FILE TO  make a program for the Amiga
  *   mb5 --qbasic FILE TO   make a program for the dialect mb5 from one for QBasic
+ *   mb5 --gui FILE PROGRAM  make or renew the GUI in a program from a .mbgui file
  *   mb5                direct mode
  *   mb5 --direct FILE  load a program and go to direct mode
  *
@@ -33,6 +34,7 @@
 #include <string.h>
 #include "bmap.h"
 #include "debug.h"
+#include "mb5_gui.h"
 #include "mb5_parse.h"
 #include "mb5_qbasic.h"
 #include "mb5_tok.h"
@@ -58,6 +60,8 @@ static unsigned char *load(const char *name, long *size)
             data = NULL;
         }
     }
+    if (data)
+        data[*size] = 0;
     if (f)
         fclose(f);
     if (!data)
@@ -311,6 +315,55 @@ static int from_qbasic(const char *name, const char *to)
     return good ? notes.count ? 5 : 0 : 20;
 }
 
+static int from_gui(const char *name, const char *to)
+{
+    char message[80], *text = NULL;
+    enum mb5_gui_wrong why;
+    const struct mb5_gui *bad;
+    struct mb5_gui *root;
+    unsigned char *data, *old;
+    long size, line;
+    int good;
+    FILE *f;
+
+    if (!(data = load(name, &size)))
+        return 20;
+    root = mb5_gui_read((const char *)data, size, &line, message);
+    free(data);
+    if (!root) {
+        fprintf(stderr, "%s:%ld: %s\n", name, line, message);
+        return 10;
+    }
+    bad = mb5_gui_check(root, &why);
+    if (bad) {
+        fprintf(stderr, "%s: %s %s: %s\n", name, mb5_gui_kind_name(bad->kind), bad->name,
+                mb5_gui_reason(why));
+        mb5_gui_free(root);
+        return 10;
+    }
+    f = fopen(to, "rb");
+    if (f)
+        fclose(f);
+    old = f ? load(to, &size) : NULL;
+    if (f && (!old || mb5_tok_is(old, size))) {
+        fprintf(stderr, "%s: is not saved as text\n", to);
+        free(old);
+        mb5_gui_free(root);
+        return 10;
+    }
+    text = mb5_gui_program(root, (const char *)old, name);
+    free(old);
+    mb5_gui_free(root);
+    f = text ? fopen(to, "wb") : NULL;
+    good = f && fwrite(text, 1, strlen(text), f) == strlen(text);
+    if (f && fclose(f))
+        good = 0;
+    free(text);
+    if (!good)
+        fprintf(stderr, "mb5: cannot write %s\n", to);
+    return good ? 0 : 20;
+}
+
 static void print_tree(const struct mb5_node *n, int depth)
 {
     static const char *const kind[] = {
@@ -531,6 +584,8 @@ int main(int argc, char **argv)
         return make_bmap(argv[2], argc == 4 ? argv[3] : NULL);
     if (argc == 4 && !strcmp(argv[1], "--tok"))
         return tokenise(argv[2], argv[3]);
+    if (argc == 4 && !strcmp(argv[1], "--gui"))
+        return from_gui(argv[2], argv[3]);
     if (argc == 4 && !strcmp(argv[1], "--qbasic"))
         return from_qbasic(argv[2], argv[3]);
     if (argc > 3 && dialect >= 0 && !strcmp(argv[1], "--run")) {

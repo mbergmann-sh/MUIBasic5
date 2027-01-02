@@ -49,7 +49,8 @@ bmap('exec', ('AvailMem', -216, [2]), ('AllocMem', -198, [1, 2]), ('FreeMem', -2
 bmap('dos', ('Output', -60, []), ('xWrite', -48, [1, 2, 3]), ('DateStamp', -192, [1]))
 
 if len(sys.argv) < 4:
-    for name, dialect in (('library.bas', 'amigabasic'), ('library.b', 'ace')):
+    for name, dialect in (('library.bas', 'amigabasic'), ('library.b', 'ace'),
+                          ('known.b', 'mb5')):
         clean('library.out')
         r = subprocess.run([tool, '--dialect', dialect, '--run', os.path.join(here, name)],
                            cwd=place, capture_output=True, text=True, timeout=60)

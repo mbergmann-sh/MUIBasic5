@@ -6,7 +6,7 @@ import glob, os, subprocess, sys
 tool, good, wrong = os.path.abspath(sys.argv[1]), 0, 0
 here = os.path.dirname(os.path.abspath(__file__))
 for path in sorted(glob.glob(here + '/*.b')) + sorted(glob.glob(here + '/mb5/*.bas')):
-    if os.path.basename(path) == 'library.b':    # tests/run/library.py
+    if os.path.basename(path) in ('library.b', 'known.b'):  # tests/run/library.py
         continue
     got = subprocess.run([tool, '--dialect', 'ace' if path.endswith('.b') else 'mb5',
                           '--run', path], capture_output=True,
