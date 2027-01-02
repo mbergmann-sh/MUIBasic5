@@ -1,6 +1,6 @@
 # Status
 
-Stand: 2. Januar 2027 · M0 bis M4 sind in `main`. M5 (Amiga-Befehle) ist fertig auf Zweig `m5-runtime` und wartet auf Michaels Zustimmung zum Merge. M6 (Oberfläche) und M7 (Debugger) sind auf Zweig `m6-ide`.
+Stand: 2. Januar 2027 · M0 bis M7 sind in `main`, M6 (Oberfläche) und M7 (Debugger) seit heute mit Michaels Zustimmung. Dazu zwei Korrekturen: falsche Sprünge bei `-O1` (`tests/run/mb5/jumps.bas`) und `DEF FNname`, das in den Dialekten ACE und MB5 immer 0 ergab (`tests/run/deffn.b`). Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 92 richtig, 0 falsch; im Emulator nicht erneut gelaufen. Der QBasic-Umwandler ist auf Zweig `qbasic-converter`, weitere ACE-Befehle sind auf `ace-words`.
 
 ## M7: Debugger
 - Fertig: Haltepunkte, Schritt, Überspringen, Heraus, Anhalten, Variablen, Aufrufliste, `STOP`, `TRON`. Das Programm läuft im Interpreter (`mb5 --debugger`), die Oberfläche bleibt bedienbar. Aufbau: `DECISIONS.md`, ARexx-Befehle: `AREXX.md`.

@@ -276,6 +276,43 @@ static int find_sub(const struct gen *g, const struct mb5_node *n, int fn)
     return found;
 }
 
+/* The same for an expression. In ACE and MB5 FNa is one name, so that a variable
+ * may be called fname$; it is the function if there is a DEF FNa or a DEF FN a. */
+static int find_fn(const struct gen *g, const struct mb5_node *n)
+{
+    struct mb5_node m = *n;
+    char name[66];
+    int found = find_sub(g, n, 1);
+
+    if (found >= 0 || g->tree->dialect == MB5_AMIGABASIC)
+        return found;
+    if (n->flags & MB5_F_FN) {                   /* FN a, and the other way round */
+        if (n->length > 64)
+            return -1;
+        memcpy(name, "FN", 2);
+        memcpy(name + 2, n->text, (size_t)n->length);
+        m.text = name;
+        m.length += 2;
+    } else if (n->length > 2 && upper((unsigned char)n->text[0]) == 'F' &&
+               upper((unsigned char)n->text[1]) == 'N') {
+        m.text += 2;
+        m.length -= 2;
+    } else {
+        return -1;
+    }
+    return find_sub(g, &m, 1);
+}
+
+/* A name without FN that is one all the same. */
+static int is_fn(const struct gen *g, const struct mb5_node *n)
+{
+    if (n->flags & MB5_F_FN)
+        return 1;
+    return g->tree->dialect != MB5_AMIGABASIC && find_fn(g, n) >= 0 &&
+           !(g->fn_scope && n->kind == MB5_N_NAME &&
+             find_var(g, n, type_of(g, n), 0, g->fn_scope) >= 0);
+}
+
 /* ------------------------------------------------------ first pass --- */
 
 static void new_sub(struct gen *g, const struct mb5_node *n, int fn)
@@ -618,8 +655,8 @@ static void expression(struct gen *g, const struct mb5_node *n)
         string(g, n);
         break;
     case MB5_N_NAME:
-        if (n->flags & MB5_F_FN) {
-            sub = find_sub(g, n, 1);
+        if (is_fn(g, n)) {
+            sub = find_fn(g, n);
             emit2(g, MB5_C_FN, sub, 0);
         } else if ((sub = declared(g, n)) != 0) {
             outside(g, n, sub);
@@ -628,15 +665,17 @@ static void expression(struct gen *g, const struct mb5_node *n)
         }
         break;
     case MB5_N_INDEX:
-        if (!(n->flags & MB5_F_FN) && (sub = declared(g, n)) != 0) {
+        if (is_fn(g, n)) {
+            count = arguments(g, n->child);
+            emit2(g, MB5_C_FN, find_fn(g, n), count);
+            break;
+        }
+        if ((sub = declared(g, n)) != 0) {
             outside(g, n, sub);
             break;
         }
         count = arguments(g, n->child);
-        if (n->flags & MB5_F_FN)
-            emit2(g, MB5_C_FN, find_sub(g, n, 1), count);
-        else
-            emit2(g, MB5_C_ELEMENT, variable(g, n, 1), count);
+        emit2(g, MB5_C_ELEMENT, variable(g, n, 1), count);
         break;
     case MB5_N_UNARY:
         expression(g, n->child);
