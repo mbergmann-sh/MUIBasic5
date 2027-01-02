@@ -41,6 +41,10 @@ Beendet das Programm mit ASSERT FAILED, wenn die Bedingung nicht wahr ist. Gut f
 @ATN
 >ATN(number)
 Der Winkel zu diesem Tangens, im Bogenmaß. 4*ATN(1) ist Pi.
+@ATOM
+>ATOM name [= #:word]
+>IF name = #:word THEN
+Eine Variable für Namen wie #:fertig. Man kann sie nur mit = und <> vergleichen; Groß- und Kleinschreibung ist gleich (ACE).
 @BASE
 >OPTION BASE 0
 >OPTION BASE 1
@@ -51,12 +55,18 @@ Ein kurzer Ton, und der Bildschirm blitzt.
 @BIN$
 >BIN$(number)
 Die Zahl im Zweiersystem: BIN$(10) ist 1010 (ACE, MB5).
+@BIND
+>BIND(@sub [, value, ...])
+Liefert eine Adresse für INVOKE, bei der die ersten Werte der SUB schon feststehen (ACE).
 @BREAK
 >ON BREAK GOSUB label
 >BREAK ON
 >BREAK OFF
 >BREAK STOP
 Ruft eine Routine auf, wenn der Benutzer das Programm abbrechen will. ON schaltet ein, OFF aus. STOP merkt sich das Ereignis bis ON.
+@BYTE
+>BYTE member
+Ein Feld einer STRUCT oder CLASS mit einem Byte, 0 bis 255 (ACE, MB5).
 @CALL
 >CALL name(a, b$)
 >name a, b$
@@ -90,6 +100,10 @@ Rundet auf INTEGER, -32768 bis 32767. Eine Hälfte geht zur geraden Zahl: CINT(2.
 @CIRCLE
 >CIRCLE [STEP](x,y), radius[,colour[,start,end[,ratio]]]
 Zeichnet einen Kreis, Bogen oder eine Ellipse. Winkel stehen im Bogenmaß. Ein negativer Winkel zeichnet auch die Linie zum Mittelpunkt. Das Verhältnis ist Höhe zu Breite, ohne Angabe 0.44.
+@CLASS
+>CLASS name [EXTENDS other] : type member : END CLASS
+>DECLARE CLASS name variable, *pointer
+Eine STRUCT, die beim Lauf weiß, was sie ist. Mit EXTENDS hat sie auch die Felder einer anderen Klasse (ACE).
 @CLEAR
 >CLEAR [,data[,stack]]
 Löscht alle Variablen und schließt die Dateien. Die Größen brauchte das Original; hier werden sie angenommen.
@@ -271,6 +285,9 @@ Verlässt eine SUB oder eine Schleife vor dem Ende. Schleifen: ACE und MB5, DO: n
 @EXP
 >EXP(number)
 e hoch diese Zahl. Umgekehrt arbeitet LOG.
+@EXTENDS
+>CLASS name EXTENDS other
+Die Klasse bekommt alle Felder der anderen und kann an ihrer Stelle stehen (ACE).
 @FIELD
 >FIELD #n, 20 AS name$, 4 AS age$
 Teilt den Satz einer Direktzugriffsdatei in Variablen auf. Nur mit LSET und RSET füllen.
@@ -304,6 +321,9 @@ Gibt Speicher von ALLOC zurück. Eine andere Adresse ist Fehler 5, 0 bewirkt nich
 >name = value
 >END FUNCTION
 Teil von DECLARE. In MB5 auch ein Unterprogramm, das einen Wert liefert und sich selbst aufrufen darf.
+@GENERIC
+>GENERIC [type] METHOD name(CLASS, ATOM, type) : ON class, #:word : END GENERIC
+Nennt die METHODs eines Namens. Ein Aufruf führt die aus, die zu den Objekten passt, oder die der Klasse, die sie erweitern (ACE).
 @GET
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
@@ -341,6 +361,13 @@ Die Stelle von search$ in text$, ab 1. 0, wenn es nicht vorkommt.
 @INT
 >INT(number)
 Die nächstkleinere ganze Zahl: INT(-2.3) ist -3.
+@INVOKABLE
+>SUB type name(...) INVOKABLE
+ACE braucht dieses Wort, damit INVOKE einen Wert liefert. Hier darf es stehen oder fehlen (ACE).
+@INVOKE
+>INVOKE address(value, ...)
+>x = INVOKE address(value, ...)
+Ruft die SUB auf, deren Adresse von @sub oder BIND stammt. Eine andere Adresse ist Fehler 5 (ACE).
 @KILL
 >KILL name$
 Löscht eine Datei.
@@ -428,6 +455,10 @@ Baut Menüs. Punkt 0 ist der Titel. Zustand 0 ist aus, 1 an, 2 mit Häkchen. MENU(
 @MERGE
 >MERGE name$
 Direktmodus: Fügt die Zeilen eines anderen Programms hinzu, das als Text gespeichert ist.
+@METHOD
+>METHOD [type] name(class object, ...) : ... : END METHOD
+>EXIT METHOD
+Eine SUB für Objekte einer Klasse oder für ein Atom. Aufgerufen wird sie über GENERIC METHOD (ACE).
 @MID$
 >MID$(text$, start[, count])
 >MID$(a$, start[, count]) = b$
@@ -872,6 +903,9 @@ Zeigen jede Zeile an, bevor sie läuft, oder beenden das.
 >DIM a AS name
 >a.member = value
 Macht aus mehreren Bestandteilen einen Typ. Ganze Verbunde lassen sich zuweisen, tauschen und an eine SUB übergeben. Nur MB5.
+@TYPECASE
+>TYPECASE object : CASE class : ... : CASE ELSE : ... : END TYPECASE
+Führt den ersten Block aus, dessen Klasse zum Objekt passt. Darin hat das Objekt die Felder dieser Klasse (ACE).
 @UBOUND
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])

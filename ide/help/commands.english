@@ -41,6 +41,10 @@ Ends the program with ASSERT FAILED if the condition is not true. Good for findi
 @ATN
 >ATN(number)
 The angle with this tangent, in radians. 4*ATN(1) is pi.
+@ATOM
+>ATOM name [= #:word]
+>IF name = #:word THEN
+A variable for names such as #:ready. They can only be compared with = and <>; capitals make no difference (ACE).
 @BASE
 >OPTION BASE 0
 >OPTION BASE 1
@@ -51,12 +55,18 @@ A short tone and a flash of the screen.
 @BIN$
 >BIN$(number)
 The number in binary: BIN$(10) is 1010 (ACE, MB5).
+@BIND
+>BIND(@sub [, value, ...])
+Returns an address for INVOKE with the first values of the SUB already filled in (ACE).
 @BREAK
 >ON BREAK GOSUB label
 >BREAK ON
 >BREAK OFF
 >BREAK STOP
 Calls a routine when the user wants to stop the program. ON switches it on, OFF off. STOP keeps the event until ON.
+@BYTE
+>BYTE member
+A member of a STRUCT or CLASS with one byte, 0 to 255 (ACE, MB5).
 @CALL
 >CALL name(a, b$)
 >name a, b$
@@ -90,6 +100,10 @@ Rounds to an INTEGER, -32768 to 32767. A half goes to the even number: CINT(2.5)
 @CIRCLE
 >CIRCLE [STEP](x,y), radius[,colour[,start,end[,ratio]]]
 Draws a circle, an arc or an ellipse. Angles are in radians. A negative angle also draws the line to the centre. The ratio is height to width, 0.44 if missing.
+@CLASS
+>CLASS name [EXTENDS other] : type member : END CLASS
+>DECLARE CLASS name variable, *pointer
+A STRUCT that knows at run time what it is. With EXTENDS it has the members of another class as well (ACE).
 @CLEAR
 >CLEAR [,data[,stack]]
 Deletes all variables and closes the files. The sizes were needed for the original; here they are accepted.
@@ -271,6 +285,9 @@ Leaves a SUB or a loop before its end. Loops: ACE and MB5, DO: MB5 only.
 @EXP
 >EXP(number)
 e raised to this power. LOG is the other way round.
+@EXTENDS
+>CLASS name EXTENDS other
+The class gets all members of the other one and can be used in its place (ACE).
 @FIELD
 >FIELD #n, 20 AS name$, 4 AS age$
 Divides the record of a random file into variables. Fill them only with LSET and RSET.
@@ -304,6 +321,9 @@ Gives memory of ALLOC back. Another address is error 5, 0 does nothing (ACE, MB5
 >name = value
 >END FUNCTION
 Part of DECLARE. In MB5 also a subprogram that gives a value and may call itself.
+@GENERIC
+>GENERIC [type] METHOD name(CLASS, ATOM, type) : ON class, #:word : END GENERIC
+Lists the METHODs of one name. A call runs the one that fits the objects, or the one of the class they extend (ACE).
 @GET
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
@@ -341,6 +361,13 @@ Where search$ stands in text$, from 1. 0 if it is not there.
 @INT
 >INT(number)
 The next lower whole number: INT(-2.3) is -3.
+@INVOKABLE
+>SUB type name(...) INVOKABLE
+ACE needs this word to get a value back from INVOKE. Here it may stand or be left out (ACE).
+@INVOKE
+>INVOKE address(value, ...)
+>x = INVOKE address(value, ...)
+Calls the SUB whose address came from @sub or BIND. Another address is error 5 (ACE).
 @KILL
 >KILL name$
 Deletes a file.
@@ -428,6 +455,10 @@ Makes menus. Item 0 is the title. State 0 is off, 1 on, 2 with a check mark. MEN
 @MERGE
 >MERGE name$
 Direct mode: adds the lines of another program that was saved as plain text.
+@METHOD
+>METHOD [type] name(class object, ...) : ... : END METHOD
+>EXIT METHOD
+A SUB for objects of one class, or for one atom. It is called through GENERIC METHOD (ACE).
 @MID$
 >MID$(text$, start[, count])
 >MID$(a$, start[, count]) = b$
@@ -872,6 +903,9 @@ Show every line before it runs, or stop that.
 >DIM a AS name
 >a.member = value
 Makes a type of several members. Whole records can be assigned, swapped and passed to a SUB. MB5 only.
+@TYPECASE
+>TYPECASE object : CASE class : ... : CASE ELSE : ... : END TYPECASE
+Runs the first block whose class fits the object. In it the object has the members of this class (ACE).
 @UBOUND
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])

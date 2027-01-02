@@ -250,6 +250,7 @@ static int operation(struct comp *c, long pc)
     case MB5_C_END: case MB5_C_STOP: case MB5_C_SYSTEM: case MB5_C_JFALSE:
     case MB5_C_GOSUB: case MB5_C_RETURN: case MB5_C_ONGOTO: case MB5_C_ONGOSUB:
     case MB5_C_RESUME: case MB5_C_CONT: case MB5_C_CALL: case MB5_C_CALLF:
+    case MB5_C_DISPATCH: case MB5_C_INVOKE:
     case MB5_C_ENDSUB:
     case MB5_C_DEFFN: case MB5_C_FN: case MB5_C_ENDFN: case MB5_C_FORTEST:
     case MB5_C_FORNEXT: case MB5_C_ITEM: case MB5_C_ERROR:

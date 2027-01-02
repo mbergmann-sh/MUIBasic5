@@ -31,6 +31,7 @@ struct alias {                     /* SHARED in a SUB */
 struct typed {                     /* SHORTINT a: the name alone has this type */
     const struct mb5_node *node;
     const struct mb5_node *object; /* names its STRUCT, or NULL */
+    const struct mb5_node *narrow; /* in a CASE of TYPECASE: the class it is */
     int  scope, type, shared;
     const struct mb5_node *size;   /* STRING * size, or NULL */
 };
@@ -64,9 +65,19 @@ struct gen {
     }                     *constant;
     int                    constants;
     long                   constant_room;
-    const struct mb5_node **record;      /* STRUCT */
+    struct record {                      /* STRUCT and CLASS */
+        const struct mb5_node *node;
+        int                    var;      /* CLASS: has the address of the descriptor, or -1 */
+    }                     *record;
     int                    records;
     long                   record_room;
+    struct method {                      /* METHOD, or GENERIC with sub -1 */
+        const struct mb5_node *node;
+        int                    sub;
+    }                     *method;
+    int                    methods;
+    long                   method_room;
+    int                   *handle;       /* @name: variable with the address, or -1 */
     int                    depth;        /* constants that name constants */
     struct loop           *loop;
     struct label          *label;
@@ -240,6 +251,7 @@ static void new_type(struct gen *g, const struct mb5_node *n, int type, int scop
     t = &g->typed[g->typeds++];
     t->node = n;
     t->object = n->type == MB5_TY_OBJECT ? n : NULL;
+    t->narrow = NULL;
     t->type = type;
     t->scope = scope;
     t->shared = shared;
@@ -381,6 +393,7 @@ static void share(struct gen *g, const struct mb5_node *list)
         if (g->typeds > i && (t = find_typed(g, n, 0)) != NULL) {
             g->typed[i].size = t->size;
             g->typed[i].object = t->object;
+            g->typed[i].narrow = NULL;
         }
         if (!type)
             type = type_of(g, n);
@@ -466,6 +479,38 @@ static int find_function(const struct gen *g, const struct mb5_node *n)
     return found;
 }
 
+/* The name of the METHOD or SUB we are in, as its value */
+static int own_result(const struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_sub *s = g->scope ? &g->p->sub[g->scope - 1] : NULL;
+
+    return s && !g->failed && s->fn != 1 && s->result >= 0 && n->kind == MB5_N_NAME &&
+           g->tree->dialect != MB5_AMIGABASIC && same(s->name, n) &&
+           (!n->suffix || n->suffix == (unsigned char)s->type) ? s->result : -1;
+}
+
+static int same_text(const char *a, long length, const struct mb5_node *b)
+{
+    long i;
+
+    for (i = 0; length == b->length && i < length; i++)
+        if (upper((unsigned char)a[i]) != upper((unsigned char)b->text[i]))
+            return 0;
+    return length == b->length;
+}
+
+/* GENERIC METHOD of this name, or NULL */
+static const struct mb5_node *find_generic(const struct gen *g, const struct mb5_node *n)
+{
+    int i;
+
+    if (n->kind == MB5_N_NAME || n->kind == MB5_N_INDEX)
+        for (i = 0; i < g->methods; i++)
+            if (g->method[i].sub < 0 && same_text(n->text, n->length, g->method[i].node))
+                return g->method[i].node;
+    return NULL;
+}
+
 /* ------------------------------------------------------ first pass --- */
 
 static void new_sub(struct gen *g, const struct mb5_node *n, int fn)
@@ -484,7 +529,7 @@ static void new_sub(struct gen *g, const struct mb5_node *n, int fn)
     s->fn = (char)fn;
     s->first = g->p->vars;
     s->result = -1;
-    s->again = !fn && g->tree->dialect != MB5_AMIGABASIC;
+    s->again = fn != 1 && g->tree->dialect != MB5_AMIGABASIC;
     scope = ++g->p->subs;
     g->fresh = 1;
     for (v = n->child->child; v; v = v->next, s->params++) {
@@ -496,6 +541,14 @@ static void new_sub(struct gen *g, const struct mb5_node *n, int fn)
     g->fresh = 0;
 }
 
+static void new_method(struct gen *g, const struct mb5_node *n, int sub)
+{
+    if (!grow(g, &g->method, g->methods, &g->method_room, sizeof *g->method))
+        return;
+    g->method[g->methods].node = n;
+    g->method[g->methods++].sub = sub;
+}
+
 /* SUBs, functions and DIM SHARED may be used in front of their definition. */
 static void collect(struct gen *g, const struct mb5_node *n)
 {
@@ -505,14 +558,17 @@ static void collect(struct gen *g, const struct mb5_node *n)
     for (; n && !g->failed; n = n->next) {
         switch (n->kind) {
         case MB5_N_SUB:
-            new_sub(g, n, 0);
+            new_sub(g, n, n->op == MB5_K_METHOD ? 2 : 0);
+            if (n->op == MB5_K_METHOD)
+                new_method(g, n, g->p->subs - 1);
             i = g->scope;
             g->scope = g->p->subs;
             collect(g, n->child->next);
             g->scope = i;
             break;
         case MB5_N_DECLARE:
-            for (v = n->child; v && n->op == MB5_K_STRUCT; v = v->next)
+            for (v = n->child; v && (n->op == MB5_K_STRUCT || n->op == MB5_K_CLASS);
+                 v = v->next)
                 new_type(g, v, v->type, g->scope, 0);
             for (v = n->child; v && n->op == MB5_K_FUNCTION; v = v->next) {
                 const struct mb5_node *w = v->child;
@@ -534,9 +590,14 @@ static void collect(struct gen *g, const struct mb5_node *n)
                 new_sub(g, n, 1);
             break;
         case MB5_N_TYPE:
-            if (n->op == MB5_K_STRUCT &&
-                grow(g, &g->record, g->records, &g->record_room, sizeof *g->record))
-                g->record[g->records++] = n;
+            if ((n->op == MB5_K_STRUCT || n->op == MB5_K_CLASS) &&
+                grow(g, &g->record, g->records, &g->record_room, sizeof *g->record)) {
+                g->record[g->records].node = n;
+                g->record[g->records++].var = -1;
+            }
+            break;
+        case MB5_N_GENERIC:
+            new_method(g, n, -1);
             break;
         case MB5_N_DIM:
             for (v = n->op == MB5_K_CONST ? n->child : NULL; v; v = v->next)
@@ -715,28 +776,20 @@ struct member {
                                                      count 0: SIZE is missing */
 };
 
-static int same_text(const char *a, long length, const struct mb5_node *b)
-{
-    long i;
-
-    for (i = 0; length == b->length && i < length; i++)
-        if (upper((unsigned char)a[i]) != upper((unsigned char)b->text[i]))
-            return 0;
-    return length == b->length;
-}
-
 static const struct mb5_node *find_record(const struct gen *g, const char *name, long length)
 {
     int i;
 
     for (i = 0; name && i < g->records; i++)
-        if (same_text(name, length, g->record[i]))
-            return g->record[i];
+        if (same_text(name, length, g->record[i].node))
+            return g->record[i].node;
     return NULL;
 }
 
 /* Finds a member; name NULL: only the size of all is wanted. Returns that size, or
- * -1: unknown or too large. As in ACE there are no gaps between the members. */
+ * -1: an error, or -2: there is no such member. As in ACE there are no gaps between
+ * the members. A CLASS starts with the members of the one it extends, or with the
+ * address of its descriptor. */
 static long layout(struct gen *g, const struct mb5_node *record,
                    const struct mb5_node *name, struct member *m, int depth)
 {
@@ -747,6 +800,18 @@ static long layout(struct gen *g, const struct mb5_node *record,
     if (depth > 20) {
         error(g, MB5_E_NESTING, record, record->text, record->length);
         return -1;
+    }
+    if (record->op == MB5_K_CLASS && !record->tname) {
+        offset = 4;
+    } else if (record->op == MB5_K_CLASS) {
+        if (!(n = find_record(g, record->tname, record->tlength))) {
+            error(g, MB5_E_TYPE_UNKNOWN, record, record->tname, record->tlength);
+            return -1;
+        }
+        if (name && (offset = layout(g, n, name, m, depth + 1)) != -2)
+            return offset;
+        if ((offset = layout(g, n, NULL, NULL, depth + 1)) < 0)
+            return -1;
     }
     for (n = record->child; n && !g->failed; n = n->next) {
         memset(&a, 0, sizeof a);
@@ -781,9 +846,7 @@ static long layout(struct gen *g, const struct mb5_node *record,
         }
         offset += inner * a.size;
     }
-    if (name)
-        error(g, MB5_E_NAME_UNKNOWN, name, name->text, name->length);
-    return g->failed ? -1 : offset;
+    return g->failed ? -1 : name ? -2 : offset;
 }
 
 /* The STRUCT of a variable, or NULL. */
@@ -791,7 +854,8 @@ static const struct mb5_node *record_of(const struct gen *g, const struct mb5_no
 {
     const struct typed *t = n->kind == MB5_N_NAME ? find_typed(g, n, g->scope) : NULL;
 
-    return t && t->object ? find_record(g, t->object->tname, t->object->tlength) : NULL;
+    return t && t->narrow ? t->narrow
+         : t && t->object ? find_record(g, t->object->tname, t->object->tlength) : NULL;
 }
 
 /* What a->b->c is. Returns 0 after an error. */
@@ -799,6 +863,7 @@ static int find_member(struct gen *g, const struct mb5_node *n, struct member *m
 {
     const struct mb5_node *record = NULL;
     struct member base;
+    long at;
 
     if (n->child->kind != MB5_N_MEMBER)
         record = record_of(g, n->child);
@@ -810,7 +875,10 @@ static int find_member(struct gen *g, const struct mb5_node *n, struct member *m
         error(g, MB5_E_TYPE, n->child, "STRUCT", 6);
         return 0;
     }
-    return layout(g, record, n, m, 0) >= 0;
+    at = layout(g, record, n, m, 0);
+    if (at == -2)
+        error(g, MB5_E_NAME_UNKNOWN, n, n->text, n->length);
+    return at >= 0;
 }
 
 /* For the whole value: a member without its index is an address. */
@@ -1066,6 +1134,109 @@ static long size_of(struct gen *g, const struct mb5_node *n)
 
 static void address(struct gen *g, const struct mb5_node *n);
 
+/* INVOKE a(...): a has what @name or BIND returned */
+static void invoke(struct gen *g, const struct mb5_node *n, int value)
+{
+    struct mb5_node to = *n;
+    const struct mb5_node *list = n->kind == MB5_N_INDEX ? n->child
+                                : n->kind == MB5_N_MEMBER ? n->child->next : NULL;
+    struct mb5_node base;
+    int count;
+
+    if (n->kind == MB5_N_MEMBER) {
+        base = *n->child;
+        base.next = NULL;
+        to.child = &base;
+    } else {
+        to.kind = MB5_N_NAME;
+        to.child = NULL;
+        to.flags &= (unsigned char)~MB5_F_ARRAY;
+    }
+    expression(g, &to);
+    emit1(g, MB5_C_CONVERT, '&');
+    count = arguments(g, list);
+    emit2(g, MB5_C_INVOKE, count, value);
+}
+
+/* ACE: an atom and the name of a class are known by the FNV-1a hash of their name
+ * in capitals. */
+static int32_t hash(const char *s, long length)
+{
+    uint32_t h = 2166136261UL;
+
+    if (length > 2 && s[0] == '#' && s[1] == ':') {
+        s += 2;
+        length -= 2;
+    }
+    for (; length-- > 0; s++)
+        h = ((h ^ (uint32_t)upper((unsigned char)*s)) * 16777619UL) & 0xFFFFFFFFUL;
+    return (int32_t)h;
+}
+
+/* Does this METHOD take what an ON of GENERIC lists? */
+static int fits(const struct mb5_node *method, const struct mb5_node *generic,
+                const struct mb5_node *on)
+{
+    const struct mb5_node *have = method->child->child, *want = generic->child->child;
+
+    for (on = on->child; have && want; have = have->next, want = want->next) {
+        if (want->op != MB5_K_CLASS && want->op != MB5_K_ATOM)
+            continue;
+        if (!on || !have->tname || !same_text(have->tname, have->tlength, on))
+            return 0;
+        on = on->next;
+    }
+    return !have && !want && !on;
+}
+
+/* A call of a GENERIC METHOD */
+static void dispatch(struct gen *g, const struct mb5_node *call,
+                     const struct mb5_node *generic, int value)
+{
+    const struct mb5_node *v, *want = generic->child->child, *on, *tag;
+    int count = 0, places = 0, i, type, words;
+    long size;
+
+    for (v = call->child; v && want; v = v->next, want = want->next, count++) {
+        expression(g, v);
+        type = want->op == MB5_K_SHORTINT ? '%' : want->op == MB5_K_SINGLE ? '!'
+             : want->op == MB5_K_STRING ? '$' : '&';
+        emit1(g, MB5_C_CONVERT, type);
+        places += want->op == MB5_K_CLASS || want->op == MB5_K_ATOM;
+    }
+    if (v || want || places < 1 || places > 8) {
+        error(g, MB5_E_ARGUMENTS, call, call->text, call->length);
+        return;
+    }
+    emit(g, MB5_C_DISPATCH);
+    size = g->p->size;
+    emit(g, 0);
+    emit(g, value);
+    emit(g, count);
+    emit(g, places);
+    for (want = generic->child->child, i = 0; want; want = want->next, i++)
+        if (want->op == MB5_K_CLASS || want->op == MB5_K_ATOM)
+            emit(g, i | (want->op == MB5_K_CLASS ? 256 : 0));
+    for (on = generic->child->next; on && !g->failed; on = on->next) {
+        for (i = 0; i < g->methods; i++)
+            if (g->method[i].sub >= 0 &&
+                same_text(generic->text, generic->length, g->method[i].node) &&
+                fits(g->method[i].node, generic, on))
+                break;
+        if (i == g->methods) {
+            error(g, MB5_E_NAME_UNKNOWN, on, generic->text, generic->length);
+            return;
+        }
+        emit(g, g->method[i].sub);
+        for (tag = on->child, words = 0; tag; tag = tag->next, words++)
+            emit(g, hash(tag->text, tag->length));
+        if (words != places)
+            error(g, MB5_E_ARGUMENTS, on, generic->text, generic->length);
+    }
+    if (!g->failed)
+        g->p->code[size] = (int32_t)(g->p->size - size - 1);
+}
+
 static void function(struct gen *g, const struct mb5_node *n)
 {
     int count;
@@ -1077,6 +1248,9 @@ static void function(struct gen *g, const struct mb5_node *n)
         emit2(g, MB5_C_BOUND, n->op == MB5_K_UBOUND,
               variable(g, n->child, 1));
         emit(g, count);
+        return;
+    case MB5_K_INVOKE:
+        invoke(g, n->child, 1);
         return;
     case MB5_K_SIZEOF:
         size = size_of(g, n->child);
@@ -1134,10 +1308,21 @@ static int binary_op(int op)
 static void address(struct gen *g, const struct mb5_node *n)
 {
     struct member m;
+    int sub;
 
     if (n->kind == MB5_N_MEMBER) {
         if (member_place(g, n, &m))
             fetch(g, MB5_TY_OBJECT, &m);
+        return;
+    }
+    if (n->kind == MB5_N_NAME && find_var(g, n, type_of(g, n), 0, g->scope) < 0 &&
+        g->handle && (sub = find_sub(g, n, 0)) >= 0) {
+        if (g->handle[sub] < 0)
+            g->handle[sub] = new_var(g, NULL, '&', 0, 0);
+        emit1(g, MB5_C_LOAD, g->handle[sub]);
+        emit1(g, MB5_C_HANDLE, sub);
+        emit1(g, MB5_C_STORE, g->handle[sub]);
+        emit1(g, MB5_C_LOAD, g->handle[sub]);
         return;
     }
     if (type_of(g, n) == '$' && !(n->kind == MB5_N_INDEX && !n->child)) {
@@ -1179,6 +1364,8 @@ static void expression(struct gen *g, const struct mb5_node *n)
             outside(g, n, sub);
         } else if ((sub = find_function(g, n)) >= 0) {
             call_arguments(g, n, sub, MB5_C_CALLF);
+        } else if (find_generic(g, n)) {
+            dispatch(g, n, find_generic(g, n), 1);
         } else if ((c = constant(g, n)) != NULL) {
             if (g->depth > 20) {                 /* CONST a = a */
                 error(g, MB5_E_NESTING, n, n->text, n->length);
@@ -1207,6 +1394,10 @@ static void expression(struct gen *g, const struct mb5_node *n)
             call_arguments(g, n, sub, MB5_C_CALLF);
             break;
         }
+        if (find_generic(g, n)) {
+            dispatch(g, n, find_generic(g, n), 1);
+            break;
+        }
         count = arguments(g, n->child);
         emit2(g, MB5_C_ELEMENT, variable(g, n, 1), count);
         break;
@@ -1232,6 +1423,9 @@ static void expression(struct gen *g, const struct mb5_node *n)
         break;
     case MB5_N_ADDRESS:
         address(g, n->child);
+        break;
+    case MB5_N_ATOM:
+        emit1(g, MB5_C_LONG, hash(n->text, n->length));
         break;
     case MB5_N_INDIRECT:                         /* *%a, *&a, *!a */
         expression(g, n->child);
@@ -1532,7 +1726,7 @@ static void call_arguments(struct gen *g, const struct mb5_node *name, int sub, 
     for (v = name->child; v; v = v->next, count++)
         if ((v->kind == MB5_N_NAME || v->kind == MB5_N_INDEX) &&
             !(v->flags & (MB5_F_PAREN | MB5_F_FN)) && !constant(g, v) &&
-            find_function(g, v) < 0 &&
+            find_function(g, v) < 0 && !find_generic(g, v) &&
             !by_value(g, v) && !(type = other_type(g, sub, count, v))) {
             reference(g, v);
         } else {
@@ -1549,6 +1743,14 @@ static void call_statement(struct gen *g, const struct mb5_node *n)
     const struct mb5_node *name = n->child;
     int sub;
 
+    if (n->op == MB5_K_INVOKE) {
+        invoke(g, name->child, 0);
+        return;
+    }
+    if (n->op < 0 && find_generic(g, name)) {
+        dispatch(g, name, find_generic(g, name), 0);
+        return;
+    }
     if (n->op >= 0 || (name->kind != MB5_N_NAME && name->kind != MB5_N_INDEX)) {
         unsupported(g, MB5_K_CALL);
         return;
@@ -1566,6 +1768,55 @@ static void call_statement(struct gen *g, const struct mb5_node *n)
     call_arguments(g, name, sub, MB5_C_CALL);
 }
 
+/* Makes the descriptor of a class and those it extends, if they are not there, and
+ * puts its address on the stack. */
+static void descriptor(struct gen *g, const struct mb5_node *record)
+{
+    const struct mb5_node *up = find_record(g, record->tname, record->tlength);
+    int i = 0, var;
+
+    while (i < g->records && g->record[i].node != record)
+        i++;
+    if (i == g->records || g->failed)
+        return;
+    if (g->record[i].var < 0)
+        g->record[i].var = new_var(g, NULL, '&', 0, 0);
+    var = g->record[i].var;
+    emit1(g, MB5_C_LOAD, var);
+    emit1(g, MB5_C_OBJECT, 8);
+    emit1(g, MB5_C_STORE, var);
+    emit1(g, MB5_C_LOAD, var);
+    emit1(g, MB5_C_LONG, hash(record->text, record->length));
+    emit2(g, MB5_C_PUTAT, '&', 0);
+    emit(g, 4);
+    if (up) {
+        emit1(g, MB5_C_LOAD, var);
+        descriptor(g, up);
+        emit2(g, MB5_C_PUTAT, '&', 4);
+        emit(g, 4);
+    }
+    emit1(g, MB5_C_LOAD, var);
+}
+
+/* Tells an object and those in it of what class they are. */
+static void identify(struct gen *g, int var, long offset, const struct mb5_node *record)
+{
+    const struct mb5_node *n, *r;
+    struct member m;
+
+    if (record->op == MB5_K_CLASS) {
+        emit1(g, MB5_C_LOAD, var);
+        descriptor(g, record);
+        emit2(g, MB5_C_PUTAT, '&', (int32_t)offset);
+        emit(g, 4);
+    }
+    for (r = record; r && !g->failed; r = find_record(g, r->tname, r->tlength))
+        for (n = r->child; n && !g->failed; n = n->next)
+            if (n->type == MB5_TY_OBJECT && !(n->flags & MB5_F_POINTER) && !n->child &&
+                layout(g, record, n, &m, 0) >= 0)
+                identify(g, var, offset + m.offset, m.record);
+}
+
 /* Only the names count, and collect() has them. */
 static void declare_statement(struct gen *g, const struct mb5_node *n)
 {
@@ -1573,7 +1824,12 @@ static void declare_statement(struct gen *g, const struct mb5_node *n)
     long size;
     int i;
 
-    if (n->op == MB5_K_STRUCT) {
+    if (n->op == MB5_K_GENERIC) {                /* of another module */
+        if (!find_generic(g, n))
+            unsupported(g, n->op);
+        return;
+    }
+    if (n->op == MB5_K_STRUCT || n->op == MB5_K_CLASS) {
         for (v = n->child; v && !g->failed; v = v->next) {
             if (v->child) {
                 unsupported(g, MB5_K_DECLARE);
@@ -1594,13 +1850,16 @@ static void declare_statement(struct gen *g, const struct mb5_node *n)
             emit1(g, MB5_C_LOAD, i);
             emit1(g, MB5_C_OBJECT, (int32_t)size);
             emit1(g, MB5_C_STORE, i);
+            identify(g, i, 0, w);
         }
         return;
     }
     for (v = n->child; v; v = v->next) {
         for (w = v->child; w && (w->kind != MB5_N_WORD || w->op == -1); w = w->next)
             ;
-        if (w && w->op != MB5_K_LIBRARY) {
+        if (w && w->op == MB5_K_INVOKABLE) {
+            continue;
+        } else if (w && w->op != MB5_K_LIBRARY) {
             unsupported(g, w->op);
         } else if (w && g->tree->dialect == MB5_AMIGABASIC) {
             if (type_of(g, v) == '$') {          /* measured */
@@ -1638,7 +1897,7 @@ static void dim_statement(struct gen *g, const struct mb5_node *n)
         return;
     if (n->op != MB5_K_DIM && n->op != MB5_K_REDIM && n->op != MB5_K_COMMON && n->op != MB5_K_STATIC &&
         n->op != MB5_K_SHORTINT && n->op != MB5_K_LONGINT && n->op != MB5_K_ADDRESS &&
-        n->op != MB5_K_SINGLE && n->op != MB5_K_STRING) {
+        n->op != MB5_K_SINGLE && n->op != MB5_K_STRING && n->op != MB5_K_ATOM) {
         unsupported(g, n->op);
         return;
     }
@@ -1841,6 +2100,40 @@ static void case_statement(struct gen *g, const struct mb5_node *n)
         block(g, v->next->child);
         block_ends(g, &end);
         patch(g, other);
+    }
+    patch_ends(g, end);
+}
+
+/* ACE: in a CASE the variable has the members of this class. */
+static void typecase_statement(struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *object = n->child, *v, *was, *record;
+    struct typed *t = object->kind == MB5_N_NAME
+                    ? (struct typed *)find_typed(g, object, g->scope) : NULL;
+    long end = -1, other;
+    int i = t ? (int)(t - g->typed) : -1;
+
+    for (v = object->next; v && v->next && !g->failed; v = v->next->next) {
+        patch(g, start(g, v));
+        other = -1;
+        was = i >= 0 ? g->typed[i].narrow : NULL;
+        if (v->kind != MB5_N_EMPTY) {
+            if (!(record = find_record(g, v->text, v->length)) || record->op != MB5_K_CLASS) {
+                error(g, MB5_E_TYPE_UNKNOWN, v, v->text, v->length);
+                return;
+            }
+            expression(g, object);
+            emit1(g, MB5_C_ISA, hash(v->text, v->length));
+            other = hole(g, MB5_C_JFALSE);
+            if (i >= 0)
+                g->typed[i].narrow = record;
+        }
+        block(g, v->next->child);
+        if (i >= 0)
+            g->typed[i].narrow = was;
+        block_ends(g, &end);
+        if (other >= 0)
+            patch(g, other);
     }
     patch_ends(g, end);
 }
@@ -2376,7 +2669,8 @@ static void command(struct gen *g, const struct mb5_node *n)
         emit(g, MB5_C_CONT);
         break;
     case MB5_K_EXIT:
-        if ((is_word(v, MB5_K_SUB) || is_word(v, MB5_K_FUNCTION)) && g->scope)
+        if ((is_word(v, MB5_K_SUB) || is_word(v, MB5_K_FUNCTION) ||
+             is_word(v, MB5_K_METHOD)) && g->scope)
             emit(g, MB5_C_ENDSUB);
         else if (is_word(v, MB5_K_FOR) || is_word(v, MB5_K_WHILE) ||
                  is_word(v, MB5_K_REPEAT) || is_word(v, MB5_K_DO))
@@ -2513,8 +2807,7 @@ static void block(struct gen *g, const struct mb5_node *n)
             sub_statement(g, n);
             continue;
         case MB5_N_TYPE:                         /* the parser needed it */
-            if (n->op != MB5_K_TYPE && n->op != MB5_K_STRUCT)
-                break;
+        case MB5_N_GENERIC:
             continue;
         case MB5_N_DATA:
             data_statement(g, n);
@@ -2531,7 +2824,7 @@ static void block(struct gen *g, const struct mb5_node *n)
             else if (n->op == MB5_K_CASE)
                 case_statement(g, n);
             else
-                break;
+                typecase_statement(g, n);
             continue;
         }
         next = start(g, n);
@@ -2563,9 +2856,8 @@ static void block(struct gen *g, const struct mb5_node *n)
                 expression(g, n->child->next);
                 if ((size = fixed_size(g, n->child)) >= 0)
                     emit1(g, MB5_C_FIXED, (int32_t)size);
-                sub = g->scope ? find_function(g, n->child) : -1;
-                emit1(g, MB5_C_STORE, sub >= 0 && sub == g->scope - 1 && !g->failed
-                                      ? g->p->sub[sub].result : variable(g, n->child, 0));
+                sub = own_result(g, n->child);
+                emit1(g, MB5_C_STORE, sub >= 0 ? sub : variable(g, n->child, 0));
             } else {
                 reference(g, n->child);
                 expression(g, n->child->next);
@@ -2627,6 +2919,9 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
     memset(g.letter, MB5_TY_SINGLE, sizeof g.letter);
     for (n = tree->root->child; n && n != direct; n = n->next)
         collect(&g, n->child);
+    g.handle = malloc(((size_t)program->subs + 1) * sizeof *g.handle);
+    for (i = 0; g.handle && i < program->subs; i++)
+        g.handle[i] = -1;
     memset(g.letter, MB5_TY_SINGLE, sizeof g.letter);
     /* ACE has no window until the program opens one */
     if (tree->dialect != MB5_ACE && !uses_pc(&g, tree->root))
@@ -2663,6 +2958,8 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
     free(g.typed);
     free(g.constant);
     free(g.record);
+    free(g.method);
+    free(g.handle);
     free(g.label);
     free(g.fixup);
     free(g.alias);

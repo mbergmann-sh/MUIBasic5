@@ -2861,6 +2861,8 @@ static void fre(struct mb5_vm *vm, int original)
     push_long(vm, (int32_t)(original && n > most ? most : n));
 }
 
+static void bind(struct mb5_vm *vm, int count);
+
 static void function(struct mb5_vm *vm, int keyword, int count)
 {
     struct mb5_string *s;
@@ -3135,6 +3137,9 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         k = pop_long(vm);
         push_long(vm, vm->hot.error || k < 1 ? 0 :
                   (int32_t)allocate(vm, k, n < 0 || n > 7 ? 7 : (int)n, 0));
+        break;
+    case MB5_K_BIND:
+        bind(vm, count);
         break;
     case MB5_K_CSTR:
         n = pop_long(vm);
@@ -3444,6 +3449,207 @@ static void events(struct mb5_vm *vm, int happened)
 }
 
 /* value: a FUNCTION in an expression */
+static void call(struct mb5_vm *vm, int number, int count, int value);
+
+/* ------------------------------- objects and addresses of SUBs in ACE --- */
+
+/* The descriptor of an object: a hash, and the descriptor of the class it extends */
+static uint32_t word_there(const struct mb5_vm *vm, uint32_t at)
+{
+    const unsigned char *p = at && !(at & 1) ? memory_at(vm, at, 4) : NULL;
+
+    return p ? get_bytes(p, 4) : 0;
+}
+
+/* Distance from the class of this descriptor to the one with this hash, or -1 */
+static int distance(const struct mb5_vm *vm, uint32_t at, uint32_t hash)
+{
+    int i;
+
+    for (i = 0; at && i < 100; i++, at = word_there(vm, at + 4))
+        if (word_there(vm, at) == hash)
+            return i;
+    return -1;
+}
+
+static void dispatch(struct mb5_vm *vm, const int32_t *c)
+{
+    const int32_t *end = c + 1 + c[0], *place = c + 4, *e, *best = NULL;
+    int count = c[2], places = c[3], i, k = 0, least = 1000;
+    uint32_t key[8];
+    const struct value *v;
+
+    for (i = 0; i < places; i++) {
+        v = &vm->stack[vm->top - count + (place[i] & 255)];
+        key[i] = (uint32_t)v->u.i;               /* CONVERT was there */
+        if (place[i] & 256)
+            key[i] = word_there(vm, key[i]);
+    }
+    for (e = place + places; e < end; e += places + 1) {
+        for (i = 0; i < places; i++) {
+            k = !(place[i] & 256) ? (key[i] == (uint32_t)e[i + 1] ? 0 : -1)
+              : distance(vm, key[i], (uint32_t)e[i + 1]);
+            if (k < 0 || (k && places > 1))      /* parents only with one place */
+                break;
+        }
+        if (i == places && k < least) {
+            least = k;
+            best = e;
+        }
+    }
+    if (best) {
+        call(vm, best[0], count, c[1]);
+        return;
+    }
+    out(vm, "NO APPLICABLE METHOD\n", 21);
+    vm->hot.status = MB5_VM_END;
+}
+
+/* What @name and BIND return: two words, the number of values that are bound, and
+ * for each of them its type and 8 bytes. */
+#define MARK 0x4D423553UL
+
+static long handle(struct mb5_vm *vm, long sub, int count)
+{
+    long at = (long)allocate(vm, 12 + 12L * count, 7, 1);
+    unsigned char *p = at ? memory_at(vm, (uint32_t)at, 12) : NULL;
+
+    if (!p) {
+        fail(vm, 7);
+        return 0;
+    }
+    set_bytes(p, 4, MARK);
+    set_bytes(p + 4, 4, (uint32_t)sub);
+    set_bytes(p + 8, 4, (uint32_t)count);
+    return at;
+}
+
+/* The block of memory with this address, or NULL with error 5 */
+static unsigned char *handle_at(struct mb5_vm *vm, uint32_t at)
+{
+    const struct block *b = vm->block;
+
+    while (b && b->at != at)
+        b = b->next;
+    if (b && b->object && b->size >= 12 && get_bytes(b->memory, 4) == MARK)
+        return b->memory;
+    fail(vm, 5);
+    return NULL;
+}
+
+static void bind(struct mb5_vm *vm, int count)
+{
+    struct value *v = &vm->stack[vm->top - count];
+    long at = 0, text;
+    unsigned char *p = v->type == '&' ? handle_at(vm, (uint32_t)v->u.i) : NULL, *to;
+    uint64_t wide;
+    uint32_t bits;
+    long size;
+    int i;
+
+    if (p && get_bytes(p + 8, 4))                /* BIND of a closure */
+        fail(vm, 5);
+    if (!vm->hot.error && (at = handle(vm, (long)get_bytes(p + 4, 4), count - 1)) != 0) {
+        to = memory_at(vm, (uint32_t)at, 12 + 12L * (count - 1)) + 12;
+        for (i = 1; i < count; i++, to += 12) {
+            v++;
+            set_bytes(to, 4, (uint32_t)v->type);
+            if (v->type == '#') {
+                memcpy(&wide, &v->u.d, sizeof wide);
+                set_bytes(to + 4, 4, (uint32_t)(wide >> 32));
+                set_bytes(to + 8, 4, (uint32_t)wide);
+            } else if (v->type == '!') {
+                memcpy(&bits, &v->u.f, sizeof bits);
+                set_bytes(to + 4, 4, bits);
+            } else if (v->type == '$') {
+                size = length_of(v->u.s);
+                text = (long)allocate(vm, size + 1, 7, 1);
+                if (!text) {
+                    fail(vm, 7);
+                    break;
+                }
+                memcpy(memory_at(vm, (uint32_t)text, size + 1), chars(v->u.s), (size_t)size);
+                set_bytes(to + 4, 4, (uint32_t)text);
+                set_bytes(to + 8, 4, (uint32_t)size);
+            } else {
+                set_bytes(to + 4, 4, (uint32_t)v->u.i);
+            }
+        }
+    }
+    clear_stack(vm, vm->top - count);
+    push_long(vm, at);
+}
+
+static void invoke(struct mb5_vm *vm, int count, int value)
+{
+    struct value *v = &vm->stack[vm->top - count - 1];
+    const unsigned char *p, *from;
+    const struct mb5_sub *s;
+    uint64_t wide;
+    uint32_t bits;
+    float f;
+    double d;
+    int i, bound, total, number;
+
+    p = v->type == '&' ? handle_at(vm, (uint32_t)v->u.i) : NULL;
+    if (!p) {
+        fail(vm, 5);
+        return;
+    }
+    number = (int)get_bytes(p + 4, 4);
+    bound = (int)get_bytes(p + 8, 4);
+    s = &vm->p->sub[number];
+    total = bound + count;
+    if (total != s->params || vm->top + bound >= STACK) {
+        fail(vm, 37);
+        return;
+    }
+    if (value && s->result < 0) {
+        fail(vm, 13);
+        return;
+    }
+    /* the values that are bound, then the arguments behind them once more */
+    for (i = 0, from = p + 12; i < bound; i++, from += 12) {
+        bits = get_bytes(from + 4, 4);
+        switch (get_bytes(from, 4)) {
+        case '$':
+            push_text(vm, (const char *)memory_at(vm, bits, 1), (long)get_bytes(from + 8, 4));
+            break;
+        case '#':
+            wide = (uint64_t)bits << 32 | get_bytes(from + 8, 4);
+            memcpy(&d, &wide, sizeof d);
+            push_double(vm, d);
+            break;
+        case '!':
+            memcpy(&f, &bits, sizeof f);
+            push(vm, '!')->u.f = f;
+            break;
+        case '&': push_long(vm, (int32_t)bits); break;
+        default:  push_integer(vm, (int32_t)bits);
+        }
+    }
+    {
+        struct value all[MB5_OUTSIDE];
+        int first = vm->top - total - 1;
+
+        if (total > MB5_OUTSIDE) {
+            fail(vm, 37);
+            return;
+        }
+        memcpy(all, &vm->stack[first + 1 + count], (size_t)bound * sizeof *all);
+        memcpy(all + bound, &vm->stack[first + 1], (size_t)count * sizeof *all);
+        vm->top = first;
+        for (i = 0; i < total; i++) {
+            vm->stack[vm->top++] = all[i];
+            if (!vm->p->var[s->first + i].array && all[i].type != T_REF)
+                convert(vm, vm->p->var[s->first + i].type);
+        }
+        vm->stack[vm->top].type = T_NONE;
+    }
+    if (!vm->hot.error)
+        call(vm, number, total, value);
+}
+
 static void call(struct mb5_vm *vm, int number, int count, int value)
 {
     const struct mb5_sub *s = vm->p->sub + (number < 0 ? 0 : number);
@@ -4671,6 +4877,25 @@ void mb5_vm_step(struct mb5_vm *vm)
     case MB5_C_PLACE:
         vm->hot.pc += 3;
         place(vm, c[0], c[1], c[2]);
+        break;
+    case MB5_C_ISA:
+        vm->hot.pc++;
+        a = pop_long(vm);
+        push_integer(vm, -(!vm->hot.error &&
+                           distance(vm, word_there(vm, (uint32_t)a), (uint32_t)c[0]) >= 0));
+        break;
+    case MB5_C_DISPATCH:
+        vm->hot.pc += 1 + c[0];
+        dispatch(vm, c);
+        break;
+    case MB5_C_HANDLE:
+        vm->hot.pc++;
+        a = pop_long(vm);
+        push_long(vm, a ? a : handle(vm, c[0], 0));
+        break;
+    case MB5_C_INVOKE:
+        vm->hot.pc += 2;
+        invoke(vm, c[0], c[1]);
         break;
     case MB5_C_OBJECT:
         vm->hot.pc++;

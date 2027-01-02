@@ -14,13 +14,13 @@ ASC,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran
 ASSEM,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 ASSERT,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,documentation and tests of ACE 3.0.1
 ATN,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
-ATOM,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+ATOM,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 BACK,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 BASE,yes,yes,observed,measured,compared,compared,tests/run/link1.bas,original ran it
 BEEP,yes,yes,observed,measured,untested,compared,tests/amigabasic/syntax.py,original ran it
 BEVELBOX,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 BIN$,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,documentation and tests of ACE 3.0.1
-BIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+BIND,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 BLOCK,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 BREAK,yes,yes,observed,measured,tested,tested,tests/core/events.py,original ran it
 BUTTON,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
@@ -37,7 +37,7 @@ CHIPSET,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests
 CHR$,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 CINT,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 CIRCLE,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
-CLASS,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+CLASS,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 CLEAR,yes,yes,observed,unverified,compared,compared,tests/run/misc.bas,token only
 CLNG,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 CLOSE,yes,yes,observed,measured,compared,compared,tests/run/chain5.bas,original ran it
@@ -83,7 +83,7 @@ ERR,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original r
 ERROR,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 EXIT,yes,yes,observed,demos,compared,compared,tests/run/subs.bas,used by programs of the Extras disk
 EXP,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
-EXTENDS,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+EXTENDS,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 EXTERNAL,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 FIELD,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 FILEBOX$,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
@@ -98,7 +98,7 @@ FRE,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran 
 FREE,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,documentation and tests of ACE 3.0.1; a foreign address is error 5
 FUNCTION,yes,yes,observed,measured,tested,tested,tests/run/library.py,original ran it
 GADGET,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-GENERIC,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+GENERIC,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 GET,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 GETATTR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 GLOBAL,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
@@ -116,8 +116,8 @@ INPUTBOX$,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 INSTR,yes,yes,observed,measured,compared,compared,tests/run/text.bas,original ran it
 INT,yes,yes,observed,measured,compared,compared,tests/amigabasic/first.bas,original ran it
 INTEGER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-INVOKABLE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-INVOKE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+INVOKABLE,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
+INVOKE,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 KILL,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 LBOUND,yes,yes,observed,measured,compared,compared,tests/run/link2.bas,original ran it
 LCASE$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,letters A to Z like UCASE$
@@ -144,7 +144,7 @@ LTRIM$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,spaces and tabs as in t
 MENU,yes,yes,observed,measured,tested,tested,tests/emu/mouse.bas,original ran it
 MERGE,yes,yes,observed,unverified,compared,no text,tests/run/chain4.bas,token only
 MESSAGE,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
-METHOD,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+METHOD,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 MID$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 MKD$,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 MKI$,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
@@ -275,7 +275,7 @@ TRIM$,no,yes,-,ACE tests,tested,tested,tests/run/trim.b,spaces and tabs as in th
 TROFF,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,shows the lines only in the debugger
 TRON,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,shows the lines only in the debugger
 TYPE,no,no,-,QBasic manual,tested,tested,tests/run/mb5/types.bas,own word as in QBasic
-TYPECASE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+TYPECASE,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 UBOUND,yes,yes,observed,measured,compared,compared,tests/run/link2.bas,original ran it
 UCASE$,yes,yes,observed,measured,compared,compared,tests/run/text.bas,original ran it
 UNTIL,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases

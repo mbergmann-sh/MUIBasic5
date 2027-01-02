@@ -284,3 +284,9 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - Die Felder liegen wie in ACE ohne Lücken hintereinander. Ungerade Adressen gehen bei uns auch auf dem 68000, sie werden byteweise gelesen. `SINGLE` ist IEEE, nicht FFP wie bei ACE; das fällt nur auf, wenn eine Bibliothek FFP erwartet.
 - Strenger als ACE: Ein Zeiger mit 0 ist Fehler 5, ein Index außerhalb von `SIZE` Fehler 9 (nicht bei `SIZE 1`, das steht am Ende einer Struktur oft für beliebig viele), ein zu langer Text wird gekürzt, `FREE` mit einer fremden Adresse ist Fehler 5.
 - Der Interpreter auf dem PC hat für solchen Speicher eigene Nummern als Adressen, damit dieselben Tests dort laufen.
+
+## 2. Januar 2027: Klassen, Methoden und Zeiger auf SUBs
+- Ein Objekt beginnt wie in ACE mit der Adresse einer Beschreibung: FNV-1a des Namens in Großbuchstaben, dann die Beschreibung der erweiterten Klasse. Die ACE-Tests lesen beides mit `PEEKL`. Auch Klassen in Klassen und Strukturen bekommen ihre Beschreibung.
+- Passt keine `METHOD`, endet das Programm wie dokumentiert mit `NO APPLICABLE METHOD`. Bei einem Platz in der Liste zählt die nächste erweiterte Klasse, bei mehreren nur genaue Treffer.
+- `@Sub` und `BIND` liefern die Adresse eines Blocks, den nur `INVOKE` versteht, keinen Maschinencode. Für Hooks und Tasks des Systems braucht es `CALLBACK` und `TASKPROC`, die noch fehlen.
+- `INVOKE` prüft mehr als ACE: fremde Adresse Fehler 5, falsche Zahl von Werten Fehler 37. Zahlen werden in den Typ des Parameters umgewandelt. `INVOKABLE` ist erlaubt, aber nicht nötig.
