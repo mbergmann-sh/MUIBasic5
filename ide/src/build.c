@@ -305,8 +305,26 @@ static const char *translated(const struct message *m, long *length)
 
     for (i = 1; i < MB5_E_COUNT; i++)
         if ((*length = message_is(m, mb5_error_text((enum mb5_error_code)i))))
-            return txt(MSG_E_NONE + i);
+            return txt(i < MB5_E_NO_NAME ? MSG_E_NONE + i
+                                         : MSG_E_NO_NAME + i - MB5_E_NO_NAME);
     return "";
+}
+
+/* The same for what follows, if it is not out of the program. */
+static const char *translated_detail(const char *s, long length)
+{
+    static const struct { const char *text; int message; } details[] = {
+        {" the end of the line", MSG_LINE_END}, {" text expected", MSG_TEXT_EXPECTED},
+        {" number expected", MSG_NUMBER_EXPECTED}, {" INTEGER expected", MSG_INTEGER_EXPECTED},
+        {" LONG expected", MSG_LONG_EXPECTED}, {" SINGLE expected", MSG_SINGLE_EXPECTED},
+        {" DOUBLE expected", MSG_DOUBLE_EXPECTED}, {" 0 or 1", MSG_ZERO_OR_ONE}
+    };
+    unsigned i;
+
+    for (i = 0; i < sizeof details / sizeof *details; i++)
+        if ((long)strlen(details[i].text) == length && !memcmp(details[i].text, s, (size_t)length))
+            return txt(details[i].message);
+    return NULL;
 }
 
 void build_add(const char *name, LONG at, const char *text)
@@ -325,7 +343,7 @@ void build_show(const char *file, const char *source, const char *shown)
     const char *at = data;
     struct message m;
     static char name[PATH_SIZE], line[16], text[512];
-    const char *columns[4] = {name, line, text, NULL}, *start;
+    const char *columns[4] = {name, line, text, NULL}, *start, *word;
     long skip;
 
     while (data && message_next(&at, &m)) {
@@ -343,7 +361,12 @@ void build_show(const char *file, const char *source, const char *shown)
         else
             *line = '\0';
         start = translated(&m, &skip);
-        snprintf(text, sizeof text, "%s%.*s", start, (int)(m.length - skip), m.text + skip);
+        word = skip ? translated_detail(m.text + skip, m.length - skip) : NULL;
+        if (word)
+            snprintf(text, sizeof text, "%s %s", start, word);
+        else
+            snprintf(text, sizeof text, "%s%.*s", start, (int)(m.length - skip),
+                     m.text + skip);
         DoMethod(gui_messages, MUIM_List_InsertSingle, (IPTR)columns, MUIV_List_Insert_Bottom);
     }
     FreeVec(data);

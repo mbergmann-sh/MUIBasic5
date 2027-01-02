@@ -192,10 +192,13 @@ static void print_text(const char *before, const char *s, long length)
 
 void report_error(void *ctx, const struct mb5_error *e)
 {
+    long length;
+    const char *detail = mb5_error_detail(e, &length);
+
     printf("%s:%ld:%ld: %s", pre_file(ctx, e->line), MB5_LINE(e->line), e->column,
            mb5_error_text(e->code));
-    if (e->detail)
-        print_text(" ", e->detail, e->length);
+    if (detail)
+        print_text(" ", detail, length);
     putchar('\n');
 }
 

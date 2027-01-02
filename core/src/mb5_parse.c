@@ -351,7 +351,7 @@ static struct mb5_node *take(struct parser *p, int kind)
 static struct mb5_node *take_name(struct parser *p, int kind)
 {
     if (p->at.tok.cls != MB5_T_NAME) {
-        error(p, MB5_E_EXPECTED, "name");
+        error(p, MB5_E_NO_NAME, NULL);
         return node(p, kind, -1);
     }
     return take(p, kind);
@@ -659,15 +659,18 @@ static void arguments(struct parser *p, struct mb5_node *n)
  * behind name(...) */
 static struct mb5_node *variable(struct parser *p)
 {
-    struct mb5_node *n = take_name(p, MB5_N_NAME), *m;
+    struct mb5_node *n, *m;
 
+    if (p->at.tok.cls != MB5_T_NAME)
+        error(p, MB5_E_NO_VARIABLE, NULL);
+    n = take_name(p, MB5_N_NAME);
     if (is_op(p, '(')) {
         n->kind = MB5_N_INDEX;
         arguments(p, n);
         if (p->dialect == MB5_MB5 && is_op(p, '.')) {
             advance(p);
             if (p->at.tok.cls != MB5_T_NAME && p->at.tok.cls != MB5_T_KEYWORD)
-                error(p, MB5_E_EXPECTED, "name");
+                error(p, MB5_E_NO_NAME, NULL);
             else
                 join(p, n, take(p, MB5_N_NAME));
         }
@@ -1029,7 +1032,7 @@ static struct mb5_node *point(struct parser *p)
 static struct mb5_node *target(struct parser *p)
 {
     if (p->at.tok.cls != MB5_T_NAME && p->at.tok.cls != MB5_T_NUMBER)
-        error(p, MB5_E_EXPECTED, "label");
+        error(p, MB5_E_NO_LABEL, NULL);
     return take(p, MB5_N_TARGET);
 }
 
@@ -1062,6 +1065,8 @@ static void run(struct parser *p, struct mb5_node *parent, const char *s,
             add(parent, is_expression(p) ? value(p, *s + 32) : empty(p));
             break;
         case 'v': case 'a':
+            if (*s == 'a' && p->at.tok.cls != MB5_T_NAME)
+                error(p, MB5_E_NO_ARRAY, NULL);
             n = variable(p);
             n->want = 'x';
             if (*s == 'a' && !ACE(p) && n->kind == MB5_N_INDEX && !n->child)
@@ -1702,7 +1707,7 @@ static struct mb5_node *deftype_statement(struct parser *p)
     do {
         /* ACE takes the first letter of a longer name */
         if (p->at.tok.cls != MB5_T_NAME || (!ACE(p) && p->at.tok.length != 1)) {
-            error(p, MB5_E_EXPECTED, "letter");
+            error(p, MB5_E_NO_LETTER, NULL);
             break;
         }
         a = take(p, MB5_N_WORD);
@@ -2212,7 +2217,7 @@ static struct mb5_node *with_records(struct parser *p, struct mb5_node *n,
     if (!type && !record_type(p, b))
         return n;
     if (type != record_type(p, b)) {
-        error_at(p, MB5_E_TYPE, b->line, b->column, "the same TYPE expected", 22);
+        error_at(p, MB5_E_RECORDS, b->line, b->column, b->text, b->length);
         return n;
     }
     left = node(p, MB5_N_BLOCK, -1);
@@ -2567,8 +2572,21 @@ const char *mb5_error_text(enum mb5_error_code code)
         "nested too deep", "type mismatch:", "label not found:",
         "label defined twice:", "unknown name:", "name defined twice:",
         "wrong number of arguments:", "cannot be called from BASIC:",
-        "unknown type:", "not a class:", "arguments do not go together:"
+        "unknown type:", "not a class:", "arguments do not go together:",
+        "name expected at", "variable expected at", "array expected at",
+        "label expected at", "letter expected at", "records of different types:"
     };
 
     return (int)code >= 0 && code < MB5_E_COUNT ? text[code] : "unknown error";
+}
+
+const char *mb5_error_detail(const struct mb5_error *e, long *length)
+{
+    static const char line_end[] = "the end of the line";
+
+    *length = e->length;
+    if (!e->detail || e->length)
+        return e->detail;
+    *length = sizeof line_end - 1;
+    return line_end;
 }

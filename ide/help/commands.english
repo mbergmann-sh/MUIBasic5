@@ -767,7 +767,24 @@ The address of a text for functions of the system. Another text can move it, so 
 Direct mode: saves the program, with A as plain text.
 @SAY
 >SAY phoneme$[, settings%]
-Speaks. TRANSLATE$ makes the phonemes. Needs narrator.device, which AmigaOS 3.2 does not have.
+Speaks. TRANSLATE$ makes the phonemes. settings% is an array of whole numbers with at least 9 elements, not a single number. Needs narrator.device, which AmigaOS 3.2 does not have.
+
+Example:
+DIM v%(8)
+FOR i=0 TO 8: READ v%(i): NEXT
+DATA 110,0,150,0,22200,64,10,0,0
+SAY TRANSLATE$("HELLO"), v%
+
+The elements:
+0  pitch, 65 to 320
+1  0 with accents, 1 monotone
+2  words per minute, 40 to 400
+3  0 man, 1 woman
+4  sampling rate, 5000 to 28000
+5  volume, 0 to 64
+6  channels, 0 to 11
+7  0 waits for the end, 1 does not
+8  if it speaks already: 0 waits, 1 stops both, 2 interrupts
 @SCREEN
 >SCREEN id, width, height, depth, mode
 >SCREEN CLOSE id
@@ -900,6 +917,9 @@ Part of FOR.
 @TRANSLATE$
 >TRANSLATE$(text$)
 Turns English text into phonemes for SAY. Needs translator.library, which AmigaOS 3.2 does not have.
+
+Example:
+SAY TRANSLATE$("HELLO")
 @TRIM$
 >TRIM$(text$)
 The text without spaces and tabs at both ends (ACE, MB5).

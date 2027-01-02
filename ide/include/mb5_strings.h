@@ -242,6 +242,20 @@ extern struct Library *LocaleBase;
 #define MSG_NEW_LANGUAGE 188
 #define MSG_NEW_SYSTEM 189
 #define MSG_NEW_OK 190
+#define MSG_E_NO_NAME 191
+#define MSG_E_NO_VARIABLE 192
+#define MSG_E_NO_ARRAY 193
+#define MSG_E_NO_LABEL 194
+#define MSG_E_NO_LETTER 195
+#define MSG_E_RECORDS 196
+#define MSG_LINE_END 197
+#define MSG_TEXT_EXPECTED 198
+#define MSG_NUMBER_EXPECTED 199
+#define MSG_INTEGER_EXPECTED 200
+#define MSG_LONG_EXPECTED 201
+#define MSG_SINGLE_EXPECTED 202
+#define MSG_DOUBLE_EXPECTED 203
+#define MSG_ZERO_OR_ONE 204
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -442,6 +456,20 @@ extern struct Library *LocaleBase;
 #define MSG_NEW_LANGUAGE_STR "Language"
 #define MSG_NEW_SYSTEM_STR "System"
 #define MSG_NEW_OK_STR "_Create"
+#define MSG_E_NO_NAME_STR "name expected at"
+#define MSG_E_NO_VARIABLE_STR "variable expected at"
+#define MSG_E_NO_ARRAY_STR "array expected at"
+#define MSG_E_NO_LABEL_STR "label expected at"
+#define MSG_E_NO_LETTER_STR "letter expected at"
+#define MSG_E_RECORDS_STR "records of different types:"
+#define MSG_LINE_END_STR "the end of the line"
+#define MSG_TEXT_EXPECTED_STR "text expected"
+#define MSG_NUMBER_EXPECTED_STR "number expected"
+#define MSG_INTEGER_EXPECTED_STR "INTEGER expected"
+#define MSG_LONG_EXPECTED_STR "LONG expected"
+#define MSG_SINGLE_EXPECTED_STR "SINGLE expected"
+#define MSG_DOUBLE_EXPECTED_STR "DOUBLE expected"
+#define MSG_ZERO_OR_ONE_STR "0 or 1"
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -650,6 +678,20 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_NEW_LANGUAGE, (STRPTR)MSG_NEW_LANGUAGE_STR },
     { MSG_NEW_SYSTEM, (STRPTR)MSG_NEW_SYSTEM_STR },
     { MSG_NEW_OK, (STRPTR)MSG_NEW_OK_STR },
+    { MSG_E_NO_NAME, (STRPTR)MSG_E_NO_NAME_STR },
+    { MSG_E_NO_VARIABLE, (STRPTR)MSG_E_NO_VARIABLE_STR },
+    { MSG_E_NO_ARRAY, (STRPTR)MSG_E_NO_ARRAY_STR },
+    { MSG_E_NO_LABEL, (STRPTR)MSG_E_NO_LABEL_STR },
+    { MSG_E_NO_LETTER, (STRPTR)MSG_E_NO_LETTER_STR },
+    { MSG_E_RECORDS, (STRPTR)MSG_E_RECORDS_STR },
+    { MSG_LINE_END, (STRPTR)MSG_LINE_END_STR },
+    { MSG_TEXT_EXPECTED, (STRPTR)MSG_TEXT_EXPECTED_STR },
+    { MSG_NUMBER_EXPECTED, (STRPTR)MSG_NUMBER_EXPECTED_STR },
+    { MSG_INTEGER_EXPECTED, (STRPTR)MSG_INTEGER_EXPECTED_STR },
+    { MSG_LONG_EXPECTED, (STRPTR)MSG_LONG_EXPECTED_STR },
+    { MSG_SINGLE_EXPECTED, (STRPTR)MSG_SINGLE_EXPECTED_STR },
+    { MSG_DOUBLE_EXPECTED, (STRPTR)MSG_DOUBLE_EXPECTED_STR },
+    { MSG_ZERO_OR_ONE, (STRPTR)MSG_ZERO_OR_ONE_STR },
 };
 
 
@@ -1046,6 +1088,34 @@ static const char MUIBasic5_Block[] =
     MSG_NEW_SYSTEM_STR ""
      "\x00\x00\x00\xbe" "\x00\x08"
     MSG_NEW_OK_STR "\x00"
+     "\x00\x00\x00\xbf" "\x00\x10"
+    MSG_E_NO_NAME_STR ""
+     "\x00\x00\x00\xc0" "\x00\x14"
+    MSG_E_NO_VARIABLE_STR ""
+     "\x00\x00\x00\xc1" "\x00\x12"
+    MSG_E_NO_ARRAY_STR "\x00"
+     "\x00\x00\x00\xc2" "\x00\x12"
+    MSG_E_NO_LABEL_STR "\x00"
+     "\x00\x00\x00\xc3" "\x00\x12"
+    MSG_E_NO_LETTER_STR ""
+     "\x00\x00\x00\xc4" "\x00\x1c"
+    MSG_E_RECORDS_STR "\x00"
+     "\x00\x00\x00\xc5" "\x00\x14"
+    MSG_LINE_END_STR "\x00"
+     "\x00\x00\x00\xc6" "\x00\x0e"
+    MSG_TEXT_EXPECTED_STR "\x00"
+     "\x00\x00\x00\xc7" "\x00\x10"
+    MSG_NUMBER_EXPECTED_STR "\x00"
+     "\x00\x00\x00\xc8" "\x00\x10"
+    MSG_INTEGER_EXPECTED_STR ""
+     "\x00\x00\x00\xc9" "\x00\x0e"
+    MSG_LONG_EXPECTED_STR "\x00"
+     "\x00\x00\x00\xca" "\x00\x10"
+    MSG_SINGLE_EXPECTED_STR "\x00"
+     "\x00\x00\x00\xcb" "\x00\x10"
+    MSG_DOUBLE_EXPECTED_STR "\x00"
+     "\x00\x00\x00\xcc" "\x00\x06"
+    MSG_ZERO_OR_ONE_STR ""
 
 };
 

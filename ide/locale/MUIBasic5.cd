@@ -577,3 +577,45 @@ System
 MSG_NEW_OK (190//)
 _Create
 ;
+MSG_E_NO_NAME (191//)
+name expected at
+;
+MSG_E_NO_VARIABLE (192//)
+variable expected at
+;
+MSG_E_NO_ARRAY (193//)
+array expected at
+;
+MSG_E_NO_LABEL (194//)
+label expected at
+;
+MSG_E_NO_LETTER (195//)
+letter expected at
+;
+MSG_E_RECORDS (196//)
+records of different types:
+;
+MSG_LINE_END (197//)
+the end of the line
+;
+MSG_TEXT_EXPECTED (198//)
+text expected
+;
+MSG_NUMBER_EXPECTED (199//)
+number expected
+;
+MSG_INTEGER_EXPECTED (200//)
+INTEGER expected
+;
+MSG_LONG_EXPECTED (201//)
+LONG expected
+;
+MSG_SINGLE_EXPECTED (202//)
+SINGLE expected
+;
+MSG_DOUBLE_EXPECTED (203//)
+DOUBLE expected
+;
+MSG_ZERO_OR_ONE (204//)
+0 or 1
+;

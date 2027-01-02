@@ -121,6 +121,13 @@ enum mb5_error_code {
     MB5_E_TYPE_UNKNOWN,
     MB5_E_NOT_A_CLASS,
     MB5_E_COMBINATION,      /* arguments do not go together */
+    /* like MB5_E_EXPRESSION: something else is there */
+    MB5_E_NO_NAME,
+    MB5_E_NO_VARIABLE,
+    MB5_E_NO_ARRAY,
+    MB5_E_NO_LABEL,
+    MB5_E_NO_LETTER,
+    MB5_E_RECORDS,          /* two records of different TYPEs: the second */
     MB5_E_COUNT
 };
 
@@ -159,6 +166,9 @@ int mb5_error_hard(enum mb5_error_code code);
 
 /* English text of an error, for tools without a catalogue. */
 const char *mb5_error_text(enum mb5_error_code code);
+/* What to print behind it, not terminated by 0, or NULL. An error at the end of a
+ * line has words for that. */
+const char *mb5_error_detail(const struct mb5_error *e, long *length);
 
 /* Memory that lives as long as the tree. Zeroed; NULL if there is none. */
 void *mb5_tree_alloc(struct mb5_tree *tree, unsigned long size);
