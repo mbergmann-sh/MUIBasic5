@@ -2408,9 +2408,9 @@ int dev_open(const struct pc_mode *m)
     int lines;
     struct Screen *s = NULL;
 
+    dev_close();                                 /* frees the strip, too */
     if (!prepare() || !make_glyphs())
         return 0;
-    dev_close();
     lines = GfxBase->DisplayFlags & PAL ? 256 : 200;
     if (asks_mode)
         s = pc_ask(m);
@@ -2423,8 +2423,10 @@ int dev_open(const struct pc_mode *m)
         s = pc_card(m);
     if (!s && !asks_mode)
         s = pc_ask(m);
-    if (!s)
+    if (!s) {
+        dev_close();
         return 0;
+    }
     screens[PC] = s;
     depths[PC] = m->depth;
     pc_colours(s, m->depth);
@@ -2441,7 +2443,7 @@ int dev_open(const struct pc_mode *m)
             WA_NoCareRefresh, TRUE,
             TAG_DONE);
     if (!pc || !pc->w) {
-        shut_screen(PC);
+        dev_close();
         return 0;
     }
     pc->rp = pc->w->RPort;
@@ -2478,7 +2480,7 @@ void dev_text(int column, int row, const unsigned char *s, int count, int front,
     int i, y;
     UBYTE *to, g;
 
-    if (!pc || !pc->w)
+    if (!pc || !pc->w || !strip_of_text)
         return;
     WaitBlit();                                  /* the line before is drawn */
     for (y = 0; y < high; y++) {
