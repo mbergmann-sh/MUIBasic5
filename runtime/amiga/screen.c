@@ -32,6 +32,7 @@
 #include "mb5_object.h"
 #include "mb5_pcdraw.h"
 #include "mb5_screen.h"
+#include "mb5_gadget.h"
 #include "shadow.h"
 
 #define POINTS  MB5_POINTS              /* of AREA */
@@ -81,7 +82,7 @@ const char *scr_title;
 struct IntuitionBase *IntuitionBase;
 struct GfxBase       *GfxBase;
 struct Library       *KeymapBase;
-struct Library       *AslBase;
+struct Library       *AslBase;           /* for request.c, too */
 struct Library       *DiskfontBase;
 struct Device        *TimerBase;
 
@@ -173,6 +174,7 @@ static void shut(struct win *w)
     if (!w->w)
         return;
     no_objects(w);
+    gad_forget(w->w);
     active = w->w == IntuitionBase->ActiveWindow;
     ClearMenuStrip(w->w);
     w->x = w->w->LeftEdge;
@@ -236,6 +238,7 @@ static void free_menus(void);
 static void no_motion(void);
 static void no_ticks(void);
 static int planes(const struct win *w);
+static int box(struct RastPort *rp, long x1, long y1, long x2, long y2);
 static int colours(const struct win *w);
 
 void scr_close(int wait)
@@ -256,6 +259,7 @@ void scr_close(int wait)
         wins = w->next;
         FreeVec(w);
     }
+    gad_end();
     no_ticks();
     free_menus();
     for (i = 0; i <= SCREENS; i++)
@@ -455,10 +459,36 @@ static void show_drawn(void)
     for (w = wins; w; w = w->next)
         if (w->w && sh_waits(&w->shadow)) {
             any = 1;
-            sh_show(&w->shadow, w->w);
+            sh_show(&w->shadow, w->w, gad_outside(w->w));
         }
     if (!any)
         no_ticks();
+}
+
+void scr_show_now(struct Window *window)
+{
+    struct win *w;
+
+    for (w = wins; w; w = w->next)
+        if (w->w == window && sh_waits(&w->shadow))
+            sh_show(&w->shadow, window, gad_outside(window));
+}
+
+void scr_uncover(struct Window *window, const struct Rectangle *area)
+{
+    struct RastPort *rp = window->RPort;
+    struct win *w;
+    int pen;
+
+    for (w = wins; w; w = w->next)
+        if (w->w == window && w->shadow.layer) {
+            drawn(w, area->MinX, area->MinY, area->MaxX, area->MaxY);
+        } else if (w->w == window) {
+            pen = rp->FgPen;
+            SetAPen(rp, w->back);
+            box(rp, area->MinX, area->MinY, area->MaxX, area->MaxY);
+            SetAPen(rp, pen);
+        }
 }
 
 /* Keyword 0: call scr_poll() soon. */
@@ -1149,9 +1179,10 @@ static void touched(struct win *w)
 
 static void look_after(void)
 {
-    struct IntuiMessage *m, copy;
+    struct IntuiMessage *m, *filtered, copy;
     APTR dead;                                   /* for dead keys */
     struct win *w;
+    int i;
 
     SetSignal(0, WAKE);
     if (ticked(&clock)) {
@@ -1165,13 +1196,25 @@ static void look_after(void)
     if (ready <= 0)
         return;
     while ((m = (struct IntuiMessage *)GetMsg(&port)) != NULL) {
-        copy = *m;
+        filtered = gad_filter(m);
+        if (!filtered) {
+            ReplyMsg(&m->ExecMessage);
+            continue;
+        }
+        copy = *filtered;
         if (copy.Class == IDCMP_RAWKEY && copy.IAddress) {
             dead = *(APTR *)copy.IAddress;
             copy.IAddress = &dead;
         }
+        gad_seen(filtered);
         ReplyMsg(&m->ExecMessage);
-        noticed |= copy.Class != IDCMP_NEWSIZE;
+        if (gad_message(&copy)) {
+            happened |= MB5_ON_GADGET;
+            noticed = 1;
+            continue;
+        }
+        noticed |= (copy.Class & (IDCMP_NEWSIZE | IDCMP_MOUSEMOVE | IDCMP_INTUITICKS |
+                                  IDCMP_GADGETDOWN | IDCMP_GADGETUP)) == 0;
         switch (copy.Class) {
         case IDCMP_NEWSIZE:
             for (w = wins; w; w = w->next)
@@ -1190,10 +1233,13 @@ static void look_after(void)
             raw_key(&copy);
             break;
         case IDCMP_CLOSEWINDOW:
+            i = gad_close_click();               /* GADGET WAIT 0 */
             if (close_clicks) {
                 happened |= MB5_ON_WINDOW;
                 break;
             }
+            if (i)
+                break;
             for (w = wins; w; w = w->next)
                 if (w->w == copy.IDCMPWindow)
                     shut(w);
@@ -1228,6 +1274,26 @@ static void keep(void)
 {
     if (happened || stopped || hook_asked())     /* the same signal, see hook.c */
         SetSignal(WAKE, WAKE);
+}
+
+/* For requesters */
+int scr_ready(void) { return prepare(); }
+
+struct Window *scr_window(void) { return output ? output->w : NULL; }
+
+unsigned long scr_wait(unsigned long signals)
+{
+    ULONG got;
+
+    do {
+        got = Wait(signals | WAKE | SIGBREAKF_CTRL_C);
+        if (got & WAKE)
+            look_after();
+    } while (!(got & (signals | SIGBREAKF_CTRL_C)));
+    if (got & SIGBREAKF_CTRL_C)
+        stopped = 1;
+    keep();                                      /* for the next scr_poll() */
+    return got & SIGBREAKF_CTRL_C ? 0 : got & signals;
 }
 
 int scr_key(int wait)
@@ -2018,6 +2084,21 @@ static int scroll(struct win *w, const struct mb5_arg *a)
     return 0;
 }
 
+/* GADGET WAIT */
+static int wait_gadget(long id)
+{
+    if (id < 0 || id > 255)
+        return 5;
+    gad_wait();
+    while (!stopped && !gad_used(id)) {
+        if (Wait(WAKE | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C)
+            stopped = 1;
+        look_after();
+    }
+    keep();
+    return 0;
+}
+
 /* FONT: "opal" or "opal.font"; no window: nothing to do. */
 static int set_font(struct win *w, const struct mb5_arg *a)
 {
@@ -2198,6 +2279,12 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         a[0].n = mb5_collision(a[0].n);
         return 0;
     }
+    if (keyword == MB5_K_GADGET && count < 3 && !form)
+        return gad_function(a, count);
+    if (keyword == MB5_K_GADGET && word == MB5_K_WAIT)
+        return wait_gadget(a[0].n);
+    if (keyword == MB5_K_GADGET)
+        return output ? gad_command(output->w, word, a, count) : 5;
     w = output;
     if (!w) {                                    /* its objects are gone, too */
         if (is_object(keyword))
@@ -2502,6 +2589,8 @@ int scr_console(int keyword, const long *arg, int count)
         sh_fit(&w->shadow, w->w);
         SetRast(rp, w->back);
         all_drawn(w);
+        if (!w->shadow.layer)
+            gad_refresh(w->w);
         Move(rp, 0, f->tf_Baseline);
         break;
     case MB5_K_CSRLIN:

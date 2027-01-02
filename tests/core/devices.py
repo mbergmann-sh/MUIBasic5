@@ -46,6 +46,13 @@ with tempfile.TemporaryDirectory() as d:
         'FOR i=2 TO 10:PRINT SERIAL(1,i);:NEXT:PRINT\n'
         'SERIAL CLOSE #1:PRINT ERR;:SERIAL CLOSE #1:PRINT ERR\n', dialect='ace'))
     check('screen', 'one  two\n', run('OPEN "scrn:" FOR OUTPUT AS 1:PRINT "one";:PRINT #1," ";:PRINT " two"\n'))
+    # requesters of ACE, here in the terminal
+    check('requesters', '[Quit?] <Yes> <No>\n-1 [Quit?] <Yes> <No>\n 0 [Done] <OK>\n'
+          '[Number] \n 42 [Word] \nhello[File] \nram:x\n'.replace('] \n', ']\n'), run(
+        'PRINT MSGBOX("Quit?","Yes","No");:PRINT MSGBOX("Quit?","Yes","No");\n'
+        'MSGBOX "Done","OK"\nPRINT INPUTBOX("Number",,"7");:PRINT INPUTBOX$("Word","Title","",20,10);\n'
+        'PRINT FILEBOX$("File","ram:")\n', b'Yes\nNo\n\n42.9\nhello\nram:x\n', 'ace'))
+    check('request, default', '[Number]\n 7 \n', run('PRINT INPUTBOX("Number",,"7")\n', dialect='ace'))
     check('printer', '', run('OPEN "LPT1:" FOR OUTPUT AS 1:PRINT #1,"paper":CLOSE\n'))
     with open(os.path.join(d, 'printed')) as f:
         check('paper', 'paper\n', f.read())

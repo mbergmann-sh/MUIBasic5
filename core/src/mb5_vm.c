@@ -2724,20 +2724,60 @@ static long near(double d)
     return d > 2e9 ? 2000000000 : d < -2e9 ? -2000000000 : d == d ? (long)rint(d) : 0;
 }
 
+/* GADGET: the texts of a whole array, each with a 0 behind it. Empty ones at the end do
+ * not count: DIM a$(3) has one more than most people think of. */
+static struct mb5_string *pop_labels(struct mb5_vm *vm)
+{
+    struct value *v;
+    struct array *array;
+    struct mb5_string *s;
+    long i, count, size = 0;
+    char *to;
+
+    pop(vm);
+    v = pop(vm);
+    array = v->u.p ? *(struct array **)v->u.p : NULL;
+    if (!array || array->type != '$') {
+        fail(vm, 13);
+        return NULL;
+    }
+    for (count = array->count; count > 1; count--)
+        if (length_of(((struct mb5_string **)array->data)[count - 1]))
+            break;
+    for (i = 0; i < count; i++)
+        size += length_of(((struct mb5_string **)array->data)[i]) + 1;
+    s = size > MAX_TEXT ? NULL : new_text(vm, NULL, size);
+    if (!s && !vm->hot.error)
+        fail(vm, 15);
+    for (i = 0, to = s ? s->s : NULL; s && i < count; i++) {
+        size = length_of(((struct mb5_string **)array->data)[i]);
+        memcpy(to, chars(((struct mb5_string **)array->data)[i]), (size_t)size);
+        to += size;
+        *to++ = '\0';
+    }
+    return s;
+}
+
 static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
 {
     struct mb5_arg arg[MB5_ARGS];
     struct mb5_string *text[MB5_ARGS] = {NULL};
     struct value *v;
     double d, max = keyword == MB5_K_PATTERN ? 65535
-                  : keyword == MB5_K_WAVE || keyword == MB5_K_SERIAL || (keyword == MB5_K_PALETTE && vm->pc) ? 2147483647.0
+                  : keyword == MB5_K_WAVE || keyword == MB5_K_SERIAL || keyword == MB5_K_GADGET || (keyword == MB5_K_PALETTE && vm->pc) ? 2147483647.0
                   : keyword == MB5_K_SOUND && vm->pc ? 65535 : 32767;
     int i, error;
 
     memset(arg, 0, sizeof arg);
     for (i = count - 1; i >= 0; i--) {
         v = &vm->stack[vm->top - 1];
-        if (i && (vm->stack[vm->top - 2].type == T_ARRAY ||
+        if (i && keyword == MB5_K_GADGET && vm->stack[vm->top - 2].type == T_ARRAY) {
+            text[--i] = pop_labels(vm);
+            arg[i].type = '$';
+            arg[i].element = '$';
+            arg[i].s = chars(text[i]);
+            arg[i].n = length_of(text[i]);
+        } else if (i && (vm->stack[vm->top - 2].type == T_ARRAY ||
                   (keyword == MB5_K_PATTERN && i == 2))) {
             pop_memory(vm, &arg[--i]);
         } else if (v->type == '$') {
@@ -2883,12 +2923,56 @@ static void graphic_function(struct mb5_vm *vm, int keyword, int count)
     } else if (error) {
         fail(vm, error);
     }
-    if (keyword == MB5_K_WINDOW || keyword == MB5_K_SCREEN || keyword == MB5_K_SERIAL)
+    if (keyword == MB5_K_WINDOW || keyword == MB5_K_SCREEN || keyword == MB5_K_SERIAL ||
+        keyword == MB5_K_GADGET)
         push_long(vm, vm->hot.error ? 0 : arg[0].n);
     else if (keyword == MB5_K_PMAP || (keyword == MB5_K_POINT && count == 1))
         push_single(vm, vm->hot.error ? 0 : arg[0].d);
     else
         push_integer(vm, vm->hot.error ? 0 : arg[0].n);
+}
+
+/* MSGBOX, INPUTBOX, INPUTBOX$, FILEBOX$ */
+static void request(struct mb5_vm *vm, int keyword, int count)
+{
+    struct mb5_string *text[MB5_ARGS] = {NULL};
+    struct mb5_arg arg[MB5_ARGS];
+    int i, error = 0;
+    double d = 0;
+
+    memset(arg, 0, sizeof arg);
+    for (i = count - 1; i >= 0; i--) {
+        if (vm->stack[vm->top - 1].type == T_NONE) {
+            pop(vm);
+        } else if (i > 2) {                      /* the place */
+            arg[i].type = 'n';
+            arg[i].n = pop_integer(vm);
+        } else {
+            text[i] = pop_text(vm);
+            arg[i].type = '$';
+            arg[i].s = chars(text[i]);
+            arg[i].n = length_of(text[i]);
+        }
+    }
+    if (!vm->hot.error)
+        error = vm->host.graphic(vm->host.ctx, keyword == MB5_K_INPUTBOX ? MB5_K_INPUTBOX_S
+                                                                         : keyword, 0, arg, count);
+    if (error > 0)
+        fail(vm, error);
+    error |= vm->hot.error;
+    if (keyword == MB5_K_MSGBOX) {
+        push_integer(vm, error ? 0 : arg[0].n);
+    } else if (keyword == MB5_K_INPUTBOX) {
+        if (!error && (!read_number(arg[0].s, arg[0].n, 0, &d) || fabs(d) >= 2147483648.0)) {
+            fail(vm, 6);
+            d = 0;
+        }
+        push_long(vm, (int32_t)d);
+    } else {
+        push_text(vm, error ? "" : arg[0].s, error ? 0 : arg[0].n);
+    }
+    for (i = 0; i < count; i++)
+        drop_text(text[i]);
 }
 
 static void translate(struct mb5_vm *vm)
@@ -3222,13 +3306,16 @@ static void function(struct mb5_vm *vm, int keyword, int count)
     case MB5_K_TRANSLATE_S:
         translate(vm);
         break;
+    case MB5_K_MSGBOX: case MB5_K_INPUTBOX: case MB5_K_INPUTBOX_S: case MB5_K_FILEBOX_S:
+        request(vm, keyword, count);
+        break;
     case MB5_K_READ:
         read_port(vm, count);
         break;
     case MB5_K_SAY: case MB5_K_SCREEN:
     case MB5_K_POINT: case MB5_K_PMAP: case MB5_K_WINDOW: case MB5_K_MENU: case MB5_K_MOUSE:
     case MB5_K_STICK: case MB5_K_STRIG: case MB5_K_COLLISION:
-    case MB5_K_CHIPSET: case MB5_K_POTX: case MB5_K_POTY: case MB5_K_SERIAL:
+    case MB5_K_CHIPSET: case MB5_K_POTX: case MB5_K_POTY: case MB5_K_SERIAL: case MB5_K_GADGET:
     case MB5_K_OBJECT_X: case MB5_K_OBJECT_Y: case MB5_K_OBJECT_VX:
     case MB5_K_OBJECT_VY:
         graphic_function(vm, keyword, count);

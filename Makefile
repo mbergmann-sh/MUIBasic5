@@ -124,7 +124,7 @@ $(BUILD):
 .PHONY: mb5
 mb5: check-toolchain $(BUILD)/mb5
 CLISOURCES := $(wildcard cli/src/*.c)
-SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c runtime/amiga/shadow.c runtime/amiga/sound.c runtime/amiga/library.c runtime/amiga/say.c runtime/amiga/com.c runtime/amiga/message.c runtime/amiga/hook.c
+SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c runtime/amiga/shadow.c runtime/amiga/sound.c runtime/amiga/library.c runtime/amiga/say.c runtime/amiga/com.c runtime/amiga/message.c runtime/amiga/hook.c runtime/amiga/request.c runtime/amiga/gadget.c
 HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c runtime/src/mb5_sound.c runtime/src/mb5_library.c runtime/src/mb5_say.c runtime/src/mb5_com.c runtime/src/mb5_port.c runtime/src/mb5_pc.c runtime/src/mb5_pcdraw.c runtime/src/mb5_play.c
 CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o) $(HOSTSOURCE:.c=.o)))
 $(BUILD)/mb5: $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
@@ -175,11 +175,11 @@ $(call RTALL,060fpu,68060,1,-m68060 -m68881)
 # Runtime without windows for tests in vamos, see tests/run/events.py.
 .PHONY: vamos-runtime
 vamos-runtime: runtime $(BUILD)/vamos/mb5rt.000 $(BUILD)/vamos/mb5rt.020
-$(BUILD)/vamos/mb5rt.%: runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c $(BUILD)/mb5rt.% | $(BUILD)/vamos
+$(BUILD)/vamos/mb5rt.%: runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c runtime/posix/request.c $(BUILD)/mb5rt.% | $(BUILD)/vamos
 	$(CC) -mcrt=nix20 $(OPT) -s -nostartfiles -Wl,-u,___stkinit -m68$* -msoft-float \
 	    -std=gnu99 -Wall -Wno-pointer-sign -Icore/include -Iruntime/include -DMB5_COMPILED -DMB5_VAMOS \
-	    -o $@ $(BUILD)/rt$*_start.o $(NCRT0) $(filter-out %_main.o %_screen.o %_amiga_sound.o %_amiga_shadow.o,$(RTOBJECTS_$*)) \
-	    runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c $(LDLIBS)
+	    -o $@ $(BUILD)/rt$*_start.o $(NCRT0) $(filter-out %_main.o %_screen.o %_amiga_sound.o %_amiga_shadow.o %_amiga_request.o %_amiga_gadget.o,$(RTOBJECTS_$*)) \
+	    runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c runtime/posix/request.c $(LDLIBS)
 $(BUILD)/vamos:
 	$(MKBUILDVAMOS)
 

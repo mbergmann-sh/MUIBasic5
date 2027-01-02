@@ -13,6 +13,7 @@
 #include "mb5_screen.h"
 #include "mb5_sound.h"
 #include "mb5_library.h"
+#include "mb5_request.h"
 #include "mb5_say.h"
 #include "mb5_com.h"
 #include "mb5_hook.h"
@@ -250,9 +251,22 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
     }
     if (keyword == MB5_K_STYLE && !scr_active())
         return style(arg[0].n);
+    if (keyword == MB5_K_MSGBOX || keyword == MB5_K_INPUTBOX_S || keyword == MB5_K_FILEBOX_S) {
+        fflush(stdout);
+        hook_release();
+        i = req_command(keyword, arg, count);
+        hook_take();
+        return i;
+    }
     if (keyword == MB5_K_LIBRARY)
         return lib_statement(form, arg, count);
     fflush(stdout);
+    if (keyword == MB5_K_GADGET && MB5_WORD(form) == MB5_K_WAIT) {
+        hook_release();
+        i = scr_graphic(keyword, form, arg, count);
+        hook_take();
+        return i;
+    }
     return scr_graphic(keyword, form, arg, count);
 }
 

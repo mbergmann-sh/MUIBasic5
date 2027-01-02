@@ -4,6 +4,8 @@
  *   hand COMMAND...    each one followed by a tenth of a second
  *     mX,Y  pointer to X,Y of the front screen     l L  left button down, up
  *     r R   right button down, up                  kN   key with raw code N
+ *     aX,Y  pointer to X,Y of the active window, below 0 counted from right and bottom
+ *     iX,Y  the same without its borders
  *     wN    wait N ticks (1/50 s)                 o    open a window, show its clicks
  */
 #include <devices/input.h>
@@ -69,7 +71,7 @@ int main(int argc, char **argv)
     struct MsgPort *port = CreateMsgPort();
     static struct IEPointerPixel to;
     const char *s;
-    struct Window *w = NULL;
+    struct Window *w = NULL, *a;
     int i, key, held = 0;
 
     IntuitionBase = (struct IntuitionBase *)OpenLibrary((CONST_STRPTR)"intuition.library", 37);
@@ -80,10 +82,20 @@ int main(int argc, char **argv)
     for (i = 1; i < argc; i++) {
         s = argv[i];
         switch (*s) {
-        case 'm':
+        case 'm': case 'a': case 'i':
             to.iepp_Screen = IntuitionBase->FirstScreen;
             to.iepp_Position.X = atoi(s + 1);
             to.iepp_Position.Y = strchr(s, ',') ? atoi(strchr(s, ',') + 1) : 0;
+            a = IntuitionBase->ActiveWindow;
+            if (*s != 'm' && a) {
+                to.iepp_Screen = a->WScreen;
+                to.iepp_Position.X += a->LeftEdge + (to.iepp_Position.X < 0 ? a->Width : 0);
+                to.iepp_Position.Y += a->TopEdge + (to.iepp_Position.Y < 0 ? a->Height : 0);
+                if (*s == 'i') {
+                    to.iepp_Position.X += a->BorderLeft;
+                    to.iepp_Position.Y += a->BorderTop;
+                }
+            }
             send(IECLASS_NEWPOINTERPOS, IECODE_NOBUTTON, held, &to, IESUBCLASS_PIXEL);
             break;
         case 'l':

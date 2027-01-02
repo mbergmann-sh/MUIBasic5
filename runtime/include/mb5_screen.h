@@ -34,6 +34,14 @@ void scr_event(int keyword, double seconds);
 /* SLEEP without a window: waits for the timer if that runs. */
 void scr_sleep(void);
 
+/* On the Amiga only, for request.c: intuition.library and the others are open; the
+ * output window or NULL; waits for one of these signals and looks after the windows
+ * meanwhile, 0 is Ctrl-C. */
+struct Window;
+int  scr_ready(void);
+struct Window *scr_window(void);
+unsigned long scr_wait(unsigned long signals);
+
 /* Closes all. With wait it waits for a key or the close gadget first. */
 void scr_close(int wait);
 

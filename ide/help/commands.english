@@ -78,6 +78,12 @@ Several lines where one statement is expected, for example after THEN (ACE).
 >BREAK OFF
 >BREAK STOP
 Calls a routine when the user wants to stop the program. ON switches it on, OFF off. STOP keeps the event until ON.
+@BUTTON
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), BUTTON[, style[, font$, size[, textstyle]]]
+A button for GADGET. Style 1 inverts it on a click, 2 draws a box, 3 has no border (ACE).
+@BUTTON_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), BUTTON_KIND
+A button (ACE).
 @BYTE
 >BYTE member
 A member of a STRUCT or CLASS with one byte, 0 to 255 (ACE, MB5).
@@ -108,6 +114,9 @@ Goes on with another program. Variables named in COMMON, or ALL, are kept. Open 
 @CHDIR
 >CHDIR path$
 Changes the current directory.
+@CHECKBOX_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), CHECKBOX_KIND[, GTCB_Checked=1]
+A box for a check mark (ACE).
 @CHIPSET
 >CHIPSET
 The graphics chips: 0 OCS, 1 ECS, 2 AGA (ACE).
@@ -194,6 +203,9 @@ Turn 2, 4, 4 or 8 characters from a random file back into a number: INTEGER, LON
 >CVS(text$)
 >CVD(text$)
 Turn 2, 4, 4 or 8 characters from a random file back into a number: INTEGER, LONG, SINGLE, DOUBLE. MKI$ and so on write them.
+@CYCLE_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), CYCLE_KIND, GTCY_Labels=a$()
+A button that changes to the next text of a$() (ACE).
 @DATA
 >DATA 1, 2, text, "a, b"
 Values for READ. Texts need quotes only with commas, colons or spaces at the edge.
@@ -317,6 +329,9 @@ The class gets all members of the other one and can be used in its place (ACE).
 @FIELD
 >FIELD #n, 20 AS name$, 4 AS age$
 Divides the record of a random file into variables. Fill them only with LSET and RSET.
+@FILEBOX$
+>FILEBOX$(title$[, drawer$])
+Lets the user choose a file and returns its whole path, or an empty text (ACE).
 @FILES
 >FILES [path$]
 Lists a directory.
@@ -353,6 +368,25 @@ Gives memory of ALLOC back. Another address is error 5, 0 does nothing (ACE, MB5
 >name = value
 >END FUNCTION
 Part of DECLARE. In MB5 also a subprogram that gives a value and may call itself.
+@GADGET
+>GADGET id, ON|OFF, value, (x1,y1)-(x2,y2), type[, style[, font$, size[, textstyle]]]
+>GADGET id, ON|OFF, text$, (x1,y1)-(x2,y2), ..._KIND[, TAG=value, ...]
+>GADGET id, ON|OFF
+>GADGET WAIT id
+>GADGET CLOSE id
+>GADGET MOD id, position[, maximum]
+>GADGET SETATTR id, TAG=value, ...
+>GADGET FONT name$, size
+>GADGET OUTPUT id
+>GADGET(n)
+>GADGET GETATTR(id, TAG)
+>ON GADGET GOSUB label
+>GADGET ON
+Buttons, input fields and sliders in a window. type is BUTTON, STRING, LONGINT, POTX or POTY, or a ..._KIND of gadtools.library; one program uses either the one or the other. WAIT 0 waits for any of them. GADGET(0): was one used, (1) its number, 256 is the close gadget, (2) its text as an address for CSTR or its number, (3) position or choice (ACE).
+
+Example:
+GADGET 1, ON, "Stop", (10,10)-(90,26), BUTTON
+GADGET WAIT 1
 @GENERIC
 >GENERIC [type] METHOD name(CLASS, ATOM, type) : ON class, #:word : END GENERIC
 Lists the METHODs of one name. A call runs the one that fits the objects, or the one of the class they extend (ACE).
@@ -360,6 +394,9 @@ Lists the METHODs of one name. A call runs the one that fits the objects, or the
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
 Reads a record of a random file, or stores a part of the picture in an array. PUT is the other way round.
+@GETATTR
+>GADGET GETATTR(id, TAG)
+What a gadget of gadtools.library shows now. Texts are addresses for CSTR (ACE).
 @GLOBAL
 >GLOBAL [type] name [, name ...]
 Variables that the whole program knows, also every SUB without SHARED. Type is LONGINT, SHORTINT, SINGLE, STRING or ADDRESS (ACE).
@@ -393,12 +430,21 @@ Asks the user for values, or reads them from a file. A comma instead of ; after 
 @INPUT$
 >INPUT$(count[, #n])
 Waits for this many keys without showing them, or reads characters from a file.
+@INPUTBOX
+>INPUTBOX(prompt$[, title$[, default$[, x, y]]])
+Asks for a whole number in a small window. Nothing entered or cancelled is 0 (ACE).
+@INPUTBOX$
+>INPUTBOX$(prompt$[, title$[, default$[, x, y]]])
+Asks for a text in a small window. Cancelled is an empty text (ACE).
 @INSTR
 >INSTR([start,] text$, search$)
 Where search$ stands in text$, from 1. 0 if it is not there.
 @INT
 >INT(number)
 The next lower whole number: INT(-2.3) is -3.
+@INTEGER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), INTEGER_KIND[, GTIN_Number=n]
+A field for a whole number (ACE).
 @INVOKABLE
 >SUB type name(...) INVOKABLE
 ACE needs this word to get a value back from INVOKE. Here it may stand or be left out (ACE).
@@ -438,6 +484,9 @@ Draws a line, with b a box, with bf a filled box. LINE INPUT reads a whole line 
 >LIST [from][-to]
 >LLIST
 Direct mode: shows the program. LLIST prints it.
+@LISTVIEW_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), LISTVIEW_KIND, GTLV_Labels=a$()
+A list to choose from. a$() has the lines (ACE).
 @LLIST
 >LIST [from][-to]
 >LLIST
@@ -544,6 +593,13 @@ The rest of a division of whole numbers. 17 MOD 5 is 2.
 >MOUSE OFF
 >MOUSE STOP
 MOUSE(0): 0 no button, 1 to 3 clicked so often, negative while the button is held. It must be read first. Then MOUSE(1), (2) are x and y now, (3), (4) where the button went down, (5), (6) where it was released.
+@MSGBOX
+>MSGBOX text$, button$
+>answer = MSGBOX(text$, left$, right$)
+Shows a message. With two buttons the left one gives -1, the right one 0 (ACE).
+@MX_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), MX_KIND, GTMX_Labels=a$()
+Radio buttons, one of them is on (ACE).
 @NAME
 >NAME old$ AS new$
 Renames a file.
@@ -556,6 +612,9 @@ End of a FOR loop. NEXT j, i closes two loops.
 @NOT
 >NOT a
 True becomes false. Turns every bit: NOT 0 is -1.
+@NUMBER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), NUMBER_KIND, GTNM_Number=n
+Shows a number (ACE).
 @OBJECT.AX
 >OBJECT.AX id, value
 >OBJECT.AY id, value
@@ -664,6 +723,9 @@ Fills an area from this point up to the border colour. After SCREEN 1 to 13 (MB5
 >PALETTE USING array%
 >PALETTE
 Mixes a colour. The parts are 0 to 1, such as .5. After SCREEN 1 to 13 (MB5) the colour is one of a PC: 0 to 15, in SCREEN 9 0 to 63. Alone it sets the first colours again.
+@PALETTE_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), PALETTE_KIND, GTPA_Depth=planes
+A choice of colours (ACE).
 @PATTERN
 >PATTERN [line][, area%]
 Pattern for lines, 16 bits, and for areas, an INTEGER array with 2, 4, 8 ... values.
@@ -840,6 +902,9 @@ Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is low, 2 
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Moves a part of the picture, right and down if positive.
+@SCROLLER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), SCROLLER_KIND, GTSC_Total=n, GTSC_Visible=n
+A scroll bar (ACE).
 @SELECT
 >SELECT CASE value
 >CASE value, value TO value, IS < value
@@ -853,6 +918,9 @@ Runs the statements behind the first CASE that fits the value. MB5 only.
 >SERIAL CLOSE #n
 >SERIAL(n, what)
 The serial port. settings$ is parity (N E O M S), data bits and stop bits such as "N81", then as you like 3 or 7 wires, X for XON/XOFF, S shared, F fast. SERIAL(n, 0) is the number of characters that wait, 1 to 12 are the settings. ERR: 300 to 304 (ACE).
+@SETATTR
+>GADGET SETATTR id, TAG=value, ...
+Changes a gadget of gadtools.library, for example GTSL_Level=5 or GTTX_Text="new" (ACE).
 @SGN
 >SGN(number)
 -1, 0 or 1: negative, zero, positive.
@@ -887,6 +955,9 @@ Bytes a variable of this type takes in memory, for example SIZEOF(LONGINT) is 4 
 >SLEEP
 >SLEEP FOR seconds
 Waits for a key, the mouse or an event and needs no computing time. With FOR (ACE, MB5) it waits that long, parts of a second, too.
+@SLIDER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), SLIDER_KIND, GTSL_Min=n, GTSL_Max=n, GTSL_Level=n
+A slider for a number (ACE).
 @SOUND
 >SOUND frequency, duration[, volume[, voice]]
 >SOUND WAIT
@@ -930,6 +1001,9 @@ Texts; the name needs no $ then. ACE only.
 >STRING$(count, code)
 >STRING$(count, text$)
 A text that repeats one character.
+@STRING_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), STRING_KIND[, GTST_String=a$]
+A field for text (ACE).
 @STRUCT
 >STRUCT name : type member [SIZE n] : END STRUCT
 >DECLARE STRUCT name variable, *pointer
@@ -957,6 +1031,9 @@ Tangent of an angle in radians.
 @TASKPROC
 >SUB name TASKPROC
 A SUB that runs as a task of its own. @name is the address for AddTask. Inside there are numbers, memory and libraries, but no PRINT, files or windows. Variables for both sides are GLOBAL. At the end the SUB waits until the program removes the task (ACE).
+@TEXT_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), TEXT_KIND, GTTX_Text=a$
+Shows a text (ACE).
 @THEN
 >IF condition THEN ...
 Part of IF. A single name after THEN is a label.

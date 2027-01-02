@@ -322,3 +322,11 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - Nur in ACE: neun Bildschirme, Arten 5 bis 13, Fenstertyp 32. In AmigaBASIC und MB5 bleiben die Grenzen des Originals (vier Bildschirme, Arten 1 bis 4).
 - In ACE gehört der Rahmen zum Rechteck von `WINDOW`, es darf also so groß sein wie der Bildschirm. Der Inhalt ist kleiner als das Rechteck; in AmigaBASIC ist er so groß wie angegeben.
 - Art 13 sucht die Grafikkarte über graphics.library, ohne Picasso96.library zu öffnen. Modi einer Grafikkarte erkennt sie am Kennzeichen `DIPF_IS_FOREIGN` oder an einer Modusnummer ab $10000000 (Picasso96, gemessen). Bei mehr als 256 Farben zeichnen Programme mit 256 Stiften, `COLOR r,g,b` holt den passenden.
+
+## 2027-01-02: Schalter und Requester im Dialekt ACE
+- Die fünf alten Arten sind Gadgets von Intuition, die mit `_KIND` kommen aus gadtools.library. Wie in ACE benutzt ein Programm nur die einen oder die anderen.
+- Jeder GadTools-Schalter hat eine eigene Liste, damit er sich einzeln schließen lässt. `RemoveGList()` setzt am Ende der entfernten Liste entgegen der Beschreibung keine 0 (gemessen, intuition.library 47); ohne unsere eigene 0 gab `FreeGadgets()` die Nachbarn mit frei, und das Programm stürzte ab. Geschlossene Schalter werden erst freigegeben, wenn das Fenster keine anderen mehr hat, weil GadTools sich den zuletzt benutzten merken kann.
+- Nach dem ersten `GADGET WAIT` ist das Schließsymbol das Ereignis 256 und schließt das Fenster nicht mehr selbst.
+- Bei Schiebern mit Zahl bekommt die Beschriftung Leerzeichen angehängt, sonst schreibt GadTools die Zahl darüber. Endet sie schon mit einem Leerzeichen, bleibt sie, wie sie ist.
+- Leere Texte am Ende eines Felds zählen bei `..._Labels` nicht mit, `DIM a$(3)` hat ja vier.
+- `INPUTBOX` ohne gültige Zahl liefert 0; ein vorgegebener Text steht im Feld und gilt, wenn man ihn so lässt.

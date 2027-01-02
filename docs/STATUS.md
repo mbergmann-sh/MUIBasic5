@@ -51,7 +51,9 @@ Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zu
 - Alle Bildschirmarten 5 bis 13 öffnen sich dort, Art 13 mit 8, 16 und 24 Bit. Picasso96 kennzeichnet seine Modi nicht mit `DIPF_IS_FOREIGN`, deshalb wurden sie bis Commit 107124b nicht gefunden; auch `SetEnv MUIBasic5 rtg` wirkte dort nicht.
 - Übersetzt, nicht getestet: `COLOR r,g,b` auf eigenen Bildschirmen mit 256 Farben mischt die Farbe jetzt (vorher die ähnlichste, im Test war sie wie der Hintergrund). Nicht angesehen: `COLOR r,g,b` auf der Workbench.
 - Schlüsselwörter in Großbuchstaben beim Laden und nach der Eingabetaste (`GUI.md`), `tests/emu/idecaps.script` im Emulator gelaufen, PC: `tests/core/test_lex.c`. Nicht getestet: Programm in QuickBASIC dabei, Umwandlung in sehr langen Programmen auf langsamen Prozessoren.
-- Nächster Schritt: Gadgets und Requester. `ASSEM` und `EXTERNAL` brauchen eine Entscheidung.
+- `GADGET` mit allen Arten, `MSGBOX`, `INPUTBOX`, `INPUTBOX$`, `FILEBOX$`: im Emulator (68040, OS 3.2, `tests/emu/acegadget.script`) mit der Maus bedient, interpretiert und kompiliert. Im letzten Lauf wichen die beiden Eingabefenster der kompilierten Fassung ab, weil fremde Tastendrücke („unter“) hineingingen; im Lauf davor stimmten sie. PC: `make test-host` ohne Fehler, `compiled.py` 188 richtig.
+- Nicht getestet: Schalter auf eigenen Bildschirmen, mit anderer Schrift (`GADGET FONT`), unter OS 2.0 und 3.1, senkrechte Schieber von GadTools, Datei in `FILEBOX$` auswählen (nur Abbruch).
+- Nächster Schritt: `ASSEM` und `EXTERNAL` brauchen eine Entscheidung.
 
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).

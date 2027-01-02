@@ -23,8 +23,8 @@ BIN$,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,documentation and test
 BIND,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 BLOCK,no,yes,-,unverified,tested,tested,tests/run/dialect.b,ACE 3.0.1 docs/ref.txt
 BREAK,yes,yes,observed,measured,tested,tested,tests/core/events.py,original ran it
-BUTTON,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-BUTTON_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+BUTTON,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/oldgad.b,ACE 3.0.1 docs; seen in the emulator
+BUTTON_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 BYTE,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,0 to 255; the sign in ACE is unverified
 CALL,yes,yes,observed,measured,compared,compared,tests/run/subs.bas,original ran it
 CALLBACK,no,yes,-,ACE tests,tested,tested,tests/run/callback.b,ACE 3.0.1 docs/ace.txt
@@ -32,7 +32,7 @@ CASE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/
 CDBL,yes,yes,observed,measured,compared,compared,tests/amigabasic/arith.bas,original ran it
 CHAIN,yes,yes,observed,unverified,compared,compared,tests/run/chain1.bas,token only
 CHDIR,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran it
-CHECKBOX_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+CHECKBOX_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 CHIPSET,no,yes,-,ACE tests,tested,tested,tests/run/ports.b,ACE 3.0.1 docs/ref.txt
 CHR$,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 CINT,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
@@ -55,7 +55,7 @@ CVD,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,orig
 CVI,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 CVL,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 CVS,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
-CYCLE_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+CYCLE_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 DATA,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 DATE$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 DAY,no,yes,-,unverified,tested,tested,tests/run/acetext.b,always today; not compared with ACE
@@ -86,7 +86,7 @@ EXP,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran
 EXTENDS,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 EXTERNAL,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 FIELD,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-FILEBOX$,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
+FILEBOX$,no,yes,-,unverified,tested,tested,tests/emu/acegadget/acereq.b,ACE 3.0.1 docs; seen in the emulator
 FILES,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,token only
 FIX,yes,yes,observed,measured,compared,compared,tests/amigabasic/first.bas,original ran it
 FMT$,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,as the documentation and the tests of ACE
@@ -97,10 +97,10 @@ FORWARD,no,yes,-,ACE tests,tested,tested,tests/emu/acewin.b,ACE 3.0.1 docs/ref.t
 FRE,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 FREE,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,documentation and tests of ACE 3.0.1; a foreign address is error 5
 FUNCTION,yes,yes,observed,measured,tested,tested,tests/run/library.py,original ran it
-GADGET,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+GADGET,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/oldgad.b,ACE 3.0.1 docs; seen in the emulator
 GENERIC,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 GET,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-GETATTR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+GETATTR,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 GLOBAL,no,yes,-,unverified,tested,tested,tests/run/global.b,ACE 3.0.1 docs/ref.txt and ace.txt
 GOSUB,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 GOTO,yes,yes,observed,measured,compared,compared,tests/run/chain4.bas,original ran it
@@ -111,11 +111,11 @@ IMP,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran 
 INKEY$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 INPUT,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 INPUT$,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-INPUTBOX,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
-INPUTBOX$,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
+INPUTBOX,no,yes,-,unverified,tested,tested,tests/emu/acegadget/acereq.b,ACE 3.0.1 docs; seen in the emulator
+INPUTBOX$,no,yes,-,unverified,tested,tested,tests/emu/acegadget/acereq.b,ACE 3.0.1 docs; seen in the emulator
 INSTR,yes,yes,observed,measured,compared,compared,tests/run/text.bas,original ran it
 INT,yes,yes,observed,measured,compared,compared,tests/amigabasic/first.bas,original ran it
-INTEGER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+INTEGER_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 INVOKABLE,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 INVOKE,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 KILL,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
@@ -127,7 +127,7 @@ LET,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran 
 LIBRARY,yes,yes,observed,measured,tested,tested,tests/run/library.py,original ran it
 LINE,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 LIST,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
-LISTVIEW_KIND,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
+LISTVIEW_KIND,no,yes,-,unverified,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 LLIST,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 LOAD,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 LOC,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
@@ -152,13 +152,13 @@ MKL$,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,ori
 MKS$,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 MOD,yes,yes,observed,measured,compared,compared,tests/amigabasic/first.bas,original ran it
 MOUSE,yes,yes,observed,measured,tested,tested,tests/emu/mouse.bas,original ran it
-MSGBOX,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
-MX_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+MSGBOX,no,yes,-,unverified,tested,tested,tests/emu/acegadget/acereq.b,ACE 3.0.1 docs; seen in the emulator
+MX_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 NAME,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 NEW,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 NEXT,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 NOT,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
-NUMBER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+NUMBER_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 OBJECT.AX,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
 OBJECT.AY,yes,yes,observed,unverified,untested,untested,tests/amigabasic/mkprobe3.py,token only
 OBJECT.CLIP,yes,yes,observed,measured,compared,compared,tests/amigabasic/mkprobe3.py,original ran it
@@ -184,7 +184,7 @@ OR,yes,yes,observed,measured,compared,compared,tests/amigabasic/arith.bas,origin
 OUTPUT,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
 PAINT,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 PALETTE,yes,yes,observed,measured,tested,compared,tests/emu/picture.bas,original ran it
-PALETTE_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+PALETTE_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 PATTERN,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 PEEK,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
 PEEKL,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
@@ -228,10 +228,10 @@ SAVE,yes,yes,observed,measured,compared,no text,tests/amigabasic/blocks.bas,orig
 SAY,yes,yes,observed,measured,tested,compared,tests/amigabasic/say1.bas,original ran it
 SCREEN,yes,yes,observed,measured,tested,compared,tests/emu/picture.bas,original ran it
 SCROLL,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
-SCROLLER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+SCROLLER_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 SELECT,no,no,-,QBasic manual,tested,tested,tests/run/mb5/blocks.bas,own word as in QBasic
 SERIAL,no,yes,-,unverified,tested,tested,tests/run/ports.b,ACE 3.0.1 docs/ref.txt; no device in the test
-SETATTR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+SETATTR,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 SGN,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 SHARED,yes,yes,observed,measured,compared,compared,tests/run/subs.bas,original ran it
 SHL,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,64 and more bits as the processor does it; unverified
@@ -242,7 +242,7 @@ SINGLE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/test
 SIZE,no,yes,-,ACE tests,tested,tested,tests/run/address.b,ACE 3.0.1 docs/ref.txt; verify/tests/cases
 SIZEOF,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,all but arrays
 SLEEP,yes,yes,observed,demos,tested,tested,tests/emu/mouse.bas,used by programs of the Extras disk
-SLIDER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+SLIDER_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 SOUND,yes,yes,observed,measured,tested,tested,tests/emu/sound.bas,original ran it
 SPACE$,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 SPC,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
@@ -256,7 +256,7 @@ STR$,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ra
 STRIG,yes,yes,observed,measured,untested,untested,tests/amigabasic/syntax.py,original ran it
 STRING,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 STRING$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
-STRING_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+STRING_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 STRUCT,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,documentation and tests of ACE 3.0.1; bounds are checked
 STYLE,no,yes,-,unverified,tested,tested,tests/run/ports.b,ACE 3.0.1 docs/ref.txt; in the shell
 SUB,yes,yes,observed,measured,compared,compared,tests/run/link3.bas,original ran it
@@ -265,7 +265,7 @@ SYSTEM,yes,yes,observed,measured,compared,compared,tests/run/chain5.bas,original
 TAB,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 TAN,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
 TASKPROC,no,yes,-,ACE tests,tested,tested,tests/emu/tasks.b,ACE 3.0.1 docs/ace.txt
-TEXT_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+TEXT_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator
 THEN,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 TIME$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 TIMER,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it

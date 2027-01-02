@@ -35,7 +35,8 @@ void sh_close(struct shadow *s);
 void sh_fit(struct shadow *s, struct Window *w);
 void sh_touch(struct shadow *s, long x1, long y1, long x2, long y2);
 void sh_all(struct shadow *s);
-void sh_show(struct shadow *s, struct Window *w);
+/* only in clip, if that is not NULL */
+void sh_show(struct shadow *s, struct Window *w, struct Region *clip);
 int  sh_waits(const struct shadow *s);
 
 #endif

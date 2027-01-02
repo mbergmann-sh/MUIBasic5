@@ -174,6 +174,10 @@ const char *mb5_error_detail(const struct mb5_error *e, long *length);
 void *mb5_tree_alloc(struct mb5_tree *tree, unsigned long size);
 
 /* Type of a built-in function as in mb5_syntax.h, 0 for other keywords. */
+/* GTSL_MIN and so on: the number behind GT_TagBase, or -1 */
+int mb5_gadget_tag(const char *text, long length);
+/* BUTTON_KIND and so on: its number in gadtools.library, or 0 */
+int mb5_gadget_kind(const struct mb5_node *n);
 int mb5_function_type(int keyword);
 
 #endif

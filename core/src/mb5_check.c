@@ -457,28 +457,46 @@ static void check_target(struct checker *c, const struct mb5_node *n)
 
 /* ---------------------------------------------------------- the rest --- */
 
-static int is_gadget_tag(const struct mb5_node *n)
+int mb5_gadget_kind(const struct mb5_node *n)
 {
-    /* the names ACE knows; those of libraries/gadtools.h of AmigaOS */
-    static const char *const tags[] = {
-        "GTBB_RECESSED", "GTCB_CHECKED", "GTCY_ACTIVE", "GTCY_LABELS",
-        "GTIN_MAXCHARS", "GTIN_NUMBER", "GTLV_LABELS", "GTLV_READONLY",
-        "GTLV_SCROLLWIDTH", "GTLV_SELECTED", "GTLV_SHOWSELECTED", "GTLV_TOP",
-        "GTMX_ACTIVE", "GTMX_LABELS", "GTMX_SPACING", "GTNM_BORDER",
-        "GTNM_NUMBER", "GTPA_COLOR", "GTPA_COLOROFFSET", "GTPA_DEPTH",
-        "GTPA_INDICATORHEIGHT", "GTPA_INDICATORWIDTH", "GTPA_NUMCOLORS",
-        "GTSC_ARROWS", "GTSC_OVERLAP", "GTSC_TOP", "GTSC_TOTAL",
-        "GTSC_VISIBLE", "GTSL_DISPFUNC", "GTSL_LEVEL", "GTSL_LEVELFORMAT",
-        "GTSL_LEVELPLACE", "GTSL_MAX", "GTSL_MAXLEVELLEN", "GTSL_MIN",
-        "GTST_MAXCHARS", "GTST_STRING", "GTTX_BORDER", "GTTX_COPYTEXT",
-        "GTTX_TEXT"
+    static const short kind[] = {
+        MB5_K_BUTTON_KIND, 1, MB5_K_CHECKBOX_KIND, 2, MB5_K_INTEGER_KIND, 3,
+        MB5_K_LISTVIEW_KIND, 4, MB5_K_MX_KIND, 5, MB5_K_NUMBER_KIND, 6, MB5_K_CYCLE_KIND, 7,
+        MB5_K_PALETTE_KIND, 8, MB5_K_SCROLLER_KIND, 9, MB5_K_SLIDER_KIND, 11,
+        MB5_K_STRING_KIND, 12, MB5_K_TEXT_KIND, 13
+    };
+    unsigned i;
+
+    for (i = 0; n->kind == MB5_N_FUNCTION && i < sizeof kind / sizeof *kind; i += 2)
+        if (kind[i] == n->op)
+            return kind[i + 1];
+    return 0;
+}
+
+int mb5_gadget_tag(const char *text, long length)
+{
+    /* the names ACE knows; numbers of libraries/gadtools.h of AmigaOS */
+    static const struct { const char *name; int number; } tags[] = {
+        {"GTBB_RECESSED", 51}, {"GTCB_CHECKED", 4}, {"GTCY_ACTIVE", 15},
+        {"GTCY_LABELS", 14}, {"GTIN_MAXCHARS", 48}, {"GTIN_NUMBER", 47},
+        {"GTLV_LABELS", 6}, {"GTLV_READONLY", 7}, {"GTLV_SCROLLWIDTH", 8},
+        {"GTLV_SELECTED", 54}, {"GTLV_SHOWSELECTED", 53}, {"GTLV_TOP", 5},
+        {"GTMX_ACTIVE", 10}, {"GTMX_LABELS", 9}, {"GTMX_SPACING", 61}, {"GTNM_BORDER", 58},
+        {"GTNM_NUMBER", 13}, {"GTPA_COLOR", 17}, {"GTPA_COLOROFFSET", 18},
+        {"GTPA_DEPTH", 16}, {"GTPA_INDICATORHEIGHT", 20}, {"GTPA_INDICATORWIDTH", 19},
+        {"GTPA_NUMCOLORS", 70}, {"GTSC_ARROWS", 59}, {"GTSC_OVERLAP", 24},
+        {"GTSC_TOP", 21}, {"GTSC_TOTAL", 22}, {"GTSC_VISIBLE", 23}, {"GTSL_DISPFUNC", 44},
+        {"GTSL_LEVEL", 40}, {"GTSL_LEVELFORMAT", 42}, {"GTSL_LEVELPLACE", 43},
+        {"GTSL_MAX", 39}, {"GTSL_MAXLEVELLEN", 41}, {"GTSL_MIN", 38},
+        {"GTST_MAXCHARS", 46}, {"GTST_STRING", 45}, {"GTTX_BORDER", 57},
+        {"GTTX_COPYTEXT", 12}, {"GTTX_TEXT", 11}
     };
     unsigned i;
 
     for (i = 0; i < sizeof tags / sizeof *tags; i++)
-        if (same(n->text, n->length, tags[i], (long)strlen(tags[i])))
-            return 1;
-    return 0;
+        if (same(text, length, tags[i].name, (long)strlen(tags[i].name)))
+            return tags[i].number;
+    return -1;
 }
 
 /* GADGET id,state,value,rectangle,type,tag=value,... */
@@ -489,14 +507,14 @@ static void check_gadget(struct checker *c, const struct mb5_node *n)
 
     if (!first || first->kind == MB5_N_WORD || !(type = child(n, 4)))
         return;
-    is_new = type->kind != MB5_N_WORD;
+    is_new = mb5_gadget_kind(type) > 0;
     *(is_new ? &c->new_gadgets : &c->old_gadgets) = 1;
     if (c->old_gadgets && c->new_gadgets)
         error(c, MB5_E_COMBINATION, n, "GADGET", 6);
     if (is_new)
         for (tag = type->next; tag; tag = tag->next)
             if (tag->kind == MB5_N_BINARY && tag->op == MB5_OP_SIGN + '=' &&
-                tag->child->kind == MB5_N_NAME && !is_gadget_tag(tag->child))
+                tag->child->kind == MB5_N_NAME && mb5_gadget_tag(tag->child->text, tag->child->length) < 0)
                 error_name(c, MB5_E_NAME_UNKNOWN, tag->child);
 }
 

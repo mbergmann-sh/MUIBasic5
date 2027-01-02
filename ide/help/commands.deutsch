@@ -78,6 +78,12 @@ Mehrere Zeilen, wo eine Anweisung erwartet wird, zum Beispiel nach THEN (ACE).
 >BREAK OFF
 >BREAK STOP
 Ruft eine Routine auf, wenn der Benutzer das Programm abbrechen will. ON schaltet ein, OFF aus. STOP merkt sich das Ereignis bis ON.
+@BUTTON
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), BUTTON[, style[, font$, size[, textstyle]]]
+Ein Knopf für GADGET. Stil 1 kehrt ihn beim Klick um, 2 zeichnet einen Kasten, 3 hat keinen Rahmen (ACE).
+@BUTTON_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), BUTTON_KIND
+Ein Knopf (ACE).
 @BYTE
 >BYTE member
 Ein Feld einer STRUCT oder CLASS mit einem Byte, 0 bis 255 (ACE, MB5).
@@ -108,6 +114,9 @@ Macht mit einem anderen Programm weiter. Variablen aus COMMON, oder ALL, bleiben
 @CHDIR
 >CHDIR path$
 Wechselt das aktuelle Verzeichnis.
+@CHECKBOX_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), CHECKBOX_KIND[, GTCB_Checked=1]
+Ein Kästchen zum Abhaken (ACE).
 @CHIPSET
 >CHIPSET
 Die Grafikchips: 0 OCS, 1 ECS, 2 AGA (ACE).
@@ -194,6 +203,9 @@ Machen aus 2, 4, 4 oder 8 Zeichen einer Direktzugriffsdatei wieder eine Zahl: IN
 >CVS(text$)
 >CVD(text$)
 Machen aus 2, 4, 4 oder 8 Zeichen einer Direktzugriffsdatei wieder eine Zahl: INTEGER, LONG, SINGLE, DOUBLE. MKI$ usw. schreiben sie.
+@CYCLE_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), CYCLE_KIND, GTCY_Labels=a$()
+Ein Knopf, der zum nächsten Text aus a$() wechselt (ACE).
 @DATA
 >DATA 1, 2, text, "a, b"
 Werte für READ. Texte brauchen Anführungszeichen nur bei Komma, Doppelpunkt oder Leerzeichen am Rand.
@@ -317,6 +329,9 @@ Die Klasse bekommt alle Felder der anderen und kann an ihrer Stelle stehen (ACE)
 @FIELD
 >FIELD #n, 20 AS name$, 4 AS age$
 Teilt den Satz einer Direktzugriffsdatei in Variablen auf. Nur mit LSET und RSET füllen.
+@FILEBOX$
+>FILEBOX$(title$[, drawer$])
+Lässt den Benutzer eine Datei wählen und liefert den ganzen Pfad oder einen leeren Text (ACE).
 @FILES
 >FILES [path$]
 Zeigt ein Verzeichnis an.
@@ -353,6 +368,25 @@ Gibt Speicher von ALLOC zurück. Eine andere Adresse ist Fehler 5, 0 bewirkt nich
 >name = value
 >END FUNCTION
 Teil von DECLARE. In MB5 auch ein Unterprogramm, das einen Wert liefert und sich selbst aufrufen darf.
+@GADGET
+>GADGET id, ON|OFF, value, (x1,y1)-(x2,y2), type[, style[, font$, size[, textstyle]]]
+>GADGET id, ON|OFF, text$, (x1,y1)-(x2,y2), ..._KIND[, TAG=value, ...]
+>GADGET id, ON|OFF
+>GADGET WAIT id
+>GADGET CLOSE id
+>GADGET MOD id, position[, maximum]
+>GADGET SETATTR id, TAG=value, ...
+>GADGET FONT name$, size
+>GADGET OUTPUT id
+>GADGET(n)
+>GADGET GETATTR(id, TAG)
+>ON GADGET GOSUB label
+>GADGET ON
+Knöpfe, Eingabefelder und Schieber in einem Fenster. type ist BUTTON, STRING, LONGINT, POTX oder POTY, oder eine Art mit ..._KIND der gadtools.library; ein Programm benutzt nur die einen oder die anderen. WAIT 0 wartet auf irgendeinen. GADGET(0): wurde einer benutzt, (1) seine Nummer, 256 ist das Schließsymbol, (2) sein Text als Adresse für CSTR oder seine Zahl, (3) Stellung oder Auswahl (ACE).
+
+Beispiel:
+GADGET 1, ON, "Stopp", (10,10)-(90,26), BUTTON
+GADGET WAIT 1
 @GENERIC
 >GENERIC [type] METHOD name(CLASS, ATOM, type) : ON class, #:word : END GENERIC
 Nennt die METHODs eines Namens. Ein Aufruf führt die aus, die zu den Objekten passt, oder die der Klasse, die sie erweitern (ACE).
@@ -360,6 +394,9 @@ Nennt die METHODs eines Namens. Ein Aufruf führt die aus, die zu den Objekten pa
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
 Liest einen Satz einer Direktzugriffsdatei oder legt einen Bildausschnitt in einem Feld ab. Umgekehrt arbeitet PUT.
+@GETATTR
+>GADGET GETATTR(id, TAG)
+Was ein Schalter der gadtools.library gerade zeigt. Texte sind Adressen für CSTR (ACE).
 @GLOBAL
 >GLOBAL [type] name [, name ...]
 Variablen, die das ganze Programm kennt, auch jede SUB ohne SHARED. Typ ist LONGINT, SHORTINT, SINGLE, STRING oder ADDRESS (ACE).
@@ -393,12 +430,21 @@ Fragt den Benutzer nach Werten oder liest sie aus einer Datei. Ein Komma statt ;
 @INPUT$
 >INPUT$(count[, #n])
 Wartet auf so viele Tasten, ohne sie zu zeigen, oder liest Zeichen aus einer Datei.
+@INPUTBOX
+>INPUTBOX(prompt$[, title$[, default$[, x, y]]])
+Fragt in einem kleinen Fenster nach einer ganzen Zahl. Ohne Eingabe oder bei Abbruch 0 (ACE).
+@INPUTBOX$
+>INPUTBOX$(prompt$[, title$[, default$[, x, y]]])
+Fragt in einem kleinen Fenster nach einem Text. Bei Abbruch ist er leer (ACE).
 @INSTR
 >INSTR([start,] text$, search$)
 Die Stelle von search$ in text$, ab 1. 0, wenn es nicht vorkommt.
 @INT
 >INT(number)
 Die nächstkleinere ganze Zahl: INT(-2.3) ist -3.
+@INTEGER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), INTEGER_KIND[, GTIN_Number=n]
+Ein Feld für eine ganze Zahl (ACE).
 @INVOKABLE
 >SUB type name(...) INVOKABLE
 ACE braucht dieses Wort, damit INVOKE einen Wert liefert. Hier darf es stehen oder fehlen (ACE).
@@ -438,6 +484,9 @@ Zeichnet eine Linie, mit b einen Rahmen, mit bf ein gefülltes Rechteck. LINE INP
 >LIST [from][-to]
 >LLIST
 Direktmodus: Zeigt das Programm. LLIST druckt es.
+@LISTVIEW_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), LISTVIEW_KIND, GTLV_Labels=a$()
+Eine Liste zum Auswählen. a$() enthält die Zeilen (ACE).
 @LLIST
 >LIST [from][-to]
 >LLIST
@@ -544,6 +593,13 @@ Der Rest einer ganzzahligen Division. 17 MOD 5 ist 2.
 >MOUSE OFF
 >MOUSE STOP
 MOUSE(0): 0 keine Taste, 1 bis 3 so oft geklickt, negativ, solange gehalten wird. Zuerst lesen. Danach sind MOUSE(1), (2) x und y jetzt, (3), (4) beim Drücken, (5), (6) beim Loslassen.
+@MSGBOX
+>MSGBOX text$, button$
+>answer = MSGBOX(text$, left$, right$)
+Zeigt eine Meldung. Bei zwei Knöpfen liefert der linke -1, der rechte 0 (ACE).
+@MX_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), MX_KIND, GTMX_Labels=a$()
+Auswahlknöpfe, von denen einer an ist (ACE).
 @NAME
 >NAME old$ AS new$
 Benennt eine Datei um.
@@ -556,6 +612,9 @@ Ende einer FOR-Schleife. NEXT j, i schließt zwei.
 @NOT
 >NOT a
 Aus wahr wird falsch. Dreht jedes Bit um: NOT 0 ist -1.
+@NUMBER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), NUMBER_KIND, GTNM_Number=n
+Zeigt eine Zahl an (ACE).
 @OBJECT.AX
 >OBJECT.AX id, value
 >OBJECT.AY id, value
@@ -664,6 +723,9 @@ Füllt eine Fläche ab diesem Punkt bis zur Randfarbe. Nach SCREEN 1 bis 13 (MB5) 
 >PALETTE USING array%
 >PALETTE
 Mischt eine Farbe. Die Anteile sind 0 bis 1, etwa .5. Nach SCREEN 1 bis 13 (MB5) ist es eine Farbe des PC: 0 bis 15, bei SCREEN 9 0 bis 63. Allein stellt es die ersten Farben wieder her.
+@PALETTE_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), PALETTE_KIND, GTPA_Depth=planes
+Eine Auswahl von Farben (ACE).
 @PATTERN
 >PATTERN [line][, area%]
 Muster für Linien, 16 Bit, und für Flächen, ein INTEGER-Feld mit 2, 4, 8 ... Werten.
@@ -840,6 +902,9 @@ Die Elemente:
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
+@SCROLLER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), SCROLLER_KIND, GTSC_Total=n, GTSC_Visible=n
+Ein Rollbalken (ACE).
 @SELECT
 >SELECT CASE value
 >CASE value, value TO value, IS < value
@@ -853,6 +918,9 @@ Führt die Anweisungen hinter dem ersten CASE aus, das zum Wert passt. Nur MB5.
 >SERIAL CLOSE #n
 >SERIAL(n, what)
 Die serielle Schnittstelle. settings$ ist Parität (N E O M S), Datenbits und Stoppbits wie "N81", dann nach Wunsch 3 oder 7 Leitungen, X für XON/XOFF, S geteilt, F schnell. SERIAL(n, 0) ist die Zahl der wartenden Zeichen, 1 bis 12 sind die Einstellungen. ERR: 300 bis 304 (ACE).
+@SETATTR
+>GADGET SETATTR id, TAG=value, ...
+Ändert einen Schalter der gadtools.library, zum Beispiel GTSL_Level=5 oder GTTX_Text="neu" (ACE).
 @SGN
 >SGN(number)
 -1, 0 oder 1: negativ, null, positiv.
@@ -887,6 +955,9 @@ Bytes, die eine Variable dieses Typs im Speicher belegt, zum Beispiel ist SIZEOF
 >SLEEP
 >SLEEP FOR seconds
 Wartet auf Taste, Maus oder ein Ereignis und braucht dabei keine Rechenzeit. Mit FOR (ACE, MB5) wartet es so lange, auch Bruchteile einer Sekunde.
+@SLIDER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), SLIDER_KIND, GTSL_Min=n, GTSL_Max=n, GTSL_Level=n
+Ein Schieber für eine Zahl (ACE).
 @SOUND
 >SOUND frequency, duration[, volume[, voice]]
 >SOUND WAIT
@@ -930,6 +1001,9 @@ Texte; der Name braucht dann kein $. Nur ACE.
 >STRING$(count, code)
 >STRING$(count, text$)
 Ein Text, der ein Zeichen wiederholt.
+@STRING_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), STRING_KIND[, GTST_String=a$]
+Ein Feld für Text (ACE).
 @STRUCT
 >STRUCT name : type member [SIZE n] : END STRUCT
 >DECLARE STRUCT name variable, *pointer
@@ -957,6 +1031,9 @@ Tangens eines Winkels im Bogenmaß.
 @TASKPROC
 >SUB name TASKPROC
 Eine SUB, die als eigener Task läuft. @name ist die Adresse für AddTask. Darin gibt es Zahlen, Speicher und Bibliotheken, aber kein PRINT, keine Dateien und Fenster. Variablen für beide Seiten sind GLOBAL. Am Ende wartet die SUB, bis das Programm den Task entfernt (ACE).
+@TEXT_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), TEXT_KIND, GTTX_Text=a$
+Zeigt einen Text an (ACE).
 @THEN
 >IF condition THEN ...
 Teil von IF. Ein einzelner Name nach THEN ist eine Sprungmarke.
