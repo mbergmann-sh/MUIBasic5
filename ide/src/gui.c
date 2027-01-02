@@ -13,7 +13,7 @@
 
 Object *gui_pages, *gui_titles, *gui_messages;
 static Object *strip, *status, *position, *language, *target;
-static char status_text[256], position_text[160], target_text[160], title_text[160];
+static char status_text[256], hint_text[256], position_text[160], target_text[160], title_text[160];
 
 /* ------------------------------------------------------------- menus --- */
 
@@ -184,7 +184,6 @@ static Object *button(int which, ULONG id, LONG help)
         ImageButtonFrame,
         MUIA_Background, MUII_ImageButtonBack,
         MUIA_InputMode, MUIV_InputMode_RelVerify,
-        MUIA_InnerLeft, 3, MUIA_InnerRight, 3, MUIA_InnerTop, 2, MUIA_InnerBottom, 2,
         MUIA_ShortHelp, (Tag)txt(help),
         MUIA_FixWidth, PICTURE_SIZE, MUIA_FixHeight, PICTURE_SIZE,
         MUIA_Pixmap_Width, PICTURE_SIZE, MUIA_Pixmap_Height, PICTURE_SIZE,
@@ -206,7 +205,6 @@ static Object *gap(void)
 static Object *make_toolbar(void)
 {
     return HGroup,
-        MUIA_Group_HorizSpacing, 1,
         Child, button(PIC_NEW, ID_NEW, MSG_HELP_NEW),
         Child, button(PIC_OPEN, ID_OPEN, MSG_HELP_OPEN),
         Child, button(PIC_SAVE, ID_SAVE, MSG_HELP_SAVE),
@@ -284,7 +282,6 @@ BOOL gui_open(void)
                 MUIA_Listview_List, (Tag)gui_messages,
             End,
             Child, HGroup,
-                MUIA_Group_HorizSpacing, 2,
                 Child, status = TextObject,
                     TextFrame,
                     MUIA_Background, MUII_TextBack,
@@ -324,8 +321,19 @@ void gui_status(const char *format, ...)
     va_start(args, format);
     vsnprintf(status_text, sizeof status_text, format, args);
     va_end(args);
+    *hint_text = '\0';
     set(status, MUIA_Text_Contents, status_text);
 }
+
+void gui_hint(const char *text)
+{
+    if (!*text && !*hint_text)
+        return;
+    snprintf(hint_text, sizeof hint_text, "%s", text);
+    set(status, MUIA_Text_Contents, *hint_text ? hint_text : status_text);
+}
+
+const char *gui_hint_text(void) { return hint_text; }
 
 const char *gui_status_text(void) { return status_text; }
 

@@ -39,12 +39,20 @@
 #define MUIA_MB5Editor_Marks         MB5_TAG(0x09) /* ..G ULONG, other after a change of marks */
 #define MUIA_MB5Editor_StopPen       MB5_TAG(0x0a) /* ..G LONG */
 #define MUIA_MB5Editor_CurrentPen    MB5_TAG(0x0b) /* ..G LONG */
+#define MUIA_MB5Editor_Colours       MB5_TAG(0x0c) /* .S. struct MUI_PenSpec[MB5_COLOURS] */
+#define MUIA_MB5Editor_Hover         MB5_TAG(0x0d) /* .S. BOOL, look for the word below the mouse */
+#define MUIA_MB5Editor_Word          MB5_TAG(0x0e) /* ..G char *, keyword below the mouse or "" */
+#define MUIM_MB5Editor_Look          MB5_TAG(0x16) /* private: timer */
 #define MUIM_MB5Editor_SetText       MB5_TAG(0x10) /* load a whole program */
 #define MUIM_MB5Editor_ColourLines   MB5_TAG(0x11) /* at once; returns wrong columns found */
 #define MUIM_MB5Editor_GetText       MB5_TAG(0x13) /* without colours; FreeVec() it */
 #define MUIM_MB5Editor_ToggleStop    MB5_TAG(0x14) /* breakpoint in this line, from 1 */
 #define MUIM_MB5Editor_NextStop      MB5_TAG(0x15) /* the first one below this line, or 0 */
 #define MUIM_MB5Editor_Tick          MB5_TAG(0x12) /* private: timer */
+
+/* for MUIA_MB5Editor_Colours: keywords, texts and breakpoints, numbers, comments */
+#define MB5_COLOURS 4
+extern const ULONG mb5editor_rgb[MB5_COLOURS];     /* 0xRRGGBB, without settings */
 
 struct MUIP_MB5Editor_SetText     { ULONG MethodID; CONST_STRPTR text; };
 struct MUIP_MB5Editor_ToggleStop  { ULONG MethodID; LONG line; };

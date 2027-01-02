@@ -544,3 +544,24 @@ MSG_Q_DELAY (178//)
 MSG_Q_INCLUDE (179//)
 %s: convert this file, too, and insert it by hand
 ;
+MSG_PREFS_EDITOR (180//)
+Editor
+;
+MSG_PREFS_KEYWORDS (181//)
+_Keywords
+;
+MSG_PREFS_TEXTS (182//)
+_Texts
+;
+MSG_PREFS_NUMBERS (183//)
+Num_bers
+;
+MSG_PREFS_COMMENTS (184//)
+Co_mments
+;
+MSG_PREFS_HOVER (185//)
+S_yntax of the word below the mouse in the status line
+;
+MSG_PREFS_FACTORY (186//)
+_Default colours
+;

@@ -32,18 +32,26 @@
 #define ANY_COLOUR  0xff   /* blanks: the colour does not show */
 #define TICK_MS     40
 #define TICK_PAUSE  3      /* ticks without a change before colouring starts */
+#define LOOK_MS     200    /* the word below the mouse */
+#define WORD_SIZE   32
 #define TICK_WORK   2      /* then work 1 to 2 fiftieths of a second per tick */
 
 enum { C_NORMAL, C_KEYWORD, C_STRING, C_NUMBER, C_COMMENT, COLOURS };
 
-/* RGB for pens 1.. of the colour map. Later this becomes a setting. */
-static const ULONG rgb[COLOURS] = {
-    0, 0x0000a0, 0x900000, 0x006000, 0x606060
-};
+/* For pens 1.. of the colour map */
+const ULONG mb5editor_rgb[MB5_COLOURS] = { 0x0000a0, 0x900000, 0x006000, 0x606060 };
 
 struct Data {
     LONG  pens[COLOURS];      /* pens[0] belongs to colour 1 */
-    BOOL  have_pens;
+    LONG  got[COLOURS];       /* as MUI_ObtainPen() returned them */
+    BOOL  have_pens, have_specs;
+    struct MUI_PenSpec specs[MB5_COLOURS];
+    BOOL  hover, shown, looking;
+    LONG  look_x, look_y;     /* column and line at the last look */
+    ULONG look_edits;
+    char  word[WORD_SIZE];
+    struct MUI_InputHandlerNode look;
+    Object *wide;             /* horizontal slider */
     BOOL  highlight;
     BOOL  modified;
     LONG  dialect;
@@ -481,8 +489,12 @@ static void free_pens(Object *obj, struct Data *d)
 {
     LONG i;
     if (d->have_pens)
-        for (i = 0; i < COLOURS - 1; i++)
-            ReleasePen(_screen(obj)->ViewPort.ColorMap, d->pens[i]);
+        for (i = 0; i < COLOURS - 1; i++) {
+            if (d->got[i] != -1)
+                MUI_ReleasePen(muiRenderInfo(obj), d->got[i]);
+            else
+                ReleasePen(_screen(obj)->ViewPort.ColorMap, d->pens[i]);
+        }
     d->have_pens = FALSE;
 }
 
@@ -490,13 +502,146 @@ static void get_pens(Object *obj, struct Data *d)
 {
     LONG i;
     for (i = 0; i < COLOURS - 1; i++) {
-        ULONG c = rgb[i + 1];
+        ULONG c = mb5editor_rgb[i];
+
+        d->got[i] = d->have_specs ? MUI_ObtainPen(muiRenderInfo(obj), &d->specs[i], 0) : -1;
+        if (d->got[i] != -1) {                   /* other values below 0 are good */
+            d->pens[i] = MUIPEN(d->got[i]);
+            continue;
+        }
         d->pens[i] = ObtainBestPen(_screen(obj)->ViewPort.ColorMap,
             ((c >> 16) & 255) * 0x01010101UL, ((c >> 8) & 255) * 0x01010101UL,
             (c & 255) * 0x01010101UL,
             OBP_Precision, PRECISION_GUI, OBP_FailIfBad, FALSE, TAG_DONE);
     }
     d->have_pens = TRUE;
+}
+
+/* New colours from the settings */
+static void set_colours(Object *obj, struct Data *d, const struct MUI_PenSpec *specs)
+{
+    if (d->have_specs && !memcmp(d->specs, specs, sizeof d->specs))
+        return;
+    CopyMem((APTR)specs, d->specs, sizeof d->specs);
+    d->have_specs = TRUE;
+    if (!d->setup)
+        return;
+    free_pens(obj, d);
+    get_pens(obj, d);
+    if (d->shown)
+        MUI_Redraw(obj, MADF_DRAWOBJECT);
+    marks_changed(obj, d);
+}
+
+/* ---- the word below the mouse */
+
+static void tell_word(Object *obj, struct Data *d, const char *word, LONG length)
+{
+    if (length >= WORD_SIZE)
+        length = 0;
+    if ((LONG)strlen(d->word) == length && !memcmp(d->word, word, length))
+        return;
+    CopyMem((APTR)word, d->word, length);
+    d->word[length] = '\0';
+    set(obj, MUIA_MB5Editor_Word, d->word);
+}
+
+/* The column at so many pixels from the start of the line, or -1 */
+static LONG column_at(struct IClass *cl, Object *obj, const char *s, LONG n, LONG x)
+{
+    struct TextFont *font = (struct TextFont *)super_get(cl, obj, MUIA_Font);
+    LONG wide = font ? font->tf_XSize : 0, tab, i, at = 0;
+
+    if (wide < 1 || (font->tf_Flags & FPF_PROPORTIONAL))
+        return -1;
+    tab = super_get(cl, obj, MUIA_TextEditor_TabSize) * wide;
+    for (i = 0; i < n; i++) {
+        at += s[i] == '\t' && tab > 0 ? tab - at % tab : wide;
+        if (x < at)
+            return i;
+    }
+    return -1;
+}
+
+static void look(struct IClass *cl, Object *obj)
+{
+    struct Data *d = INST_DATA(cl, obj);
+    struct Window *w = _window(obj);
+    LONG x, y, height, n, column;
+    Object *slider;
+    IPTR first = 0;
+    struct mb5_lexer lx;
+    struct mb5_token t;
+    STRPTR line;
+    BOOL busy = d->busy;
+
+    if (!w)
+        return;
+    x = w->MouseX;
+    y = w->MouseY;
+    height = super_get(cl, obj, MUIA_TextEditor_Prop_DeltaFactor);
+    if (!(w->Flags & WFLG_WINDOWACTIVE) || height < 1 || x < _mleft(obj) ||
+        x > _mright(obj) || y < _mtop(obj) || y > _mbottom(obj)) {
+        d->look_y = -1;
+        tell_word(obj, d, "", 0);
+        return;
+    }
+    if ((slider = d->wide))
+        get(slider, MUIA_Prop_First, &first);
+    x += (LONG)first - _mleft(obj);
+    y = (super_get(cl, obj, MUIA_TextEditor_Prop_First) + y - _mtop(obj)) / height;
+    if (x == d->look_x && y == d->look_y && d->edits == d->look_edits)
+        return;
+    d->look_x = x;
+    d->look_y = y;
+    d->look_edits = d->edits;
+    if (y >= d->lines) {
+        tell_word(obj, d, "", 0);
+        return;
+    }
+    d->busy = TRUE;
+    line = (STRPTR)DoSuperMethod(cl, obj, MUIM_TextEditor_ExportBlock,
+        MUIF_TextEditor_ExportBlock_FullLines |
+        MUIF_TextEditor_ExportBlock_TakeBlock, 0, y, 0, y);
+    d->busy = busy;
+    if (!line)
+        return;
+    n = read_line(d, (const char *)line);
+    FreeVec(line);
+    column = column_at(cl, obj, d->text, n, x);
+    mb5_lex_init(&lx, d->text, n);
+    lx.dialect = (enum mb5_dialect)d->dialect;
+    while (column >= 0 && mb5_lex_next(&lx, &t) != MB5_T_END)
+        if (column < t.start + t.length) {
+            if (column >= t.start && t.cls == MB5_T_KEYWORD) {
+                tell_word(obj, d, d->text + t.start, t.length);
+                return;
+            }
+            break;
+        }
+    tell_word(obj, d, "", 0);
+}
+
+static void look_stop(Object *obj, struct Data *d)
+{
+    if (d->looking)
+        DoMethod(_app(obj), MUIM_Application_RemInputHandler, (IPTR)&d->look);
+    d->looking = FALSE;
+    d->look_y = -1;
+    tell_word(obj, d, "", 0);
+}
+
+static void look_start(Object *obj, struct Data *d)
+{
+    if (d->looking || !d->hover || !d->shown)
+        return;
+    d->look.ihn_Object = obj;
+    d->look.ihn_Millis = LOOK_MS;
+    d->look.ihn_Flags  = MUIIHNF_TIMER;
+    d->look.ihn_Method = MUIM_MB5Editor_Look;
+    d->look_y = -1;
+    DoMethod(_app(obj), MUIM_Application_AddInputHandler, (IPTR)&d->look);
+    d->looking = TRUE;
 }
 
 static IPTR editor_new(struct IClass *cl, Object *obj, struct opSet *msg)
@@ -520,6 +665,7 @@ static IPTR editor_new(struct IClass *cl, Object *obj, struct opSet *msg)
     d = INST_DATA(cl, obj);
     d->highlight = GetTagData(MUIA_MB5Editor_Highlight, TRUE, msg->ops_AttrList);
     d->dialect = GetTagData(MUIA_MB5Editor_Dialect, MB5_AMIGABASIC, msg->ops_AttrList);
+    d->wide = (Object *)GetTagData(MUIA_TextEditor_HorizontalSlider, 0, msg->ops_AttrList);
     d->lines = 1;
     dirty_none(d);
     super_set(cl, obj, MUIA_TextEditor_ColorMap, (IPTR)d->pens);
@@ -557,6 +703,15 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
                 }
                 d->highlight = on;
             }
+            if ((t = FindTagItem(MUIA_MB5Editor_Colours, list)) && t->ti_Data)
+                set_colours(obj, d, (const struct MUI_PenSpec *)t->ti_Data);
+            if ((t = FindTagItem(MUIA_MB5Editor_Hover, list))) {
+                d->hover = t->ti_Data != 0;
+                if (d->hover)
+                    look_start(obj, d);
+                else
+                    look_stop(obj, d);
+            }
             if ((t = FindTagItem(MUIA_MB5Editor_Modified, list)))
                 d->modified = t->ti_Data != 0;
             if ((t = FindTagItem(MUIA_MB5Editor_Current, list)) &&
@@ -573,8 +728,12 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
                 }
             }
             result = DoSuperMethodA(cl, obj, msg);
+            /* Undoing the first change sets ContentsChanged to FALSE, which it
+               already is here, so nobody would tell. */
             if (!d->busy &&
-                GetTagData(MUIA_TextEditor_ContentsChanged, FALSE, list))
+                (GetTagData(MUIA_TextEditor_ContentsChanged, FALSE, list) ||
+                 (d->setup && d->edits &&
+                  !GetTagData(MUIA_TextEditor_UndoAvailable, TRUE, list))))
                 text_changed(cl, obj);
             return result;
         }
@@ -590,6 +749,7 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
                 case MUIA_MB5Editor_Marks:     *g->opg_Storage = d->marks;     return TRUE;
                 case MUIA_MB5Editor_StopPen:   *g->opg_Storage = d->pens[C_STRING - 1]; return TRUE;
                 case MUIA_MB5Editor_CurrentPen: *g->opg_Storage = d->pens[C_KEYWORD - 1]; return TRUE;
+                case MUIA_MB5Editor_Word:      *g->opg_Storage = (IPTR)d->word; return TRUE;
                 case MUIA_MB5Editor_Edits:     *g->opg_Storage = d->edits;     return TRUE;
                 case MUIA_MB5Editor_Blocks:    *g->opg_Storage = d->blocks;    return TRUE;
                 case MUIA_MB5Editor_Lines:     *g->opg_Storage = d->lines;     return TRUE;
@@ -614,11 +774,20 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
             d = INST_DATA(cl, obj);
             d->lines = super_get(cl, obj, MUIA_TextEditor_Prop_Entries);
             tick_start(obj, d);
+            d->shown = TRUE;
+            look_start(obj, d);
             return result;
 
         case MUIM_Hide:
-            tick_stop(obj, INST_DATA(cl, obj));
+            d = INST_DATA(cl, obj);
+            tick_stop(obj, d);
+            look_stop(obj, d);
+            d->shown = FALSE;
             break;
+
+        case MUIM_MB5Editor_Look:
+            look(cl, obj);
+            return 0;
 
         case MUIM_MB5Editor_Tick:
             tick(cl, obj);
@@ -700,6 +869,13 @@ static void numbers_click(Object *obj, struct LnData *d, LONG my)
         DoMethod(d->editor, MUIM_MB5Editor_ToggleStop, line);
 }
 
+/* The background the user has chosen: a colour, a pattern or a picture */
+static void background(Object *obj, LONG top, LONG bottom)
+{
+    DoMethod(obj, MUIM_DrawBackground, _mleft(obj), top, _mwidth(obj), bottom - top + 1,
+             _mleft(obj), top, 0);
+}
+
 static void numbers_draw(Object *obj, struct LnData *d)
 {
     struct RastPort *rp = _rp(obj);
@@ -723,8 +899,6 @@ static void numbers_draw(Object *obj, struct LnData *d)
     clip = MUI_AddClipping(muiRenderInfo(obj), _mleft(obj), top,
                            _mwidth(obj), bottom - top + 1);
     SetFont(rp, font);
-    SetABPenDrMd(rp, MUIPEN(_pens(obj)[MPEN_SHADOW]),
-                 MUIPEN(_pens(obj)[MPEN_BACKGROUND]), JAM2);
     get(d->editor, MUIA_MB5Editor_Current, &v);
     current = (LONG)v;
     stop = DoMethod(d->editor, MUIM_MB5Editor_NextStop, line);
@@ -745,16 +919,16 @@ static void numbers_draw(Object *obj, struct LnData *d)
             get(d->editor, MUIA_MB5Editor_CurrentPen, &v);
             pen = (LONG)v;
         }
-        SetABPenDrMd(rp, MUIPEN(_pens(obj)[pen < 0 ? MPEN_SHADOW : MPEN_SHINE]),
-                     pen < 0 ? MUIPEN(_pens(obj)[MPEN_BACKGROUND]) : MUIPEN(pen), JAM2);
+        background(obj, y, y + height - 1);
+        if (pen >= 0)
+            SetABPenDrMd(rp, MUIPEN(_pens(obj)[MPEN_SHINE]), MUIPEN(pen), JAM2);
+        else
+            SetABPenDrMd(rp, MUIPEN(_pens(obj)[MPEN_TEXT]), 0, JAM1);
         Move(rp, x, y + font->tf_Baseline);
         Text(rp, (CONST_STRPTR)buf, DIGITS);
     }
-    if (y <= bottom) {
-        SetAPen(rp, MUIPEN(_pens(obj)[MPEN_BACKGROUND]));
-        RectFill(rp, _mleft(obj), y < top ? top : y,
-                 _mright(obj), bottom);
-    }
+    if (y <= bottom)
+        background(obj, y < top ? top : y, bottom);
     SetDrMd(rp, JAM1);                           /* texts of MUI count on it */
     MUI_RemoveClipping(muiRenderInfo(obj), clip);
 }

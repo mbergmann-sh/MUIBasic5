@@ -231,6 +231,13 @@ extern struct Library *LocaleBase;
 #define MSG_Q_MISSING 177
 #define MSG_Q_DELAY 178
 #define MSG_Q_INCLUDE 179
+#define MSG_PREFS_EDITOR 180
+#define MSG_PREFS_KEYWORDS 181
+#define MSG_PREFS_TEXTS 182
+#define MSG_PREFS_NUMBERS 183
+#define MSG_PREFS_COMMENTS 184
+#define MSG_PREFS_HOVER 185
+#define MSG_PREFS_FACTORY 186
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -420,6 +427,13 @@ extern struct Library *LocaleBase;
 #define MSG_Q_MISSING_STR "%s is not there in MUIBasic5 yet"
 #define MSG_Q_DELAY_STR "%s ... NEXT without anything inside is a pause now, 10000 rounds last one second"
 #define MSG_Q_INCLUDE_STR "%s: convert this file, too, and insert it by hand"
+#define MSG_PREFS_EDITOR_STR "Editor"
+#define MSG_PREFS_KEYWORDS_STR "_Keywords"
+#define MSG_PREFS_TEXTS_STR "_Texts"
+#define MSG_PREFS_NUMBERS_STR "Num_bers"
+#define MSG_PREFS_COMMENTS_STR "Co_mments"
+#define MSG_PREFS_HOVER_STR "S_yntax of the word below the mouse in the status line"
+#define MSG_PREFS_FACTORY_STR "_Default colours"
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -617,6 +631,13 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_Q_MISSING, (STRPTR)MSG_Q_MISSING_STR },
     { MSG_Q_DELAY, (STRPTR)MSG_Q_DELAY_STR },
     { MSG_Q_INCLUDE, (STRPTR)MSG_Q_INCLUDE_STR },
+    { MSG_PREFS_EDITOR, (STRPTR)MSG_PREFS_EDITOR_STR },
+    { MSG_PREFS_KEYWORDS, (STRPTR)MSG_PREFS_KEYWORDS_STR },
+    { MSG_PREFS_TEXTS, (STRPTR)MSG_PREFS_TEXTS_STR },
+    { MSG_PREFS_NUMBERS, (STRPTR)MSG_PREFS_NUMBERS_STR },
+    { MSG_PREFS_COMMENTS, (STRPTR)MSG_PREFS_COMMENTS_STR },
+    { MSG_PREFS_HOVER, (STRPTR)MSG_PREFS_HOVER_STR },
+    { MSG_PREFS_FACTORY, (STRPTR)MSG_PREFS_FACTORY_STR },
 };
 
 
@@ -991,6 +1012,20 @@ static const char MUIBasic5_Block[] =
     MSG_Q_DELAY_STR ""
      "\x00\x00\x00\xb3" "\x00\x32"
     MSG_Q_INCLUDE_STR "\x00"
+     "\x00\x00\x00\xb4" "\x00\x06"
+    MSG_PREFS_EDITOR_STR ""
+     "\x00\x00\x00\xb5" "\x00\x0a"
+    MSG_PREFS_KEYWORDS_STR "\x00"
+     "\x00\x00\x00\xb6" "\x00\x06"
+    MSG_PREFS_TEXTS_STR ""
+     "\x00\x00\x00\xb7" "\x00\x08"
+    MSG_PREFS_NUMBERS_STR ""
+     "\x00\x00\x00\xb8" "\x00\x0a"
+    MSG_PREFS_COMMENTS_STR "\x00"
+     "\x00\x00\x00\xb9" "\x00\x36"
+    MSG_PREFS_HOVER_STR ""
+     "\x00\x00\x00\xba" "\x00\x10"
+    MSG_PREFS_FACTORY_STR ""
 
 };
 

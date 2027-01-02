@@ -36,7 +36,7 @@ enum {                              /* menu items, buttons and other events */
     ID_DEBUG_GO, ID_DEBUG_STEP, ID_DEBUG_OVER, ID_DEBUG_OUT, ID_DEBUG_PAUSE,
     ID_DEBUG_END, ID_DEBUG_JUMP,
     ID_FIND_NEXT, ID_FIND_REPLACE, ID_FIND_ALL,
-    ID_PREFS_WIN_SAVE, ID_PREFS_WIN_USE, ID_PREFS_WIN_CANCEL,
+    ID_PREFS_WIN_SAVE, ID_PREFS_WIN_USE, ID_PREFS_WIN_CANCEL, ID_PREFS_WIN_COLOURS,
     ID_COMMANDS_FILTER, ID_COMMANDS_SHOW
 };
 
@@ -58,6 +58,8 @@ void own_path(char *path, const char *name);
 BOOL gui_open(void);
 void gui_status(const char *format, ...);
 const char *gui_status_text(void);
+void gui_hint(const char *text);    /* in place of the status, until it is "" */
+const char *gui_hint_text(void);
 void gui_position(void);            /* cursor, processor, language, title */
 void gui_target(int cpu, int fpu);  /* marks the menu items */
 void gui_get_target(int *cpu, int *fpu);
@@ -94,7 +96,7 @@ void        doc_show(struct doc *d);
 void        doc_goto(struct doc *d, LONG line, LONG column, BOOL mark);
 struct doc *doc_find(const char *path);
 struct doc *docs_named(const char *name);           /* as on the tab, or NULL */
-void        docs_dialect(void);                     /* colours after a change */
+void        docs_settings(void);                    /* after a change of them */
 void        doc_directory(const struct doc *d, char *path);
 BOOL        docs_may_quit(void);
 void        docs_no_line(void);          /* no line is marked as the current one */
@@ -164,6 +166,8 @@ void    prefs_open(void);
 void    prefs_save(void);
 void    prefs_use(void);
 void    prefs_cancel(void);
+void    prefs_colours(void);        /* back to ours, in the window */
+void    prefs_editor(Object *editor);   /* gives it colours and so on */
 void    prefs_save_as(void);
 void    prefs_load(void);
 void    prefs_write(const char *file);
@@ -178,6 +182,8 @@ Object *commands_text_window(void);
 void    commands_open(void);
 void    commands_filter(void);
 void    commands_show(void);
+/* How to write a command, in one line; "" if it is not known */
+const char *commands_syntax(const char *word);
 void    commands_exit(void);
 
 /* ---- rexx.c */

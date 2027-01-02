@@ -1,0 +1,15 @@
+PRINT: PRINT a; b$, c  |  PRINT USING mask$; a  |  PRINT #n, a
+text: 
+comment: 
+TO: FOR i = 1 TO 10
+TO is no longer: 
+behind TAB: PRINT a; b$, c  |  PRINT USING mask$; a  |  PRINT #n, a
+TAB: 
+CHR$: CHR$(code)
+WHILE: WHILE condition  |  WEND
+below the text: 
+line numbers: 
+XPRINT: 
+PRINT again: PRINT a; b$, c  |  PRINT USING mask$; a  |  PRINT #n, a
+file 1
+colours 1

@@ -146,6 +146,7 @@ void handle(ULONG id)
     case ID_PREFS_WIN_SAVE: case ID_PREFS_SAVE: prefs_save(); break;
     case ID_PREFS_WIN_USE: prefs_use(); break;
     case ID_PREFS_WIN_CANCEL: prefs_cancel(); break;
+    case ID_PREFS_WIN_COLOURS: prefs_colours(); break;
     case ID_PREFS_SAVEAS: prefs_save_as(); break;
     case ID_PREFS_LOAD: prefs_load(); break;
     case ID_PREFS_MUI:  DoMethod(app, MUIM_Application_OpenConfigWindow, 0, 0); break;

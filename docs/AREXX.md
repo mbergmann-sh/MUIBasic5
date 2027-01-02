@@ -11,6 +11,7 @@ Apart from `MENU` none of them opens a requester. Return code 0 is good, 5 means
 | `SAVE`, `SAVEAS FILE/A` | `SAVE` needs a name and refuses a tokenised original |
 | `CLOSE FORCE/S` | closes the tab; a changed text only with `FORCE` |
 | `NAME`, `CHANGED`, `LINES`, `CURSOR`, `TEXT`, `STATUS` | ask; the answer is in `RESULT` |
+| `HINT` | the syntax the status line shows for the word below the mouse, or nothing |
 | `GOTO LINE/A/N,COLUMN/N` | moves the cursor |
 | `TYPE TEXT/A,LINE/S` | inserts text at the cursor, with `LINE` also an end of line |
 | `EDIT COMMAND/A/F` | a command of TextEditor.mcc, such as `UNDO` or `COPY` |

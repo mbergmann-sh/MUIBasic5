@@ -75,19 +75,25 @@ Object *commands_text_window(void)
 }
 
 /* Cuts the file into entries. */
-static BOOL load(void)
+static BOOL load(BOOL quiet)
 {
+    static BOOL missing;
     char path[PATH_SIZE], *s;
     LONG size;
 
     if (data)
         return TRUE;
+    if (quiet && missing)                        /* not again for every word */
+        return FALSE;
     own_path(path, txt(MSG_COMMANDS_FILE));
     if (!(data = read_file(path, &size))) {
         own_path(path, "Help/commands.english");
         data = read_file(path, &size);
     }
     if (!data) {
+        missing = TRUE;
+        if (quiet)
+            return FALSE;
         ask(MSG_REQ_OK, txt(MSG_REQ_NOCOMMANDS), path);
         return FALSE;
     }
@@ -131,7 +137,7 @@ void commands_filter(void)
 
 void commands_open(void)
 {
-    if (!load())
+    if (!load(FALSE))
         return;
     if (!value(list, MUIA_List_Entries))
         commands_filter();
@@ -180,6 +186,30 @@ void commands_show(void)
     for (i = 0; name && i < count; i++)
         if (names[i] == name)
             show(i);
+}
+
+const char *commands_syntax(const char *word)
+{
+    static char line[256];
+    const char *s;
+    LONG i, n = 0;
+
+    *line = '\0';
+    if (!*word || !load(TRUE))
+        return line;
+    for (i = 0; i < count && Stricmp((CONST_STRPTR)names[i], (CONST_STRPTR)word); i++)
+        ;
+    for (s = i < count ? bodies[i] : ""; *s == '>'; ) {
+        if (n && n < (LONG)sizeof line - 8)
+            n += snprintf(line + n, sizeof line - n, "  |  ");
+        for (s++; *s && *s != '\n'; s++)
+            if (n < (LONG)sizeof line - 1)
+                line[n++] = *s;
+        line[n] = '\0';
+        if (*s)
+            s++;
+    }
+    return line;
 }
 
 void commands_exit(void)

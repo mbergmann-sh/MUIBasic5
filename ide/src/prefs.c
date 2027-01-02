@@ -9,6 +9,7 @@
 #include "mb5_lex.h"
 
 static Object *window, *author, *company, *email, *cpu, *fpu, *level, *dialect, *path;
+static Object *hover, *colour[MB5_COLOURS], *kept[MB5_COLOURS];
 
 static Object *text_field(ULONG id, LONG size)
 {
@@ -33,6 +34,95 @@ static Object *choice(ULONG id, const char *const *entries)
     End;
 }
 
+#define SPEC (LONG)sizeof(struct MUI_PenSpec)
+
+static void factory_colour(LONG i)
+{
+    ULONG c = mb5editor_rgb[i];
+
+    DoMethod(colour[i], MUIM_Pendisplay_SetRGB, ((c >> 16) & 255) * 0x01010101UL,
+             ((c >> 8) & 255) * 0x01010101UL, (c & 255) * 0x01010101UL);
+}
+
+static void factory_colours(void)
+{
+    LONG i;
+
+    for (i = 0; i < MB5_COLOURS; i++)
+        factory_colour(i);
+}
+
+/* MUI saves only some kinds of gadgets. Invisible strings keep the colours for it,
+ * every byte of a MUI_PenSpec as two letters. */
+static void keep_colours(void)
+{
+    char text[2 * SPEC + 1];
+    const UBYTE *s;
+    LONG i, k;
+
+    for (i = 0; i < MB5_COLOURS; i++) {
+        s = (const UBYTE *)value(colour[i], MUIA_Pendisplay_Spec);
+        for (k = 0; s && k < SPEC; k++) {
+            text[2 * k] = 'A' + (s[k] >> 4);
+            text[2 * k + 1] = 'A' + (s[k] & 15);
+        }
+        text[s ? 2 * SPEC : 0] = '\0';
+        set(kept[i], MUIA_String_Contents, text);
+    }
+}
+
+static void kept_colours(void)
+{
+    struct MUI_PenSpec spec;
+    const char *s;
+    LONG i, k;
+
+    for (i = 0; i < MB5_COLOURS; i++) {
+        s = (const char *)value(kept[i], MUIA_String_Contents);
+        if (!s || (LONG)strlen(s) != 2 * SPEC) {
+            factory_colour(i);                   /* settings of an older version */
+            continue;
+        }
+        for (k = 0; k < SPEC; k++)
+            ((UBYTE *)&spec)[k] = (s[2 * k] - 'A') << 4 | ((s[2 * k + 1] - 'A') & 15);
+        set(colour[i], MUIA_Pendisplay_Spec, &spec);
+    }
+}
+
+void prefs_editor(Object *editor)
+{
+    struct MUI_PenSpec specs[MB5_COLOURS], *s;
+    LONG i;
+
+    for (i = 0; i < MB5_COLOURS; i++) {
+        if (!(s = (struct MUI_PenSpec *)value(colour[i], MUIA_Pendisplay_Spec)))
+            return;
+        specs[i] = *s;
+    }
+    SetAttrs(editor, MUIA_MB5Editor_Colours, specs,
+             MUIA_MB5Editor_Hover, value(hover, MUIA_Selected), TAG_DONE);
+}
+
+static Object *pen(int i, ULONG id, LONG label)
+{
+    static char titles[MB5_COLOURS][40];         /* the label without its _ */
+    const char *s = txt(label);
+    int n = 0;
+
+    for (; *s && n < 39; s++)
+        if (*s != '_')
+            titles[i][n++] = *s;
+    kept[i] = StringObject,
+        MUIA_ShowMe, FALSE,
+        MUIA_ObjectID, id,
+        MUIA_String_MaxLen, 2 * SPEC + 1,
+    End;
+    return colour[i] = PoppenObject,
+        MUIA_CycleChain, TRUE,
+        MUIA_Window_Title, (Tag)titles[i],
+    End;
+}
+
 static Object *push(LONG label, ULONG id)
 {
     Object *o = SimpleButton(txt(label));
@@ -50,6 +140,8 @@ Object *prefs_window(void)
     static const char *const cpus[] = {"MC68000", "MC68020", "MC68030", "MC68040", "MC68060",
                                        NULL};
     static const char *levels[4], *dialects[5];
+    Object *hidden = HGroup, MUIA_ShowMe, FALSE, End;
+    int i;
 
     levels[0] = txt(MSG_PREFS_OPT0);
     levels[1] = txt(MSG_PREFS_OPT1);
@@ -93,6 +185,26 @@ Object *prefs_window(void)
                     ASLFR_DrawersOnly, TRUE,
                 End,
             End,
+            Child, VGroup,
+                GroupFrameT(txt(MSG_PREFS_EDITOR)),
+                Child, ColGroup(4),
+                    Child, Label1(txt(MSG_PREFS_KEYWORDS)),
+                    Child, pen(0, MAKE_ID('C', 'O', 'L', '1'), MSG_PREFS_KEYWORDS),
+                    Child, Label1(txt(MSG_PREFS_TEXTS)),
+                    Child, pen(1, MAKE_ID('C', 'O', 'L', '2'), MSG_PREFS_TEXTS),
+                    Child, Label1(txt(MSG_PREFS_NUMBERS)),
+                    Child, pen(2, MAKE_ID('C', 'O', 'L', '3'), MSG_PREFS_NUMBERS),
+                    Child, Label1(txt(MSG_PREFS_COMMENTS)),
+                    Child, pen(3, MAKE_ID('C', 'O', 'L', '4'), MSG_PREFS_COMMENTS),
+                End,
+                Child, HGroup,
+                    Child, hover = CheckMark(TRUE),
+                    Child, LLabel1(txt(MSG_PREFS_HOVER)),
+                    Child, HSpace(0),
+                    Child, push(MSG_PREFS_FACTORY, ID_PREFS_WIN_COLOURS),
+                End,
+                Child, hidden,
+            End,
             Child, VSpace(0),
             Child, HGroup,
                 MUIA_Group_SameSize, TRUE,
@@ -104,6 +216,12 @@ Object *prefs_window(void)
     End;
     if (!window)
         return NULL;
+    for (i = 0; i < MB5_COLOURS; i++)
+        if (kept[i])
+            DoMethod(hidden, OM_ADDMEMBER, (IPTR)kept[i]);
+    factory_colours();
+    set(hover, MUIA_ObjectID, MAKE_ID('H', 'O', 'V', 'R'));
+    set(hover, MUIA_CycleChain, TRUE);
     set(fpu, MUIA_ObjectID, MAKE_ID('F', 'P', 'U', ' '));
     set(fpu, MUIA_CycleChain, TRUE);
     set(cpu, MUIA_Cycle_Active, MB5_DEFAULT_CPU);
@@ -132,7 +250,7 @@ const char *prefs_path(void) { return (const char *)value(path, MUIA_String_Cont
 static void apply(void)
 {
     gui_target(prefs_cpu(), prefs_fpu());
-    docs_dialect();
+    docs_settings();
 }
 
 static void shut(void)
@@ -144,6 +262,7 @@ static void shut(void)
 void prefs_start(void)
 {
     DoMethod(app, MUIM_Application_Load, MUIV_Application_Load_ENV);
+    kept_colours();
     gui_target(prefs_cpu(), prefs_fpu());
 }
 
@@ -155,6 +274,7 @@ void prefs_open(void)
 void prefs_use(void)
 {
     shut();
+    keep_colours();
     DoMethod(app, MUIM_Application_Save, MUIV_Application_Save_ENV);
     apply();
 }
@@ -170,7 +290,10 @@ void prefs_cancel(void)
 {
     shut();
     DoMethod(app, MUIM_Application_Load, MUIV_Application_Load_ENV);
+    kept_colours();
 }
+
+void prefs_colours(void) { factory_colours(); }
 
 void prefs_save_as(void)
 {
@@ -190,6 +313,7 @@ void prefs_save_as(void)
 
 void prefs_write(const char *file)
 {
+    keep_colours();
     DoMethod(app, MUIM_Application_Save, (IPTR)file);
     gui_status(txt(MSG_STATUS_SAVED), (char *)FilePart((CONST_STRPTR)file));
 }
@@ -197,6 +321,7 @@ void prefs_write(const char *file)
 void prefs_read(const char *file)
 {
     DoMethod(app, MUIM_Application_Load, (IPTR)file);
+    kept_colours();
     apply();
     gui_status(txt(MSG_STATUS_LOADED), (char *)FilePart((CONST_STRPTR)file));
 }

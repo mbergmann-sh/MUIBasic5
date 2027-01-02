@@ -43,6 +43,7 @@ COMMAND(rx_busy)     { return reply_number(build_working()); }
 COMMAND(rx_result)   { return reply_number(build_result()); }
 COMMAND(rx_messages) { return reply_number(build_messages()); }
 COMMAND(rx_status)   { return reply(gui_status_text()); }
+COMMAND(rx_hint)     { return reply(gui_hint_text()); }
 COMMAND(rx_changed)  { return reply_number(doc_changed(doc_current())); }
 COMMAND(rx_lines)    { return reply_number(value(doc_current()->editor, MUIA_MB5Editor_Lines)); }
 COMMAND(rx_convert)  { build_convert((char *)arg[0]); return RETURN_OK; }
@@ -256,6 +257,7 @@ const struct MUI_Command rexx_commands[] = {
     LINE("SAVEAS",   "FILE/A",               1, rx_saveas),
     LINE("CLOSE",    "FORCE/S",              1, rx_close),
     LINE("NAME",     NULL,                   0, rx_name),
+    LINE("HINT",     NULL,                   0, rx_hint),
     LINE("CHANGED",  NULL,                   0, rx_changed),
     LINE("LINES",    NULL,                   0, rx_lines),
     LINE("GOTO",     "LINE/A/N,COLUMN/N",    2, rx_goto),
