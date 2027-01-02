@@ -53,6 +53,7 @@ LONG ask(LONG gadgets, const char *format, ...);    /* 1, 2, ... and 0 */
 void handle(ULONG id);              /* does what a menu item does */
 /* Full path of a file beside the IDE. */
 void own_path(char *path, const char *name);
+void tool_path(char *path);                     /* of mb5, which compiles and runs */
 
 /* ---- gui.c */
 BOOL gui_open(void);

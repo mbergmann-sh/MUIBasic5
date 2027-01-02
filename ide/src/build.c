@@ -218,7 +218,7 @@ BOOL build_compile(struct doc *d, const char *to)
         gui_status(txt(MSG_REQ_NOPROGRAM), to);
         return FALSE;
     }
-    own_path(tool, "mb5");
+    tool_path(tool);
     doc_directory(d, job.directory);
     job.kind = to ? COMPILE : RUN;
     snprintf(job.name, sizeof job.name, "%s", d->name);
@@ -263,7 +263,7 @@ static BOOL convert_next(void)
 
     if (!f)
         return FALSE;
-    own_path(tool, "mb5");
+    tool_path(tool);
     job.kind = CONVERT;
     /* The .bmap belongs beside the program that uses it. */
     doc_directory(doc_current(), job.directory);
@@ -446,7 +446,7 @@ void build_direct(struct doc *d)
     char *text = doc_text(d);
     BOOL good;
 
-    own_path(tool, "mb5");
+    tool_path(tool);
     snprintf(source, sizeof source, "%s/%s", scratch, d->name);
     good = text && write_file(source, text);
     FreeVec(text);

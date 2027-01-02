@@ -46,6 +46,21 @@ void own_path(char *path, const char *name)
     AddPart((STRPTR)path, (CONST_STRPTR)name, PATH_SIZE);
 }
 
+void tool_path(char *path)
+{
+#ifdef MB5_040
+    BPTR lock;
+
+    own_path(path, "mb5'040");
+    lock = Lock((CONST_STRPTR)path, ACCESS_READ);
+    if (lock) {
+        UnLock(lock);
+        return;
+    }
+#endif
+    own_path(path, "mb5");
+}
+
 static void manual(void)
 {
     char path[PATH_SIZE], command[PATH_SIZE + 32];

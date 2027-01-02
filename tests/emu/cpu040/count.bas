@@ -1,0 +1,7 @@
+s&=0
+FOR r%=1 TO 200
+FOR i%=1 TO 5000
+s&=s&+i%-2500
+NEXT
+NEXT
+PRINT s&

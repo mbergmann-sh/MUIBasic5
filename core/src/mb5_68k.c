@@ -59,6 +59,10 @@ struct comp {
     int                       detours;
     int                       base;      /* OPTION BASE is used */
     int                       first;     /* round: all jumps are long */
+    long                     *last;      /* place[] and slow[] of the last round */
+    long                      here;      /* operation that emit() is at */
+    long                      shift;     /* so much further back was its place in the
+                                            last round; code ahead will move, too */
     struct jump {
         unsigned char size;              /* JUMP_ in the last round */
         unsigned char least;             /* must not get shorter than this */
@@ -186,7 +190,13 @@ static void branch_to(struct comp *c, int condition, long place)
 
 static void branch(struct comp *c, int condition, long pc)
 {
-    branch_to(c, condition, c->place[pc]);
+    branch_to(c, condition, pc > c->here ? c->last[pc] - c->shift : c->place[pc]);
+}
+
+/* To the general code, which comes behind all of the fast code. */
+static void branch_slow(struct comp *c, int condition, long pc)
+{
+    branch_to(c, condition, c->slow[pc] - c->shift);
 }
 
 /* -------------------------------------------------- the general way --- */
@@ -282,7 +292,7 @@ static void leave(struct comp *c, int condition)
 {
     if (c->changed)
         c->bad = 1;
-    branch_to(c, condition, c->slow[c->start]);
+    branch_slow(c, condition, c->start);
 }
 
 static int new_register(struct comp *c)
@@ -1531,11 +1541,11 @@ static long fast_statement(struct comp *c, long pc)
     if (c->mark[pc] & POLL) {
         word(c, 0x0816);                         /* btst #BREAK,(a6) */
         word(c, MB5_BREAK_BIT);
-        branch_to(c, NE, c->slow[pc]);
+        branch_slow(c, NE, pc);
         if (c->windows) {                        /* see runtime/amiga/screen.c */
             word(c, 0x0816);                     /* btst #WAKE,(a6) */
             word(c, MB5_WAKE_BIT);
-            branch_to(c, NE, c->slow[pc]);
+            branch_slow(c, NE, pc);
         }
         add_detour(c, pc, next, -1, 1);
     }
@@ -1711,6 +1721,9 @@ static void emit(struct comp *c)
     c->jumps = 0;
     for (pc = 0; pc < p->size && !c->out.failed; pc = next) {
         next = pc;
+        c->here = pc;
+        /* not place[pc]: a statement that was tried as fast code has changed it */
+        c->shift = c->first ? 0 : c->last[pc] - c->out.size;
         if (c->target->level)
             next = MB5_OPERATION(p->code[pc]) == MB5_C_STMT
                  ? fast_statement(c, pc) : region(c, pc, -1);
@@ -1720,6 +1733,8 @@ static void emit(struct comp *c)
         operation(c, pc);
         next = behind(c, pc);
     }
+    c->shift = 0;                                /* now all places are new */
+    c->here = p->size;
     if (!c->out.failed)
         detours(c);
 }
@@ -1743,11 +1758,12 @@ int mb5_compile(const struct mb5_program *p, const struct mb5_target *target,
     c.dims = calloc(vars, sizeof *c.dims);
     c.known = calloc(vars, sizeof *c.known);
     c.detour = calloc(room, sizeof *c.detour);
-    last = calloc(room, 2 * sizeof *last);
+    c.last = last = calloc(room, 2 * sizeof *last);
     good = last && c.place && c.slow && c.mark && c.var && c.dims && c.known && c.detour;
     if (good) {
         look(&c);
-        /* Jumps get shorter from round to round until no place changes. The size
+        /* Jumps get shorter from round to round until no place changes. Then every
+         * shift was 0, so all distances are right. The size
          * of all is not enough: one can get shorter and another one longer. */
         for (c.first = 1; !c.out.failed; c.first = 0) {
             emit(&c);

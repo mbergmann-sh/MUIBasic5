@@ -1,0 +1,6 @@
+FOR r%=1 TO 100
+FOR i%=1 TO 2000
+a$=LEFT$(a$+CHR$(65+i% MOD 26),20)
+NEXT
+NEXT
+PRINT a$
