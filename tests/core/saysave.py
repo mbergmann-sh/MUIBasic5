@@ -55,10 +55,10 @@ with tempfile.TemporaryDirectory() as d:
     check('settings', '', run('DIM m%(8):FOR i=0 TO 8:READ m%(i):NEXT\n'
                               'DATA 110,0,150,0,10000,32,10,0,0\nSAYSAVE "dd","e",m%\n'))
     check('settings: sound', ((10000, b'22'),) * 2, both('e'))
-    check('requester', '[SAYSAVE]\n', run('SAYSAVE "AA1"\n', b'f\n'))
+    check('requester', '[Save speech as (.8svx and .wav)]\n', run('SAYSAVE "AA1"\n', b'f\n'))
     check('requester: sound', ((22200, b'AA1'),) * 2, both('f'))
     before = files()
-    check('no file', '[SAYSAVE]\n', run('SAYSAVE "AA1"\n', b'\n'))
+    check('no file', '[Save speech as (.8svx and .wav)]\n', run('SAYSAVE "AA1"\n', b'\n'))
     check('no file: files', before, files())
     run('DIM m%(8):FOR i=0 TO 8:READ m%(i):NEXT\nDATA 110,0,150,0,9000,64,10,0,0\n'
         'SAYSAVE "AA",,m%\n', b'g\n')

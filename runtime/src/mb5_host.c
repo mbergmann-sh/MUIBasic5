@@ -235,11 +235,11 @@ static int save_speech(struct mb5_arg *arg)
     if (arg[1].type != '$') {
         memset(ask, 0, sizeof ask);
         ask[0].type = '$';
-        ask[0].s = "SAYSAVE";
-        ask[0].n = 7;
+        ask[0].s = "Save speech as (.8svx and .wav)";
+        ask[0].n = (long)strlen(ask[0].s);
         fflush(stdout);
         hook_release();
-        error = req_command(MB5_K_FILEBOX_S, ask, 1);
+        error = req_command(MB5_K_SAYSAVE, ask, 1);
         hook_take();
         name = ask[0].n ? ask[0].s : NULL;
     } else if (!arg[1].n) {

@@ -9,7 +9,8 @@
 #include "mb5_vm.h"
 
 /* Arguments as in BASIC. MSGBOX gives -1 or 0 in arg[0].n, the others a text in
- * arg[0].s with its length, good until the next call. Returns an error number. */
+ * arg[0].s with its length, good until the next call. SAYSAVE is like FILEBOX$, but
+ * asks for a file to write. Returns an error number. */
 int req_command(int keyword, struct mb5_arg *arg, int count);
 
 #endif

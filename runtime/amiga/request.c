@@ -187,7 +187,7 @@ static int input(struct Window *behind, const struct mb5_arg *arg, int count)
 }
 
 /* The whole path, nothing if no file was chosen */
-static int file(struct Window *behind, const struct mb5_arg *arg, int count)
+static int file(struct Window *behind, const struct mb5_arg *arg, int count, int save)
 {
     struct FileRequester *r;
     BPTR lock;
@@ -199,6 +199,7 @@ static int file(struct Window *behind, const struct mb5_arg *arg, int count)
         return 5;
     r = AllocAslRequestTags(ASL_FileRequest,
         ASLFR_TitleText, (ULONG)arg[0].s,
+        save && AslBase->lib_Version >= 38 ? ASLFR_DoSaveMode : TAG_IGNORE, TRUE,
         ASLFR_InitialDrawer, (ULONG)(count > 1 ? arg[1].s : ""),
         behind ? ASLFR_Window : TAG_IGNORE, (ULONG)behind,
         ASLFR_PrivateIDCMP, TRUE,                /* the port has messages of all windows */
@@ -234,8 +235,8 @@ int req_command(int keyword, struct mb5_arg *arg, int count)
     behind = scr_window();
     if (keyword == MB5_K_MSGBOX)
         return message(behind, arg, count);
-    if (keyword == MB5_K_FILEBOX_S) {
-        error = file(behind, arg, count);
+    if (keyword == MB5_K_FILEBOX_S || keyword == MB5_K_SAYSAVE) {
+        error = file(behind, arg, count, keyword == MB5_K_SAYSAVE);
     } else {
         GadToolsBase = OpenLibrary((CONST_STRPTR)"gadtools.library", 37);
         if (!GadToolsBase) {
