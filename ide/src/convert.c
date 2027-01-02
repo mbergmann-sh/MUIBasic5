@@ -57,7 +57,7 @@ BOOL convert_qbasic(const char *path)
         gui_status(txt(MSG_ERR_READ), path);
         return FALSE;
     }
-    if (size && (UBYTE)data[0] >= 0xFC) {
+    if (!mb5_q_is_text(data, size)) {
         FreeVec(data);
         gui_status(txt(MSG_ERR_QBINARY), path);
         return FALSE;

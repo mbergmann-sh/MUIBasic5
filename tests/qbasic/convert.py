@@ -42,5 +42,16 @@ with tempfile.TemporaryDirectory() as scratch:
         if again.returncode != 20:
             wrong += 1
             print('%s: an existing program was overwritten' % name)
+    for data, code in ((b'\xfc\0\1\0', 10), (b'\0\0\3\xf3\0\0', 10), (b'PRINT 1\r\n\x1a\0\0', 0)):
+        path, to = (os.path.join(scratch, n) for n in ('file', 'new%d' % len(data)))
+        with open(path, 'wb') as f:
+            f.write(data)
+        done = subprocess.run([tool, '--qbasic', path, to], stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=60)
+        if done.returncode == code and os.path.exists(to) == (code == 0):
+            good += 1
+        else:
+            wrong += 1
+            print('%r: returned %d, wanted %d' % (data, done.returncode, code))
 print('qbasic: %d good, %d wrong' % (good, wrong))
 sys.exit(wrong != 0)

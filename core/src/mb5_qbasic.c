@@ -566,6 +566,18 @@ int mb5_qbasic(const char *text, long length, mb5_q_out out, void *ctx,
     return !c.failed;
 }
 
+int mb5_q_is_text(const char *data, long length)
+{
+    long i;
+
+    if (length && (unsigned char)data[0] >= 0xFC)
+        return 0;
+    for (i = 0; i < length && data[i] != 26; i++)
+        if (!data[i])
+            return 0;
+    return 1;
+}
+
 const char *mb5_q_text(enum mb5_note note)
 {
     static const char *const text[] = {

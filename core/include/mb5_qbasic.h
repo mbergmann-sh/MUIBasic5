@@ -20,6 +20,10 @@ typedef int (*mb5_q_out)(void *ctx, const char *text, long length);
 typedef void (*mb5_q_note)(void *ctx, long line, enum mb5_note note,
                            const char *word, long length);
 
+/* 0 for a file in the own format of QuickBASIC, and for any other that is not
+ * a text. What follows the end mark of a PC (26) does not count. */
+int mb5_q_is_text(const char *data, long length);
+
 /* Returns 1, 0 if there is no memory or out() has stopped. */
 int mb5_qbasic(const char *text, long length, mb5_q_out out, void *ctx,
                mb5_q_note note, void *note_ctx);

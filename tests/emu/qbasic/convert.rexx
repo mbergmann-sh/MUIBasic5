@@ -8,18 +8,18 @@ say 'rc' rc
 'NAME'; say 'name' result
 'MESSAGES'; n = result
 say 'messages' n
-do i = 0 to n - 1
+do i = 1 to n
     'MESSAGE' i; say result
 end
 call shot 'qb_text'
 'SAVEAS MB5TEST:qbasic/wave.out'
 'QBASIC MB5TEST:build/mb5'
-say 'no program: rc' rc
-'CLOSE FORCE'
+if rc = 0 then say 'FAIL: a file that is no text was converted'
+'STATUS'; say result
 'QBASIC MB5TEST:qbasic/wave.bas'
 
 /* the menu, and the requester, which starts where the first text came from */
-call hand 'm300,300 r m207,5 w25'
+call hand 'm300,300 r m290,5 w25'
 call shot 'qb_menu'
 call hand 'm900,700 w5 R w10'
 'MENU QBASIC'

@@ -277,7 +277,7 @@ static int from_qbasic(const char *name, const char *to)
 
     if (keep(name, to) || !(data = load(name, &size)))
         return 20;
-    if (size && (data[0] == 0xFC || data[0] == 0xFD || data[0] == 0xFE || data[0] == 0xFF)) {
+    if (!mb5_q_is_text((const char *)data, size)) {
         fprintf(stderr, "%s: is not saved as text. In QuickBASIC: Save As, Text\n", name);
         free(data);
         return 10;
