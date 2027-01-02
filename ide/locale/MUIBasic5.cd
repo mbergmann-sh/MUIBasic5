@@ -946,3 +946,42 @@ MSG_REQ_INTHEWAY_GADS (312//)
 MSG_ASL_PROGRAM (313//)
 Save program as
 ;
+MSG_GUI_WRAP (314//)
+Put in a group
+;
+MSG_GUI_UNWRAP (315//)
+Remove group
+;
+MSG_GUI_WRAPPED (316//)
+%s is in a new group now. Its properties are on the right.
+;
+MSG_GUI_UNWRAPPED (317//)
+The group is gone, its contents have stayed.
+;
+MSG_GUI_NO_WRAP (318//)
+%s cannot be in a group. Choose a list, a button or something like that.
+;
+MSG_GUI_NO_UNWRAP (319//)
+%s is no group. Choose the line of the group.
+;
+MSG_GUI_NO_PAGE (320//)
+This group is a page of a register. Without the register it can go.
+;
+MSG_GUI_NO_UP (321//)
+%s is at the top already. Choose what you want to move.
+;
+MSG_GUI_NO_DOWN (322//)
+%s is at the bottom already. Choose what you want to move.
+;
+MSG_GUI_NO_DROP (323//)
+%s has no place there. Lists, buttons and so on belong in windows or groups.
+;
+MSG_GUI_NO_WINDOW (324//)
+%s needs a window. Insert a window first.
+;
+MSG_GUI_ONLY_ONE (325//)
+%s is there only once. Choose a line below it.
+;
+MSG_GUI_HINT_TREE (326//)
+Drag a line to another place with the mouse.\nBelow the line of a group it goes into the group.
+;

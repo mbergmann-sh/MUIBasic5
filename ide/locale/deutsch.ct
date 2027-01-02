@@ -900,10 +900,10 @@ MSG_GUIP_HEIGHT
 Höhe in Pixeln
 ;
 MSG_GUIC_VERTICAL
-senkrecht
+vertikal
 ;
 MSG_GUIC_HORIZONTAL
-waagerecht
+horizontal
 ;
 MSG_GUIC_LEFT
 links
@@ -943,4 +943,43 @@ MSG_REQ_INTHEWAY_GADS
 ;
 MSG_ASL_PROGRAM
 Programm speichern als
+;
+MSG_GUI_WRAP
+In Gruppe setzen
+;
+MSG_GUI_UNWRAP
+Gruppe auflösen
+;
+MSG_GUI_WRAPPED
+%s ist jetzt in einer neuen Gruppe. Deren Eigenschaften stehen rechts.
+;
+MSG_GUI_UNWRAPPED
+Die Gruppe ist weg, ihr Inhalt ist geblieben.
+;
+MSG_GUI_NO_WRAP
+%s passt in keine Gruppe. Wähle eine Liste, einen Knopf oder Ähnliches.
+;
+MSG_GUI_NO_UNWRAP
+%s ist keine Gruppe. Wähle die Zeile der Gruppe.
+;
+MSG_GUI_NO_PAGE
+Diese Gruppe ist eine Seite im Register und lässt sich nur löschen.
+;
+MSG_GUI_NO_UP
+%s steht schon ganz oben. Wähle das Objekt, das du verschieben willst.
+;
+MSG_GUI_NO_DOWN
+%s steht schon ganz unten. Wähle das Objekt, das du verschieben willst.
+;
+MSG_GUI_NO_DROP
+%s passt dort nicht hin. Listen, Knöpfe usw. gehören in Fenster oder Gruppen.
+;
+MSG_GUI_NO_WINDOW
+%s braucht ein Fenster. Füge zuerst ein Fenster ein.
+;
+MSG_GUI_ONLY_ONE
+%s gibt es nur einmal. Wähle eine Zeile darunter.
+;
+MSG_GUI_HINT_TREE
+Zeilen lassen sich mit der Maus verschieben.\nUnter der Zeile einer Gruppe kommt das Objekt in die Gruppe.
 ;

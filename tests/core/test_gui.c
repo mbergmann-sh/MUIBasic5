@@ -141,6 +141,35 @@ static void editing(void)
     mb5_gui_free(r);
     mb5_gui_free(g);
 
+    /* a group around something that is there already, and away again */
+    r = parse("WINDOW w\nLIST l\nEND\nGROUP g\nEND\nBUTTON b\nEND\nEND\n"
+              "WINDOW v\nMENUS\nMENU m\nITEM i\nEND\nEND\nEND\nREGISTER r\nGROUP p\n"
+              "TEXT t\nEND\nEND\nEND\nEND\n");
+    g = mb5_gui_wrap(called(r, "l"));
+    is("wrap", g && g->kind == MB5_GUI_GROUP);
+    looks("in a group", r, "APPLICATION(w(GROUP(l) g b) v(MENUS(m(i)) r(p(t))))");
+    is("unwrap", g && mb5_gui_unwrap(g) == called(r, "l"));
+    looks("as before", r, "APPLICATION(w(l g b) v(MENUS(m(i)) r(p(t))))");
+    is("down into an empty group", mb5_gui_move(called(r, "l"), 1));
+    looks("there it is", r, "APPLICATION(w(g(l) b) v(MENUS(m(i)) r(p(t))))");
+    is("only gadgets", !mb5_gui_wrap(r) && !mb5_gui_wrap(called(r, "w")) &&
+       !mb5_gui_wrap(called(r, "m")) && !mb5_gui_wrap(called(r, "i")));
+    is("no group", !mb5_gui_unwrap(called(r, "l")) && !mb5_gui_unwrap(called(r, "p")) &&
+       !mb5_gui_unwrap(called(r, "w")));
+    is("drop into it", mb5_gui_drop(called(r, "b"), called(r, "g")));
+    looks("dropped", r, "APPLICATION(w(g(b l)) v(MENUS(m(i)) r(p(t))))");
+    is("drop behind it", mb5_gui_drop(called(r, "b"), called(r, "l")));
+    is("out of it, behind the menus", mb5_gui_drop(called(r, "l"), called(r, "i")));
+    looks("dropped again", r, "APPLICATION(w(g(b)) v(MENUS(m(i)) l r(p(t))))");
+    is("first in the window", mb5_gui_drop(called(r, "t"), called(r, "v")));
+    looks("behind the menus", r, "APPLICATION(w(g(b)) v(MENUS(m(i)) t l r(p)))");
+    is("not into itself", !mb5_gui_drop(called(r, "g"), called(r, "b")) &&
+       !mb5_gui_drop(called(r, "g"), called(r, "g")) && !mb5_gui_drop(r, called(r, "g")));
+    is("a page needs a register", mb5_gui_drop(called(r, "p"), called(r, "w")) &&
+       called(r, "p")->parent == called(r, "w"));
+    is("an empty group", mb5_gui_unwrap(called(r, "p")) == called(r, "w"));
+    mb5_gui_free(r);
+
     /* an item goes from menu to menu, a page stays in its register */
     r = parse("WINDOW w\nMENUS\nMENU m\nITEM i\nEND\nEND\nMENU n\nEND\nEND\n"
               "REGISTER r\nGROUP p\nEND\nGROUP q\nEND\nEND\nEND\n");

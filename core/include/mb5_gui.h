@@ -87,6 +87,14 @@ struct mb5_gui *mb5_gui_add(struct mb5_gui *root, struct mb5_gui *chosen,
                             enum mb5_gui_kind kind, const char *name);
 /* One place up or down, into groups and out of them; 0: there is none. */
 int mb5_gui_move(struct mb5_gui *item, int down);
+/* Puts a new group around a gadget, in its place. NULL: it cannot be in a group. */
+struct mb5_gui *mb5_gui_wrap(struct mb5_gui *item);
+/* Takes a group away, what was in it stays: the first of it, or the parent if there is
+ * nothing. NULL: it is no group, or a page of a register. */
+struct mb5_gui *mb5_gui_unwrap(struct mb5_gui *group);
+/* Moves an item below another line of the tree: into it if it fits, otherwise behind it
+ * or the nearest one around it. 0: no place. */
+int mb5_gui_drop(struct mb5_gui *item, struct mb5_gui *above);
 struct mb5_gui *mb5_gui_twice(struct mb5_gui *root, struct mb5_gui *item);  /* behind it */
 /* A name nobody has: name and a number. */
 void mb5_gui_free_name(const struct mb5_gui *root, const char *name, char to[32]);

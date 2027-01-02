@@ -365,6 +365,19 @@ extern struct Library *LocaleBase;
 #define MSG_REQ_INTHEWAY 311
 #define MSG_REQ_INTHEWAY_GADS 312
 #define MSG_ASL_PROGRAM 313
+#define MSG_GUI_WRAP 314
+#define MSG_GUI_UNWRAP 315
+#define MSG_GUI_WRAPPED 316
+#define MSG_GUI_UNWRAPPED 317
+#define MSG_GUI_NO_WRAP 318
+#define MSG_GUI_NO_UNWRAP 319
+#define MSG_GUI_NO_PAGE 320
+#define MSG_GUI_NO_UP 321
+#define MSG_GUI_NO_DOWN 322
+#define MSG_GUI_NO_DROP 323
+#define MSG_GUI_NO_WINDOW 324
+#define MSG_GUI_ONLY_ONE 325
+#define MSG_GUI_HINT_TREE 326
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -688,6 +701,19 @@ extern struct Library *LocaleBase;
 #define MSG_REQ_INTHEWAY_STR "\033b%s\033n is there already, but it is not a compiled program,\nperhaps the old program of AmigaBASIC.\nIt stays as it is.\nPlease choose another name for the new program."
 #define MSG_REQ_INTHEWAY_GADS_STR "*Choose _name...|_Cancel"
 #define MSG_ASL_PROGRAM_STR "Save program as"
+#define MSG_GUI_WRAP_STR "Put in a group"
+#define MSG_GUI_UNWRAP_STR "Remove group"
+#define MSG_GUI_WRAPPED_STR "%s is in a new group now. Its properties are on the right."
+#define MSG_GUI_UNWRAPPED_STR "The group is gone, its contents have stayed."
+#define MSG_GUI_NO_WRAP_STR "%s cannot be in a group. Choose a list, a button or something like that."
+#define MSG_GUI_NO_UNWRAP_STR "%s is no group. Choose the line of the group."
+#define MSG_GUI_NO_PAGE_STR "This group is a page of a register. Without the register it can go."
+#define MSG_GUI_NO_UP_STR "%s is at the top already. Choose what you want to move."
+#define MSG_GUI_NO_DOWN_STR "%s is at the bottom already. Choose what you want to move."
+#define MSG_GUI_NO_DROP_STR "%s has no place there. Lists, buttons and so on belong in windows or groups."
+#define MSG_GUI_NO_WINDOW_STR "%s needs a window. Insert a window first."
+#define MSG_GUI_ONLY_ONE_STR "%s is there only once. Choose a line below it."
+#define MSG_GUI_HINT_TREE_STR "Drag a line to another place with the mouse.\nBelow the line of a group it goes into the group."
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -1019,6 +1045,19 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_REQ_INTHEWAY, (STRPTR)MSG_REQ_INTHEWAY_STR },
     { MSG_REQ_INTHEWAY_GADS, (STRPTR)MSG_REQ_INTHEWAY_GADS_STR },
     { MSG_ASL_PROGRAM, (STRPTR)MSG_ASL_PROGRAM_STR },
+    { MSG_GUI_WRAP, (STRPTR)MSG_GUI_WRAP_STR },
+    { MSG_GUI_UNWRAP, (STRPTR)MSG_GUI_UNWRAP_STR },
+    { MSG_GUI_WRAPPED, (STRPTR)MSG_GUI_WRAPPED_STR },
+    { MSG_GUI_UNWRAPPED, (STRPTR)MSG_GUI_UNWRAPPED_STR },
+    { MSG_GUI_NO_WRAP, (STRPTR)MSG_GUI_NO_WRAP_STR },
+    { MSG_GUI_NO_UNWRAP, (STRPTR)MSG_GUI_NO_UNWRAP_STR },
+    { MSG_GUI_NO_PAGE, (STRPTR)MSG_GUI_NO_PAGE_STR },
+    { MSG_GUI_NO_UP, (STRPTR)MSG_GUI_NO_UP_STR },
+    { MSG_GUI_NO_DOWN, (STRPTR)MSG_GUI_NO_DOWN_STR },
+    { MSG_GUI_NO_DROP, (STRPTR)MSG_GUI_NO_DROP_STR },
+    { MSG_GUI_NO_WINDOW, (STRPTR)MSG_GUI_NO_WINDOW_STR },
+    { MSG_GUI_ONLY_ONE, (STRPTR)MSG_GUI_ONLY_ONE_STR },
+    { MSG_GUI_HINT_TREE, (STRPTR)MSG_GUI_HINT_TREE_STR },
 };
 
 
@@ -1661,6 +1700,32 @@ static const char MUIBasic5_Block[] =
     MSG_REQ_INTHEWAY_GADS_STR ""
      "\x00\x00\x01\x39" "\x00\x10"
     MSG_ASL_PROGRAM_STR "\x00"
+     "\x00\x00\x01\x3a" "\x00\x0e"
+    MSG_GUI_WRAP_STR ""
+     "\x00\x00\x01\x3b" "\x00\x0c"
+    MSG_GUI_UNWRAP_STR ""
+     "\x00\x00\x01\x3c" "\x00\x3a"
+    MSG_GUI_WRAPPED_STR ""
+     "\x00\x00\x01\x3d" "\x00\x2c"
+    MSG_GUI_UNWRAPPED_STR ""
+     "\x00\x00\x01\x3e" "\x00\x48"
+    MSG_GUI_NO_WRAP_STR ""
+     "\x00\x00\x01\x3f" "\x00\x2e"
+    MSG_GUI_NO_UNWRAP_STR "\x00"
+     "\x00\x00\x01\x40" "\x00\x44"
+    MSG_GUI_NO_PAGE_STR "\x00"
+     "\x00\x00\x01\x41" "\x00\x38"
+    MSG_GUI_NO_UP_STR "\x00"
+     "\x00\x00\x01\x42" "\x00\x3a"
+    MSG_GUI_NO_DOWN_STR ""
+     "\x00\x00\x01\x43" "\x00\x4c"
+    MSG_GUI_NO_DROP_STR ""
+     "\x00\x00\x01\x44" "\x00\x2a"
+    MSG_GUI_NO_WINDOW_STR "\x00"
+     "\x00\x00\x01\x45" "\x00\x2e"
+    MSG_GUI_ONLY_ONE_STR ""
+     "\x00\x00\x01\x46" "\x00\x5e"
+    MSG_GUI_HINT_TREE_STR ""
 
 };
 

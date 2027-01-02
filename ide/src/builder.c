@@ -123,12 +123,27 @@ static void has_changed(void)
     }
 }
 
+/* What it is and its name. */
+static const char *called(const struct mb5_gui *g)
+{
+    static char s[80];
+
+    snprintf(s, sizeof s, *g->name ? "%s %s" : "%s", kind_text(g->kind), g->name);
+    return s;
+}
+
+static void tell_about(const char *what, LONG message)
+{
+    snprintf(info_text, sizeof info_text, txt(message), what);
+    set(info, MUIA_Text_Contents, info_text);
+}
+
 /* Nothing has come of it; the step kept last is not needed. */
-static BOOL nothing(void)
+static BOOL nothing(const char *what, LONG message)
 {
     if (undos)
         free(undo[--undos]);
-    tell(txt(MSG_GUI_NO_PLACE));
+    tell_about(what, message);
     return FALSE;
 }
 
@@ -665,7 +680,7 @@ static BOOL add(enum mb5_gui_kind kind)
         mb5_gui_free_name(root, names[kind], name);
     g = mb5_gui_add(root, chosen, kind, name);
     if (!g)
-        return nothing();
+        return nothing(kind_text(kind), MSG_GUI_NO_WINDOW);
     if (kind == MB5_GUI_WINDOW || kind == MB5_GUI_MENU || kind == MB5_GUI_ITEM)
         mb5_gui_set(g, "Title", kind_text(kind));
     if (kind == MB5_GUI_LABEL || kind == MB5_GUI_TEXT || kind == MB5_GUI_BUTTON)
@@ -689,8 +704,10 @@ static BOOL remove_chosen(void)
 {
     struct mb5_gui *g = chosen, *next;
 
-    if (!g->parent)
+    if (!g->parent) {
+        tell_about(called(g), MSG_GUI_ONLY_ONE);
         return FALSE;
+    }
     settle();
     remember(NULL);
     next = g->next ? g->next : g->parent;
@@ -706,14 +723,81 @@ static BOOL twice(void)
     settle();
     remember(NULL);
     g = mb5_gui_twice(root, chosen);
-    return g ? now_chosen(g) : nothing();
+    return g ? now_chosen(g) : nothing(called(chosen), MSG_GUI_ONLY_ONE);
 }
 
 static BOOL move(BOOL down)
 {
     settle();
     remember(NULL);
-    return mb5_gui_move(chosen, down) ? now_chosen(chosen) : nothing();
+    return mb5_gui_move(chosen, down) ? now_chosen(chosen)
+         : nothing(called(chosen), !chosen->parent || chosen->kind == MB5_GUI_MENUS
+                                   ? MSG_GUI_ONLY_ONE : down ? MSG_GUI_NO_DOWN : MSG_GUI_NO_UP);
+}
+
+/* A group around the chosen object, which is the chosen one then. */
+static BOOL wrap(void)
+{
+    struct mb5_gui *g, *item = chosen;
+
+    settle();
+    remember(NULL);
+    g = mb5_gui_wrap(item);
+    if (!g)
+        return nothing(called(item), MSG_GUI_NO_WRAP);
+    now_chosen(g);
+    tell_about(called(item), MSG_GUI_WRAPPED);
+    return TRUE;
+}
+
+static BOOL unwrap(void)
+{
+    struct mb5_gui *g;
+
+    settle();
+    remember(NULL);
+    DoMethod(tree, MUIM_List_Clear);
+    g = mb5_gui_unwrap(chosen);
+    if (!g) {
+        show_tree();
+        return nothing(called(chosen), chosen->kind == MB5_GUI_GROUP ? MSG_GUI_NO_PAGE
+                                                                     : MSG_GUI_NO_UNWRAP);
+    }
+    now_chosen(g);
+    tell(txt(MSG_GUI_UNWRAPPED));
+    return TRUE;
+}
+
+/* The chosen object goes below line n of the tree, from 0. */
+static BOOL drop(LONG n)
+{
+    struct mb5_gui *g, *above = NULL;
+
+    for (g = root; g && n-- >= 0; g = mb5_gui_next(g, root))
+        above = g;
+    if (!above || above == chosen)
+        return FALSE;
+    settle();
+    remember(NULL);
+    return mb5_gui_drop(chosen, above) ? now_chosen(chosen)
+                                       : nothing(called(chosen), MSG_GUI_NO_DROP);
+}
+
+static struct MUI_CustomClass *tree_class;
+static LONG dropped;
+
+/* Dragging a line: the place is for our own objects, the list is made again later. */
+static ULONG tree_dispatcher(struct IClass *cl __asm__("a0"), Object *obj __asm__("a2"),
+                             Msg msg __asm__("a1"))
+{
+    if (msg->MethodID == MUIM_DragQuery && ((struct MUIP_DragQuery *)msg)->obj != obj)
+        return MUIV_DragQuery_Refuse;
+    if (msg->MethodID == MUIM_DragDrop) {
+        dropped = (LONG)value(obj, MUIA_List_DropMark) - 1;
+        DoMethod(app, MUIM_Application_ReturnID, ID_GUI_DROP);
+        return 0;
+    }
+    return DoSuperMethodA(cl, obj, msg);
 }
 
 static BOOL take_back(void)
@@ -772,6 +856,13 @@ BOOL builder_handle(ULONG id)
     case ID_GUI_UP:      return move(FALSE);
     case ID_GUI_DOWN:    return move(TRUE);
     case ID_GUI_TWICE:   return twice();
+    case ID_GUI_WRAP:    return wrap();
+    case ID_GUI_UNWRAP:  return unwrap();
+    case ID_GUI_DROP:
+        DoMethod(tree, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, (IPTR)&g);
+        if (g)
+            choose(g);
+        return g && drop(dropped);
     case ID_GUI_DELETE:  return remove_chosen();
     case ID_GUI_PROGRAM: return program();
     case ID_GUI_PREVIEW:
@@ -821,7 +912,7 @@ BOOL builder_command(const char *action, const char *v, char *answer, LONG size)
     static const struct { const char *name; ULONG id; } simple[] = {
         {"UP", ID_GUI_UP}, {"DOWN", ID_GUI_DOWN}, {"DOUBLE", ID_GUI_TWICE},
         {"DELETE", ID_GUI_DELETE}, {"UNDO", ID_GUI_UNDO}, {"PREVIEW", ID_GUI_PREVIEW},
-        {"PROGRAM", ID_GUI_PROGRAM}
+        {"PROGRAM", ID_GUI_PROGRAM}, {"WRAP", ID_GUI_WRAP}, {"UNWRAP", ID_GUI_UNWRAP}
     };
     struct mb5_gui *g;
     LONG i, n = 0;
@@ -842,6 +933,8 @@ BOOL builder_command(const char *action, const char *v, char *answer, LONG size)
     for (i = 0; i < (LONG)(sizeof simple / sizeof *simple); i++)
         if (is_word(action, simple[i].name))
             return builder_handle(simple[i].id);
+    if (is_word(action, "DROP"))                 /* below this line of the tree, from 1 */
+        return drop(atol(v) - 1);
     if (is_word(action, "ADD")) {
         for (i = MB5_GUI_WINDOW; i < MB5_GUI_KINDS; i++)
             if (is_word(mb5_gui_kind_name((enum mb5_gui_kind)i), v))
@@ -888,6 +981,19 @@ static Object *palette(void)
 
 Object *builder_window(void)
 {
+    tree_class = MUI_CreateCustomClass(NULL, (CONST_STRPTR)MUIC_List, NULL, 0,
+                                       (APTR)tree_dispatcher);
+    if (!tree_class)
+        return NULL;
+    tree = NewObject(tree_class->mcc_Class, NULL,
+        InputListFrame,
+        MUIA_List_Format, (Tag)",,",
+        MUIA_List_DisplayHook, (Tag)&display_hook,
+        MUIA_List_DragType, MUIV_List_DragType_Immediate,
+        MUIA_List_DragSortable, TRUE,
+    TAG_DONE);
+    if (!tree)
+        return NULL;
     window = WindowObject,
         MUIA_Window_ID, MAKE_ID('M', 'G', 'U', 'I'),
         MUIA_Window_Width, MUIV_Window_Width_Visible(75),
@@ -916,17 +1022,19 @@ Object *builder_window(void)
                     MUIA_Background, MUII_GroupBack,
                     Child, ListviewObject,
                         MUIA_CycleChain, TRUE,
-                        MUIA_Listview_List, (Tag)(tree = ListObject,
-                            InputListFrame,
-                            MUIA_List_Format, (Tag)",,",
-                            MUIA_List_DisplayHook, (Tag)&display_hook,
-                        End),
+                        MUIA_ShortHelp, (Tag)txt(MSG_GUI_HINT_TREE),
+                        MUIA_Listview_DragType, MUIV_Listview_DragType_Immediate,
+                        MUIA_Listview_List, (Tag)tree,
                     End,
                     Child, HGroup,
                         Child, push(MSG_GUI_UP, ID_GUI_UP),
                         Child, push(MSG_GUI_DOWN, ID_GUI_DOWN),
                         Child, push(MSG_GUI_TWICE, ID_GUI_TWICE),
                         Child, push(MSG_GUI_DELETE, ID_GUI_DELETE),
+                    End,
+                    Child, HGroup,
+                        Child, push(MSG_GUI_WRAP, ID_GUI_WRAP),
+                        Child, push(MSG_GUI_UNWRAP, ID_GUI_UNWRAP),
                     End,
                 End,
                 Child, BalanceObject, End,
@@ -972,4 +1080,7 @@ void builder_exit(void)
     forget();
     mb5_gui_free(root);
     root = chosen = NULL;
+    if (tree_class)
+        MUI_DeleteCustomClass(tree_class);
+    tree_class = NULL;
 }
