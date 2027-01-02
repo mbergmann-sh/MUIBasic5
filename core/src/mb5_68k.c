@@ -59,8 +59,11 @@ struct comp {
     int                       detours;
     int                       base;      /* OPTION BASE is used */
     int                       first;     /* round: all jumps are long */
-    unsigned char            *wide;      /* jumps that must not get shorter */
-    long                      jumps, wide_room;
+    struct jump {
+        unsigned char size;              /* JUMP_ in the last round */
+        unsigned char least;             /* must not get shorter than this */
+    }                        *jump;
+    long                      jumps, jump_room;
     /* region */
     struct entry              stack[6];
     int                       top;
@@ -121,42 +124,54 @@ static void set(struct comp *c, int r, long n)
 enum { ALWAYS = 0, NEVER = 1, HI = 2, LS = 3, CC = 4, CS = 5, NE = 6, EQ = 7,
        VC = 8, VS = 9, GE = 12, LT = 13, GT = 14, LE = 15 };
 
-/* A jump of 2 bytes cannot go to the place right behind itself. Such a one
- * stays longer in all later rounds, otherwise its size would change for ever.
+enum { JUMP_SHORT, JUMP_WORD, JUMP_LONG };
+
+/* A jump of 2 bytes cannot go to the place right behind itself. A jump that had
+ * to get longer again never gets shorter later, otherwise the sizes could change
+ * for ever.
  * The jumps are counted; from the second round on they are always the same. */
-static int may_be_short(struct comp *c, long distance)
+static int jump_size(struct comp *c, long distance)
 {
     long n = c->jumps++, room;
-    unsigned char *wide;
+    struct jump *jump;
+    int size;
 
-    if (c->first || distance < -128 || distance > 127)
-        return 0;
-    if (n >= c->wide_room) {
+    if (c->first)
+        return JUMP_LONG;
+    if (n >= c->jump_room) {
         room = n * 2 + 256;
-        wide = realloc(c->wide, (size_t)room);
-        if (!wide) {
+        jump = realloc(c->jump, (size_t)room * sizeof *jump);
+        if (!jump) {
             c->out.failed = 1;
-            return 0;
+            return JUMP_LONG;
         }
-        memset(wide + c->wide_room, 0, (size_t)(room - c->wide_room));
-        c->wide = wide;
-        c->wide_room = room;
+        for (c->jump = jump; c->jump_room < room; c->jump_room++) {
+            jump[c->jump_room].size = JUMP_LONG;
+            jump[c->jump_room].least = JUMP_SHORT;
+        }
     }
-    if (!distance)
-        c->wide[n] = 1;
-    return !c->wide[n];
+    jump = &c->jump[n];
+    size = distance && distance >= -128 && distance <= 127 ? JUMP_SHORT
+         : distance >= -32768 && distance <= 32767 ? JUMP_WORD : JUMP_LONG;
+    if (size > jump->size && size > jump->least)
+        jump->least = (unsigned char)size;
+    if (size < jump->least)
+        size = jump->least;
+    jump->size = (unsigned char)size;
+    return size;
 }
 
 /* Jump to a place in the 68k code. */
 static void branch_to(struct comp *c, int condition, long place)
 {
     long distance = place - (c->out.size + 2);
+    int size = jump_size(c, distance);
 
-    if (may_be_short(c, distance)) {
+    if (size == JUMP_SHORT) {
         word(c, 0x6000 | (unsigned)condition << 8 | ((unsigned)distance & 0xFF));
         return;
     }
-    if (!c->first && distance >= -32768 && distance <= 32767) {
+    if (size == JUMP_WORD) {
         word(c, 0x6000 | (unsigned)condition << 8);
         word(c, (unsigned)distance & 0xFFFF);
         return;
@@ -1662,7 +1677,7 @@ int mb5_compile(const struct mb5_program *p, const struct mb5_target *target,
                 struct mb5_image *image)
 {
     struct comp c;
-    long pc, size = -1, code, native;
+    long pc, code, native, *last;
     size_t room = (size_t)p->size + 1, vars = (size_t)p->vars + 1;
     int good;
 
@@ -1677,15 +1692,19 @@ int mb5_compile(const struct mb5_program *p, const struct mb5_target *target,
     c.dims = calloc(vars, sizeof *c.dims);
     c.known = calloc(vars, sizeof *c.known);
     c.detour = calloc(room, sizeof *c.detour);
-    good = c.place && c.slow && c.mark && c.var && c.dims && c.known && c.detour;
+    last = calloc(room, 2 * sizeof *last);
+    good = last && c.place && c.slow && c.mark && c.var && c.dims && c.known && c.detour;
     if (good) {
         look(&c);
-        /* jumps get shorter from round to round until nothing changes */
+        /* Jumps get shorter from round to round until no place changes. The size
+         * of all is not enough: one can get shorter and another one longer. */
         for (c.first = 1; !c.out.failed; c.first = 0) {
             emit(&c);
-            if (!c.first && c.out.size == size)
+            if (!c.first && !memcmp(last, c.place, room * sizeof *last) &&
+                !memcmp(last + room, c.slow, room * sizeof *last))
                 break;
-            size = c.out.size;
+            memcpy(last, c.place, room * sizeof *last);
+            memcpy(last + room, c.slow, room * sizeof *last);
         }
         code = mb5_image_start(image, p, target->cpu != MB5_68000);
         native = image->size;
@@ -1703,6 +1722,7 @@ int mb5_compile(const struct mb5_program *p, const struct mb5_target *target,
     free(c.dims);
     free(c.known);
     free(c.detour);
-    free(c.wide);
+    free(c.jump);
+    free(last);
     return good;
 }
