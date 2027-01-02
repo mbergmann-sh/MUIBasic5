@@ -4,6 +4,10 @@ The number without its sign.
 @ALL
 >CHAIN name$,,ALL
 Part of CHAIN: the next program gets all variables.
+@ALLOC
+>ALLOC(bytes [, type])
+>CLEAR ALLOC
+Takes memory and returns its address, or 0 if there is none. Type 0 is chip, 1 fast, 2 public memory, 3 to 5 the same filled with zeros, 6 any, 7 any with zeros. FREE and CLEAR ALLOC give it back, and so does the end of the program (ACE, MB5).
 @AND
 >a AND b
 Both conditions must be true. With numbers it works on each bit: 12 AND 10 is 8.
@@ -128,6 +132,9 @@ Turns the number into SINGLE, with 7 digits.
 @CSRLIN
 >CSRLIN
 The line of the next text, from 1. POS(0) is the column.
+@CSTR
+>CSTR(address)
+The text at this address, up to a zero byte (ACE, MB5).
 @CVD
 >CVI(text$)
 >CVL(text$)
@@ -288,6 +295,9 @@ Repeats the lines up to NEXT and counts i. If the start is already beyond the en
 >FRE(-2)
 >FRE(0)
 Free memory: of the system, of the stack, for variables.
+@FREE
+>FREE address
+Gives memory of ALLOC back. Another address is error 5, 0 does nothing (ACE, MB5).
 @FUNCTION
 >DECLARE FUNCTION name&() LIBRARY
 >FUNCTION name (a, b$) [STATIC]
@@ -804,6 +814,11 @@ Texts; the name needs no $ then. ACE only.
 >STRING$(count, code)
 >STRING$(count, text$)
 A text that repeats one character.
+@STRUCT
+>STRUCT name : type member [SIZE n] : END STRUCT
+>DECLARE STRUCT name variable, *pointer
+>variable->member = value
+Several values under one name, as the system uses them. Each member has a line of its own; types are BYTE, SHORTINT, LONGINT, ADDRESS, SINGLE, STRING or another STRUCT. A pointer gets its address from ALLOC(SIZEOF(name)) or from another variable (ACE, MB5).
 @SUB
 >SUB name(a, b$, array(1)) STATIC
 >END SUB

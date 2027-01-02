@@ -4,6 +4,7 @@
 #include <dirent.h>
 #include <poll.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <termios.h>
@@ -79,6 +80,14 @@ long sys_memory(long which)
     (void)which;
     return 1000000;
 }
+
+void *sys_allocate(long size, int kind)
+{
+    (void)kind;
+    return calloc(1, (size_t)size);
+}
+
+void sys_release(void *memory) { free(memory); }
 
 double sys_clock(int *year, int *month, int *day)
 {

@@ -2,7 +2,7 @@ word,amigabasic,ace,token,syntax,interpreter,compiler,test,evidence
 ABS,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 ADDRESS,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 ALL,yes,yes,observed,unverified,compared,compared,tests/run/chain2.bas,token only
-ALLOC,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+ALLOC,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,documentation and tests of ACE 3.0.1
 AND,yes,yes,observed,measured,compared,compared,tests/run/logic.bas,original ran it
 APPEND,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 AREA,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
@@ -25,7 +25,7 @@ BLOCK,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 BREAK,yes,yes,observed,measured,tested,tested,tests/core/events.py,original ran it
 BUTTON,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 BUTTON_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-BYTE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+BYTE,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,0 to 255; the sign in ACE is unverified
 CALL,yes,yes,observed,measured,compared,compared,tests/run/subs.bas,original ran it
 CALLBACK,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 CASE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
@@ -50,7 +50,7 @@ CONT,yes,yes,observed,unverified,tested,no text,tests/core/direct.py,token only
 COS,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 CSNG,yes,yes,observed,measured,compared,compared,tests/amigabasic/arith.bas,original ran it
 CSRLIN,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran it
-CSTR,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
+CSTR,no,yes,-,unverified,tested,tested,tests/run/struct.b,documentation and tests of ACE 3.0.1
 CVD,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 CVI,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 CVL,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
@@ -95,7 +95,7 @@ FONT,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 FOR,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
 FORWARD,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 FRE,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
-FREE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+FREE,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,documentation and tests of ACE 3.0.1; a foreign address is error 5
 FUNCTION,yes,yes,observed,measured,tested,tested,tests/run/library.py,original ran it
 GADGET,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 GENERIC,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
@@ -240,7 +240,7 @@ SHR,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,documentation and tests
 SIN,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
 SINGLE,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 SIZE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-SIZEOF,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,types and simple variables; arrays and STRUCT not yet
+SIZEOF,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,all but arrays
 SLEEP,yes,yes,observed,demos,tested,tested,tests/emu/mouse.bas,used by programs of the Extras disk
 SLIDER_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 SOUND,yes,yes,observed,measured,tested,tested,tests/emu/sound.bas,original ran it
@@ -257,7 +257,7 @@ STRIG,yes,yes,observed,measured,untested,untested,tests/amigabasic/syntax.py,ori
 STRING,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests/cases
 STRING$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 STRING_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-STRUCT,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+STRUCT,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,documentation and tests of ACE 3.0.1; bounds are checked
 STYLE,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 SUB,yes,yes,observed,measured,compared,compared,tests/run/link3.bas,original ran it
 SWAP,yes,yes,observed,measured,compared,compared,tests/run/text.bas,original ran it

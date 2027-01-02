@@ -4,6 +4,10 @@ Die Zahl ohne ihr Vorzeichen.
 @ALL
 >CHAIN name$,,ALL
 Teil von CHAIN: Das nächste Programm bekommt alle Variablen.
+@ALLOC
+>ALLOC(bytes [, type])
+>CLEAR ALLOC
+Holt Speicher und liefert seine Adresse, oder 0, wenn keiner da ist. Typ 0 ist Chip-, 1 Fast-, 2 Public-Speicher, 3 bis 5 dasselbe mit Nullen gefüllt, 6 beliebiger, 7 beliebiger mit Nullen. FREE und CLEAR ALLOC geben ihn zurück, das Programmende ebenso (ACE, MB5).
 @AND
 >a AND b
 Beide Bedingungen müssen wahr sein. Bei Zahlen wird jedes Bit verknüpft: 12 AND 10 ist 8.
@@ -128,6 +132,9 @@ Wandelt die Zahl in SINGLE um, mit 7 Stellen.
 @CSRLIN
 >CSRLIN
 Die Zeile des nächsten Textes, ab 1. POS(0) ist die Spalte.
+@CSTR
+>CSTR(address)
+Der Text an dieser Adresse, bis zu einem Nullbyte (ACE, MB5).
 @CVD
 >CVI(text$)
 >CVL(text$)
@@ -288,6 +295,9 @@ Wiederholt die Zeilen bis NEXT und zählt dabei i. Liegt der Start schon hinter d
 >FRE(-2)
 >FRE(0)
 Freier Speicher: des Systems, des Stapels, für Variablen.
+@FREE
+>FREE address
+Gibt Speicher von ALLOC zurück. Eine andere Adresse ist Fehler 5, 0 bewirkt nichts (ACE, MB5).
 @FUNCTION
 >DECLARE FUNCTION name&() LIBRARY
 >FUNCTION name (a, b$) [STATIC]
@@ -804,6 +814,11 @@ Texte; der Name braucht dann kein $. Nur ACE.
 >STRING$(count, code)
 >STRING$(count, text$)
 Ein Text, der ein Zeichen wiederholt.
+@STRUCT
+>STRUCT name : type member [SIZE n] : END STRUCT
+>DECLARE STRUCT name variable, *pointer
+>variable->member = value
+Mehrere Werte unter einem Namen, wie sie das System benutzt. Jedes Feld hat eine eigene Zeile; Typen sind BYTE, SHORTINT, LONGINT, ADDRESS, SINGLE, STRING oder eine andere STRUCT. Ein Zeiger bekommt seine Adresse von ALLOC(SIZEOF(name)) oder von einer anderen Variablen (ACE, MB5).
 @SUB
 >SUB name(a, b$, array(1)) STATIC
 >END SUB

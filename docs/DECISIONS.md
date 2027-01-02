@@ -278,3 +278,9 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - `RINSTR` mit einem Anfang unter 1 ergibt 0 statt eines Fehlers, damit eine Suchschleife rückwärts von selbst endet. Ungeprüft an ACE.
 - `REPEAT$` und `REPLACE$` sind nicht wie in ACE auf 1023 Zeichen begrenzt, sondern wie alle Texte auf 32767 (Fehler 15).
 - `SIZEOF(STRING)` ist 1024 wie die Textgröße von ACE, obwohl unsere Texte keine feste Größe haben.
+
+## 2. Januar 2027: Strukturen und Speicher
+- Eine Strukturvariable ist wie in ACE eine Adresse in einem LONG. Ohne `*` bekommt sie beim ersten Ausführen von `DECLARE STRUCT` Speicher mit Nullen, in einer SUB einen für alle Aufrufe.
+- Die Felder liegen wie in ACE ohne Lücken hintereinander. Ungerade Adressen gehen bei uns auch auf dem 68000, sie werden byteweise gelesen. `SINGLE` ist IEEE, nicht FFP wie bei ACE; das fällt nur auf, wenn eine Bibliothek FFP erwartet.
+- Strenger als ACE: Ein Zeiger mit 0 ist Fehler 5, ein Index außerhalb von `SIZE` Fehler 9 (nicht bei `SIZE 1`, das steht am Ende einer Struktur oft für beliebig viele), ein zu langer Text wird gekürzt, `FREE` mit einer fremden Adresse ist Fehler 5.
+- Der Interpreter auf dem PC hat für solchen Speicher eigene Nummern als Adressen, damit dieselben Tests dort laufen.

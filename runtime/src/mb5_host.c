@@ -437,8 +437,20 @@ static const char *argument(void *ctx, int n)
     return n >= 0 && n < host_arg_count ? host_args[n] : NULL;
 }
 
+static void *allocate(void *ctx, long size, int kind)
+{
+    (void)ctx;
+    return sys_allocate(size, kind);
+}
+
+static void release(void *ctx, void *memory)
+{
+    (void)ctx;
+    sys_release(memory);
+}
+
 const struct mb5_host host_stdio = {
     NULL, write_text, read_line, key, console, graphic, outside, open_file, read_file, put_file,
     seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break,
-    event, argument
+    event, argument, allocate, release
 };

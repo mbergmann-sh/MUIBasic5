@@ -29,8 +29,11 @@ Stand: 2. Januar 2027 · M0 bis M7 sind in `main`. Der QBasic-Umwandler ist auf 
 - In ACE und MB5 rechnen `MOD` und `NOT` auch mit LONG, `&H` hat bis zu acht Stellen, und `RANDOMIZE` mit derselben Zahl ergibt in ACE dieselbe Folge.
 - PC: `make test-host` ohne Fehler, `tests/run/expected.py` 246 richtig. Von den Testprogrammen von ACE 3.0.1 (ohne Fehler-, Fenster- und Gadget-Tests) laufen 123 wie dort erwartet; den übrigen fehlen vor allem `STRUCT`, `CLASS`, `ATOM`, `ALLOC`, `BIND` und `INVOKE`.
 - vamos: `tests/run/compiled.py` 152 richtig, 4 Abweichungen, alle bei `sleepfor.b`: Beim Vergleichslauf auf dem PC dauerte die Pause länger als erlaubt. Allein wiederholt 4 von 4 richtig.
-- Nicht getestet: diese Befehle im Emulator. 55 Wörter von ACE sind noch offen.
-- Nächster Schritt: `ALLOC`, `FREE`, `CSTR` und `STRUCT`.
+- Nicht getestet: diese Befehle im Emulator. 50 Wörter von ACE sind noch offen.
+- `STRUCT` mit Feldern, Zeigern und Strukturen in Strukturen, `ALLOC`, `FREE`, `CLEAR ALLOC`, `CSTR`, `GET` und `PUT` mit Strukturen, `*%a`, `*&a`, `*!a`, `@a`, `++a`, `--a` (`tests/run/struct.b`). Alle Strukturtests von ACE laufen im Interpreter. vamos: `compiled.py` 160 richtig, 0 falsch. `@` auf Variablen und Felder von Hand in vamos geprüft (68000, 68020).
+- Grenzen: Der Compiler lässt Zugriffe auf Strukturen von der Laufzeit erledigen, sie sind also nicht schneller als im Interpreter. `DIM … ADDRESS` und `STRING … ADDRESS` fehlen.
+- Mit ACE im Emulator zu messen (ACE läuft nicht in vamos): Vorzeichen von `BYTE`, `&HFFFF`, `RINSTR(0, …)`, `SHL` mit 32 und mehr Stellen, `SIZEOF` eines Zeigers.
+- Nächster Schritt: `ATOM`, `CLASS`, `METHOD`, `GENERIC`, `TYPECASE`.
 
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).

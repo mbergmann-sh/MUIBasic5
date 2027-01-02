@@ -23,6 +23,11 @@ int  sys_files(const char *path, void (*show)(const char *name, int directory));
 /* Free memory as FRE wants it: which -1 all, -2 stack, otherwise for data. */
 long sys_memory(long which);
 
+/* ALLOC: kind 0 chip, 1 fast, 2 public, 3 to 5 the same with zeros, 6 any, 7 any
+ * with zeros. */
+void *sys_allocate(long size, int kind);
+void sys_release(void *memory);
+
 /* Seconds since midnight; the date if year is not NULL. */
 double sys_clock(int *year, int *month, int *day);
 

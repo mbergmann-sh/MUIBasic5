@@ -121,3 +121,11 @@ OP(SAVE, 2)        /* letter A B P, or 0; 1 with a name; [name] -> */
 OP(TRACE, 1)       /* 1 TRON, 0 TROFF: only for a debugger */
 OP(WIDEMOD, 0)      /* MOD and NOT of ACE and MB5: also with LONG */
 OP(WIDENOT, 0)
+/* memory and structures of ACE: type b % & ! # $, or o for the address itself;
+ * size in bytes, -1 for *%a, which may be any address */
+OP(FETCH, 3)       /* type, offset, size; address -> value */
+OP(PUTAT, 3)       /* type, offset, size; address, value -> */
+OP(PLACE, 3)       /* offset, size, count or 0; address, index -> address */
+OP(OBJECT, 1)      /* size; address -> address, of new memory if it was 0 */
+OP(RECORD, 3)      /* 1 for PUT, size, 1 with record number;
+                      channel, address, [number] -> */

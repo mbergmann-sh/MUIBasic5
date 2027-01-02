@@ -70,6 +70,9 @@ struct mb5_host {
     void  (*event)(void *ctx, int keyword, double seconds);
     /* ARG$: word n of the command line, 0 is the program. NULL: there is none. */
     const char *(*argument)(void *ctx, int n);
+    /* ALLOC; kind 0 to 7 as in the manual of ACE. NULL: no memory. */
+    void *(*allocate)(void *ctx, long size, int kind);
+    void  (*release)(void *ctx, void *memory);
 };
 
 enum mb5_vm_status {

@@ -114,6 +114,17 @@ struct file {
     char         *buffer;
     struct field *field;
     long          used;          /* by FIELD */
+    long          at;            /* GET and PUT of structures: next byte */
+};
+
+/* Memory of ALLOC and of structures. Where addresses are larger than a LONG the
+ * program gets a number instead, and only such memory can be used. */
+struct block {
+    struct block *next;
+    void         *memory;
+    uint32_t      at;
+    long          size;
+    int           object;        /* CLEAR ALLOC leaves it */
 };
 
 /* SADD(a$+CHR$(0)) is the address of a text that no variable has. The last
@@ -124,6 +135,8 @@ struct mb5_vm {
     struct mb5_hot            hot;        /* has to be the first */
     struct mb5_host           host;
     const struct mb5_program *p;
+    struct block             *block;
+    uint32_t                  next_at;
     char                     *active;     /* SUB is running, function is defined */
     struct value              stack[STACK];
     int                       top;
@@ -2247,11 +2260,280 @@ static volatile void *pop_address(struct mb5_vm *vm, int odd)
     return vm->hot.error ? NULL : (volatile void *)(uintptr_t)(uint32_t)at;
 }
 
+/* ALLOC; 0 without memory */
+static uint32_t allocate(struct mb5_vm *vm, long size, int kind, int object)
+{
+    struct block *b = calloc(1, sizeof *b);
+
+    if (b && !(b->memory = vm->host.allocate(vm->host.ctx, size, kind))) {
+        free(b);
+        b = NULL;
+    }
+    if (!b)
+        return 0;
+    b->size = size;
+    b->object = object;
+    b->at = (uint32_t)(uintptr_t)b->memory;
+    if (sizeof(void *) > 4) {
+        b->at = vm->next_at + 0x10000;
+        vm->next_at = (b->at + (uint32_t)size + 15) & ~(uint32_t)15;
+    }
+    b->next = vm->block;
+    vm->block = b;
+    return b->at;
+}
+
+/* Frees the block at this address; objects < 0: all, 0: all of ALLOC. */
+static int release(struct mb5_vm *vm, uint32_t at, int objects)
+{
+    struct block **p = &vm->block, *b;
+    int found = 0;
+
+    while ((b = *p) != NULL)
+        if (objects < 0 || (!b->object && (!objects || b->at == at))) {
+            *p = b->next;
+            vm->host.release(vm->host.ctx, b->memory);
+            free(b);
+            found = 1;
+        } else {
+            p = &b->next;
+        }
+    return found;
+}
+
+/* size bytes there, or NULL: only this memory is known. */
+static unsigned char *memory_at(const struct mb5_vm *vm, uint32_t at, long size)
+{
+    const struct block *b;
+
+    if (sizeof(void *) <= 4)
+        return (unsigned char *)(uintptr_t)at;
+    for (b = vm->block; b; b = b->next)
+        if (at >= b->at && (long)(at - b->at) <= b->size - size)
+            return (unsigned char *)b->memory + (at - b->at);
+    return NULL;
+}
+
+static uint32_t get_bytes(const unsigned char *p, int count)
+{
+    uint32_t n = 0;
+
+    if (sizeof(void *) <= 4 && !((uintptr_t)p & 1)) {
+        if (count == 2)
+            return *(const volatile uint16_t *)p;
+        if (count == 4)
+            return *(const volatile uint32_t *)p;
+    }
+    while (count--)
+        n = n << 8 | *p++;
+    return n;
+}
+
+static void set_bytes(unsigned char *p, int count, uint32_t n)
+{
+    if (sizeof(void *) <= 4 && !((uintptr_t)p & 1) && count > 1) {
+        if (count == 2)
+            *(volatile uint16_t *)p = (uint16_t)n;
+        else
+            *(volatile uint32_t *)p = n;
+        return;
+    }
+    for (; count--; n >>= 8)
+        p[count] = (unsigned char)n;
+}
+
+/* A member of a structure, or what *%a means (size -1). The address 0 is a
+ * pointer that points nowhere: error 5. */
+static unsigned char *member(struct mb5_vm *vm, uint32_t base, long offset, long size,
+                             int bytes)
+{
+    unsigned char *p = NULL;
+
+    if (!vm->hot.error && (base || size < 0))
+        p = memory_at(vm, base + (uint32_t)offset, bytes);
+    if (!p && (size >= 0 || sizeof(void *) > 4))
+        fail(vm, 5);
+    return p;
+}
+
+static int bytes_of(int type)
+{
+    return type == '%' ? 2 : type == '&' || type == '!' ? 4 : type == '#' ? 8 : 1;
+}
+
+static long text_length(struct mb5_vm *vm, uint32_t at, long size)
+{
+    const unsigned char *p;
+    long n;
+
+    for (n = 0; n < size && (p = memory_at(vm, at + (uint32_t)n, 1)) != NULL && *p; n++)
+        ;
+    return n;
+}
+
+static void fetch(struct mb5_vm *vm, int type, long offset, long size)
+{
+    uint32_t base = (uint32_t)pop_long(vm), bits;
+    uint64_t wide;
+    unsigned char *p = member(vm, base, offset, size, type == 'o' ? 0 : bytes_of(type));
+    float f;
+    double d;
+
+    if (vm->hot.error) {
+        if (type == '$')
+            push_text(vm, "", 0);
+        else
+            push_integer(vm, 0);
+        return;
+    }
+    switch (type) {
+    case 'o': push_long(vm, (int32_t)(base + (uint32_t)offset)); break;
+    case 'b': push_integer(vm, *p); break;
+    case '%': push_integer(vm, (int16_t)get_bytes(p, 2)); break;
+    case '&': push_long(vm, (int32_t)get_bytes(p, 4)); break;
+    case '!':
+        bits = get_bytes(p, 4);
+        memcpy(&f, &bits, sizeof f);
+        push(vm, '!')->u.f = f;
+        break;
+    case '#':
+        wide = (uint64_t)get_bytes(p, 4) << 32 | get_bytes(p + 4, 4);
+        memcpy(&d, &wide, sizeof d);
+        push(vm, '#')->u.d = d;
+        break;
+    default:
+        push_text(vm, (const char *)p, text_length(vm, base + (uint32_t)offset, size));
+    }
+}
+
+static void put_at(struct mb5_vm *vm, int type, long offset, long size)
+{
+    struct mb5_string *s = NULL;
+    uint32_t bits = 0;
+    uint64_t wide = 0;
+    float f;
+    double d;
+    long n = 0;
+    unsigned char *p;
+
+    if (type == '$') {
+        s = pop_text(vm);
+        n = length_of(s) < size ? length_of(s) : size - 1;
+    } else if (type == '!') {
+        f = pop(vm)->u.f;                        /* CONVERT was there */
+        memcpy(&bits, &f, sizeof f);
+    } else if (type == '#') {
+        d = pop(vm)->u.d;
+        memcpy(&wide, &d, sizeof d);
+    } else {
+        n = pop_long(vm);
+        if (type == 'b' && (n < -128 || n > 255))
+            fail(vm, 6);
+        bits = (uint32_t)n;
+    }
+    p = member(vm, (uint32_t)pop_long(vm), offset, size,
+               type == '$' ? (int)n + 1 : bytes_of(type));
+    if (!vm->hot.error && type == '$') {
+        memcpy(p, chars(s), (size_t)n);
+        p[n] = 0;
+    } else if (!vm->hot.error && type == '#') {
+        set_bytes(p, 4, (uint32_t)(wide >> 32));
+        set_bytes(p + 4, 4, (uint32_t)wide);
+    } else if (!vm->hot.error) {
+        set_bytes(p, bytes_of(type), bits);
+    }
+    drop_text(s);
+}
+
+/* Element of an array in a structure */
+static void place(struct mb5_vm *vm, long offset, long size, long count)
+{
+    long i = pop_long(vm);
+    uint32_t base = (uint32_t)pop_long(vm);
+
+    if (!vm->hot.error && !base)
+        fail(vm, 5);
+    if (i < 0 || (count && i >= count))
+        fail(vm, 9);
+    push_long(vm, (int32_t)(base + (uint32_t)(offset + i * size)));
+}
+
+static void object(struct mb5_vm *vm, long size)
+{
+    long at = pop_long(vm);
+
+    if (!at && !(at = (long)allocate(vm, size, 7, 1)))
+        fail(vm, 7);
+    push_long(vm, at);
+}
+
+/* GET and PUT of ACE: a structure is the record. */
+static void record(struct mb5_vm *vm, int put, long size, int with_number)
+{
+    long number = with_number ? pop_long(vm) : 0;
+    uint32_t at = (uint32_t)pop_long(vm);
+    struct file *f = file_at(vm, pop_integer(vm));
+    unsigned char *p = member(vm, at, 0, size, (int)size);
+    long n;
+
+    if (vm->hot.error)
+        return;
+    if (f->mode != 'R') {
+        fail(vm, 54);
+        return;
+    }
+    if (with_number && (number < 1 || number > LONG_MAX / size)) {
+        fail(vm, 63);
+        return;
+    }
+    if (with_number)
+        f->at = (number - 1) * size;
+    if (put) {
+        static const char zero[64];
+
+        vm->host.seek(vm->host.ctx, f->handle, f->at < f->size ? f->at : f->size);
+        for (; f->size < f->at; f->size += n) {
+            n = f->at - f->size < (long)sizeof zero ? f->at - f->size : (long)sizeof zero;
+            if (!vm->host.put(vm->host.ctx, f->handle, zero, n)) {
+                fail(vm, 61);
+                return;
+            }
+        }
+        if (!vm->host.put(vm->host.ctx, f->handle, (const char *)p, size)) {
+            fail(vm, 61);
+            return;
+        }
+        f->at += size;
+        if (f->at > f->size)
+            f->size = f->at;
+    } else if (f->at < f->size) {                /* else it stays as it is */
+        vm->host.seek(vm->host.ctx, f->handle, f->at);
+        n = vm->host.read(vm->host.ctx, f->handle, (char *)p, size);
+        if (n < 0)
+            fail(vm, 57);
+        else
+            f->at += n;
+    }
+}
+
 static void peek(struct mb5_vm *vm, int keyword)
 {
     volatile void *at;
     int32_t n = 0;
+    long size = keyword == MB5_K_PEEK ? 1 : keyword == MB5_K_PEEKW ? 2 : 4;
+    const unsigned char *p;
 
+    if (sizeof(void *) > 4 && vm->block) {
+        p = memory_at(vm, (uint32_t)pop_long(vm), size);
+        if (!p)
+            fail(vm, 5);
+        n = p ? (int32_t)get_bytes(p, (int)size) : 0;
+        if (size == 4)
+            push_long(vm, n);
+        else
+            push_integer(vm, size == 2 ? (int16_t)n : n);
+        return;
+    }
     if (no_addresses(vm, keyword)) {
         drop(pop(vm));
         push_integer(vm, 0);
@@ -2273,8 +2555,20 @@ static void poke(struct mb5_vm *vm, int keyword)
 {
     volatile void *at;
     long n;
+    unsigned char *p;
+    int size = keyword == MB5_K_POKE ? 1 : keyword == MB5_K_POKEW ? 2 : 4;
 
-    if (no_addresses(vm, keyword)) {
+    if (keyword == MB5_K_CLEAR) {                /* CLEAR ALLOC */
+        release(vm, 0, 0);
+        return;
+    }
+    if (keyword == MB5_K_FREE) {
+        n = pop_long(vm);
+        if (!vm->hot.error && n && !release(vm, (uint32_t)n, 1))
+            fail(vm, 5);
+        return;
+    }
+    if (!(sizeof(void *) > 4 && vm->block) && no_addresses(vm, keyword)) {
         clear_stack(vm, vm->top - 2);
         return;
     }
@@ -2286,7 +2580,12 @@ static void poke(struct mb5_vm *vm, int keyword)
         fail(vm, 6);
     if (vm->hot.error)
         return;
-    if (keyword == MB5_K_POKE)
+    if (sizeof(void *) > 4) {
+        if ((p = memory_at(vm, (uint32_t)(uintptr_t)at, size)) != NULL)
+            set_bytes(p, size, (uint32_t)n);
+        else
+            fail(vm, 5);
+    } else if (keyword == MB5_K_POKE)
         *(volatile uint8_t *)at = (uint8_t)n;
     else if (keyword == MB5_K_POKEW)
         *(volatile uint16_t *)at = (uint16_t)n;
@@ -2300,9 +2599,14 @@ static void address_of(struct mb5_vm *vm, int keyword)
     struct mb5_string *s;
     int type;
 
-    if (no_addresses(vm, keyword)) {
+    if (no_addresses(vm, keyword == MB5_K_ADDRESS ? MB5_K_VARPTR : keyword)) {
         drop(pop(vm));
-    } else if (keyword == MB5_K_VARPTR) {
+    } else if (keyword == MB5_K_ADDRESS && vm->stack[vm->top - 1].type == T_ARRAY) {
+        struct value *v = pop(vm);               /* @a for DIM a(9) */
+
+        at = v->u.p && *(struct array **)v->u.p ? (*(struct array **)v->u.p)->data : NULL;
+        drop(v);
+    } else if (keyword != MB5_K_SADD) {
         if (vm->stack[vm->top - 1].type == T_ARRAY) {
             drop(pop(vm));
             fail(vm, 5);                         /* measured */
@@ -2778,7 +3082,7 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         else if (keyword == MB5_K_EOF)
             push_integer(vm, -at_eof(f));
         else
-            push_long(vm, keyword == MB5_K_LOF ? f->size
+            push_long(vm, keyword == MB5_K_LOC && f->at ? f->at : keyword == MB5_K_LOF ? f->size
                         : f->mode == 'R' ? f->last
                         : f->mode != 'I' ? (f->pos - f->start) / 128
                         : f->pos / 128 + 1 + (f->pos >= f->size && f->size % 128));
@@ -2826,7 +3130,23 @@ static void function(struct mb5_vm *vm, int keyword, int count)
     case MB5_K_OBJECT_VY:
         graphic_function(vm, keyword, count);
         break;
-    case MB5_K_VARPTR: case MB5_K_SADD:
+    case MB5_K_ALLOC:
+        n = count > 1 ? pop_long(vm) : 7;
+        k = pop_long(vm);
+        push_long(vm, vm->hot.error || k < 1 ? 0 :
+                  (int32_t)allocate(vm, k, n < 0 || n > 7 ? 7 : (int)n, 0));
+        break;
+    case MB5_K_CSTR:
+        n = pop_long(vm);
+        if (!vm->hot.error && !memory_at(vm, (uint32_t)n, 1) && sizeof(void *) > 4)
+            fail(vm, 5);
+        if (vm->hot.error || !n)
+            push_text(vm, "", 0);
+        else
+            push_text(vm, (const char *)memory_at(vm, (uint32_t)n, 1),
+                      text_length(vm, (uint32_t)n, MAX_TEXT));
+        break;
+    case MB5_K_VARPTR: case MB5_K_SADD: case MB5_K_ADDRESS:
         address_of(vm, keyword);
         break;
     default:
@@ -3384,6 +3704,7 @@ static void clear(struct mb5_vm *vm)
     while (vm->frames)
         pop_frame(vm);
     clear_variables(vm);
+    release(vm, 0, -1);
     memset(vm->active, 0, (size_t)vm->p->subs + 1);
     no_events(vm);
     vm->handler = -1;
@@ -3482,6 +3803,8 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
     while (vm->frames)
         pop_frame(vm);
     clear_variables(vm);
+    if (!chained)
+        release(vm, 0, -1);
     free(vm->hot.slot);
     free(vm->active);
     free(vm->spare);
@@ -3590,6 +3913,7 @@ void mb5_vm_free(struct mb5_vm *vm)
     while (vm->frames)
         pop_frame(vm);
     clear_variables(vm);
+    release(vm, 0, -1);
     drop_text(vm->using);
     for (i = 0; i < HELD; i++)
         drop_text(vm->held[i]);
@@ -4335,6 +4659,26 @@ void mb5_vm_step(struct mb5_vm *vm)
     case MB5_C_WIDTH:
         vm->hot.pc++;
         set_width(vm, c[0]);
+        break;
+    case MB5_C_FETCH:
+        vm->hot.pc += 3;
+        fetch(vm, c[0], c[1], c[2]);
+        break;
+    case MB5_C_PUTAT:
+        vm->hot.pc += 3;
+        put_at(vm, c[0], c[1], c[2]);
+        break;
+    case MB5_C_PLACE:
+        vm->hot.pc += 3;
+        place(vm, c[0], c[1], c[2]);
+        break;
+    case MB5_C_OBJECT:
+        vm->hot.pc++;
+        object(vm, c[0]);
+        break;
+    case MB5_C_RECORD:
+        vm->hot.pc += 3;
+        record(vm, c[0], c[1], c[2]);
         break;
     case MB5_C_POKE:
         vm->hot.pc++;

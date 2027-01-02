@@ -81,6 +81,18 @@ long sys_memory(long which)
     return (long)AvailMem(which == -1 ? MEMF_ANY : MEMF_ANY | MEMF_LARGEST);
 }
 
+void *sys_allocate(long size, int kind)
+{
+    static const ULONG flags[8] = {
+        MEMF_CHIP, MEMF_FAST, MEMF_PUBLIC, MEMF_CHIP | MEMF_CLEAR,
+        MEMF_FAST | MEMF_CLEAR, MEMF_PUBLIC | MEMF_CLEAR, MEMF_ANY, MEMF_ANY | MEMF_CLEAR
+    };
+
+    return AllocVec((ULONG)size, flags[kind & 7]);
+}
+
+void sys_release(void *memory) { FreeVec(memory); }
+
 /* Not with localtime() of the C library: that one needs locale.library, which
  * is on disk and came with AmigaOS 2.1. */
 double sys_clock(int *year, int *month, int *day)
