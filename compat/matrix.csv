@@ -188,6 +188,7 @@ PATTERN,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,or
 PEEK,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
 PEEKL,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
 PEEKW,yes,yes,observed,demos,tested,compared,tests/emu/memory.bas,used by programs of the Extras disk
+PLAY,no,no,-,QBasic books,tested,tested,tests/run/mb5/viewprint.bas,own word as in QBasic
 POINT,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 POKE,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 POKEL,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
@@ -279,6 +280,7 @@ UNTIL,no,yes,-,ACE tests,tested,tested,tests/run/blocks.b,ACE 3.0.1 verify/tests
 USING,yes,yes,observed,measured,compared,compared,tests/run/using.bas,original ran it
 VAL,yes,yes,observed,measured,compared,compared,tests/run/val.bas,original ran it
 VARPTR,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
+VIEW,no,no,-,QBasic books,tested,tested,tests/run/mb5/viewprint.bas,own word as in QBasic
 WAIT,yes,yes,observed,measured,tested,tested,tests/amigabasic/held1.bas,original ran it
 WAVE,yes,yes,observed,measured,tested,tested,tests/emu/sound.bas,original ran it
 WEND,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it

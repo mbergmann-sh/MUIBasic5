@@ -1619,7 +1619,7 @@ static const struct { short keyword; const char *form; } graphics[] = {
     {MB5_K_OBJECT_PRIORITY, "nn"}, {MB5_K_OBJECT_CLIP, "r"}, {MB5_K_OBJECT_ON, "i"},
     {MB5_K_OBJECT_OFF, "i"}, {MB5_K_OBJECT_START, "i"}, {MB5_K_OBJECT_STOP, "i"},
     {MB5_K_OBJECT_CLOSE, "i"}, {MB5_K_SOUND, "nnnn"}, {MB5_K_WAVE, "nm"},
-    {MB5_K_SAY, "sm"}
+    {MB5_K_SAY, "sm"}, {MB5_K_PLAY, "s"}
 };
 
 /* NULL if the statement has nothing to do with graphics. */
@@ -1666,7 +1666,7 @@ static int uses_window(const struct mb5_node *n)
 {
     for (; n; n = n->next)
         if ((graphic_form(n) && n->op != MB5_K_SOUND && n->op != MB5_K_WAVE &&
-             n->op != MB5_K_SAY) ||
+             n->op != MB5_K_SAY && n->op != MB5_K_PLAY) ||
             (n->kind == MB5_N_FUNCTION &&
             (n->op == MB5_K_POINT || n->op == MB5_K_WINDOW ||
              n->op == MB5_K_MENU || n->op == MB5_K_MOUSE || n->op == MB5_K_PTAB)) ||
@@ -1884,9 +1884,23 @@ static void command(struct gen *g, const struct mb5_node *n)
         break;
     case MB5_K_CLS: case MB5_K_LOCATE: case MB5_K_BEEP: case MB5_K_SLEEP:
     case MB5_K_COLOR:
+        if (is_word(v, MB5_K_FOR)) {             /* SLEEP FOR seconds, also parts */
+            expression(g, v->next);
+            emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(MB5_K_FOR));
+            emit(g, 1);
+            break;
+        }
         for (; v && v->kind == MB5_N_WORD; v = v->next)
             ;
         count = arguments(g, v);
+        emit2(g, MB5_C_CONSOLE, n->op, count);
+        break;
+    case MB5_K_VIEW:                             /* PRINT [n TO n] */
+        for (count = 0; v; v = v->next)
+            if (v->kind != MB5_N_WORD) {
+                expression(g, v);
+                count++;
+            }
         emit2(g, MB5_C_CONSOLE, n->op, count);
         break;
     case MB5_K_GOTO:

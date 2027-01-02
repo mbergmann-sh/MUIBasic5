@@ -24,7 +24,9 @@ PRINT One.Area1; One.Menu1; Mouse1;       Twice%(Mouse2)
 READ A$, B$: PRINT A$; "/"; B$
 DATA Mouse, "{x}" : ' menu
 REM Wave Ä
-IF INKEY$ = CHR$(0) + "H" THEN PLAY "c"
+IF INKEY$ = CHR$(0) + "H" THEN DRAW "c"
+t# = TIMER: SLEEP FOR ((1000) - (1)) / 10000      ' waits
+IF TIMER - t# > .05 AND TIMER - t# < .3 THEN PRINT "waited"
 100 Show "end", 1
 END
 SUB Beeps

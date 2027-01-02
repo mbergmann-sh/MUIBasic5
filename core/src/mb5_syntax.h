@@ -108,6 +108,7 @@ static const struct syntax commands[] = {
     {MB5_K_PALETTE,    AC, 0, "n,n,n,n"},
     {MB5_K_PATTERN,    C,  0, "<RESTORE>/N[,a]"},
     {MB5_K_PATTERN,    A,  0, "N[,a]"},
+    {MB5_K_PLAY,       M,  0, "s"},
     {MB5_K_POKE,       AC, 0, "n,n"},
     {MB5_K_POKEL,      AC, 0, "n,n"},
     {MB5_K_POKEW,      AC, 0, "n,n"},
@@ -140,6 +141,7 @@ static const struct syntax commands[] = {
     {MB5_K_TIMER,      AC, 0, "<ON|OFF|STOP>"},
     {MB5_K_TROFF,      AC, 0, ""},
     {MB5_K_TRON,       AC, 0, ""},
+    {MB5_K_VIEW,       M,  0, "<PRINT>[n<TO>n]"},
     {MB5_K_WAVE,       AC, 0, "n,[<SIN>][x[,n]]"},
     {MB5_K_WIDTH,      AC, 0, "<LPRINT>N[,N]/#n,N[,N]/X[,N[,N]]"},
     {MB5_K_WINDOW,     C,  0, "<CLOSE|OUTPUT>n/<ON|OFF|STOP>/"

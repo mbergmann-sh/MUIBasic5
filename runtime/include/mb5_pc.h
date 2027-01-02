@@ -33,6 +33,10 @@ long pc_read_line(char *buffer, long size);
 int  pc_cell(struct mb5_arg *a, int count);
 /* SOUND waits until the tone before it is over. */
 int  pc_sound(int form, struct mb5_arg *a, int count);
+/* PLAY, also without this screen. */
+int  pc_play(const char *s, long length);
+/* SLEEP FOR, also without this screen. */
+int  pc_sleep(double seconds);
 /* Before graphics: the text goes on where it was. */
 void pc_graphic(void);
 const struct pc_mode *pc_now(void);

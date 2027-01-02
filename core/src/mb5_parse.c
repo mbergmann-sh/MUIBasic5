@@ -1597,9 +1597,11 @@ static struct mb5_node *typed_name(struct parser *p)
     return n;
 }
 
-static struct mb5_node *parameters(struct parser *p)
+/* declared: of a DECLARE */
+static struct mb5_node *parameters(struct parser *p, int declared)
 {
     struct mb5_node *list = node(p, MB5_N_PARAMS, -1), *v;
+    struct parser q;
 
     if (!accept_op(p, '('))
         return list;
@@ -1608,6 +1610,13 @@ static struct mb5_node *parameters(struct parser *p)
             v = typed_name(p);
             if (is_op(p, '('))                   /* array: a(1) or a() */
                 arguments(p, v);
+            if (declared && p->dialect == MB5_MB5 && is_key(p, MB5_K_AS)) {
+                q = peek(p);                     /* AS ANY: nobody checks it here */
+                if (is_word(&q, "ANY", 3)) {
+                    advance(p);
+                    advance(p);
+                }
+            }
             as_type(p, v);
             add_variable(p, list, v, 0);
         } while (!p->failed && accept_op(p, ','));
@@ -1713,7 +1722,7 @@ static struct mb5_node *sub_statement(struct parser *p)
     n->suffix = name->suffix;
     n->type = (unsigned char)(type ? type : name->type);
     p->sub = ++p->subs;
-    add(n, parameters(p));
+    add(n, parameters(p, 0));
     while (!p->failed &&
            (is_key(p, MB5_K_STATIC) ||
             (ACE(p) && (is_key(p, MB5_K_EXTERNAL) || is_key(p, MB5_K_CALLBACK) ||
@@ -1742,7 +1751,7 @@ static struct mb5_node *def_statement(struct parser *p)
     n->length = name->length;
     n->type = name->type;
     n->suffix = name->suffix;
-    add(n, parameters(p));
+    add(n, parameters(p, 0));
     expect_op(p, '=');
     add(n, value(p, 'x'));
     return n;
@@ -1940,7 +1949,7 @@ static struct mb5_node *declare_statement(struct parser *p)
         m = take_name(p, MB5_N_VARIABLE);
         if (type)
             m->type = (unsigned char)type;
-        add(m, parameters(p));
+        add(m, parameters(p, 1));
         while (ACE(p) && !p->failed &&
                (is_key(p, MB5_K_EXTERNAL) || is_key(p, MB5_K_CALLBACK) ||
                 is_key(p, MB5_K_INVOKABLE) || is_key(p, MB5_K_TASKPROC))) {

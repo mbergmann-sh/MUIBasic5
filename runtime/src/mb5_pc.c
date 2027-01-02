@@ -8,6 +8,7 @@
 #include <string.h>
 #include "mb5_437.h"
 #include "mb5_pc.h"
+#include "mb5_play.h"
 #include "mb5_screen.h"
 #include "mb5_sound.h"
 #include "mb5_sys.h"
@@ -193,7 +194,7 @@ void pc_write(const char *text, long length)
 int pc_console(int keyword, const long *arg, int count)
 {
     long a[5] = {-1, -1, -1, -1, -1};
-    int i;
+    int i, y;
 
     for (i = 0; i < count && i < 5; i++)
         a[i] = arg[i];
@@ -201,6 +202,16 @@ int pc_console(int keyword, const long *arg, int count)
     case MB5_K_WIDTH:
         return width(a[0], a[1]);
     case MB5_K_CLS:
+        if (a[0] == 0) {                         /* not only the lines of VIEW PRINT */
+            i = top;
+            y = bottom;
+            top = 0;
+            bottom = now.rows;
+            clear();
+            row = top = i;
+            bottom = y;
+            break;
+        }
         clear();
         break;
     case MB5_K_CSRLIN:
@@ -228,6 +239,15 @@ int pc_console(int keyword, const long *arg, int count)
             front = (int)a[0];
         if (a[1] != -1 && !now.mode)
             back = (int)a[1] & 7;
+        break;
+    case MB5_K_VIEW:
+        if (count && (a[0] < 1 || a[1] < a[0] || a[1] > now.rows))
+            return 5;
+        hide();
+        top = count ? (int)a[0] - 1 : 0;
+        bottom = count ? (int)a[1] : now.rows;
+        column = 0;
+        row = top;
         break;
     case MB5_K_BEEP:
         dev_beep();
@@ -333,6 +353,72 @@ int pc_sound(int form, struct mb5_arg *a, int count)
     return 0;
 }
 
+/* The clock of the Amiga is too slow for short pauses: many of them are added up,
+ * and a pause that was too long makes the next one shorter. */
+int pc_sleep(double seconds)
+{
+    static double owed;
+    double end;
+
+    owed += seconds > 0 ? seconds : 0;
+    if (owed < .02)
+        return 0;
+    end = sys_clock(NULL, NULL, NULL) + owed;
+    while ((owed = end - sys_clock(NULL, NULL, NULL)) > 0 && owed <= seconds + 1)
+        if (!dev_wait(owed))
+            break;
+    if (owed > 0 || owed < -.1)                  /* Ctrl-C, or the clock was set */
+        owed = 0;
+    return 0;
+}
+
+static struct mb5_music music;
+
+/* The tones wait in the queue of the sound, their length is added up in until. */
+static int play_tone(void *ctx, double hertz, double seconds)
+{
+    struct mb5_arg a[4];
+    double rest = seconds * 18.2;
+    int error = 0;
+
+    (void)ctx;
+    memset(a, 0, sizeof a);
+    a[0].type = a[1].type = 'n';
+    a[0].d = hertz ? hertz : 1000;
+    a[0].n = (long)a[0].d;
+    if (!hertz)
+        a[2].type = 'n';                         /* volume 0 */
+    for (; rest > 0 && !error; rest -= 77) {
+        a[1].d = rest > 77 ? 77 : rest;
+        a[1].n = (long)a[1].d;
+        error = snd_play(MB5_K_SOUND, MB5_FORM(-1), a, 4);
+    }
+    until += seconds;
+    return error;
+}
+
+int pc_play(const char *s, long length)
+{
+    double t = sys_clock(NULL, NULL, NULL);
+    int error;
+
+    if (!music.tempo)
+        mb5_music_start(&music);
+    if (until < t || until > t + 4000)
+        until = t;
+    snd_limit(64);                               /* QBasic: 32 notes */
+    error = mb5_play(&music, s, length, play_tone, NULL);
+    snd_limit(0);
+    while (!error && !music.background && (t = until - sys_clock(NULL, NULL, NULL)) > 0 &&
+           t < 4000)
+        if (!dev_wait(t)) {
+            snd_quiet(0);
+            until = 0;
+            break;
+        }
+    return error;
+}
+
 /* As QBasic does when a program has ended. */
 void pc_end(void)
 {
@@ -377,6 +463,7 @@ void pc_close(void)
         fflush(stdout);
     }
     active = window = seen = 0;
+    music.tempo = 0;
     until = 0;
 }
 

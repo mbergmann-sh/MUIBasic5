@@ -125,7 +125,7 @@ $(BUILD):
 mb5: check-toolchain $(BUILD)/mb5
 CLISOURCES := $(wildcard cli/src/*.c)
 SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c runtime/amiga/shadow.c runtime/amiga/sound.c runtime/amiga/library.c runtime/amiga/say.c runtime/amiga/com.c
-HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c runtime/src/mb5_sound.c runtime/src/mb5_library.c runtime/src/mb5_say.c runtime/src/mb5_com.c runtime/src/mb5_pc.c
+HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c runtime/src/mb5_sound.c runtime/src/mb5_library.c runtime/src/mb5_say.c runtime/src/mb5_com.c runtime/src/mb5_pc.c runtime/src/mb5_play.c
 CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o) $(HOSTSOURCE:.c=.o)))
 $(BUILD)/mb5: $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
@@ -235,6 +235,8 @@ test-host: | $(BUILD)
 	$(BUILD)/test_area.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_sound.host runtime/src/mb5_sound.c tests/core/test_sound.c -lm
 	$(BUILD)/test_sound.host
+	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_play.host runtime/src/mb5_play.c tests/core/test_play.c -lm
+	$(BUILD)/test_play.host
 	$(HOSTCC) $(HOSTFLAGS) -o $(BUILD)/test_tok.host core/src/mb5_tok.c core/src/mb5_num.c tests/core/test_tok.c
 	$(BUILD)/test_tok.host $(TOKPAIRS)
 	$(BUILD)/test_tok.host -t tests/amigabasic $(notdir $(basename $(wildcard tests/amigabasic/original/*.tok)))

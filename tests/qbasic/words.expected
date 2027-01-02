@@ -1,4 +1,4 @@
-TO:27:32: unknown name: PLAY
+TO:27:32: unknown name: DRAW
 ³Mouse³ 3
 beeps
 both
@@ -7,4 +7,5 @@ beeps
  1
  7 abcd 4  6
 Mouse/{x}
+waited
 end 1

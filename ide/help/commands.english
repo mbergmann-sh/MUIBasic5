@@ -86,7 +86,8 @@ Rounds to a LONG integer, up to about 2 billion.
 Closes files. Without a number it closes all.
 @CLS
 >CLS
-Clears the output window. The next text starts at the top left.
+>CLS 0
+Clears the output window. The next text starts at the top left. In MB5 after SCREEN 0 it clears the lines of VIEW PRINT only, CLS 0 clears all.
 @COLLISION
 >COLLISION(id)
 >ON COLLISION GOSUB label
@@ -556,6 +557,9 @@ Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
 >PEEKW(address)
 >PEEKL(address)
 Read 1, 2 or 4 bytes of memory. PEEKW and PEEKL need an even address.
+@PLAY
+>PLAY music$
+Plays notes as in QBasic (MB5): A to G with # or - and a length, O octave, < > other octave, L length, T tempo, P pause, N number, MB in the background, MF waits.
 @POINT
 >POINT(x, y)
 The colour number of a point, -1 outside of the window.
@@ -687,7 +691,8 @@ Sine of an angle in radians. Degrees times 3.14159/180 are radians.
 Numbers with decimals, seven digits; the name needs no ! then. ACE only.
 @SLEEP
 >SLEEP
-Waits for a key, the mouse or an event and needs no computing time.
+>SLEEP FOR seconds
+Waits for a key, the mouse or an event and needs no computing time. With FOR (ACE, MB5) it waits that long, parts of a second, too.
 @SOUND
 >SOUND frequency, duration[, volume[, voice]]
 >SOUND WAIT
@@ -800,6 +805,10 @@ The number at the start of a text, 0 if there is none.
 @VARPTR
 >VARPTR(variable)
 The address of a variable or an element of an array.
+@VIEW
+>VIEW PRINT line TO line
+>VIEW PRINT
+After SCREEN 0 (MB5): only these lines scroll. Without numbers it is the whole screen again.
 @WAIT
 >SOUND WAIT
 Part of SOUND.

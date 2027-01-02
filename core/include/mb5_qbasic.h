@@ -10,6 +10,7 @@ enum mb5_note {
     MB5_Q_LEFT_OUT,     /* statement for the hardware of a PC */
     MB5_Q_ZERO,         /* function that reads the hardware: is always 0 now */
     MB5_Q_MISSING,      /* word of QBasic that MUIBasic5 does not have */
+    MB5_Q_DELAY,        /* empty loop: a pause, the same on every computer */
     MB5_Q_INCLUDE       /* $INCLUDE, left for the user */
 };
 

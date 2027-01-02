@@ -188,6 +188,12 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
         return pc_screen(arg);
     if (keyword == MB5_K_SCREEN && !form && count < 4)
         return pc_cell(arg, count);
+    if (keyword == MB5_K_SLEEP) {
+        fflush(stdout);
+        return pc_sleep(arg[0].d);
+    }
+    if (keyword == MB5_K_PLAY)
+        return pc_play(arg[0].s, arg[0].n);
     if (pc_active()) {
         if (keyword == MB5_K_SOUND && MB5_WORD(form) < 0)
             return pc_sound(form, arg, count);

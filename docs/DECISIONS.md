@@ -255,3 +255,6 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - **`SOUND`** wartet dort wie auf dem PC, bis der vorige Ton zu Ende ist. Viele Programme nutzen das als Pause. Über 15 kHz und bei Frequenz 0 bleibt es still; 0 steht nicht in der Dokumentation, aber `SORTDEMO.BAS` benutzt es.
 - **`REM $DIALECT MB5`** (auch `ACE`, `AMIGABASIC`) in einer der ersten zehn Zeilen legt den Dialekt eines Programms fest. Für AmigaBASIC ist das ein Kommentar.
 - **`DIM` mit festen Grenzen in einer `SUB … STATIC`** ist in MB5 beim zweiten Aufruf kein Fehler, das Feld behält seine Werte (wie in QBasic). `REDIM` legt ein Feld neu an.
+- **`PLAY`** rechnet `runtime/src/mb5_play.c` in Töne um. Regeln aus den QBasic-Büchern; ungeprüft ist die Stimmung (hier hat das A der Oktave 2 440 Hz, damit beginnt Oktave 3 mit 523 Hz). Im Hintergrund (`MB`) warten bis zu 64 Töne und Pausen, sonst wie bei `SOUND` höchstens 14.
+- **Leere Schleifen** (`FOR i = 1 TO 1000: NEXT i`) macht der Umwandler zu Pausen, 10000 Durchläufe sind eine Sekunde. Grund: Alte Spiele messen damit die Geschwindigkeit des PC. `NIBBLES.BAS` teilt durch diese Zeit und endet auf schnellen Rechnern sonst mit Fehler 11.
+- **`SLEEP FOR`** aus ACE wartet jetzt wirklich so lange. Vorher fiel die Zahl weg. Kurze Pausen werden zusammengezählt, weil die Uhr des Amiga nur 50 Schritte je Sekunde hat.

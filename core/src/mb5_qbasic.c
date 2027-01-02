@@ -6,6 +6,8 @@
  *   - SCREEN 0 in front, so that PRINT uses such a screen,
  *   - names that are words of MUIBasic5 but not of QBasic get a digit,
  *   - a SUB behind THEN or ELSE needs CALL, a name there is a label,
+ *   - empty loops become pauses. Their speed was that of a PC of 1990, and some
+ *     programs measure it and divide by nothing if it takes no time at all,
  *   - what reads or writes the memory and the ports of a PC goes away,
  *   - comments come from code page 437. Texts stay as they are, the screen knows
  *     these characters.
@@ -54,21 +56,21 @@ static const char *const shared[] = {
     "INKEY$", "INPUT", "INPUT$", "INSTR", "INT", "KILL", "LBOUND", "LCASE$", "LEFT$", "LEN",
     "LET", "LINE", "LOC", "LOCATE", "LOF", "LOG", "LOOP", "LPOS", "LPRINT", "LSET", "LTRIM$",
     "MID$", "MKD$", "MKI$", "MKL$", "MKS$", "MOD", "NAME", "NEXT", "NOT", "OCT$", "OFF", "ON",
-    "OPEN", "OPTION", "OR", "OUTPUT", "PAINT", "PALETTE", "PEEK", "POINT", "POKE", "POS",
+    "OPEN", "OPTION", "OR", "OUTPUT", "PAINT", "PALETTE", "PEEK", "PLAY", "POINT", "POKE", "POS",
     "PRESET", "PRINT", "PSET", "PUT", "RANDOMIZE", "READ", "REDIM", "REM", "RESTORE", "RESUME",
     "RETURN", "RIGHT$", "RND", "RSET", "RTRIM$", "RUN", "SADD", "SCREEN", "SELECT", "SGN",
     "SHARED", "SIN", "SINGLE", "SLEEP", "SOUND", "SPACE$", "SPC", "SQR", "STATIC", "STEP",
     "STICK", "STOP", "STR$", "STRIG", "STRING", "STRING$", "SUB", "SWAP", "SYSTEM", "TAB",
     "TAN", "THEN", "TIME$", "TIMER", "TO", "TROFF", "TRON", "TYPE", "UBOUND", "UCASE$",
-    "UNTIL", "USING", "VAL", "VARPTR", "WAIT", "WEND", "WHILE", "WIDTH", "WINDOW", "WRITE", "XOR"
+    "UNTIL", "USING", "VAL", "VARPTR", "VIEW", "WAIT", "WEND", "WHILE", "WIDTH", "WINDOW", "WRITE", "XOR"
 };
 
 /* Words of QBasic that MUIBasic5 does not have. */
 static const char *const missing[] = {
     "ABSOLUTE", "BLOAD", "BSAVE", "COMMAND$", "DRAW", "ENVIRON", "ENVIRON$", "ERDEV", "ERDEV$",
     "FILEATTR", "FREEFILE", "INTERRUPT", "IOCTL", "IOCTL$", "LOCK", "MKDIR", "MKDMBF$",
-    "MKSMBF$", "CVDMBF", "CVSMBF", "PEN", "PLAY", "PMAP", "RESET", "RMDIR", "SEEK", "SETMEM",
-    "SHELL", "UEVENT", "UNLOCK", "VARPTR$", "VARSEG", "VIEW"
+    "MKSMBF$", "CVDMBF", "CVSMBF", "PEN", "PMAP", "RESET", "RMDIR", "SEEK", "SETMEM",
+    "SHELL", "UEVENT", "UNLOCK", "VARPTR$", "VARSEG"
 };
 
 /* Statements for the hardware. DEF SEG is found on its own. */
@@ -364,12 +366,43 @@ static int is_hardware(const struct conv *c, int i)
 
 static void put_tokens(struct conv *c, int i, int end, const char *line);
 
+/* FOR i = a TO b: NEXT i */
+static int is_delay(const struct conv *c, int i, int *to, int *end)
+{
+    int k;
+
+    if (!is_word(c, i, "FOR") || !is_sign(c, i + 2, '='))
+        return 0;
+    for (*to = 0, k = i + 3; c->tok[k].cls != MB5_T_END && !is_sign(c, k, ':'); k++)
+        if (is_word(c, k, "TO"))
+            *to = k;
+        else if (is_word(c, k, "STEP"))
+            return 0;
+    *end = k;
+    if (!*to || !is_sign(c, k, ':') || !is_word(c, k + 1, "NEXT"))
+        return 0;
+    k += 2;
+    if (c->tok[k].cls == MB5_T_NAME)
+        k++;
+    return c->tok[k].cls == MB5_T_END || c->tok[k].cls == MB5_T_COMMENT ||
+           is_sign(c, k, ':') || is_word(c, k, "ELSE") ? k : 0;
+}
+
 /* Returns the token behind what it has written. after: behind THEN or ELSE. */
 static int statement(struct conv *c, int i, int after, const char *line)
 {
     const struct token *t = &c->tok[i];
-    int end;
+    int end, to, behind;
 
+    if ((behind = is_delay(c, i, &to, &end)) != 0) {
+        tell(c, MB5_Q_DELAY, t->s, t->length);
+        put_text(c, "SLEEP FOR ((");
+        put_tokens(c, to + 1, end, line);
+        put_text(c, ") - (");
+        put_tokens(c, i + 3, to, line);
+        put_text(c, ")) / 10000");
+        return behind;
+    }
     if (is_hardware(c, i)) {
         end = statement_end(c, i);
         if (is_word(c, i, "DEF"))
@@ -540,6 +573,7 @@ const char *mb5_q_text(enum mb5_note note)
         "%s is for the hardware of a PC and was left out",
         "%s reads the hardware of a PC and is always 0 now",
         "%s is not there in MUIBasic5 yet",
+        "%s ... NEXT without anything inside is a pause now, 10000 rounds last one second",
         "%s: convert this file, too, and insert it by hand"
     };
 
