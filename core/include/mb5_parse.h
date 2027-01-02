@@ -128,6 +128,7 @@ enum mb5_error_code {
     MB5_E_NO_LABEL,
     MB5_E_NO_LETTER,
     MB5_E_RECORDS,          /* two records of different TYPEs: the second */
+    MB5_E_MACHINE,          /* ASSEM, EXTERNAL, object files: detail says what */
     MB5_E_COUNT
 };
 
@@ -141,6 +142,17 @@ struct mb5_error {
 /* Called for every error; parsing goes on with the next line. */
 typedef void (*mb5_report)(void *ctx, const struct mb5_error *e);
 
+/* What ASSEM and EXTERNAL need to know; the caller reads the files. */
+struct mb5_machine_files {
+    int cpu, fpu;               /* as for mb5_assemble() */
+    int files;
+    const struct mb5_object_file {
+        const char          *name;
+        const unsigned char *data;
+        long                 size;
+    } *file;
+};
+
 struct mb5_tree {
     struct mb5_node *root;      /* MB5_N_BLOCK, NULL without memory */
     enum mb5_dialect dialect;
@@ -148,6 +160,7 @@ struct mb5_tree {
     long             hard;      /* those an interpreter cannot leave until the
                                    line is reached: blocks, double names */
     void            *memory;
+    const struct mb5_machine_files *machine;    /* NULL: no files, every processor */
 };
 
 /* The source is plain text. Always call mb5_tree_free() afterwards. A tree

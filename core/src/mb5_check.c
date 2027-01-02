@@ -213,7 +213,7 @@ static void collect(struct checker *c, const struct mb5_node *n)
                         error_name(c, MB5_E_NAME_TWICE, v);
                     enter(c, E_CONST, v);
                 } else if (n->op != MB5_K_SHARED) {
-                    enter(c, E_VARIABLE, v);
+                    enter(c, n->flags & MB5_F_FN ? E_SUB : E_VARIABLE, v);
                 }
             }
             break;

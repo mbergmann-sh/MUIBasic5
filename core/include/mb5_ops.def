@@ -122,6 +122,11 @@ OP(GRAPHIC, 3)     /* keyword, form, arguments; arguments (NONE for those left
                       program needs a window */
 OP(OUTSIDE, 4)     /* name as text, variable with an address or -1, MB5_OUT_...,
                       arguments; arguments -> [value of a function] */
+OP(MACHINE, 1)     /* -> address of this place in the machine code of the program */
+OP(NATIVE, 3)      /* place, 1 for an external SUB of ACE + 256 * type of the result or 0,
+                      arguments; arguments -> [value] */
+OP(ASSEM, -1)      /* place, then place in the frame, kind (MB5_IN_...) and number of each
+                      variable the code finds at a4 or a5 */
 OP(SAVE, 2)        /* letter A B P, or 0; 1 with a name; [name] -> */
 OP(TRACE, 1)       /* 1 TRON, 0 TROFF: only for a debugger */
 OP(WIDEMOD, 0)      /* MOD and NOT of ACE and MB5: also with LONG */

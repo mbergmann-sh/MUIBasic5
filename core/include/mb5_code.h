@@ -12,6 +12,8 @@
 #include <stdint.h>
 #include "mb5_parse.h"
 
+#define MB5_OUTSIDE 32                  /* arguments for outside() */
+#define MB5_BASES   4
 #define MB5_NOWHERE (-9)     /* a jump to a label that does not exist */
 
 #define OP(name, operands) MB5_C_##name,
@@ -76,6 +78,22 @@ struct mb5_number {       /* a line number of the program, for ERL */
     long   pc;
 };
 
+/* ASSEM: where the code looks for a variable. MB5_IN_SUB: -n(a5), else -n(a4);
+ * MB5_IN_ADDRESS: its address is there, not its value. */
+enum { MB5_IN_SUB = 1, MB5_IN_ADDRESS = 2 };
+
+/* ASSEM, external functions and their memory as one block, see mb5_asm.h */
+struct mb5_native_block {
+    unsigned char *data;
+    long           size;
+    long          *reloc;                        /* LONGs: add the address of the block */
+    int            relocs;
+    int            chip;                         /* has to be in Chip RAM */
+    long           base[MB5_BASES];              /* 1 + place for the address of dos,
+                                                    graphics, intuition.library and for
+                                                    Output(), or 0 */
+};
+
 #define MB5_BY_GOTO 0x4000                       /* see ONEVENT in mb5_ops.def */
 
 struct mb5_program {
@@ -94,6 +112,7 @@ struct mb5_program {
     int                files;    /* so many at the end: names of included files */
     struct mb5_number *number;
     int                numbers;
+    struct mb5_native_block machine;
     long               room[6];  /* allocated entries of the tables above */
 };
 

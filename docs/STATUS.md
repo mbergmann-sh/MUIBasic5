@@ -6,6 +6,15 @@ Mit Michaels Zustimmung in `main` (Zweig `help-key`): Die Help-Taste im Hauptfen
 
 Mit Michaels Zustimmung in `main` (Zweig `help-ok`): „OK“ unter der Erklärung eines Befehls, Verhalten in `GUI.md`, im Emulator geprüft (`tests/emu/idehelpok.script`, 4 Fälle). Dazu behoben: Seit „Gehe zu Zeile“ (29d6444) fehlte das Debuggerfenster; `tests/emu/idedebug.script` bestanden.
 
+## `ASSEM` und `EXTERNAL` (Zweig `ace-assem`, mit Michaels Zustimmung in `main`)
+- Fertig: Assembler, Objektdateien und Bibliotheken, `REM #using`, `ASSEM`, `EXTERNAL`, `DECLARE … EXTERNAL`, Variablen, die Maschinencode beim Namen kennt (`DECISIONS.md`).
+- PC: `make test-host` ohne Fehler, darin Assembler 2458, Objektdateien 14, `tests/run/machine.py` 16 richtig. vamos: `machine.py build/mb5.host build` 88 richtig, 0 falsch (68000 und 68020, `-O0` bis `-O2`). Von Hand: `CreatePort` und `FastRand` aus der `amiga.lib` von ACE.
+- vamos: `tests/run/compiled.py` 192 richtig (eine Abweichung bei `outside.bas` im gemeinsamen Lauf, als gleichzeitig ein anderer Test vamos benutzte; allein wiederholt 4 von 4).
+- Emulierter 68040, OS 3.2 (`tests/emu/machine.script`): mit `mb5` und `mb5'040` interpretiert, kompiliert für 68000, 68020 und 68040 mit FPU, alle fünf Ausgaben richtig; dazu Aufrufe in `amiga.lib`. Der erste Lauf fand einen Absturz von `mb5'040` (zu wenig Platz für FPU-Register), er ist behoben.
+- Noch nicht getestet: 68060, FPU-Befehle in `ASSEM`, Chip-RAM, `SUB … EXTERNAL` aus einem mit ACE übersetzten Modul, echte Hardware.
+- Ungeprüft: wie das Original `GLOBAL`-Texte ablegt. Der Messversuch scheiterte an einem Fehler im eigenen Messprogramm.
+- Nächster Schritt: M9 (Handbuch, Version 1.0).
+
 ## GUI-Builder nach Michaels Test (Zweig `gui-groups`, mit Michaels Zustimmung in `main`)
 - „Vertikal“ und „Horizontal“, „In Gruppe setzen“, „Gruppe auflösen“, Meldungen mit dem Namen des Objekts und dem nächsten Schritt.
 - PC: `make test-host` ohne Fehler, `test_gui` 92 richtig. Emulierter 68040 (`tests/emu/idegroups.script`): mit `MUIBasic5` und `MUIBasic5'040` bestanden.

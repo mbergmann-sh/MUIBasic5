@@ -40,6 +40,10 @@ Teil von OPEN, FIELD und NAME. In MB5 auch der Typ einer Variablen: INTEGER, LON
 @ASC
 >ASC(text$)
 Code des ersten Zeichens. Ein leerer Text ergibt Fehler 5. Umgekehrt arbeitet CHR$.
+@ASSEM
+>ASSEM
+>END ASSEM
+Die Zeilen dazwischen sind 68k-Assembler (ACE, MB5). Die Variablen des Programms liegen ab -4(a4) abwärts in der Reihenfolge, in der sie vorkommen, die einer SUB ab -4(a5). GLOBAL-Variablen heißen wie im Programm, mit _ davor. Alle Register dürfen verändert werden.
 @ASSERT
 >ASSERT condition [, message$]
 Beendet das Programm mit ASSERT FAILED, wenn die Bedingung nicht wahr ist. Gut für die Fehlersuche (ACE, MB5).
@@ -217,8 +221,9 @@ Das Datum als Monat-Tag-Jahr: 01-31-2027.
 Der Wochentag, 0 ist Sonntag und 6 ist Samstag (ACE, MB5).
 @DECLARE
 >DECLARE FUNCTION name[&]() LIBRARY
->DECLARE SUB name (a, b$)
-Gibt an, dass eine Funktion einer Library ein Ergebnis liefert. Ihr Typzeichen ist das des Ergebnisses. Ohne LIBRARY nur ein Hinweis (ACE und MB5).
+>DECLARE FUNCTION name[&](a&, b%) EXTERNAL
+>DECLARE SUB name (a, b$) [EXTERNAL]
+Gibt an, dass eine Funktion einer Library ein Ergebnis liefert. Ihr Typzeichen ist das des Ergebnisses. EXTERNAL: eine Funktion oder SUB in einer Objektdatei (ACE und MB5), siehe EXTERNAL. Ohne beides nur ein Hinweis.
 @DEF
 >DEF FNname[(a, b)] = expression
 Legt eine einzeilige Funktion fest. Das Programm muss die Zeile vor dem ersten Aufruf erreichen.
@@ -326,6 +331,11 @@ e hoch diese Zahl. Umgekehrt arbeitet LOG.
 @EXTENDS
 >CLASS name EXTENDS other
 Die Klasse bekommt alle Felder der anderen und kann an ihrer Stelle stehen (ACE).
+@EXTERNAL
+>EXTERNAL [type] name
+>EXTERNAL FUNCTION [type] name
+>REM #using file.o
+Eine Variable oder Funktion in einer Objektdatei oder Bibliothek, die REM #using nennt, auch in C geschrieben (ACE, MB5). Groß- und Kleinbuchstaben des Namens zählen. SHORTINT bekommt die Funktion als Wort, LONGINT und SINGLE als 4 Bytes, einen Text als Adresse.
 @FIELD
 >FIELD #n, 20 AS name$, 4 AS age$
 Teilt den Satz einer Direktzugriffsdatei in Variablen auf. Nur mit LSET und RSET füllen.

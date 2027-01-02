@@ -21,6 +21,13 @@ void nat_library(void *b, int offset, const long *reg, long *result)
         result[0] += (i + 1) * reg[i];
 }
 
+/* No processor for it here: the program can only use its data. */
+int nat_machine(void *ctx, struct mb5_jump *j)
+{
+    (void)ctx;
+    return j->kind == MB5_J_CALL || j->kind == MB5_J_BELOW ? 73 : 0;
+}
+
 void nat_code(long address, const long *arg, int count)
 {
     hook_call(address, arg, count);

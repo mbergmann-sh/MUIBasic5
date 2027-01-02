@@ -26,5 +26,6 @@ void  nat_close(void *base);
 void  nat_quiet(int on);                /* no requester for a missing disk */
 void  nat_library(void *base, int offset, const long *reg, long *result);
 void  nat_code(long address, const long *arg, int count);
+int   nat_machine(void *ctx, struct mb5_jump *j);   /* see machine() in struct mb5_host */
 
 #endif

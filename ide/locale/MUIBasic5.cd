@@ -595,393 +595,396 @@ letter expected at
 MSG_E_RECORDS (196//)
 records of different types:
 ;
-MSG_LINE_END (197//)
+MSG_E_MACHINE (197//)
+machine code:
+;
+MSG_LINE_END (198//)
 the end of the line
 ;
-MSG_TEXT_EXPECTED (198//)
+MSG_TEXT_EXPECTED (199//)
 text expected
 ;
-MSG_NUMBER_EXPECTED (199//)
+MSG_NUMBER_EXPECTED (200//)
 number expected
 ;
-MSG_INTEGER_EXPECTED (200//)
+MSG_INTEGER_EXPECTED (201//)
 INTEGER expected
 ;
-MSG_LONG_EXPECTED (201//)
+MSG_LONG_EXPECTED (202//)
 LONG expected
 ;
-MSG_SINGLE_EXPECTED (202//)
+MSG_SINGLE_EXPECTED (203//)
 SINGLE expected
 ;
-MSG_DOUBLE_EXPECTED (203//)
+MSG_DOUBLE_EXPECTED (204//)
 DOUBLE expected
 ;
-MSG_ZERO_OR_ONE (204//)
+MSG_ZERO_OR_ONE (205//)
 0 or 1
 ;
-MSG_PREFS_CAPITALS (205//)
+MSG_PREFS_CAPITALS (206//)
 Keywords in capitals _when a program is loaded and after RETURN
 ;
-MSG_MENU_GOTO (206//)
+MSG_MENU_GOTO (207//)
 Go to line...
 ;
-MSG_GOTO_TITLE (207//)
+MSG_GOTO_TITLE (208//)
 Go to line
 ;
-MSG_GOTO_LINE (208//)
+MSG_GOTO_LINE (209//)
 Line (1 to %ld):
 ;
-MSG_GOTO_OK (209//)
+MSG_GOTO_OK (210//)
 _Go
 ;
-MSG_COMMANDS_OK (210//)
+MSG_COMMANDS_OK (211//)
 _OK
 ;
-MSG_GUI_TITLE (211//)
+MSG_GUI_TITLE (212//)
 MUI GUI builder: %s%s
 ;
-MSG_GUI_NEW (212//)
+MSG_GUI_NEW (213//)
 _New
 ;
-MSG_GUI_OPEN (213//)
+MSG_GUI_OPEN (214//)
 _Open...
 ;
-MSG_GUI_SAVE (214//)
+MSG_GUI_SAVE (215//)
 _Save
 ;
-MSG_GUI_SAVEAS (215//)
+MSG_GUI_SAVEAS (216//)
 Save _as...
 ;
-MSG_GUI_UNDO (216//)
+MSG_GUI_UNDO (217//)
 _Undo
 ;
-MSG_GUI_PREVIEW (217//)
+MSG_GUI_PREVIEW (218//)
 Pre_view
 ;
-MSG_GUI_PROGRAM (218//)
+MSG_GUI_PROGRAM (219//)
 _Program
 ;
-MSG_GUI_INSERT (219//)
+MSG_GUI_INSERT (220//)
 Insert
 ;
-MSG_GUI_OBJECTS (220//)
+MSG_GUI_OBJECTS (221//)
 Objects
 ;
-MSG_GUI_PROPERTIES (221//)
+MSG_GUI_PROPERTIES (222//)
 Properties
 ;
-MSG_GUI_UP (222//)
+MSG_GUI_UP (223//)
 Up
 ;
-MSG_GUI_DOWN (223//)
+MSG_GUI_DOWN (224//)
 Down
 ;
-MSG_GUI_TWICE (224//)
+MSG_GUI_TWICE (225//)
 Double
 ;
-MSG_GUI_DELETE (225//)
+MSG_GUI_DELETE (226//)
 Delete
 ;
-MSG_GUI_NAME (226//)
+MSG_GUI_NAME (227//)
 Name
 ;
-MSG_GUI_UNTITLED (227//)
+MSG_GUI_UNTITLED (228//)
 untitled
 ;
-MSG_GUI_ENTRIES (228//)
+MSG_GUI_ENTRIES (229//)
 First|Second
 ;
-MSG_GUI_ASL_OPEN (229//)
+MSG_GUI_ASL_OPEN (230//)
 Open user interface
 ;
-MSG_GUI_ASL_SAVE (230//)
+MSG_GUI_ASL_SAVE (231//)
 Save user interface as
 ;
-MSG_GUI_HINT_EVENT (231//)
+MSG_GUI_HINT_EVENT (232//)
 Name of a SUB. It is added to the program if it is missing.\n*QUIT ends the program, *CLOSE closes the window,\n*OPEN and a name opens a window.
 ;
-MSG_GUI_HINT_ENTRIES (232//)
+MSG_GUI_HINT_ENTRIES (233//)
 Several entries with | between them: red|green|blue
 ;
-MSG_GUI_READY (233//)
+MSG_GUI_READY (234//)
 Choose an object, then insert, change or move.
 ;
-MSG_GUI_NO_PLACE (234//)
+MSG_GUI_NO_PLACE (235//)
 There is no place for it here.
 ;
-MSG_GUI_NO_PREVIEW (235//)
+MSG_GUI_NO_PREVIEW (236//)
 MUI cannot show this window.
 ;
-MSG_GUI_BAD_FILE (236//)
+MSG_GUI_BAD_FILE (237//)
 %s, line %ld: this is no user interface (%s).
 ;
-MSG_GUI_BAD (237//)
+MSG_GUI_BAD (238//)
 %s %s: %s
 ;
-MSG_GUI_MADE (238//)
+MSG_GUI_MADE (239//)
 %s: the user interface is up to date.
 ;
-MSG_GUI_SAVED (239//)
+MSG_GUI_SAVED (240//)
 %s is saved.
 ;
-MSG_GUIK_APPLICATION (240//)
+MSG_GUIK_APPLICATION (241//)
 Application
 ;
-MSG_GUIK_WINDOW (241//)
+MSG_GUIK_WINDOW (242//)
 Window
 ;
-MSG_GUIK_GROUP (242//)
+MSG_GUIK_GROUP (243//)
 Group
 ;
-MSG_GUIK_REGISTER (243//)
+MSG_GUIK_REGISTER (244//)
 Register
 ;
-MSG_GUIK_LABEL (244//)
+MSG_GUIK_LABEL (245//)
 Label
 ;
-MSG_GUIK_TEXT (245//)
+MSG_GUIK_TEXT (246//)
 Text
 ;
-MSG_GUIK_BUTTON (246//)
+MSG_GUIK_BUTTON (247//)
 Button
 ;
-MSG_GUIK_STRING (247//)
+MSG_GUIK_STRING (248//)
 String
 ;
-MSG_GUIK_CHECK (248//)
+MSG_GUIK_CHECK (249//)
 Checkmark
 ;
-MSG_GUIK_CYCLE (249//)
+MSG_GUIK_CYCLE (250//)
 Cycle
 ;
-MSG_GUIK_RADIO (250//)
+MSG_GUIK_RADIO (251//)
 Radio buttons
 ;
-MSG_GUIK_SLIDER (251//)
+MSG_GUIK_SLIDER (252//)
 Slider
 ;
-MSG_GUIK_GAUGE (252//)
+MSG_GUIK_GAUGE (253//)
 Gauge
 ;
-MSG_GUIK_LIST (253//)
+MSG_GUIK_LIST (254//)
 List
 ;
-MSG_GUIK_SPACE (254//)
+MSG_GUIK_SPACE (255//)
 Space
 ;
-MSG_GUIK_LINE (255//)
+MSG_GUIK_LINE (256//)
 Line
 ;
-MSG_GUIK_MENUS (256//)
+MSG_GUIK_MENUS (257//)
 Menus
 ;
-MSG_GUIK_MENU (257//)
+MSG_GUIK_MENU (258//)
 Menu
 ;
-MSG_GUIK_ITEM (258//)
+MSG_GUIK_ITEM (259//)
 Menu item
 ;
-MSG_GUIK_SEPARATOR (259//)
+MSG_GUIK_SEPARATOR (260//)
 Separator
 ;
-MSG_GUIP_TITLE (260//)
+MSG_GUIP_TITLE (261//)
 Title
 ;
-MSG_GUIP_VERSION (261//)
+MSG_GUIP_VERSION (262//)
 Version
 ;
-MSG_GUIP_AUTHOR (262//)
+MSG_GUIP_AUTHOR (263//)
 Author
 ;
-MSG_GUIP_COPYRIGHT (263//)
+MSG_GUIP_COPYRIGHT (264//)
 Copyright
 ;
-MSG_GUIP_DESCRIPTION (264//)
+MSG_GUIP_DESCRIPTION (265//)
 Description
 ;
-MSG_GUIP_BASE (265//)
+MSG_GUIP_BASE (266//)
 Name for ARexx
 ;
-MSG_GUIP_DIRECTION (266//)
+MSG_GUIP_DIRECTION (267//)
 Direction
 ;
-MSG_GUIP_OPEN (267//)
+MSG_GUIP_OPEN (268//)
 Open at the start
 ;
-MSG_GUIP_ONCLOSE (268//)
+MSG_GUIP_ONCLOSE (269//)
 When closed
 ;
-MSG_GUIP_ID (269//)
+MSG_GUIP_ID (270//)
 ID of the window
 ;
-MSG_GUIP_COLUMNS (270//)
+MSG_GUIP_COLUMNS (271//)
 Columns
 ;
-MSG_GUIP_FRAME (271//)
+MSG_GUIP_FRAME (272//)
 Frame
 ;
-MSG_GUIP_SAMESIZE (272//)
+MSG_GUIP_SAMESIZE (273//)
 Same size
 ;
-MSG_GUIP_SPACING (273//)
+MSG_GUIP_SPACING (274//)
 Gap in pixels
 ;
-MSG_GUIP_TITLES (274//)
+MSG_GUIP_TITLES (275//)
 Titles
 ;
-MSG_GUIP_TEXT (275//)
+MSG_GUIP_TEXT (276//)
 Text
 ;
-MSG_GUIP_ALIGN (276//)
+MSG_GUIP_ALIGN (277//)
 Alignment
 ;
-MSG_GUIP_ONCLICK (277//)
+MSG_GUIP_ONCLICK (278//)
 When clicked
 ;
-MSG_GUIP_MAXLEN (278//)
+MSG_GUIP_MAXLEN (279//)
 Most letters
 ;
-MSG_GUIP_ACCEPT (279//)
+MSG_GUIP_ACCEPT (280//)
 Only these letters
 ;
-MSG_GUIP_SECRET (280//)
+MSG_GUIP_SECRET (281//)
 Hidden
 ;
-MSG_GUIP_ONENTER (281//)
+MSG_GUIP_ONENTER (282//)
 On RETURN
 ;
-MSG_GUIP_CHECKED (282//)
+MSG_GUIP_CHECKED (283//)
 Checked
 ;
-MSG_GUIP_ONCHANGE (283//)
+MSG_GUIP_ONCHANGE (284//)
 When changed
 ;
-MSG_GUIP_ENTRIES (284//)
+MSG_GUIP_ENTRIES (285//)
 Entries
 ;
-MSG_GUIP_ACTIVE (285//)
+MSG_GUIP_ACTIVE (286//)
 Chosen entry
 ;
-MSG_GUIP_MIN (286//)
+MSG_GUIP_MIN (287//)
 Smallest value
 ;
-MSG_GUIP_MAX (287//)
+MSG_GUIP_MAX (288//)
 Greatest value
 ;
-MSG_GUIP_VALUE (288//)
+MSG_GUIP_VALUE (289//)
 Value
 ;
-MSG_GUIP_ONSELECT (289//)
+MSG_GUIP_ONSELECT (290//)
 When chosen
 ;
-MSG_GUIP_ONDOUBLECLICK (290//)
+MSG_GUIP_ONDOUBLECLICK (291//)
 On a double click
 ;
-MSG_GUIP_KEY (291//)
+MSG_GUIP_KEY (292//)
 Shortcut
 ;
-MSG_GUIP_CHECKABLE (292//)
+MSG_GUIP_CHECKABLE (293//)
 With checkmark
 ;
-MSG_GUIP_DISABLED (293//)
+MSG_GUIP_DISABLED (294//)
 Disabled
 ;
-MSG_GUIP_ONCHOOSE (294//)
+MSG_GUIP_ONCHOOSE (295//)
 When chosen
 ;
-MSG_GUIP_HELP (295//)
+MSG_GUIP_HELP (296//)
 Bubble help
 ;
-MSG_GUIP_WEIGHT (296//)
+MSG_GUIP_WEIGHT (297//)
 Weight
 ;
-MSG_GUIP_WIDTH (297//)
+MSG_GUIP_WIDTH (298//)
 Width in pixels
 ;
-MSG_GUIP_HEIGHT (298//)
+MSG_GUIP_HEIGHT (299//)
 Height in pixels
 ;
-MSG_GUIC_VERTICAL (299//)
+MSG_GUIC_VERTICAL (300//)
 vertical
 ;
-MSG_GUIC_HORIZONTAL (300//)
+MSG_GUIC_HORIZONTAL (301//)
 horizontal
 ;
-MSG_GUIC_LEFT (301//)
+MSG_GUIC_LEFT (302//)
 left
 ;
-MSG_GUIC_CENTER (302//)
+MSG_GUIC_CENTER (303//)
 center
 ;
-MSG_GUIC_RIGHT (303//)
+MSG_GUIC_RIGHT (304//)
 right
 ;
-MSG_GUIW_NAME (304//)
+MSG_GUIW_NAME (305//)
 this is no name
 ;
-MSG_GUIW_KEYWORD (305//)
+MSG_GUIW_KEYWORD (306//)
 the name is a word of BASIC
 ;
-MSG_GUIW_TWICE (306//)
+MSG_GUIW_TWICE (307//)
 two things have this name
 ;
-MSG_GUIW_WINDOW (307//)
+MSG_GUIW_WINDOW (308//)
 there is no window
 ;
-MSG_GUIW_EVENT (308//)
+MSG_GUIW_EVENT (309//)
 this event is not known
 ;
-MSG_GUIW_NUMBER (309//)
+MSG_GUIW_NUMBER (310//)
 this is no number
 ;
-MSG_GUIW_RESERVED (310//)
+MSG_GUIW_RESERVED (311//)
 names with GUI or MUI in front are taken
 ;
-MSG_REQ_INTHEWAY (311//)
+MSG_REQ_INTHEWAY (312//)
 \033b%s\033n is there already, but it is not a compiled program,\nperhaps the old program of AmigaBASIC.\nIt stays as it is.\nPlease choose another name for the new program.
 ;
-MSG_REQ_INTHEWAY_GADS (312//)
+MSG_REQ_INTHEWAY_GADS (313//)
 *Choose _name...|_Cancel
 ;
-MSG_ASL_PROGRAM (313//)
+MSG_ASL_PROGRAM (314//)
 Save program as
 ;
-MSG_GUI_WRAP (314//)
+MSG_GUI_WRAP (315//)
 Put in a group
 ;
-MSG_GUI_UNWRAP (315//)
+MSG_GUI_UNWRAP (316//)
 Remove group
 ;
-MSG_GUI_WRAPPED (316//)
+MSG_GUI_WRAPPED (317//)
 %s is in a new group now. Its properties are on the right.
 ;
-MSG_GUI_UNWRAPPED (317//)
+MSG_GUI_UNWRAPPED (318//)
 The group is gone, its contents have stayed.
 ;
-MSG_GUI_NO_WRAP (318//)
+MSG_GUI_NO_WRAP (319//)
 %s cannot be in a group. Choose a list, a button or something like that.
 ;
-MSG_GUI_NO_UNWRAP (319//)
+MSG_GUI_NO_UNWRAP (320//)
 %s is no group. Choose the line of the group.
 ;
-MSG_GUI_NO_PAGE (320//)
+MSG_GUI_NO_PAGE (321//)
 This group is a page of a register. Without the register it can go.
 ;
-MSG_GUI_NO_UP (321//)
+MSG_GUI_NO_UP (322//)
 %s is at the top already. Choose what you want to move.
 ;
-MSG_GUI_NO_DOWN (322//)
+MSG_GUI_NO_DOWN (323//)
 %s is at the bottom already. Choose what you want to move.
 ;
-MSG_GUI_NO_DROP (323//)
+MSG_GUI_NO_DROP (324//)
 %s has no place there. Lists, buttons and so on belong in windows or groups.
 ;
-MSG_GUI_NO_WINDOW (324//)
+MSG_GUI_NO_WINDOW (325//)
 %s needs a window. Insert a window first.
 ;
-MSG_GUI_ONLY_ONE (325//)
+MSG_GUI_ONLY_ONE (326//)
 %s is there only once. Choose a line below it.
 ;
-MSG_GUI_HINT_TREE (326//)
+MSG_GUI_HINT_TREE (327//)
 Drag a line to another place with the mouse.\nBelow the line of a group it goes into the group.
 ;

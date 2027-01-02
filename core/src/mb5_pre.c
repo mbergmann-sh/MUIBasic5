@@ -462,6 +462,53 @@ static void include(struct state *st, const char *s, long p, long length,
     free(text);
 }
 
+/* Is ASSEM the last statement of this line? */
+static int starts_assem(const char *s, long length)
+{
+    long p = length - 5;
+
+    if (p < 0 || !same(s + p, 5, "ASSEM"))
+        return 0;
+    while (p > 0 && is_blank((unsigned char)s[p - 1]))
+        p--;
+    return !p || s[p - 1] == ':' || (is_digit((unsigned char)s[p - 1]) && p < length - 5);
+}
+
+static int ends_assem(const char *s, long length)
+{
+    long p = skip(s, 0, length), q;
+
+    if (p + 3 > length || !same(s + p, 3, "END"))
+        return 0;
+    q = skip(s, p + 3, length);
+    return q > p + 3 && q + 5 <= length && same(s + q, 5, "ASSEM") &&
+           (q + 5 == length || !is_name((unsigned char)s[q + 5]));
+}
+
+/* The lines up to END ASSEM: ' and { have another meaning there, and there are no names to
+ * be replaced. Returns the place of END ASSEM. */
+static long assem_lines(struct state *st, const char *text, long at, long length, long *number)
+{
+    char mark[24];
+    long end;
+
+    for (; at < length && !st->no_memory; at = end + 1) {
+        for (end = at; end < length && text[end] != '\n'; end++)
+            ;
+        if (ends_assem(text + at, end - at))
+            return at;
+        ++*number;
+        if (*number != st->expected) {
+            sprintf(mark, "%c%ld\n", MB5_LINE_MARK, *number);
+            append(st, &st->out, mark, (long)strlen(mark));
+        }
+        append(st, &st->out, text + at, end - at);
+        append(st, &st->out, "\n", 1);
+        st->expected = *number + 1;
+    }
+    return length;
+}
+
 /* All lines of a file. */
 static void process(struct state *st, const char *text, long length,
                     const char *name, int file)
@@ -500,8 +547,11 @@ static void process(struct state *st, const char *text, long length,
             continue;
         q = s[p] == '#' ? skip(s, p + 1, line.length) : p;
         if (s[p] != '#' || q >= line.length || !is_start((unsigned char)s[q])) {
-            if (active[depth])
+            if (active[depth]) {
                 put_line(st, s, line.length, first);
+                if (starts_assem(s, line.length))
+                    at = assem_lines(st, text, at, length, &number);
+            }
             continue;
         }
         for (p = q; q < line.length && is_start((unsigned char)s[q]); q++)

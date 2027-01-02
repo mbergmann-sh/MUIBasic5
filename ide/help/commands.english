@@ -40,6 +40,10 @@ Part of OPEN, FIELD and NAME. In MB5 also the type of a variable: INTEGER, LONG,
 @ASC
 >ASC(text$)
 Code of the first character. An empty text is error 5. CHR$ is the other way round.
+@ASSEM
+>ASSEM
+>END ASSEM
+The lines between them are 68k assembler (ACE, MB5). The variables of the program lie at -4(a4) and below in the order in which they appear, those of a SUB at -4(a5) and below. GLOBAL variables have their name with _ in front. All registers may be changed.
 @ASSERT
 >ASSERT condition [, message$]
 Ends the program with ASSERT FAILED if the condition is not true. Good for finding mistakes (ACE, MB5).
@@ -217,8 +221,9 @@ The date as month-day-year: 01-31-2027.
 Day of the week, 0 is Sunday and 6 is Saturday (ACE, MB5).
 @DECLARE
 >DECLARE FUNCTION name[&]() LIBRARY
->DECLARE SUB name (a, b$)
-Tells that a function of a library gives a result. Its type sign is that of the result. Without LIBRARY only a hint (ACE and MB5).
+>DECLARE FUNCTION name[&](a&, b%) EXTERNAL
+>DECLARE SUB name (a, b$) [EXTERNAL]
+Tells that a function of a library gives a result. Its type sign is that of the result. EXTERNAL: a function or SUB in an object file (ACE and MB5), see EXTERNAL. Without both only a hint.
 @DEF
 >DEF FNname[(a, b)] = expression
 Defines a function of one line. The program must reach it before the first call.
@@ -326,6 +331,11 @@ e raised to this power. LOG is the other way round.
 @EXTENDS
 >CLASS name EXTENDS other
 The class gets all members of the other one and can be used in its place (ACE).
+@EXTERNAL
+>EXTERNAL [type] name
+>EXTERNAL FUNCTION [type] name
+>REM #using file.o
+A variable or function in an object file or library that REM #using names, also written in C (ACE, MB5). Capital and small letters of the name count. SHORTINT goes to the function as a word, LONGINT and SINGLE as 4 bytes, a text as its address.
 @FIELD
 >FIELD #n, 20 AS name$, 4 AS age$
 Divides the record of a random file into variables. Fill them only with LSET and RSET.
