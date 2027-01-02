@@ -1,6 +1,6 @@
 # Status
 
-Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zustimmung in `main`. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 144 richtig, 0 falsch; die zusammengeführte Fassung lief noch nicht im Emulator. Weitere ACE-Befehle sind auf `ace-words`, Aussehen und „Neu“ auf `ide-prefs`; beide noch nicht in `main`.
+Stand: 2. Januar 2027 · Mit Michaels Zustimmung in `main`: M0 bis M7, der QBasic-Umwandler, die Wünsche zur Oberfläche und der Zweig `ace-words` mit allen ACE-Befehlen außer `ASSEM` und `EXTERNAL`, `SAYSAVE` und den Fassungen für 68040 bis 68060. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 188 richtig, 0 falsch.
 
 ## Aussehen, Syntax unter der Maus, „Neu“ (Zweig `ide-prefs`)
 - Fertig, Beschreibung in `GUI.md`: Syntaxfarben in den Voreinstellungen, Zeilennummern und Toolbar nach MUI, Syntax unter der Maus in der Statusleiste, neues Programm in AmigaBASIC, MUIBasic5, QuickBASIC oder ACE.
@@ -29,8 +29,36 @@ Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zu
 - Fehlt noch: die Farben 32 bis 255 von `SCREEN 13`; `X` und `=` in `DRAW`, die `VARPTR$` brauchen (Fehler 5).
 - Menüpunkt „QBasic-Programm umwandeln...“ (Amiga+5, ARexx `QBASIC`): Das Ergebnis ist ein neuer, ungespeicherter Text, die alte Datei bleibt; die Änderungen stehen mit der Zeile im neuen Text in den Meldungen. Emulierter 68040 (`tests/emu/qbasic.script`): Menü, Dateiauswahl, Meldungen, Start des neuen Programms, Ablehnen einer Datei, die kein Text ist. Bestanden. Nicht getestet: mehrere Dateien auf einmal, Doppelklick auf eine dieser Meldungen.
 - Nicht mit einem PC verglichen: welche Punkte ein Kreis hat (nach einer Explosion in `GORILLA.BAS` bleiben einzelne Punkte stehen), negatives Seitenverhältnis bei `CIRCLE`.
-- Behoben: `DEF FNname` ergab in den Dialekten ACE und MB5 immer 0 (Commit 6294a1a, Test `tests/run/deffn.b`). In `main` und `m6-ide` steckt der Fehler noch.
-- Offene Frage an Michael: Der Dialekt MB5 kennt jetzt vorläufig `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, `REDIM`, `SCREEN` mit ein bis vier Zahlen, `DRAW`, `PMAP` sowie `VIEW` und `WINDOW` für Grafik. Soll das so bleiben?
+- Behoben: `DEF FNname` ergab in den Dialekten ACE und MB5 immer 0 (Commit 6294a1a, Test `tests/run/deffn.b`).
+- Von Michael am 2. Januar 2027 bestätigt: Der Dialekt MB5 kennt fest `DO … LOOP`, `SELECT CASE`, `TYPE`, `FUNCTION`, `REDIM`, `SCREEN` mit ein bis vier Zahlen, `DRAW`, `PMAP` sowie `VIEW` und `WINDOW` für Grafik.
+
+## Fehlende ACE-Befehle (Zweig `ace-words`, baut auf `qbasic-converter` auf)
+- Fertig: `STARTSWITH`, `ENDSWITH`, `RINSTR`, `LPAD$`, `RPAD$`, `REPEAT$`, `REVERSE$`, `REPLACE$`, `BIN$`, `FMT$`, `SHL`, `SHR`, `ASSERT`, `DAY`, `ARG$`, `ARGCOUNT`, `SIZEOF` (Typen und einfache Variablen). `OPTION` mit den Schaltern von ACE wird angenommen und hat keine Wirkung, auch `t+` nicht. Argumente für ein Programm: `mb5 --run DATEI ARGUMENT...`.
+- In ACE und MB5 rechnen `MOD` und `NOT` auch mit LONG, `&H` hat bis zu acht Stellen, und `RANDOMIZE` mit derselben Zahl ergibt in ACE dieselbe Folge.
+- PC: `make test-host` ohne Fehler, `tests/run/expected.py` 246 richtig. Von den Testprogrammen von ACE 3.0.1 (ohne Fehler-, Fenster- und Gadget-Tests) laufen 123 wie dort erwartet; den übrigen fehlen vor allem `STRUCT`, `CLASS`, `ATOM`, `ALLOC`, `BIND` und `INVOKE`.
+- vamos: `tests/run/compiled.py` 152 richtig, 4 Abweichungen, alle bei `sleepfor.b`: Beim Vergleichslauf auf dem PC dauerte die Pause länger als erlaubt. Allein wiederholt 4 von 4 richtig.
+- Nicht getestet: diese Befehle im Emulator. 41 Wörter sind in `compat/matrix.csv` noch offen.
+- `STRUCT` mit Feldern, Zeigern und Strukturen in Strukturen, `ALLOC`, `FREE`, `CLEAR ALLOC`, `CSTR`, `GET` und `PUT` mit Strukturen, `*%a`, `*&a`, `*!a`, `@a`, `++a`, `--a` (`tests/run/struct.b`). Alle Strukturtests von ACE laufen im Interpreter. vamos: `compiled.py` 160 richtig, 0 falsch. `@` auf Variablen und Felder von Hand in vamos geprüft (68000, 68020).
+- Grenzen: Der Compiler lässt Zugriffe auf Strukturen von der Laufzeit erledigen, sie sind also nicht schneller als im Interpreter. `DIM … ADDRESS` und `STRING … ADDRESS` fehlen.
+- Mit ACE im Emulator zu messen (ACE läuft nicht in vamos): Vorzeichen von `BYTE`, `&HFFFF`, `RINSTR(0, …)`, `SHL` mit 32 und mehr Stellen, `SIZEOF` eines Zeigers.
+- `ATOM`, `CLASS`, `EXTENDS`, `METHOD`, `GENERIC`, `TYPECASE`, `BIND`, `INVOKE`, `INVOKABLE` und `@Sub` (`tests/run/objects.b`). Alle Tests von ACE dazu laufen im Interpreter. `expected.py` 282 richtig, vamos: `compiled.py` 164 richtig, 0 falsch. Nicht im Emulator gelaufen.
+- `GLOBAL`, `COMMON`, `HANDLE`, `DIM … ADDRESS`, `STRING … ADDRESS`, `SIZE` (`tests/run/global.b`, `address.b`).
+- Meldungen sagen, was fehlt und was stattdessen dasteht, auch auf Deutsch. Noch nicht im Emulator gesehen.
+- `ERR` und `ERROR ON` wie in ACE, `ON … GOTO` und `ON … CALL`, Ereignis `WINDOW`, `MESSAGE`, `SERIAL`, `CHIPSET`, `STYLE`, `PRINTS`, `BLOCK`, `OPTION DIALECT` (`tests/run/events.b`, `ports.b`, `dialect.b`, `tests/core/devices.py`). Auf dem PC und in vamos geprüft, `SERIAL` nur auf dem PC mit einer Schleife.
+- Übersetzt, nicht ausgeführt: `FONT`, `BEVELBOX`, `POTX`, `POTY`, `SCREEN FORWARD`, `SCREEN BACK`, `SCREEN(n)`, `ON WINDOW`. Der Test dafür ist `tests/emu/acewin.b`.
+- vamos: `tests/run/compiled.py` 184 richtig, 0 falsch. 24 Wörter sind in `compat/matrix.csv` noch offen.
+- Emulierter 68040, OS 3.2 (`tests/emu/acewords.script`): alle 28 Vergleiche richtig, darunter `CALLBACK` mit echten Hooks und `TASKPROC`, interpretiert und kompiliert. `FONT`, `STYLE`, `BEVELBOX` und Fenster auf der Workbench auf Bildern geprüft.
+- Alle Bildschirmarten 5 bis 13 öffnen sich dort, Art 13 mit 8, 16 und 24 Bit. Picasso96 kennzeichnet seine Modi nicht mit `DIPF_IS_FOREIGN`, deshalb wurden sie bis Commit 107124b nicht gefunden; auch `SetEnv MUIBasic5 rtg` wirkte dort nicht.
+- Übersetzt, nicht getestet: `COLOR r,g,b` auf eigenen Bildschirmen mit 256 Farben mischt die Farbe jetzt (vorher die ähnlichste, im Test war sie wie der Hintergrund). Nicht angesehen: `COLOR r,g,b` auf der Workbench.
+- Schlüsselwörter in Großbuchstaben beim Laden und nach der Eingabetaste (`GUI.md`), `tests/emu/idecaps.script` im Emulator gelaufen, PC: `tests/core/test_lex.c`. Nicht getestet: Programm in QuickBASIC dabei, Umwandlung in sehr langen Programmen auf langsamen Prozessoren.
+- `GADGET` mit allen Arten, `MSGBOX`, `INPUTBOX`, `INPUTBOX$`, `FILEBOX$`: im Emulator (68040, OS 3.2, `tests/emu/acegadget.script`) mit der Maus bedient, interpretiert und kompiliert. Im letzten Lauf wichen die beiden Eingabefenster der kompilierten Fassung ab, weil fremde Tastendrücke („unter“) hineingingen; im Lauf davor stimmten sie. PC: `make test-host` ohne Fehler, `compiled.py` 188 richtig.
+- Nicht getestet: Schalter auf eigenen Bildschirmen, mit anderer Schrift (`GADGET FONT`), unter OS 2.0 und 3.1, senkrechte Schieber von GadTools, Datei in `FILEBOX$` auswählen (nur Abbruch).
+- „Gehe zu Zeile“ (Amiga+L): `tests/emu/idegoto.script` bestanden.
+- `SAYSAVE` (nur MB5): `tests/core/saysave.py` 17 richtig; emulierter 68040 mit `narrator.device` von 1.3 (`tests/emu/saysave.script`) interpretiert und kompiliert bestanden, die Dateien sind in beiden Fällen gleich und enthalten dieselben Abtastwerte wie beim Sprechen. Den Dateirequester hat Michael benutzt; seitdem ist er einer zum Speichern (ab OS 2.1) mit klarem Titel, im Emulator geprüft, ebenso die Auswahl in `FILEBOX$`. Nicht getestet: Abbruch mit Ctrl-C währenddessen, ein neueres `narrator.device` (37).
+- Hilfe und Fehlermeldungen zu `SAY`, `SAYSAVE` und `TRANSLATE$` sagen, welche Dateien von der Workbench-1.3-Diskette nach `DEVS:` und `LIBS:` gehören (Wunsch von Michael). Gehört auch ins Handbuch (M9). Nicht in der IDE angesehen.
+- Fassungen für 68040 bis 68060 mit FPU: `make cpu040` baut `build/040/MUIBasic5'040` und `mb5'040`. vamos: Meldung auf 68000 und 68020, Lauf auf 68040. Emulierter 68040 (`tests/emu/cpu040.script`): IDE-Test mit `MUIBasic5'040` bestanden, sie findet `mb5'040`. Sekunden im Interpreter, erst mit `mb5`, dann mit `mb5'040`: Zählen 3,1 und 2,3, SINGLE 1,8 und 1,0, DOUBLE 1,6 und 1,0, `SIN` und `SQR` 0,32 und 0,18, Texte 1,1 und 1,0. Gemessen mit JIT; ein echter Prozessor kann anders abschneiden. Nicht getestet: 68060, echte Hardware, die Meldung beim Start von der Workbench.
+- Übersetzen: Ein Programm mit 3000 Zeilen brauchte 128 Durchgänge, um die Sprünge zu kürzen, jetzt 4 (17 und 0,9 Sekunden auf dem emulierten 68040). 486 Übersetzungen der Testprogramme sind Byte für Byte wie vorher, `compiled.py` 188 richtig.
+- Nächster Schritt: `ASSEM` und `EXTERNAL` brauchen eine Entscheidung.
 
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).

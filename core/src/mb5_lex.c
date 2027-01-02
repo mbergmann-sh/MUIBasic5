@@ -86,6 +86,8 @@ static long scan_number(const struct mb5_lexer *lx, long p)
             do {
                 c = upper(at(lx, ++p));
             } while (is_digit(c) || (c >= 'A' && c <= 'F'));
+            if (lx->dialect == MB5_MB5 && c == '&')
+                p++;                             /* QBasic: a LONG */
         } else {
             if (c == 'O')
                 p++;
@@ -245,4 +247,48 @@ enum mb5_class mb5_lex_next(struct mb5_lexer *lx, struct mb5_token *tok)
     tok->length = p - tok->start;
     lx->pos = p;
     return tok->cls;
+}
+
+/* Is this a word of QBasic, and not only one of ACE? */
+static int in_qbasic(int keyword)
+{
+    return in_dialect[keyword] != MB5_ACE || keyword == MB5_K_CASE ||
+           keyword == MB5_K_CONST || keyword == MB5_K_LCASE_S || keyword == MB5_K_LTRIM_S ||
+           keyword == MB5_K_RTRIM_S || keyword == MB5_K_SINGLE || keyword == MB5_K_STRING ||
+           keyword == MB5_K_UNTIL;
+}
+
+long mb5_lex_capitals(char *text, long length, enum mb5_dialect dialect, int *in_comment)
+{
+    long line = 0, end, i, n, words = 0;
+    struct mb5_lexer lx;
+    struct mb5_token t;
+    int field, changed;
+
+    for (; line < length; line = end) {
+        for (end = line; end < length && text[end] != '\n'; end++)
+            ;
+        end += end < length;
+        mb5_lex_init(&lx, text + line, end - line);
+        lx.dialect = dialect == MB5_QBASIC ? MB5_MB5 : dialect;
+        lx.in_comment = *in_comment;
+        field = 0;
+        while (mb5_lex_next(&lx, &t) != MB5_T_END) {
+            char *word = text + line + t.start;
+
+            if (t.keyword >= 0 && !field &&      /* not p->size */
+                (dialect != MB5_QBASIC || in_qbasic(t.keyword))) {
+                n = t.cls == MB5_T_COMMENT ? 3 : t.length;       /* REM */
+                for (i = changed = 0; i < n; i++)
+                    if (word[i] != (char)upper((unsigned char)word[i])) {
+                        word[i] = (char)upper((unsigned char)word[i]);
+                        changed = 1;
+                    }
+                words += changed;
+            }
+            field = t.cls == MB5_T_OPERATOR && t.length == 2;
+        }
+        *in_comment = lx.in_comment;
+    }
+    return words;
 }

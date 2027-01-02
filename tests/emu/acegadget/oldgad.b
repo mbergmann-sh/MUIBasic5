@@ -1,0 +1,45 @@
+REM $DIALECT ACE
+REM The five old kinds of GADGET, clicked by hand.c, see acegadget.script
+OPEN "O",#1,"oldgad.out"
+WINDOW 1,"Gadgets",(10,20)-(310,200),31
+GADGET 1,ON,"Push",(10,10)-(110,34),BUTTON
+GADGET 2,ON,"Boxed",(10,40)-(110,64),BUTTON,2,"topaz",8,1
+GADGET 3,ON,"text",(10,70)-(160,90),STRING
+GADGET 4,ON,"42",(10,100)-(160,120),LONGINT,2
+GADGET 5,ON,100,(10,130)-(160,146),POTX
+GADGET 6,ON,50,(170,10)-(186,146),POTY
+PRINT #1,"made"; ERR
+WHILE id<>256
+  GADGET WAIT 0
+  id=GADGET(1)
+  IF id=3 THEN
+    PRINT #1,id; CSTR(GADGET(2))
+  ELSEIF id=4 THEN
+    PRINT #1,id; GADGET(2)
+  ELSEIF id=5 OR id=6 THEN
+    PRINT #1,id; GADGET(3)>10; GADGET(3)<60
+  ELSE
+    PRINT #1,id
+  END IF
+  IF id=1 THEN GADGET 2,OFF
+  IF id=2 THEN PRINT #1,"must not come"
+WEND
+GADGET MOD 5,20
+GADGET 2,ON
+GADGET CLOSE 1
+PRINT #1,"changed"; ERR
+ON GADGET GOSUB clicked
+GADGET ON
+WHILE c<1
+  SLEEP
+WEND
+GADGET OFF
+PRINT #1,"events"; c
+WINDOW CLOSE 1
+PRINT #1,"end"; ERR
+CLOSE #1
+END
+clicked:
+  c=c+1
+  PRINT #1,"event"; GADGET(0); GADGET(1)
+RETURN

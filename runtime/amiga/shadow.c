@@ -76,6 +76,23 @@ void sh_colour(int n, unsigned to)
 
 unsigned sh_rgb(int n) { return rgb[n]; }
 
+int sh_nearest(unsigned c)
+{
+    int i, k, d, sum, best = 0, least = 1000;
+
+    for (i = 0; i < SHADOW_COLOURS; i++) {
+        for (k = sum = 0; k < 12; k += 4) {
+            d = (int)(rgb[i] >> k & 15) - (int)(c >> k & 15);
+            sum += d * d;
+        }
+        if (sum < least) {
+            least = sum;
+            best = i;
+        }
+    }
+    return best;
+}
+
 void sh_begin(struct Screen *s, int classic)
 {
     static const UWORD old[] = {0x05A, 0xFFF, 0x002, 0xF80};
@@ -238,12 +255,14 @@ static void mix(UWORD *to, const UWORD *a, const UWORD *b, long words, int table
     }
 }
 
-void sh_show(struct shadow *s, struct Window *w)
+void sh_show(struct shadow *s, struct Window *w, struct Region *clip)
 {
     long right = s->right, bottom = s->bottom, row = s->bits.BytesPerRow;
     long words = row / 2, plane = words * s->height, y;
     const UWORD *a = (const UWORD *)s->bits.Planes[0], *b = (const UWORD *)s->bits.Planes[1];
     int k, i, table[8], made = 0;
+    const struct RegionRectangle *r;
+    long x1, y1, x2, y2;
     struct BitMap to;
     PLANEPTR p;
 
@@ -292,8 +311,25 @@ void sh_show(struct shadow *s, struct Window *w)
         }
         to.Planes[k] = p;
     }
-    BltBitMapRastPort(&to, s->left, s->top, w->RPort, s->left, s->top,
-                      right - s->left + 1, bottom - s->top + 1, 0xC0);
+    if (!clip)
+        BltBitMapRastPort(&to, s->left, s->top, w->RPort, s->left, s->top,
+                          right - s->left + 1, bottom - s->top + 1, 0xC0);
+    for (r = clip ? clip->RegionRectangle : NULL; r; r = r->Next) {
+        x1 = clip->bounds.MinX + r->bounds.MinX;     /* they count from the corner */
+        y1 = clip->bounds.MinY + r->bounds.MinY;
+        x2 = clip->bounds.MinX + r->bounds.MaxX;
+        y2 = clip->bounds.MinY + r->bounds.MaxY;
+        if (x1 < s->left)
+            x1 = s->left;
+        if (y1 < s->top)
+            y1 = s->top;
+        if (x2 > right)
+            x2 = right;
+        if (y2 > bottom)
+            y2 = bottom;
+        if (x1 <= x2 && y1 <= y2)
+            BltBitMapRastPort(&to, x1, y1, w->RPort, x1, y1, x2 - x1 + 1, y2 - y1 + 1, 0xC0);
+    }
     WaitBlit();
     nothing_drawn(s);
 }

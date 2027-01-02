@@ -1,11 +1,12 @@
 /*
- * MUIBasic5 - find and replace in the text of the active tab.
+ * MUIBasic5 - find and replace in the text of the active tab, go to a line.
  */
 #include <stdio.h>
 #include <string.h>
 #include "ide.h"
 
 static Object *window, *text, *with, *exact;
+static Object *line_window, *line_label, *line_number;
 
 static Object *push(LONG label, ULONG id)
 {
@@ -145,4 +146,67 @@ LONG find_replace_all(void)
     gui_status(txt(MSG_STATUS_REPLACED), count);
     gui_position();
     return count;
+}
+
+/* ------------------------------------------------------- go to a line --- */
+
+Object *goto_window(void)
+{
+    line_window = WindowObject,
+        MUIA_Window_Title, (Tag)txt(MSG_GOTO_TITLE),
+        MUIA_Window_ID, MAKE_ID('G', 'O', 'T', 'O'),
+        WindowContents, VGroup,
+            Child, HGroup,
+                GroupFrame,
+                MUIA_Background, MUII_GroupBack,
+                Child, line_label = Label2(""),
+                Child, line_number = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, 10,
+                    MUIA_FixWidthTxt, (Tag)"0000000000",    /* room for the title, too */
+                End,
+            End,
+            Child, HGroup,
+                MUIA_Group_SameSize, TRUE,
+                Child, push(MSG_GOTO_OK, ID_GOTO_OK),
+                Child, push(MSG_PREFS_CANCEL, ID_GOTO_CANCEL),
+            End,
+        End,
+    End;
+    if (!line_window)
+        return NULL;
+    SetAttrs(line_number, MUIA_CycleChain, TRUE, MUIA_String_AdvanceOnCR, FALSE,
+             MUIA_String_Accept, (Tag)"0123456789", TAG_DONE);
+    DoMethod(line_window, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
+             MUIV_Notify_Application, 2, MUIM_Application_ReturnID, ID_GOTO_CANCEL);
+    DoMethod(line_number, MUIM_Notify, MUIA_String_Acknowledge, MUIV_EveryTime,
+             MUIV_Notify_Application, 2, MUIM_Application_ReturnID, ID_GOTO_OK);
+    return line_window;
+}
+
+void goto_open(void)
+{
+    static char label[64];
+
+    snprintf(label, sizeof label, txt(MSG_GOTO_LINE),
+             (long)value(doc_current()->editor, MUIA_MB5Editor_Lines));
+    set(line_label, MUIA_Text_Contents, label);
+    set(line_number, MUIA_String_Contents, "");
+    set(line_window, MUIA_Window_Open, TRUE);
+    set(line_window, MUIA_Window_ActiveObject, line_number);
+}
+
+/* A number behind the last line goes there. */
+void goto_close(BOOL jump)
+{
+    LONG line = value(line_number, MUIA_String_Integer), last;
+    struct doc *d;
+
+    set(line_window, MUIA_Window_Open, FALSE);
+    if (jump && line > 0) {
+        d = doc_current();
+        last = value(d->editor, MUIA_MB5Editor_Lines);
+        doc_goto(d, line > last ? last : line, 1, FALSE);
+    }
+    set(win, MUIA_Window_Activate, TRUE);
 }

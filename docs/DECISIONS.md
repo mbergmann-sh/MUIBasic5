@@ -246,7 +246,7 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
   - Umsetzung: Ruft sich eine SUB selbst auf, legt die Laufzeit ihre Variablen beiseite und holt sie danach zurück. Zeiger darauf ziehen mit um. Nur dieser Fall kostet Zeit, übersetzte Programme greifen weiter direkt auf die Variablen zu. Höchstens 20000 Aufrufe ineinander, sonst Fehler 7.
 - **`CONST` in einer SUB** gilt in MB5 nur dort.
 
-## 2027-01-02: QBasic-Umwandler (vorläufig, Michael muss noch zustimmen)
+## 2027-01-02: QBasic-Umwandler (Spracherweiterungen von Michael am selben Tag bestätigt)
 - **Wenig umschreiben, viel verstehen.** Der Dialekt MB5 kann fast die ganze Sprache von QBasic. `mb5 --qbasic ALT NEU` (`core/src/mb5_qbasic.c`) setzt deshalb nur `REM $DIALECT MB5` und `SCREEN 0` davor, benennt Namen um, die in MUIBasic5 reserviert sind, setzt `CALL` hinter `THEN` und `ELSE` ein und lässt Zugriffe auf PC-Hardware weg (`DEF SEG`, `POKE`, `OUT`; `PEEK` und `INP` werden 0). Zu jeder Änderung gibt es eine Meldung mit Zeile. Ein vorhandenes Programm überschreibt er nicht.
 - **Bildschirm des PC:** `SCREEN` mit ein bis vier Zahlen schaltet ihn in MB5 ein. AmigaBASIC verlangt dort fünf, es gibt also keinen Konflikt. Zeichen sind die der Codeseite 437, `INKEY$` liefert für Sondertasten zwei Zeichen, `WIDTH 80,43` stellt Zeilen ein, `LOCATE` hinter der letzten Zeile ist Fehler 5.
   - Die Logik steht ohne AmigaOS-Aufrufe in `runtime/src/mb5_pc.c`. Auf dem PC wird am Programmende gedruckt, was auf dem Bildschirm steht; das prüfen die Tests.
@@ -272,8 +272,73 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - **Füllen mit Muster oder in `VIEW`** rechnet die Laufzeit selbst und braucht dafür gut ein Byte je Punkt. Sonst füllt auf dem Amiga weiter `Flood()`.
 - **`LINE` mit Linienmuster** geht im Dialekt MB5 auch in einem Fenster des Amiga (übersetzt, nicht getestet).
 
+## 2. Januar 2027: Zahlen und Texte in ACE und MB5
+- `MOD` und `NOT` nehmen in den Dialekten ACE und MB5 auch LONG. Das Original meldet dort Fehler 6 (gemessen); im Dialekt AMIGABASIC bleibt es dabei. Grund: Testprogramme von ACE und QBasic brauchen es.
+- `&H` mit mehr als vier Stellen ist in ACE und MB5 ein LONG, `&HFFFF` bleibt -1, `&H0000FFFF` ist 65535. In MB5 macht ein `&` dahinter wie in QBasic immer einen LONG. Was ACE bei `&HFFFF` liefert, ist ungeprüft.
+- `RINSTR` mit einem Anfang unter 1 ergibt 0 statt eines Fehlers, damit eine Suchschleife rückwärts von selbst endet. Ungeprüft an ACE.
+- `REPEAT$` und `REPLACE$` sind nicht wie in ACE auf 1023 Zeichen begrenzt, sondern wie alle Texte auf 32767 (Fehler 15).
+- `SIZEOF(STRING)` ist 1024 wie die Textgröße von ACE, obwohl unsere Texte keine feste Größe haben.
+
+## 2. Januar 2027: Strukturen und Speicher
+- Eine Strukturvariable ist wie in ACE eine Adresse in einem LONG. Ohne `*` bekommt sie beim ersten Ausführen von `DECLARE STRUCT` Speicher mit Nullen, in einer SUB einen für alle Aufrufe.
+- Die Felder liegen wie in ACE ohne Lücken hintereinander. Ungerade Adressen gehen bei uns auch auf dem 68000, sie werden byteweise gelesen. `SINGLE` ist IEEE, nicht FFP wie bei ACE; das fällt nur auf, wenn eine Bibliothek FFP erwartet.
+- Strenger als ACE: Ein Zeiger mit 0 ist Fehler 5, ein Index außerhalb von `SIZE` Fehler 9 (nicht bei `SIZE 1`, das steht am Ende einer Struktur oft für beliebig viele), ein zu langer Text wird gekürzt, `FREE` mit einer fremden Adresse ist Fehler 5.
+- Der Interpreter auf dem PC hat für solchen Speicher eigene Nummern als Adressen, damit dieselben Tests dort laufen.
+
+## 2. Januar 2027: Klassen, Methoden und Zeiger auf SUBs
+- Ein Objekt beginnt wie in ACE mit der Adresse einer Beschreibung: FNV-1a des Namens in Großbuchstaben, dann die Beschreibung der erweiterten Klasse. Die ACE-Tests lesen beides mit `PEEKL`. Auch Klassen in Klassen und Strukturen bekommen ihre Beschreibung.
+- Passt keine `METHOD`, endet das Programm wie dokumentiert mit `NO APPLICABLE METHOD`. Bei einem Platz in der Liste zählt die nächste erweiterte Klasse, bei mehreren nur genaue Treffer.
+- `@Sub` und `BIND` liefern die Adresse eines Blocks, den nur `INVOKE` versteht, keinen Maschinencode. Für Hooks und Tasks des Systems braucht es `CALLBACK` und `TASKPROC`, die noch fehlen.
+- `INVOKE` prüft mehr als ACE: fremde Adresse Fehler 5, falsche Zahl von Werten Fehler 37. Zahlen werden in den Typ des Parameters umgewandelt. `INVOKABLE` ist erlaubt, aber nicht nötig.
+
 ## 2027-01-02: Aussehen, „Neu“ und QuickBASIC in der Oberfläche
 - **Syntaxfarben** stehen in unseren Voreinstellungen, weil MUI dafür keine Seite hat. MUI speichert Poppen-Objekte nicht über `MUIA_ObjectID`; die `MUI_PenSpec` stehen deshalb als Buchstaben in unsichtbaren Textfeldern. `MUI_ObtainPen()` liefert auch gute Werte unter 0, nur -1 ist ein Fehler.
 - **Wort unter der Maus:** Ein Zeitgeber von MUI fragt alle 200 ms nach dem Mauszeiger, aber nur im sichtbaren Editor und im aktiven Fenster. Mausereignisse gehen nicht, weil TextEditor.mcc sie nur an sich selbst meldet.
 - **Dialekt eines neuen Programms** steht als `REM $DIALECT` im Text. So gilt er auch in der Shell, und es braucht keine zweite Datei.
 - **`REM $DIALECT QBASIC`** (Michael: „ja, einverstanden“): Ein solcher Text bleibt, wie er ist. `mb5` wandelt ihn beim Laden um (`mb5_qbasic_lines()`): Jede Zeile behält ihre Nummer, die Zeile mit `REM $DIALECT` wird zu `SCREEN 0`. Die Zeile gilt auch dann, wenn `--dialect` etwas anderes sagt. Die Shell meldet die Änderungen nicht, `mb5 --qbasic` zeigt sie.
+
+## 2027-01-02: Texte und Felder im Speicher (ACE)
+- Unsere Texte sind beliebig lang und wandern im Speicher. ACE gibt jedem Text festen Platz, und Programme übergeben dessen Adresse an das System. Deshalb liegt ein Text fest im Speicher, mit einer Null am Ende, wenn er mit `ADDRESS` angelegt ist oder das Programm seine Adresse will: `@a$`, in ACE auch `VARPTR(a$)` und `SADD(a$)`. Er fasst dann `SIZE` oder 1024 Bytes. Alle anderen Texte bleiben, wie sie sind; `SIZE` schneidet sie ab.
+- In einer SUB hat ein solcher Text für alle Aufrufe denselben Platz und ist bei jedem Aufruf leer.
+- `DIM a(n) ADDRESS x` legt ein Feld über vorhandenen Speicher, auch mehrmals hintereinander an verschiedene Stellen. Die Grenzen werden geprüft, der Speicher nicht.
+- In ACE läuft bei Feldern mit mehreren Dimensionen der letzte Index am schnellsten, in AmigaBASIC und MB5 der erste. Die Indexe werden in ACE deshalb von hinten nach vorn ausgerechnet.
+- `INPUT`, `READ`, `SWAP` und andere gehen jetzt auch mit Teilen von Strukturen (`READ r->name`).
+- Geht nicht: Textfelder mit `ADDRESS` und mehreren Dimensionen, `FIELD` mit solchen Texten, `@a$(i)` zum Beschreiben eines gewöhnlichen Textfelds. Der Debugger zeigt solche Texte noch nicht.
+
+## 2027-01-02: Fehler, Ereignisse und Kanäle wie in ACE
+- In ACE läuft ein Programm nach einem Fehler bei Dateien, seriellem Anschluss, Nachrichten, Bildschirm oder Fenster weiter und fragt `ERR` ab; das Lesen setzt `ERR` auf 0. Bei uns gilt das nur, wenn ein ACE-Programm `ERR` oder `HANDLE()` benutzt oder wenn es (auch in MB5) `ERROR ON` enthält. Sonst endet es wie bisher mit einer Meldung, statt unbemerkt weiterzurechnen. Programme mit `RESUME` behalten die Art von AmigaBASIC. Rechenfehler und falsche Werte beenden das Programm immer. `ERR` liefert für Dateien die Nummern von AmigaDOS (205 statt 53).
+- `ON … GOTO` räumt offene `GOSUB` und SUBs ab. Wie in ACE wirkt es nur zwischen `… ON` und der Marke, sonst würde die Routine sich selbst unterbrechen. `ON … CALL` ruft eine SUB ohne Parameter.
+- Mit `WINDOW ON` meldet das Schließsymbol nur noch das Ereignis, das Programm schließt das Fenster selbst. Ohne `WINDOW ON` bleibt es wie bisher.
+- `MESSAGE` schickt eine gewöhnliche Exec-Nachricht mit Länge, Text und 0 am Ende über einen öffentlichen Port. Der Aufbau ist unser eigener. Ob Programme, die mit ACE übersetzt wurden, ihn verstehen, ist ungeprüft.
+- `OPTION DIALECT` wirkt wie `REM $DIALECT`: in einer der ersten zehn Zeilen, am Zeilenanfang.
+
+## 2027-01-02: CALLBACK und TASKPROC
+- `@Name` liefert bei einer solchen SUB echten 68k-Code: Er sichert alle Register außer D0 und ruft den Interpreter oder die Laufzeit wieder auf. Der Wert der SUB ist immer LONG. Ruft ein fremder Task einen Hook auf, kommt 0 zurück, und die SUB läuft nicht.
+- Ein Programm ist für einen Task gebaut: Texte, Speicherverwaltung und Zwischenwerte vertragen keine zwei zugleich. Deshalb ist immer nur ein Task im Programm. Wer warten muss, schickt dem anderen Strg-E, wie Fenster und Zeitgeber; spätestens nach einem Bild (1/50 s) wird gewechselt. In Bibliotheken und bei `SLEEP` läuft der andere weiter. Bei Routinen von Exec nicht, damit `Forbid()` und `RemTask()` wirken; Ausnahmen sind `Wait`, `WaitPort`, `DoIO`, `WaitIO`, `ObtainSemaphore`.
+- Jeder Task bekommt 16 KByte eigenen Stack, denn ACE-Programme geben ihm oft nur 4 KByte. In einem Task sind `PRINT`, Dateien und Fenster Fehler 73, in ACE stürzen sie ab. Ein Fehler im Task beendet das Programm mit seiner Zeile.
+- Am Programmende werden übrig gebliebene Tasks entfernt. Ein Task, der gestartet wurde, aber noch nie gelaufen ist, wird dabei nicht erkannt.
+
+## 2027-01-02: Bildschirme und Fenster im Dialekt ACE
+- Nur in ACE: neun Bildschirme, Arten 5 bis 13, Fenstertyp 32. In AmigaBASIC und MB5 bleiben die Grenzen des Originals (vier Bildschirme, Arten 1 bis 4).
+- In ACE gehört der Rahmen zum Rechteck von `WINDOW`, es darf also so groß sein wie der Bildschirm. Der Inhalt ist kleiner als das Rechteck; in AmigaBASIC ist er so groß wie angegeben.
+- Art 13 sucht die Grafikkarte über graphics.library, ohne Picasso96.library zu öffnen. Modi einer Grafikkarte erkennt sie am Kennzeichen `DIPF_IS_FOREIGN` oder an einer Modusnummer ab $10000000 (Picasso96, gemessen). Bei mehr als 256 Farben zeichnen Programme mit 256 Stiften, `COLOR r,g,b` holt den passenden.
+
+## 2027-01-02: Schalter und Requester im Dialekt ACE
+- Die fünf alten Arten sind Gadgets von Intuition, die mit `_KIND` kommen aus gadtools.library. Wie in ACE benutzt ein Programm nur die einen oder die anderen.
+- Jeder GadTools-Schalter hat eine eigene Liste, damit er sich einzeln schließen lässt. `RemoveGList()` setzt am Ende der entfernten Liste entgegen der Beschreibung keine 0 (gemessen, intuition.library 47); ohne unsere eigene 0 gab `FreeGadgets()` die Nachbarn mit frei, und das Programm stürzte ab. Geschlossene Schalter werden erst freigegeben, wenn das Fenster keine anderen mehr hat, weil GadTools sich den zuletzt benutzten merken kann.
+- Nach dem ersten `GADGET WAIT` ist das Schließsymbol das Ereignis 256 und schließt das Fenster nicht mehr selbst.
+- Bei Schiebern mit Zahl bekommt die Beschriftung Leerzeichen angehängt, sonst schreibt GadTools die Zahl darüber. Endet sie schon mit einem Leerzeichen, bleibt sie, wie sie ist.
+- Leere Texte am Ende eines Felds zählen bei `..._Labels` nicht mit, `DIM a$(3)` hat ja vier.
+- `INPUTBOX` ohne gültige Zahl liefert 0; ein vorgegebener Text steht im Feld und gilt, wenn man ihn so lässt.
+
+## 2027-01-02: `SAYSAVE` im Dialekt MB5
+- Wunsch von Michael, Schreibweise von ihm bestätigt: `SAYSAVE Lautschrift$[, Name$][, Feld%]` schreibt `Name.8svx` und `Name.wav`, ohne Namen fragt ein Dateirequester. Das Feld ist dasselbe wie bei `SAY`. Endet der Name schon auf `.8svx` oder `.wav`, fällt diese Endung weg. Abbrechen im Requester schreibt nichts und ist kein Fehler.
+- `narrator.device` schreibt Stücke von 512 Bytes an `audio.device`, für links und rechts dieselben (gemessen mit 1.3, `tests/emu/saytap.c`). Während `SAYSAVE` ersetzt `SetFunction()` dort `BeginIO()`: Die Stücke der Task „narrator.device“ werden kopiert und sofort beantwortet, alles andere geht weiter an das Original. Darum ist nichts zu hören und es dauert nur so lange wie das Rechnen; die Abtastwerte sind dieselben wie beim Sprechen (gemessen).
+- Die Dateien sind mono mit 8 Bits. Die Rate kommt aus der Periode, aus 22200 werden so 22030. Die Lautstärke aus dem Feld steckt in den Abtastwerten.
+
+## 2027-01-02: IDE und mb5 auch für 68040 und 68060
+- Wunsch von Michael. Eine Fassung für beide Prozessoren: gcc mit `-m68020-60 -m68881`. Mit `-m68040` kommen Multiplikationen mit 64 Bits heraus, mit `-m68060` `fintrz`; der jeweils andere Prozessor emuliert sie nur (Disassemblat der eigenen Programme gezählt). In der C-Bibliothek bleiben einzelne solche Befehle in Routinen für Gleitkomma, die wir nicht benutzen.
+- Mit FPU, weil der Interpreter damit bei Kommazahlen gut 1,6-mal so schnell ist (gemessen). Ohne FPU brachte die Anpassung an den 68040 nichts Messbares, `-O3` ebenso wenig. Ein 68LC040 oder 68LC060 nimmt deshalb die normale Fassung.
+- Alle vier Programme prüfen vor dem Start der C-Bibliothek den Prozessor wie die kompilierten Programme (`runtime/amiga/cpu.c`) und enden mit einer Meldung und Code 20.
+- `MUIBasic5'040` startet `mb5'040`, und `mb5`, wenn es das nicht gibt. Die Laufzeitdateien `mb5rt.*` sind für beide dieselben.
+- Sprünge nach vorn schätzt der Codegenerator jetzt aus den Plätzen des letzten Durchgangs minus der Verschiebung bis hierher. Fertig ist er wie bisher erst, wenn sich kein Platz mehr ändert; dann ist die Verschiebung überall 0.

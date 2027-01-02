@@ -7,6 +7,9 @@
 #include "mb5_vm.h"
 
 extern const struct mb5_host host_stdio;
+/* Command line of the BASIC program, for ARG$. */
+extern char **host_args;
+extern int host_arg_count;
 
 /* True if the user has pressed Ctrl-C since the last call. */
 int  host_break(void);

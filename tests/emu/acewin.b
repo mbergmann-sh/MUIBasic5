@@ -1,0 +1,49 @@
+REM FONT, STYLE, BEVELBOX, SCREEN FORWARD and BACK, SCREEN(n), POTX, ON WINDOW (ACE)
+OPEN "O",#1,"acewin.out"
+WINDOW 1,"ACE words",(20,30)-(420,190),31
+PRINT "plain"
+STYLE 2 : PRINT "bold" : STYLE 4 : PRINT "italic" : STYLE 1 : PRINT "underlined" : STYLE 0
+FONT "topaz",11
+PRINT "topaz 11"
+FONT "courier.font",18
+PRINT "courier 18"
+PRINT #1,"font"; ERR
+FONT "is.not.there",8
+PRINT #1,"no font"; ERR
+BEVELBOX (200,20)-(300,50),1
+BEVELBOX (200,60)-(300,90),2
+BEVELBOX (200,100)-(300,130),3
+LOCATE 6,2 : PRINT "row 6"
+PRINT #1,"size"; SCREEN(5); SCREEN(6); SCREEN(0) = WINDOW(7); SCREEN(1) <> 0
+PRINT #1,"chips"; CHIPSET
+PRINT #1,"pots"; POTX(0); POTX(1) >= 0; POTY(1) >= 0
+SLEEP FOR 4
+SCREEN 1,320,200,2,1
+WINDOW 2,"own screen",(0,20)-(300,150),31,1
+BEVELBOX (20,20)-(120,50),1
+BEVELBOX (20,60)-(120,90),3
+SLEEP FOR 2
+SCREEN BACK 1
+PRINT #1,"back"; ERR
+SLEEP FOR 2
+SCREEN FORWARD 1
+PRINT #1,"forward"; ERR
+SLEEP FOR 2
+WINDOW CLOSE 2
+SCREEN CLOSE 1
+ON WINDOW GOTO quit
+ON TIMER(8) GOTO late
+WINDOW ON
+TIMER ON
+WINDOW OUTPUT 1
+LOCATE 9,1 : PRINT "click on close"
+WHILE -1 : SLEEP : WEND
+late:
+PRINT #1,"nobody clicked"
+GOTO finish
+quit:
+PRINT #1,"close gadget, window there:"; WINDOW(7) <> 0
+finish:
+CLOSE #1
+WINDOW CLOSE 1
+END

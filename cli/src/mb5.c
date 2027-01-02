@@ -192,10 +192,13 @@ static void print_text(const char *before, const char *s, long length)
 
 void report_error(void *ctx, const struct mb5_error *e)
 {
+    long length;
+    const char *detail = mb5_error_detail(e, &length);
+
     printf("%s:%ld:%ld: %s", pre_file(ctx, e->line), MB5_LINE(e->line), e->column,
            mb5_error_text(e->code));
-    if (e->detail)
-        print_text(" ", e->detail, e->length);
+    if (detail)
+        print_text(" ", detail, length);
     putchar('\n');
 }
 
@@ -530,7 +533,14 @@ int main(int argc, char **argv)
         return tokenise(argv[2], argv[3]);
     if (argc == 4 && !strcmp(argv[1], "--qbasic"))
         return from_qbasic(argv[2], argv[3]);
+    if (argc > 3 && dialect >= 0 && !strcmp(argv[1], "--run")) {
+        host_args = argv + 2;
+        host_arg_count = argc - 2;
+        return run_program(argv[2], dialect);
+    }
     if (argc == 3 && dialect >= 0) {
+        host_args = argv + 2;
+        host_arg_count = 1;
         if (!strcmp(argv[1], "--list"))
             return list(argv[2]);
         if (!strcmp(argv[1], "--check") || !strcmp(argv[1], "--tree"))
@@ -548,7 +558,8 @@ int main(int argc, char **argv)
         return run_direct(NULL, dialect);
     fprintf(stderr, "usage: mb5 [--printer FILE] [--errors FILE] [--dialect amigabasic|ace|mb5] "
                     "[-I DIRECTORY] [-D NAME[=VALUE]] "
-                    "--list|--pre|--check|--tree|--code|--run|--direct FILE\n"
+                    "--list|--pre|--check|--tree|--code|--direct FILE\n"
+                    "       mb5 [...] --run FILE [ARGUMENT...]\n"
                     "       mb5 [--cpu 68000|68020|68030|68040|68060] [--fpu] [-O0|-O1|-O2] "
                     "[--runtime DIRECTORY] --compile FILE TO\n"
                     "       mb5 --tok FILE TO\n"

@@ -2,6 +2,7 @@
 #
 #   make                 build the IDE
 #   make mb5             build the command line tool build/mb5
+#   make cpu040          both for 68040 and 68060 with FPU: build/040/MUIBasic5'040, mb5'040
 #   make editbench       build the editor test program build/editbench
 #   make leak            build the memory test program build/leak
 #   make test-host       unit tests of core/ with the compiler of the host
@@ -33,18 +34,32 @@ FPU     ?= soft-float
 OPT     ?= -O2
 MUISDK  ?=
 
+# CPU=68040 makes one program for 68040 and 68060. gcc's -m68020-60 is made for both:
+# no instruction that one of them only emulates (64 bit multiplication, fintrz).
+# SUFFIX: of the file names. CHECK: the runtime whose look at the processor fits.
+ifeq ($(CPU),68040)
+  MACHINE := -m68020-60 -m$(FPU)
+  SUFFIX  := '040
+  CHECK   := 040fpu
+else
+  MACHINE := -m$(CPU) -m$(FPU)
+  SUFFIX  :=
+  CHECK   := 020$(if $(filter soft-float,$(FPU)),,fpu)
+endif
+
 # -mcrt must be the same for compiling and linking.
-ARCH    := -mcrt=nix20 -m$(CPU) -m$(FPU)
+ARCH    := -mcrt=nix20 $(MACHINE)
 CFLAGS  := $(ARCH) -std=gnu99 $(OPT) -Wall -Wno-pointer-sign -MMD -MP
 CFLAGS  += -Icore/include -Iruntime/include -Iide/include
-CFLAGS  += $(if $(MUISDK),-I$(MUISDK))
+CFLAGS  += $(if $(MUISDK),-I$(MUISDK)) $(if $(SUFFIX),-DMB5_040)
 LDFLAGS := $(ARCH) -s -Wl,-u,___stkinit
 # The compiler links amiga.lib by itself, behind the C library. Never add
 # -lamiga here: its sprintf() would win, and that one returns no length.
 LDLIBS  := -lm
 
 BUILD   := build
-TARGET  := $(BUILD)/MUIBasic5
+TARGET  := $(BUILD)/MUIBasic5$(SUFFIX)
+TOOL    := $(BUILD)/mb5$(SUFFIX)
 SOURCES := $(wildcard core/src/*.c ide/src/*.c)
 FLEXCAT := $(TOOLCHAIN)/bin/flexcat$(EXE)
 FLEXSD  ?= $(TOOLCHAIN)/tools/FlexCat-2.18-Windows/sd/CatComp_h.sd
@@ -69,7 +84,7 @@ ifneq (,$(UNIX_SHELL))
   MKCATALOGS = mkdir -p $(BUILD)/Catalogs/deutsch
   RMBUILD = rm -rf $(BUILD)
 else
-  MKBUILD = if not exist $(BUILD) mkdir $(BUILD)
+  MKBUILD = if not exist $(subst /,\,$(BUILD)) mkdir $(subst /,\,$(BUILD))
   MKBUILDVAMOS = if not exist $(BUILD)\vamos mkdir $(BUILD)\vamos
   MKCATALOGS = if not exist $(BUILD)\Catalogs\deutsch mkdir $(BUILD)\Catalogs\deutsch
   RMBUILD = if exist $(BUILD) rmdir /s /q $(BUILD)
@@ -107,8 +122,15 @@ $(BUILD)/soft.o: runtime/amiga/soft.c | $(BUILD)
 $(BUILD)/softd.o: runtime/amiga/softd.S | $(BUILD)
 	$(CC) $(ARCH) -c -o $@ $<
 
-$(TARGET): $(OBJECTS) $(SOFT)
-	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+# The first code looks at the processor, see runtime/amiga/cpu.c.
+FIRST    = $(BUILD)/rt$(CHECK)_start.o $(BUILD)/rt$(CHECK)_cpu.o
+LINKPROG = $(CC) $(LDFLAGS) -nostartfiles -o "$@" $(BUILD)/rt$(CHECK)_start.o $(NCRT0) $(filter-out %_start.o,$^) $(LDLIBS)
+$(TARGET): $(FIRST) $(OBJECTS) $(SOFT)
+	$(LINKPROG)
+
+.PHONY: cpu040
+cpu040:
+	$(MAKE) CPU=68040 FPU=68881 BUILD=$(BUILD)/040 mb5 all
 
 # One rule per source file; object names contain the directory.
 define COMPILE
@@ -122,13 +144,13 @@ $(BUILD):
 
 # Command line tool, for the Amiga.
 .PHONY: mb5
-mb5: check-toolchain $(BUILD)/mb5
+mb5: check-toolchain $(TOOL)
 CLISOURCES := $(wildcard cli/src/*.c)
-SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c runtime/amiga/shadow.c runtime/amiga/sound.c runtime/amiga/library.c runtime/amiga/say.c runtime/amiga/com.c
-HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c runtime/src/mb5_sound.c runtime/src/mb5_library.c runtime/src/mb5_say.c runtime/src/mb5_com.c runtime/src/mb5_pc.c runtime/src/mb5_pcdraw.c runtime/src/mb5_play.c
+SYSSOURCES := runtime/amiga/sys.c runtime/amiga/screen.c runtime/amiga/shadow.c runtime/amiga/sound.c runtime/amiga/library.c runtime/amiga/say.c runtime/amiga/com.c runtime/amiga/message.c runtime/amiga/hook.c runtime/amiga/request.c runtime/amiga/gadget.c
+HOSTSOURCE := runtime/src/mb5_host.c runtime/src/mb5_circle.c runtime/src/mb5_object.c runtime/src/mb5_area.c runtime/src/mb5_sound.c runtime/src/mb5_library.c runtime/src/mb5_say.c runtime/src/mb5_com.c runtime/src/mb5_port.c runtime/src/mb5_pc.c runtime/src/mb5_pcdraw.c runtime/src/mb5_play.c
 CLIOBJECTS := $(addprefix $(BUILD)/,$(subst /,_,$(CLISOURCES:.c=.o) $(SYSSOURCES:.c=.o) $(HOSTSOURCE:.c=.o)))
-$(BUILD)/mb5: $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
-	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+$(TOOL): $(FIRST) $(SOFT) $(CLIOBJECTS) $(filter $(BUILD)/core_%,$(OBJECTS))
+	$(LINKPROG)
 $(foreach s,$(CLISOURCES) $(SYSSOURCES) $(HOSTSOURCE),$(eval $(call COMPILE,$(s))))
 
 # Runtime of compiled programs, one file for every kind of processor. First
@@ -175,11 +197,11 @@ $(call RTALL,060fpu,68060,1,-m68060 -m68881)
 # Runtime without windows for tests in vamos, see tests/run/events.py.
 .PHONY: vamos-runtime
 vamos-runtime: runtime $(BUILD)/vamos/mb5rt.000 $(BUILD)/vamos/mb5rt.020
-$(BUILD)/vamos/mb5rt.%: runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c $(BUILD)/mb5rt.% | $(BUILD)/vamos
+$(BUILD)/vamos/mb5rt.%: runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c runtime/posix/request.c $(BUILD)/mb5rt.% | $(BUILD)/vamos
 	$(CC) -mcrt=nix20 $(OPT) -s -nostartfiles -Wl,-u,___stkinit -m68$* -msoft-float \
 	    -std=gnu99 -Wall -Wno-pointer-sign -Icore/include -Iruntime/include -DMB5_COMPILED -DMB5_VAMOS \
-	    -o $@ $(BUILD)/rt$*_start.o $(NCRT0) $(filter-out %_main.o %_screen.o %_amiga_sound.o %_amiga_shadow.o,$(RTOBJECTS_$*)) \
-	    runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c $(LDLIBS)
+	    -o $@ $(BUILD)/rt$*_start.o $(NCRT0) $(filter-out %_main.o %_screen.o %_amiga_sound.o %_amiga_shadow.o %_amiga_request.o %_amiga_gadget.o,$(RTOBJECTS_$*)) \
+	    runtime/amiga/main.c runtime/posix/screen.c runtime/posix/sound.c runtime/posix/request.c $(LDLIBS)
 $(BUILD)/vamos:
 	$(MKBUILDVAMOS)
 
@@ -254,6 +276,7 @@ test-host: | $(BUILD)
 	python3 tests/run/library.py $(BUILD)/mb5.host $(BUILD)
 	python3 tests/core/fd.py $(BUILD)/mb5.host
 	python3 tests/core/say.py $(BUILD)/mb5.host
+	python3 tests/core/saysave.py $(BUILD)/mb5.host
 	python3 tests/core/devices.py $(BUILD)/mb5.host
 	$(HOSTCC) $(HOSTFLAGS) -Iide/include -o $(BUILD)/test_messages.host ide/src/messages.c tests/ide/test_messages.c
 	$(BUILD)/test_messages.host

@@ -13,8 +13,11 @@
 #include "mb5_screen.h"
 #include "mb5_sound.h"
 #include "mb5_library.h"
+#include "mb5_request.h"
 #include "mb5_say.h"
 #include "mb5_com.h"
+#include "mb5_hook.h"
+#include "mb5_port.h"
 #include "mb5_pc.h"
 #include "mb5_sys.h"
 
@@ -59,6 +62,8 @@ void host_done(void)
     if (shell)
         scr_close(0);
     lib_done();
+    port_close();
+    sys_done();
     sys_cooked();
     if (printer)
         fclose(printer);
@@ -75,8 +80,11 @@ int host_break(void)
 
 static int poll_break(void *ctx)
 {
+    int was = host_break();
+
     (void)ctx;
-    return host_break();
+    hook_yield();                                /* may ask again with the signal that */
+    return was;                                  /* host_break() takes away */
 }
 
 static int write_text(void *ctx, int to_printer, const char *s, long length)
@@ -181,6 +189,69 @@ static int console(void *ctx, int keyword, const long *arg, int count)
     return 0;
 }
 
+/* STYLE in a shell */
+static int style(long n)
+{
+    char text[20] = "\033[0";
+
+    if (n < 0 || n > 15)
+        return 5;
+    strcat(text, n & 2 ? ";1" : "");
+    strcat(text, n & 4 ? ";3" : "");
+    strcat(text, n & 1 ? ";4" : "");
+    strcat(text, "m");
+    write_text(NULL, 0, text, (long)strlen(text));
+    return 0;
+}
+
+static int error_number(int missing)
+{
+    switch (errno) {
+    case ENOENT: return missing;
+    case EACCES: case EPERM: return 70;
+    case EEXIST: return 58;
+    case ENOSPC: return 61;
+    case EMFILE: return 67;
+    }
+    return 57;
+}
+
+/* SAYSAVE: text, name or a requester, array as for SAY */
+static int save_speech(struct mb5_arg *arg)
+{
+    struct mb5_arg ask[1];
+    struct mb5_speech s;
+    signed char *samples = NULL;
+    const char *name = arg[1].s;
+    long count, rate, i;
+    int error = mb5_speech(&s, &arg[2]);
+
+    if (!error)
+        error = say_record(&arg[0], &s, &samples, &count, &rate);
+    if (error || !samples)
+        return error;
+    for (i = 0; s.volume < 64 && i < count; i++)
+        samples[i] = (signed char)(samples[i] * s.volume / 64);
+    if (arg[1].type != '$') {
+        memset(ask, 0, sizeof ask);
+        ask[0].type = '$';
+        ask[0].s = "Save speech as (.8svx and .wav)";
+        ask[0].n = (long)strlen(ask[0].s);
+        fflush(stdout);
+        hook_release();
+        error = req_command(MB5_K_SAYSAVE, ask, 1);
+        hook_take();
+        name = ask[0].n ? ask[0].s : NULL;
+    } else if (!arg[1].n) {
+        error = 64;
+    }
+    errno = 0;
+    if (!error && name && mb5_speech_files(name, samples, count, rate))
+        error = error_number(53);
+    free(samples);
+    return error;
+}
+
 static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int count)
 {
     int i;
@@ -188,11 +259,14 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
     (void)ctx;
     if (keyword == MB5_K_SCREEN && MB5_WORD(form) == MB5_PC)
         return pc_screen(arg);
-    if (keyword == MB5_K_SCREEN && !form && count < 4)
+    if (keyword == MB5_K_SCREEN && !form && count < 4 && pc_active())
         return pc_cell(arg, count);
     if (keyword == MB5_K_SLEEP) {
         fflush(stdout);
-        return pc_sleep(arg[0].d);
+        hook_release();                          /* other tasks run on */
+        i = pc_sleep(arg[0].d);
+        hook_take();
+        return i;
     }
     if (keyword == MB5_K_PLAY)
         return pc_play(arg[0].s, arg[0].n);
@@ -212,9 +286,37 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
         return snd_play(keyword, form, arg, count);
     if (keyword == MB5_K_SAY || keyword == MB5_K_TRANSLATE_S)
         return say_command(keyword, arg, count);
+    if (keyword == MB5_K_SAYSAVE)
+        return save_speech(arg);
+    if (keyword == MB5_K_MESSAGE || keyword == MB5_K_SERIAL) {
+        fflush(stdout);
+        return port_command(keyword, MB5_WORD(form), arg);
+    }
+    if (keyword == MB5_K_CHIPSET || keyword == MB5_K_POTX || keyword == MB5_K_POTY) {
+        if (keyword != MB5_K_CHIPSET && (arg[0].n < 0 || arg[0].n > 1))
+            return 5;
+        arg[0].n = keyword == MB5_K_CHIPSET ? sys_chipset()
+                 : arg[0].n ? sys_pot(keyword == MB5_K_POTY) : 0;
+        return 0;
+    }
+    if (keyword == MB5_K_STYLE && !scr_active())
+        return style(arg[0].n);
+    if (keyword == MB5_K_MSGBOX || keyword == MB5_K_INPUTBOX_S || keyword == MB5_K_FILEBOX_S) {
+        fflush(stdout);
+        hook_release();
+        i = req_command(keyword, arg, count);
+        hook_take();
+        return i;
+    }
     if (keyword == MB5_K_LIBRARY)
         return lib_statement(form, arg, count);
     fflush(stdout);
+    if (keyword == MB5_K_GADGET && MB5_WORD(form) == MB5_K_WAIT) {
+        hook_release();
+        i = scr_graphic(keyword, form, arg, count);
+        hook_take();
+        return i;
+    }
     return scr_graphic(keyword, form, arg, count);
 }
 
@@ -222,7 +324,8 @@ static int outside(void *ctx, const char *name, int flags, long address, const l
                    int count, long *result)
 {
     (void)ctx;
-    fflush(stdout);
+    if (!hook_inside())
+        fflush(stdout);
     return lib_call(name, flags, address, arg, count, result);
 }
 
@@ -230,18 +333,6 @@ static void event(void *ctx, int keyword, double seconds)
 {
     (void)ctx;
     scr_event(keyword, seconds);
-}
-
-static int error_number(int missing)
-{
-    switch (errno) {
-    case ENOENT: return missing;
-    case EACCES: case EPERM: return 70;
-    case EEXIST: return 58;
-    case ENOSPC: return 61;
-    case EMFILE: return 67;
-    }
-    return 57;
 }
 
 #define COMS 4                          /* so many times COM1: may be open */
@@ -428,8 +519,103 @@ int host_ended(const struct mb5_vm *vm, enum mb5_vm_status status,
     }
 }
 
+char **host_args;
+int host_arg_count;
+
+static const char *argument(void *ctx, int n)
+{
+    (void)ctx;
+    return n >= 0 && n < host_arg_count ? host_args[n] : NULL;
+}
+
+static void *allocate(void *ctx, long size, int kind)
+{
+    (void)ctx;
+    return sys_allocate(size, kind);
+}
+
+static void release(void *ctx, void *memory)
+{
+    (void)ctx;
+    sys_release(memory);
+}
+
+/* The system goes on where the program is, not behind what was read ahead. */
+static long handle_of(void *ctx, void *file)
+{
+    long at;
+
+    (void)ctx;
+    if (is_com(file))
+        return 0;
+    fflush(file);
+    at = ftell(file);
+    if (at >= 0)
+        fseek(file, at, SEEK_SET);
+    return sys_handle(file);
+}
+
+static void *hook(void *ctx, struct mb5_vm *vm, long pc, int task)
+{
+    (void)ctx;
+    if (pc >= 0)
+        return hook_entry(vm, pc, task);
+    hook_forget(vm);
+    return NULL;
+}
+
+/* In another task there is neither a shell nor a window of the program. */
+static int task_poll(void *ctx)
+{
+    (void)ctx;
+    hook_yield();
+    return 0;
+}
+static int task_text(void *ctx, int to_printer, const char *s, long length)
+{
+    (void)ctx, (void)to_printer, (void)s, (void)length;
+    return 0;
+}
+static long task_line(void *ctx, char *buffer, long size)
+{
+    (void)ctx, (void)buffer, (void)size;
+    return 0;
+}
+static int task_key(void *ctx, int wait) { (void)ctx, (void)wait; return -1; }
+static int task_console(void *ctx, int keyword, const long *arg, int count)
+{
+    (void)ctx, (void)keyword, (void)arg, (void)count;
+    return 73;
+}
+static int task_graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int count)
+{
+    (void)ctx, (void)keyword, (void)form, (void)arg, (void)count;
+    return 73;
+}
+static void *task_open(void *ctx, const char *name, int mode, int *error)
+{
+    (void)ctx, (void)name, (void)mode;
+    *error = 73;
+    return NULL;
+}
+static int task_command(void *ctx, int keyword, const char *a, const char *b)
+{
+    (void)ctx, (void)keyword, (void)a, (void)b;
+    return 73;
+}
+static void task_event(void *ctx, int keyword, double seconds)
+{
+    (void)ctx, (void)keyword, (void)seconds;
+}
+
+const struct mb5_host host_task = {
+    NULL, task_text, task_line, task_key, task_console, task_graphic, outside, task_open,
+    read_file, put_file, seek_file, size_file, close_file, task_command, NULL, clock_now,
+    memory, task_poll, task_event, argument, allocate, release, handle_of, NULL
+};
+
 const struct mb5_host host_stdio = {
     NULL, write_text, read_line, key, console, graphic, outside, open_file, read_file, put_file,
     seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break,
-    event
+    event, argument, allocate, release, handle_of, hook
 };

@@ -23,6 +23,13 @@ int  mb5_speech(struct mb5_speech *s, const struct mb5_arg *mode);
  * TRANSLATE$: the text; the result comes as a[1].s and a[1].n and has to be used
  * before the next call. */
 int  say_command(int keyword, struct mb5_arg *a, int count);
+/* Says it to nobody and keeps the samples, 8 bits with sign. *samples is for free(),
+ * NULL with error 0 after Ctrl-C. */
+int  say_record(const struct mb5_arg *text, const struct mb5_speech *s,
+                signed char **samples, long *count, long *rate);
+/* FILE.8svx and FILE.wav; one of these endings at the end of the name goes away.
+ * 0 if all is well, otherwise errno tells more. */
+int  mb5_speech_files(const char *name, const signed char *samples, long count, long rate);
 /* Behind the text of error 5: what is missing for SAY, or "". */
 const char *say_hint(void);
 /* With wait after the last word or Ctrl-C. */

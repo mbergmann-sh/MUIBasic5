@@ -445,7 +445,7 @@ static BOOL start(struct doc *doc)
     int n;
     BOOL good;
 
-    own_path(tool, "mb5");
+    tool_path(tool);
     build_scratch(d.source, doc->name);
     build_scratch(d.errors, ".debug");
     snprintf(d.name, sizeof d.name, "%s", doc->name);

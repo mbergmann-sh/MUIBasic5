@@ -82,6 +82,10 @@ def main():
         with open(os.path.join(d, 't.b'), 'w') as f:
             f.write('PRINT ABC\n')
         check('-D', run('-D', 'ABC=7', '--pre', 't.b').lstrip('\n'), 'PRINT 7\n')
+        with open(os.path.join(d, 'args.b'), 'w') as f:
+            f.write('PRINT ARGCOUNT; ARG$(0); "|"; ARG$(1); "|"; ARG$(2); "|"; ARG$(3); "|"\n')
+        check('ARG$', run('--run', 'args.b', 'one', 'two words'), ' 2 args.b|one|two words||')
+        check('no ARG$', run('--run', 'args.b'), ' 0 args.b||||')
         # the source is never overwritten, whatever the target is called
         for to in ('t.b', './t.b', 'bad.b'):
             with open(os.path.join(d, to), 'rb') as f:
@@ -96,6 +100,12 @@ def main():
                 (('--tok', 't.b'), '--tok t.b t.tok'),
                 (('--run',), 'example: mb5 --run program.bas')):
             check('missing name', run(*words), want)
+        for text, want in (
+                ('OPTION DIALECT MB5\nSELECT CASE 7\nCASE 7: PRINT "seven"\nEND SELECT\n', 'seven'),
+                ('REM first\n  option dialect ace : PRINT LPAD$("x",3,".")\n', '..x')):
+            with open(os.path.join(d, 'dialect.bas'), 'w') as f:
+                f.write(text)
+            check('option dialect', run('--run', 'dialect.bas'), want)
     print('preprocessor and command line: %d good, %d wrong' % (good, bad))
     return 1 if bad else 0
 

@@ -14,7 +14,10 @@ OP(ONGOTO, -1)     /* value -> ; targets */
 OP(ONGOSUB, -1)
 OP(ONERROR, 1)     /* target, or -1 for GOTO 0 */
 OP(RESUME, 1)      /* target, -1 RESUME, -2 RESUME NEXT */
-OP(ONEVENT, 2)     /* keyword, target or -1 for GOSUB 0; TIMER: seconds -> */
+OP(ONEVENT, 2)     /* keyword, target or -1 for GOSUB 0; TIMER: seconds ->
+                      keyword + MB5_BY_GOTO: no way back */
+OP(NOTED, 0)       /* ACE: after errors of files and other things outside the program it
+                      goes on with the next statement, and ERR knows about them */
 OP(EVENT, 2)       /* keyword, MB5_K_ON, MB5_K_OFF or MB5_K_STOP */
 OP(ERROR, 0)       /* number -> */
 OP(STOP, 0)
@@ -67,10 +70,12 @@ OP(XOR, 0)
 OP(EQV, 0)
 OP(IMP, 0)
 OP(FUNCTION, 2)    /* keyword, arguments; arguments -> value */
-OP(BOUND, 3)       /* LBOUND or UBOUND, array, arguments; [dimension] -> value */
+OP(BOUND, 3)       /* 1 UBOUND + 2 dimensions counted from the end, array, arguments; [dimension] -> value */
 /* arrays and variables */
 OP(DIM, 2)         /* array, dimensions; upper bounds -> */
 OP(DIMTO, 2)       /* array, dimensions; lowest (or NONE) and highest indexes -> */
+OP(VIEW, 2)        /* the same for an array of numbers in memory of the program; upper
+                      bounds, address -> */
 OP(ERASE, 1)
 OP(BASE, 1)
 OP(SWAP, 1)        /* second variable, -1 for an element; ref, ref -> */
@@ -119,4 +124,23 @@ OP(OUTSIDE, 4)     /* name as text, variable with an address or -1, MB5_OUT_...,
                       arguments; arguments -> [value of a function] */
 OP(SAVE, 2)        /* letter A B P, or 0; 1 with a name; [name] -> */
 OP(TRACE, 1)       /* 1 TRON, 0 TROFF: only for a debugger */
-
+OP(WIDEMOD, 0)      /* MOD and NOT of ACE and MB5: also with LONG */
+OP(WIDENOT, 0)
+/* memory and structures of ACE: type b % & ! # $, or o for the address itself;
+ * size in bytes, -1 for *%a, which may be any address */
+OP(FETCH, 3)       /* type, offset, size; address -> value */
+OP(PUTAT, 3)       /* type, offset, size; address, value -> */
+OP(PLACE, 3)       /* offset, size, count or 0; address, index -> address */
+OP(ISA, 1)         /* hash; address of an object -> -1 if it is of this CLASS or of one
+                      that extends it, or 0 */
+OP(DISPATCH, -1)   /* 1 for a value, arguments, number of places; the places (+256 for a
+                      CLASS, otherwise an atom); for every METHOD its SUB and the hash
+                      for each place; arguments -> [value] */
+OP(HANDLE, 1)      /* SUB; address -> address that INVOKE knows, new if it was 0 */
+OP(HOOK, 2)        /* code, 1 for TASKPROC; address -> address of 68k code that runs it,
+                      new if it was 0 */
+OP(LEAVE, 0)       /* the end of such code; CALLBACK: value -> */
+OP(INVOKE, 2)      /* arguments, 1 for a value; address, arguments -> [value] */
+OP(OBJECT, 1)      /* size; address -> address, of new memory if it was 0 */
+OP(RECORD, 3)      /* 1 for PUT, size, 1 with record number;
+                      channel, address, [number] -> */

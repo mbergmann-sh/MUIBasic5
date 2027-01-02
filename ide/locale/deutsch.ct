@@ -354,7 +354,7 @@ MSG_PREFS_OPT2
 stark
 ;
 MSG_PREFS_DIALECT
-_Sprache
+Spra_che
 ;
 MSG_PREFS_DIALECT_AUTO
 nach dem Dateinamen (.b: ACE)
@@ -561,7 +561,7 @@ MSG_PREFS_HOVER
 S_yntax des Worts unter der Maus in der Statusleiste
 ;
 MSG_PREFS_FACTORY
-Standard_farben
+Stan_dardfarben
 ;
 MSG_NEW_TITLE
 Neues Programm
@@ -574,4 +574,61 @@ System
 ;
 MSG_NEW_OK
 A_nlegen
+;
+MSG_E_NO_NAME
+Name erwartet bei
+;
+MSG_E_NO_VARIABLE
+Variable erwartet bei
+;
+MSG_E_NO_ARRAY
+Datenfeld (Array) erwartet bei
+;
+MSG_E_NO_LABEL
+Sprungmarke erwartet bei
+;
+MSG_E_NO_LETTER
+Buchstabe erwartet bei
+;
+MSG_E_RECORDS
+Strukturen mit verschiedenem Typ:
+;
+MSG_LINE_END
+Zeilenende
+;
+MSG_TEXT_EXPECTED
+Text erwartet
+;
+MSG_NUMBER_EXPECTED
+Zahl erwartet
+;
+MSG_INTEGER_EXPECTED
+INTEGER erwartet
+;
+MSG_LONG_EXPECTED
+LONG erwartet
+;
+MSG_SINGLE_EXPECTED
+SINGLE erwartet
+;
+MSG_DOUBLE_EXPECTED
+DOUBLE erwartet
+;
+MSG_ZERO_OR_ONE
+0 oder 1
+;
+MSG_PREFS_CAPITALS
+Schlüsselwörter beim Laden und nach der Eingabetaste _groß schreiben
+;
+MSG_MENU_GOTO
+Gehe zu Zeile...
+;
+MSG_GOTO_TITLE
+Gehe zu Zeile
+;
+MSG_GOTO_LINE
+Zeile (1 bis %ld):
+;
+MSG_GOTO_OK
+_Springen
 ;

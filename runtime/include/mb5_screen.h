@@ -26,11 +26,21 @@ int  scr_console(int keyword, const long *arg, int count);
 
 /* Looks after the windows and the timer: bits MB5_ON_... */
 int  scr_poll(void);
+/* Does scr_poll() take Ctrl-E away? */
+int  scr_listens(void);
 
 /* See event() in struct mb5_host. */
 void scr_event(int keyword, double seconds);
 /* SLEEP without a window: waits for the timer if that runs. */
 void scr_sleep(void);
+
+/* On the Amiga only, for request.c: intuition.library and the others are open; the
+ * output window or NULL; waits for one of these signals and looks after the windows
+ * meanwhile, 0 is Ctrl-C. */
+struct Window;
+int  scr_ready(void);
+struct Window *scr_window(void);
+unsigned long scr_wait(unsigned long signals);
 
 /* Closes all. With wait it waits for a key or the close gadget first. */
 void scr_close(int wait);

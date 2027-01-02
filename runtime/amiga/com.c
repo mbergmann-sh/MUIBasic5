@@ -38,8 +38,10 @@ void *com_open(const struct mb5_com *name)
     c->port = CreateMsgPort();
     c->io = io = c->port ? (struct IOExtSer *)CreateIORequest(c->port, sizeof *io) : NULL;
     if (io)
-        io->io_SerFlags = SERF_SHARED;           /* two files at once are allowed */
-    if (!io || OpenDevice((CONST_STRPTR)SERIALNAME, 0, (struct IORequest *)io, 0)) {
+        /* two files at once are allowed for COM1: */
+        io->io_SerFlags = (name->own ? 0 : SERF_SHARED) | (name->wires == 7 ? SERF_7WIRE : 0);
+    if (!io || OpenDevice((CONST_STRPTR)(*name->device ? name->device : SERIALNAME),
+                          (ULONG)name->unit, (struct IORequest *)io, 0)) {
         if (io)
             DeleteIORequest((struct IORequest *)io);
         if (c->port)
@@ -51,10 +53,19 @@ void *com_open(const struct mb5_com *name)
         io->io_Baud = (ULONG)name->baud;
     if (name->parity) {
         io->io_SerFlags &= (UBYTE)~(SERF_PARTY_ON | SERF_PARTY_ODD);
-        if (name->parity != 'N')
+        io->io_ExtFlags = 0;
+        if (name->parity == 'M' || name->parity == 'S')
+            io->io_ExtFlags = name->parity == 'M' ? SEXTF_MSPON | SEXTF_MARK : SEXTF_MSPON;
+        else if (name->parity != 'N')
             io->io_SerFlags |= name->parity == 'O' ? SERF_PARTY_ON | SERF_PARTY_ODD
                                                    : SERF_PARTY_ON;
     }
+    if (name->wires) {
+        io->io_SerFlags &= (UBYTE)~(SERF_XDISABLED | SERF_RAD_BOOGIE);
+        io->io_SerFlags |= (name->xon ? 0 : SERF_XDISABLED) | (name->fast ? SERF_RAD_BOOGIE : 0);
+    }
+    if (name->size)
+        io->io_RBufLen = (ULONG)name->size;
     if (name->data)
         io->io_ReadLen = io->io_WriteLen = (UBYTE)name->data;
     if (name->stop)
@@ -73,6 +84,14 @@ long com_waiting(void *com)
 
     c->io->IOSer.io_Command = SDCMD_QUERY;
     return DoIO((struct IORequest *)c->io) ? 0 : (long)c->io->IOSer.io_Actual;
+}
+
+long com_lines(void *com)
+{
+    struct com *c = com;
+
+    c->io->IOSer.io_Command = SDCMD_QUERY;
+    return DoIO((struct IORequest *)c->io) ? 0 : (long)c->io->io_Status;
 }
 
 static int transfer(struct com *c, int command, APTR data, long length)

@@ -133,7 +133,8 @@ static void colours_of(struct doc *d)
 {
     int dialect = build_dialect(d);
 
-    set(d->editor, MUIA_MB5Editor_Dialect, dialect == MB5_QBASIC ? MB5_MB5 : dialect);
+    SetAttrs(d->editor, MUIA_MB5Editor_Dialect, dialect == MB5_QBASIC ? MB5_MB5 : dialect,
+             MUIA_MB5Editor_Capitals, prefs_capitals() ? dialect : 0, TAG_DONE);
 }
 
 static void label_it(struct doc *d)
@@ -206,6 +207,9 @@ struct doc *doc_add(const char *path, const char *text, BOOL tokenised)
 {
     struct doc *d = AllocVec(sizeof *d, MEMF_ANY | MEMF_CLEAR);
     Object *slider, *wide, *column, *outer;
+    char *copy = NULL;
+    int in_comment = 0;
+    long words = 0;
 
     if (!d)
         return NULL;
@@ -253,7 +257,13 @@ struct doc *doc_add(const char *path, const char *text, BOOL tokenised)
     }
     colours_of(d);
     prefs_editor(d->editor);
-    DoMethod(d->editor, MUIM_MB5Editor_SetText, (IPTR)text);
+    if (prefs_capitals() && (copy = AllocVec(strlen(text) + 1, MEMF_ANY))) {
+        strcpy(copy, text);
+        words = mb5_lex_capitals(copy, strlen(copy), (enum mb5_dialect)build_dialect(d),
+                                 &in_comment);
+    }
+    DoMethod(d->editor, MUIM_MB5Editor_SetText, (IPTR)(copy ? copy : text));
+    FreeVec(copy);
 
     outer = (Object *)value(gui_pages, MUIA_Parent);
     DoMethod(outer, MUIM_Group_InitChange);
@@ -277,6 +287,8 @@ struct doc *doc_add(const char *path, const char *text, BOOL tokenised)
              (IPTR)app, 3, MUIM_CallHook, (IPTR)&docs_changed, 3);
     DoMethod(d->editor, MUIM_Notify, MUIA_MB5Editor_Word, MUIV_EveryTime,
              (IPTR)app, 4, MUIM_CallHook, (IPTR)&docs_changed, 4, MUIV_TriggerValue);
+    if (words)                                   /* other than in the file */
+        set(d->editor, MUIA_MB5Editor_Modified, TRUE);
     doc_show(d);
     return d;
 }

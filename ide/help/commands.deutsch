@@ -1,9 +1,18 @@
 @ABS
 >ABS(number)
 Die Zahl ohne ihr Vorzeichen.
+@ADDRESS
+>ADDRESS name [, name ...]
+>STRING name ADDRESS place
+>DIM name(n) [SIZE bytes] ADDRESS place
+Eine Variable für eine Adresse. Hinter STRING oder DIM: Der Text oder das Feld liegt an dieser Stelle im Speicher, zum Beispiel aus ALLOC (ACE).
 @ALL
 >CHAIN name$,,ALL
 Teil von CHAIN: Das nächste Programm bekommt alle Variablen.
+@ALLOC
+>ALLOC(bytes [, type])
+>CLEAR ALLOC
+Holt Speicher und liefert seine Adresse, oder 0, wenn keiner da ist. Typ 0 ist Chip-, 1 Fast-, 2 Public-Speicher, 3 bis 5 dasselbe mit Nullen gefüllt, 6 beliebiger, 7 beliebiger mit Nullen. FREE und CLEAR ALLOC geben ihn zurück, das Programmende ebenso (ACE, MB5).
 @AND
 >a AND b
 Beide Bedingungen müssen wahr sein. Bei Zahlen wird jedes Bit verknüpft: 12 AND 10 ist 8.
@@ -16,6 +25,12 @@ Fügt einer Fläche eine Ecke hinzu, höchstens 20. AREAFILL zeichnet die Fläche. S
 @AREAFILL
 >AREAFILL [mode]
 Füllt die Fläche, deren Ecken AREA gesetzt hat. Modus 0 nimmt Farbe und Muster, Modus 1 invertiert den Untergrund.
+@ARG$
+>ARG$(n)
+Wort n der Befehlszeile, mit der das Programm gestartet wurde; 0 ist das Programm selbst (ACE, MB5).
+@ARGCOUNT
+>ARGCOUNT
+Die Zahl der Wörter hinter dem Programm in der Befehlszeile. ARG$ liefert sie (ACE, MB5).
 @AS
 >OPEN name$ FOR INPUT AS #n
 >FIELD #n, width AS a$
@@ -25,9 +40,19 @@ Teil von OPEN, FIELD und NAME. In MB5 auch der Typ einer Variablen: INTEGER, LON
 @ASC
 >ASC(text$)
 Code des ersten Zeichens. Ein leerer Text ergibt Fehler 5. Umgekehrt arbeitet CHR$.
+@ASSERT
+>ASSERT condition [, message$]
+Beendet das Programm mit ASSERT FAILED, wenn die Bedingung nicht wahr ist. Gut für die Fehlersuche (ACE, MB5).
 @ATN
 >ATN(number)
 Der Winkel zu diesem Tangens, im Bogenmaß. 4*ATN(1) ist Pi.
+@ATOM
+>ATOM name [= #:word]
+>IF name = #:word THEN
+Eine Variable für Namen wie #:fertig. Man kann sie nur mit = und <> vergleichen; Groß- und Kleinschreibung ist gleich (ACE).
+@BACK
+>SCREEN BACK n
+Legt den Bildschirm n hinter alle anderen (ACE).
 @BASE
 >OPTION BASE 0
 >OPTION BASE 1
@@ -35,17 +60,41 @@ Teil von OPTION: der kleinste Index von Feldern.
 @BEEP
 >BEEP
 Ein kurzer Ton, und der Bildschirm blitzt.
+@BEVELBOX
+>BEVELBOX (x1,y1)-(x2,y2), style
+Ein Rahmen: 1 erhaben, 2 vertieft, 3 wie ein Eingabefeld (ACE).
+@BIN$
+>BIN$(number)
+Die Zahl im Zweiersystem: BIN$(10) ist 1010 (ACE, MB5).
+@BIND
+>BIND(@sub [, value, ...])
+Liefert eine Adresse für INVOKE, bei der die ersten Werte der SUB schon feststehen (ACE).
+@BLOCK
+>BLOCK ... END BLOCK
+Mehrere Zeilen, wo eine Anweisung erwartet wird, zum Beispiel nach THEN (ACE).
 @BREAK
 >ON BREAK GOSUB label
 >BREAK ON
 >BREAK OFF
 >BREAK STOP
 Ruft eine Routine auf, wenn der Benutzer das Programm abbrechen will. ON schaltet ein, OFF aus. STOP merkt sich das Ereignis bis ON.
+@BUTTON
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), BUTTON[, style[, font$, size[, textstyle]]]
+Ein Knopf für GADGET. Stil 1 kehrt ihn beim Klick um, 2 zeichnet einen Kasten, 3 hat keinen Rahmen (ACE).
+@BUTTON_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), BUTTON_KIND
+Ein Knopf (ACE).
+@BYTE
+>BYTE member
+Ein Feld einer STRUCT oder CLASS mit einem Byte, 0 bis 255 (ACE, MB5).
 @CALL
 >CALL name(a, b$)
 >name a, b$
 >CALL address&(a%, b&)
 Ruft ein SUB, eine Funktion einer Library oder Maschinencode auf. Ohne CALL stehen keine Klammern.
+@CALLBACK
+>SUB name(ADDRESS hook, ADDRESS object, ADDRESS message) CALLBACK
+Eine SUB, die das System aufruft, zum Beispiel MUI. @name ist die Adresse für h_Entry einer Struktur Hook. Was an name zugewiesen wird, geht an das System zurück. Das Programm selbst kann sie nicht aufrufen (ACE).
 @CASE
 >SELECT CASE value
 >CASE value, value TO value, IS < value
@@ -65,6 +114,12 @@ Macht mit einem anderen Programm weiter. Variablen aus COMMON, oder ALL, bleiben
 @CHDIR
 >CHDIR path$
 Wechselt das aktuelle Verzeichnis.
+@CHECKBOX_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), CHECKBOX_KIND[, GTCB_Checked=1]
+Ein Kästchen zum Abhaken (ACE).
+@CHIPSET
+>CHIPSET
+Die Grafikchips: 0 OCS, 1 ECS, 2 AGA (ACE).
 @CHR$
 >CHR$(code)
 Das Zeichen mit diesem Code, 0 bis 255. CHR$(10) ist das Zeilenende.
@@ -74,6 +129,10 @@ Rundet auf INTEGER, -32768 bis 32767. Eine Hälfte geht zur geraden Zahl: CINT(2.
 @CIRCLE
 >CIRCLE [STEP](x,y), radius[,colour[,start,end[,ratio]]]
 Zeichnet einen Kreis, Bogen oder eine Ellipse. Winkel stehen im Bogenmaß. Ein negativer Winkel zeichnet auch die Linie zum Mittelpunkt. Das Verhältnis ist Höhe zu Breite, ohne Angabe 0.44.
+@CLASS
+>CLASS name [EXTENDS other] : type member : END CLASS
+>DECLARE CLASS name variable, *pointer
+Eine STRUCT, die beim Lauf weiß, was sie ist. Mit EXTENDS hat sie auch die Felder einer anderen Klasse (ACE).
 @CLEAR
 >CLEAR [,data[,stack]]
 Löscht alle Variablen und schließt die Dateien. Die Größen brauchte das Original; hier werden sie angenommen.
@@ -97,7 +156,8 @@ Löscht das Ausgabefenster. Der nächste Text beginnt links oben. In MB5 löscht es
 Sagt, womit Objekt id zusammengestoßen ist: ein anderes Objekt oder -1 oben, -2 links, -3 unten, -4 rechts. COLLISION(0) ist ein Objekt, das etwas getroffen hat. Objekte halten dann an, OBJECT.START bewegt sie weiter.
 @COLOR
 >COLOR [foreground][,background]
-Farben für Text und Zeichnung. PALETTE mischt sie.
+>COLOR red, green, blue
+Farben für Text und Zeichnung. PALETTE mischt sie. Mit drei Zahlen von 0 bis 255 (ACE) bekommen Text und Zeichnung die Farbe des Bildschirms, die am ähnlichsten ist.
 @COMMON
 >COMMON a, b$, field()
 Variablen, die das nächste Programm bei CHAIN bekommt. Beide Programme brauchen die Zeile.
@@ -116,6 +176,9 @@ Wandelt die Zahl in SINGLE um, mit 7 Stellen.
 @CSRLIN
 >CSRLIN
 Die Zeile des nächsten Textes, ab 1. POS(0) ist die Spalte.
+@CSTR
+>CSTR(address)
+Der Text an dieser Adresse, bis zu einem Nullbyte (ACE, MB5).
 @CVD
 >CVI(text$)
 >CVL(text$)
@@ -140,12 +203,18 @@ Machen aus 2, 4, 4 oder 8 Zeichen einer Direktzugriffsdatei wieder eine Zahl: IN
 >CVS(text$)
 >CVD(text$)
 Machen aus 2, 4, 4 oder 8 Zeichen einer Direktzugriffsdatei wieder eine Zahl: INTEGER, LONG, SINGLE, DOUBLE. MKI$ usw. schreiben sie.
+@CYCLE_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), CYCLE_KIND, GTCY_Labels=a$()
+Ein Knopf, der zum nächsten Text aus a$() wechselt (ACE).
 @DATA
 >DATA 1, 2, text, "a, b"
 Werte für READ. Texte brauchen Anführungszeichen nur bei Komma, Doppelpunkt oder Leerzeichen am Rand.
 @DATE$
 >DATE$
 Das Datum als Monat-Tag-Jahr: 01-31-2027.
+@DAY
+>DAY
+Der Wochentag, 0 ist Sonntag und 6 ist Samstag (ACE, MB5).
 @DECLARE
 >DECLARE FUNCTION name[&]() LIBRARY
 >DECLARE SUB name (a, b$)
@@ -191,6 +260,11 @@ Der Typ aller Namen, die mit diesen Buchstaben beginnen und kein Typzeichen habe
 @DELETE
 >DELETE from-to
 Direktmodus: Löscht Zeilen. Auch Teil von CHAIN MERGE.
+@DIALECT
+>OPTION DIALECT ACE
+>OPTION DIALECT MB5
+>OPTION DIALECT AMIGABASIC
+Die Sprache des Programms. Steht in einer der ersten zehn Zeilen, wie REM $DIALECT.
 @DIM
 >DIM [SHARED] a(n[,m ...]), b$(k)
 >DIM a(1 TO n) AS type
@@ -216,6 +290,9 @@ Teil eines IF-Blocks: eine weitere Bedingung, wenn die vorigen falsch waren. In 
 >END IF
 >END SUB
 Beendet das Programm und schließt die Dateien. END IF und END SUB schließen einen Block.
+@ENDSWITH
+>ENDSWITH(text$, end$)
+-1, wenn text$ mit end$ endet, sonst 0 (ACE, MB5).
 @EOF
 >EOF(n)
 Wahr (-1), wenn Datei n bis zum Ende gelesen ist. Vor jedem INPUT # abfragen.
@@ -230,7 +307,7 @@ Gibt Felder frei. Die Namen stehen ohne Klammern.
 Die letzte Zeilennummer vor dem Fehler. Sprungmarken zählen nicht.
 @ERR
 >ERR
-Die Nummer des letzten Fehlers.
+Die Nummer des letzten Fehlers. In ACE setzt das Lesen ihn auf 0, und nach Dateifehlern läuft das Programm weiter.
 @ERROR
 >ON ERROR GOTO label
 >ON ERROR GOTO 0
@@ -246,37 +323,83 @@ Verlässt eine SUB oder eine Schleife vor dem Ende. Schleifen: ACE und MB5, DO: n
 @EXP
 >EXP(number)
 e hoch diese Zahl. Umgekehrt arbeitet LOG.
+@EXTENDS
+>CLASS name EXTENDS other
+Die Klasse bekommt alle Felder der anderen und kann an ihrer Stelle stehen (ACE).
 @FIELD
 >FIELD #n, 20 AS name$, 4 AS age$
 Teilt den Satz einer Direktzugriffsdatei in Variablen auf. Nur mit LSET und RSET füllen.
+@FILEBOX$
+>FILEBOX$(title$[, drawer$])
+Lässt den Benutzer eine Datei wählen und liefert den ganzen Pfad oder einen leeren Text (ACE).
 @FILES
 >FILES [path$]
 Zeigt ein Verzeichnis an.
 @FIX
 >FIX(number)
 Schneidet die Nachkommastellen ab: FIX(-2.7) ist -2.
+@FMT$
+>FMT$(format$ [, value ...])
+Setzt Werte in einen Text ein: %d Zahl, %u ohne Vorzeichen, %x hexadezimal, %s Text, %c Zeichen, %% ein Prozentzeichen. %5d nimmt 5 Stellen, %05d füllt sie mit Nullen (ACE, MB5).
 @FN
 >DEF FNname(a) = expression
 Jede mit DEF festgelegte Funktion hat einen Namen, der mit FN beginnt.
+@FONT
+>FONT name$, height
+Schrift des Ausgabefensters, zum Beispiel FONT "topaz", 8 (ACE).
 @FOR
 >FOR i = start TO end [STEP width]
 >NEXT [i]
 Wiederholt die Zeilen bis NEXT und zählt dabei i. Liegt der Start schon hinter dem Ende, geschieht nichts.
+@FORWARD
+>SCREEN FORWARD n
+Holt den Bildschirm n nach vorn (ACE).
 @FRE
 >FRE(-1)
 >FRE(-2)
 >FRE(0)
 Freier Speicher: des Systems, des Stapels, für Variablen.
+@FREE
+>FREE address
+Gibt Speicher von ALLOC zurück. Eine andere Adresse ist Fehler 5, 0 bewirkt nichts (ACE, MB5).
 @FUNCTION
 >DECLARE FUNCTION name&() LIBRARY
 >FUNCTION name (a, b$) [STATIC]
 >name = value
 >END FUNCTION
 Teil von DECLARE. In MB5 auch ein Unterprogramm, das einen Wert liefert und sich selbst aufrufen darf.
+@GADGET
+>GADGET id, ON|OFF, value, (x1,y1)-(x2,y2), type[, style[, font$, size[, textstyle]]]
+>GADGET id, ON|OFF, text$, (x1,y1)-(x2,y2), ..._KIND[, TAG=value, ...]
+>GADGET id, ON|OFF
+>GADGET WAIT id
+>GADGET CLOSE id
+>GADGET MOD id, position[, maximum]
+>GADGET SETATTR id, TAG=value, ...
+>GADGET FONT name$, size
+>GADGET OUTPUT id
+>GADGET(n)
+>GADGET GETATTR(id, TAG)
+>ON GADGET GOSUB label
+>GADGET ON
+Knöpfe, Eingabefelder und Schieber in einem Fenster. type ist BUTTON, STRING, LONGINT, POTX oder POTY, oder eine Art mit ..._KIND der gadtools.library; ein Programm benutzt nur die einen oder die anderen. WAIT 0 wartet auf irgendeinen. GADGET(0): wurde einer benutzt, (1) seine Nummer, 256 ist das Schließsymbol, (2) sein Text als Adresse für CSTR oder seine Zahl, (3) Stellung oder Auswahl (ACE).
+
+Beispiel:
+GADGET 1, ON, "Stopp", (10,10)-(90,26), BUTTON
+GADGET WAIT 1
+@GENERIC
+>GENERIC [type] METHOD name(CLASS, ATOM, type) : ON class, #:word : END GENERIC
+Nennt die METHODs eines Namens. Ein Aufruf führt die aus, die zu den Objekten passt, oder die der Klasse, die sie erweitern (ACE).
 @GET
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
 Liest einen Satz einer Direktzugriffsdatei oder legt einen Bildausschnitt in einem Feld ab. Umgekehrt arbeitet PUT.
+@GETATTR
+>GADGET GETATTR(id, TAG)
+Was ein Schalter der gadtools.library gerade zeigt. Texte sind Adressen für CSTR (ACE).
+@GLOBAL
+>GLOBAL [type] name [, name ...]
+Variablen, die das ganze Programm kennt, auch jede SUB ohne SHARED. Typ ist LONGINT, SHORTINT, SINGLE, STRING oder ADDRESS (ACE).
 @GOSUB
 >GOSUB label
 >RETURN
@@ -284,6 +407,9 @@ Ruft eine Routine im selben Programm auf. RETURN kehrt zurück.
 @GOTO
 >GOTO label
 Macht bei einer Sprungmarke oder Zeilennummer weiter.
+@HANDLE
+>HANDLE(n)
+Womit dos.library die offene Datei n kennt, für Read und andere Funktionen des Systems. 0, wenn es die Datei nicht gibt (ACE).
 @HEX$
 >HEX$(number)
 Die Zahl hexadezimal. Im Programm beginnen solche Zahlen mit &H.
@@ -304,12 +430,28 @@ Fragt den Benutzer nach Werten oder liest sie aus einer Datei. Ein Komma statt ;
 @INPUT$
 >INPUT$(count[, #n])
 Wartet auf so viele Tasten, ohne sie zu zeigen, oder liest Zeichen aus einer Datei.
+@INPUTBOX
+>INPUTBOX(prompt$[, title$[, default$[, x, y]]])
+Fragt in einem kleinen Fenster nach einer ganzen Zahl. Ohne Eingabe oder bei Abbruch 0 (ACE).
+@INPUTBOX$
+>INPUTBOX$(prompt$[, title$[, default$[, x, y]]])
+Fragt in einem kleinen Fenster nach einem Text. Bei Abbruch ist er leer (ACE).
 @INSTR
 >INSTR([start,] text$, search$)
 Die Stelle von search$ in text$, ab 1. 0, wenn es nicht vorkommt.
 @INT
 >INT(number)
 Die nächstkleinere ganze Zahl: INT(-2.3) ist -3.
+@INTEGER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), INTEGER_KIND[, GTIN_Number=n]
+Ein Feld für eine ganze Zahl (ACE).
+@INVOKABLE
+>SUB type name(...) INVOKABLE
+ACE braucht dieses Wort, damit INVOKE einen Wert liefert. Hier darf es stehen oder fehlen (ACE).
+@INVOKE
+>INVOKE address(value, ...)
+>x = INVOKE address(value, ...)
+Ruft die SUB auf, deren Adresse von @sub oder BIND stammt. Eine andere Adresse ist Fehler 5 (ACE).
 @KILL
 >KILL name$
 Löscht eine Datei.
@@ -342,6 +484,9 @@ Zeichnet eine Linie, mit b einen Rahmen, mit bf ein gefülltes Rechteck. LINE INP
 >LIST [from][-to]
 >LLIST
 Direktmodus: Zeigt das Programm. LLIST druckt es.
+@LISTVIEW_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), LISTVIEW_KIND, GTLV_Labels=a$()
+Eine Liste zum Auswählen. a$() enthält die Zeilen (ACE).
 @LLIST
 >LIST [from][-to]
 >LLIST
@@ -369,6 +514,9 @@ Ganze Zahlen bis 2147483647; der Name braucht dann kein &. Nur ACE.
 >LOOP WHILE condition
 >LOOP UNTIL condition
 Ende einer Schleife, die mit DO beginnt. Nur MB5.
+@LPAD$
+>LPAD$(text$, width, fill$)
+Füllt den Text links auf diese Breite auf (ACE, MB5).
 @LPOS
 >LPOS(0)
 Die Spalte des Druckers.
@@ -394,6 +542,19 @@ Baut Menüs. Punkt 0 ist der Titel. Zustand 0 ist aus, 1 an, 2 mit Häkchen. MENU(
 @MERGE
 >MERGE name$
 Direktmodus: Fügt die Zeilen eines anderen Programms hinzu, das als Text gespeichert ist.
+@MESSAGE
+>MESSAGE OPEN #n, name$, "R"
+>MESSAGE OPEN #n, name$, "W"
+>MESSAGE READ #n, text$
+>MESSAGE WRITE #n, text$
+>MESSAGE WAIT #n
+>MESSAGE CLEAR #n
+>MESSAGE CLOSE #n
+Programme schicken sich Texte über einen Port mit Namen. Ein Programm öffnet ihn mit R, andere mit W. WAIT wartet auf einen Text, nach WRITE darauf, dass er gelesen wurde. CLEAR wirft Ungelesenes weg. ERR: 400 bis 405, 402 ohne Nachricht (ACE).
+@METHOD
+>METHOD [type] name(class object, ...) : ... : END METHOD
+>EXIT METHOD
+Eine SUB für Objekte einer Klasse oder für ein Atom. Aufgerufen wird sie über GENERIC METHOD (ACE).
 @MID$
 >MID$(text$, start[, count])
 >MID$(a$, start[, count]) = b$
@@ -432,6 +593,13 @@ Der Rest einer ganzzahligen Division. 17 MOD 5 ist 2.
 >MOUSE OFF
 >MOUSE STOP
 MOUSE(0): 0 keine Taste, 1 bis 3 so oft geklickt, negativ, solange gehalten wird. Zuerst lesen. Danach sind MOUSE(1), (2) x und y jetzt, (3), (4) beim Drücken, (5), (6) beim Loslassen.
+@MSGBOX
+>MSGBOX text$, button$
+>answer = MSGBOX(text$, left$, right$)
+Zeigt eine Meldung. Bei zwei Knöpfen liefert der linke -1, der rechte 0 (ACE).
+@MX_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), MX_KIND, GTMX_Labels=a$()
+Auswahlknöpfe, von denen einer an ist (ACE).
 @NAME
 >NAME old$ AS new$
 Benennt eine Datei um.
@@ -444,6 +612,9 @@ Ende einer FOR-Schleife. NEXT j, i schließt zwei.
 @NOT
 >NOT a
 Aus wahr wird falsch. Dreht jedes Bit um: NOT 0 ist -1.
+@NUMBER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), NUMBER_KIND, GTNM_Number=n
+Zeigt eine Zahl an (ACE).
 @OBJECT.AX
 >OBJECT.AX id, value
 >OBJECT.AY id, value
@@ -524,7 +695,8 @@ Schaltet ein Ereignis ab.
 >ON number GOSUB a, b, c
 >ON ERROR GOTO label
 >ON TIMER(seconds) GOSUB label
-Springt zur Marke mit dieser Nummer oder legt die Routine für ein Ereignis fest. Ereignisse sind TIMER, MOUSE, MENU, BREAK und COLLISION.
+>ON BREAK CALL sub
+Springt zur Marke mit dieser Nummer oder legt die Routine für ein Ereignis fest. Ereignisse sind TIMER, MOUSE, MENU, BREAK, COLLISION und WINDOW (Klick auf das Schließsymbol).
 @OPEN
 >OPEN name$ FOR INPUT AS #n
 >OPEN name$ FOR OUTPUT AS #n
@@ -551,6 +723,9 @@ Füllt eine Fläche ab diesem Punkt bis zur Randfarbe. Nach SCREEN 1 bis 13 (MB5) 
 >PALETTE USING array%
 >PALETTE
 Mischt eine Farbe. Die Anteile sind 0 bis 1, etwa .5. Nach SCREEN 1 bis 13 (MB5) ist es eine Farbe des PC: 0 bis 15, bei SCREEN 9 0 bis 63. Allein stellt es die ersten Farben wieder her.
+@PALETTE_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), PALETTE_KIND, GTPA_Depth=planes
+Eine Auswahl von Farben (ACE).
 @PATTERN
 >PATTERN [line][, area%]
 Muster für Linien, 16 Bit, und für Flächen, ein INTEGER-Feld mit 2, 4, 8 ... Werten.
@@ -597,6 +772,12 @@ Schreiben 1, 2 oder 4 Bytes in den Speicher. Eine falsche Adresse kann den ganze
 @POS
 >POS(0)
 Die Spalte des nächsten Textes, ab 1.
+@POTX
+>POTX(n)
+Stellung eines Drehreglers an Port 1, 0 bis 255, POTY die des zweiten. Port 0 gehört der Maus und liefert 0 (ACE).
+@POTY
+>POTY(n)
+Siehe POTX.
 @PRESET
 >PRESET [STEP](x,y)[, colour]
 Wie PSET, nimmt ohne Farbe aber den Hintergrund.
@@ -605,6 +786,9 @@ Wie PSET, nimmt ohne Farbe aber den Hintergrund.
 >PRINT USING mask$; a
 >PRINT #n, a
 Zeigt Werte an oder schreibt sie in eine Datei. Nach ; folgt der nächste Wert direkt, nach , in der nächsten Spalte. Am Ende der Zeile verhindern beide den Zeilenwechsel. ? ist kurz für PRINT.
+@PRINTS
+>PRINTS [values]
+Schreibt wie PRINT (ACE).
 @PSET
 >PSET [STEP](x,y)[, colour]
 Zeichnet einen Punkt.
@@ -635,6 +819,12 @@ Eine Bemerkung für den Leser.
 >statements
 >UNTIL condition
 Wiederholt die Anweisungen, bis die Bedingung wahr ist, mindestens einmal. Nur ACE.
+@REPEAT$
+>REPEAT$(text$, count)
+Der Text so viele Male hintereinander (ACE, MB5).
+@REPLACE$
+>REPLACE$(text$, search$, new$)
+Der Text mit new$ überall dort, wo search$ stand (ACE, MB5).
 @RESET
 >RESET
 >MENU RESET
@@ -650,13 +840,22 @@ Ende einer Fehlerroutine: den Befehl wiederholen, danach weitermachen oder bei e
 @RETURN
 >RETURN [label]
 Zurück aus GOSUB oder stattdessen zu einer Marke.
+@REVERSE$
+>REVERSE$(text$)
+Der Text rückwärts (ACE, MB5).
 @RIGHT$
 >RIGHT$(text$, count)
 Die letzten Zeichen eines Textes.
+@RINSTR
+>RINSTR([start,] text$, search$)
+Wie INSTR, findet aber die letzte Stelle und sucht ab start rückwärts (ACE, MB5).
 @RND
 >RND
 >RND(number)
 Eine Zufallszahl von 0 bis unter 1. INT(RND*6)+1 würfelt. RND(0) wiederholt die letzte.
+@RPAD$
+>RPAD$(text$, width, fill$)
+Füllt den Text rechts auf diese Breite auf (ACE, MB5).
 @RSET
 >LSET a$ = text$
 >RSET a$ = text$
@@ -676,22 +875,58 @@ Die Adresse eines Textes für Funktionen des Systems. Andere Texte können ihn ver
 Direktmodus: Speichert das Programm, mit A als lesbaren Text.
 @SAY
 >SAY phoneme$[, settings%]
-Spricht. Die Lautschrift macht TRANSLATE$. Braucht narrator.device, das bei AmigaOS 3.2 fehlt.
+Spricht. Die Lautschrift macht TRANSLATE$. settings% ist ein Feld aus Ganzzahlen mit mindestens 9 Elementen, keine einzelne Zahl. Braucht narrator.device, und TRANSLATE$ braucht translator.library. AmigaOS 3.x enthält sie nicht: vorher devs/narrator.device nach DEVS: und libs/translator.library nach LIBS: von der Workbench-1.3-Diskette kopieren.
+
+Beispiel:
+DIM v%(8)
+FOR i=0 TO 8: READ v%(i): NEXT
+DATA 110,0,150,0,22200,64,10,0,0
+SAY TRANSLATE$("HELLO"), v%
+
+Die Elemente:
+0  Tonhöhe, 65 bis 320
+1  0 mit Betonung, 1 eintönig
+2  Wörter je Minute, 40 bis 400
+3  0 Mann, 1 Frau
+4  Abtastrate, 5000 bis 28000
+5  Lautstärke, 0 bis 64
+6  Kanäle, 0 bis 11
+7  0 wartet auf das Ende, 1 nicht
+8  wenn schon gesprochen wird: 0 wartet, 1 beendet beides, 2 unterbricht
+@SAYSAVE
+>SAYSAVE phoneme$[, name$][, settings%]
+Schreibt, was SAY sprechen würde, in zwei Dateien, name$ mit .8svx (IFF) und mit .wav, und bleibt dabei stumm. Ohne name$ fragt ein Dateirequester danach. settings% wie bei SAY. Braucht narrator.device, und TRANSLATE$ braucht translator.library. AmigaOS 3.x enthält sie nicht: vorher devs/narrator.device nach DEVS: und libs/translator.library nach LIBS: von der Workbench-1.3-Diskette kopieren. Nur MB5.
+
+Beispiel:
+SAYSAVE TRANSLATE$("HELLO"), "RAM:hallo"
 @SCREEN
 >SCREEN id, width, height, depth, mode
 >SCREEN CLOSE id
 >SCREEN mode
 >SCREEN(line, column [, 1])
-Öffnet einen Bildschirm, id 1 bis 4. Tiefe 1 bis 5 ergibt 2 bis 32 Farben. Modus 1 ist niedrige, 2 hohe Auflösung, 3 und 4 dasselbe mit Interlace. WINDOW braucht die id, um dort zu öffnen. In MB5 liefert SCREEN mit ein bis vier Zahlen den Bildschirm eines PC wie in QBasic: SCREEN 0 für Text in 16 Farben. Auch Zeichen und Tasten sind dann die eines PC.
+Öffnet einen Bildschirm, id 1 bis 4. Tiefe 1 bis 5 ergibt 2 bis 32 Farben. Modus 1 ist niedrige, 2 hohe Auflösung, 3 und 4 dasselbe mit Interlace. ACE hat neun Bildschirme und weitere Modi: 5 HAM, 6 Halfbrite mit 64 Farben, 7 niedrige, 8 hohe und 9 sehr hohe Auflösung mit bis zu 256 Farben, 10 bis 12 HAM8 (7 bis 12 brauchen AGA), 13 eine Grafikkarte mit einer Tiefe bis 32; SCREEN id,0,0,0,13 ist wie die Workbench. WINDOW braucht die id, um dort zu öffnen. In MB5 liefert SCREEN mit ein bis vier Zahlen den Bildschirm eines PC wie in QBasic: SCREEN 0 für Text in 16 Farben. Auch Zeichen und Tasten sind dann die eines PC.
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
+@SCROLLER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), SCROLLER_KIND, GTSC_Total=n, GTSC_Visible=n
+Ein Rollbalken (ACE).
 @SELECT
 >SELECT CASE value
 >CASE value, value TO value, IS < value
 >CASE ELSE
 >END SELECT
 Führt die Anweisungen hinter dem ersten CASE aus, das zum Wert passt. Nur MB5.
+@SERIAL
+>SERIAL OPEN #n, unit, baud, settings$[, buffer][, device$]
+>SERIAL READ #n, text$, length
+>SERIAL WRITE #n, text$, length
+>SERIAL CLOSE #n
+>SERIAL(n, what)
+Die serielle Schnittstelle. settings$ ist Parität (N E O M S), Datenbits und Stoppbits wie "N81", dann nach Wunsch 3 oder 7 Leitungen, X für XON/XOFF, S geteilt, F schnell. SERIAL(n, 0) ist die Zahl der wartenden Zeichen, 1 bis 12 sind die Einstellungen. ERR: 300 bis 304 (ACE).
+@SETATTR
+>GADGET SETATTR id, TAG=value, ...
+Ändert einen Schalter der gadtools.library, zum Beispiel GTSL_Level=5 oder GTTX_Text="neu" (ACE).
 @SGN
 >SGN(number)
 -1, 0 oder 1: negativ, null, positiv.
@@ -699,19 +934,36 @@ Führt die Anweisungen hinter dem ersten CASE aus, das zum Wert passt. Nur MB5.
 >SHARED a, b$, array()
 >DIM SHARED a(10)
 In einem SUB: Diese Variablen des Hauptprogramms sind benutzbar.
+@SHL
+>SHL(number, bits)
+Schiebt die Bits nach links: SHL(1, 4) ist 16 (ACE, MB5).
 @SHORTINT
 >SHORTINT name, name = number
 Ganze Zahlen von -32768 bis 32767; der Name braucht dann kein %. Nur ACE.
+@SHR
+>SHR(number, bits)
+Schiebt die Bits nach rechts, das Vorzeichen bleibt: SHR(256, 4) ist 16 (ACE, MB5).
 @SIN
 >SIN(angle)
 Sinus eines Winkels im Bogenmaß. Grad mal 3.14159/180 ergibt das Bogenmaß.
 @SINGLE
 >SINGLE name, name = number
 Zahlen mit Nachkommastellen, sieben Stellen; der Name braucht dann kein !. Nur ACE.
+@SIZE
+>STRING name SIZE bytes
+>DIM name$(n) SIZE bytes
+Wie lang ein Text sein darf, mit einer Null am Ende: SIZE 8 fasst 7 Zeichen. Was länger ist, wird abgeschnitten (ACE).
+@SIZEOF
+>SIZEOF(type)
+>SIZEOF(variable)
+Bytes, die eine Variable dieses Typs im Speicher belegt, zum Beispiel ist SIZEOF(LONGINT) 4 (ACE, MB5).
 @SLEEP
 >SLEEP
 >SLEEP FOR seconds
 Wartet auf Taste, Maus oder ein Ereignis und braucht dabei keine Rechenzeit. Mit FOR (ACE, MB5) wartet es so lange, auch Bruchteile einer Sekunde.
+@SLIDER_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), SLIDER_KIND, GTSL_Min=n, GTSL_Max=n, GTSL_Level=n
+Ein Schieber für eine Zahl (ACE).
 @SOUND
 >SOUND frequency, duration[, volume[, voice]]
 >SOUND WAIT
@@ -726,6 +978,9 @@ In PRINT: so viele Leerzeichen.
 @SQR
 >SQR(number)
 Die Quadratwurzel. Eine negative Zahl ergibt Fehler 5.
+@STARTSWITH
+>STARTSWITH(text$, start$)
+-1, wenn text$ mit start$ beginnt, sonst 0 (ACE, MB5).
 @STATIC
 >SUB name(a) STATIC
 Teil von SUB: Seine Variablen behalten ihren Wert zwischen den Aufrufen.
@@ -752,6 +1007,17 @@ Texte; der Name braucht dann kein $. Nur ACE.
 >STRING$(count, code)
 >STRING$(count, text$)
 Ein Text, der ein Zeichen wiederholt.
+@STRING_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), STRING_KIND[, GTST_String=a$]
+Ein Feld für Text (ACE).
+@STRUCT
+>STRUCT name : type member [SIZE n] : END STRUCT
+>DECLARE STRUCT name variable, *pointer
+>variable->member = value
+Mehrere Werte unter einem Namen, wie sie das System benutzt. Jedes Feld hat eine eigene Zeile; Typen sind BYTE, SHORTINT, LONGINT, ADDRESS, SINGLE, STRING oder eine andere STRUCT. Ein Zeiger bekommt seine Adresse von ALLOC(SIZEOF(name)) oder von einer anderen Variablen (ACE, MB5).
+@STYLE
+>STYLE n
+Aussehen der Schrift: 0 normal, 1 unterstrichen, 2 fett, 4 kursiv, auch addiert (ACE).
 @SUB
 >SUB name(a, b$, array(1)) STATIC
 >END SUB
@@ -768,6 +1034,12 @@ In PRINT: Der Text geht in dieser Spalte weiter.
 @TAN
 >TAN(angle)
 Tangens eines Winkels im Bogenmaß.
+@TASKPROC
+>SUB name TASKPROC
+Eine SUB, die als eigener Task läuft. @name ist die Adresse für AddTask. Darin gibt es Zahlen, Speicher und Bibliotheken, aber kein PRINT, keine Dateien und Fenster. Variablen für beide Seiten sind GLOBAL. Am Ende wartet die SUB, bis das Programm den Task entfernt (ACE).
+@TEXT_KIND
+>GADGET id, ON, text$, (x1,y1)-(x2,y2), TEXT_KIND, GTTX_Text=a$
+Zeigt einen Text an (ACE).
 @THEN
 >IF condition THEN ...
 Teil von IF. Ein einzelner Name nach THEN ist eine Sprungmarke.
@@ -786,7 +1058,10 @@ Sekunden seit Mitternacht. ON TIMER ruft nach dieser Zeit immer wieder eine Rout
 Teil von FOR.
 @TRANSLATE$
 >TRANSLATE$(text$)
-Macht aus englischem Text Lautschrift für SAY. Braucht translator.library, die bei AmigaOS 3.2 fehlt.
+Macht aus englischem Text Lautschrift für SAY. Braucht translator.library, und SAY braucht narrator.device. AmigaOS 3.x enthält sie nicht: vorher devs/narrator.device nach DEVS: und libs/translator.library nach LIBS: von der Workbench-1.3-Diskette kopieren.
+
+Beispiel:
+SAY TRANSLATE$("HELLO")
 @TRIM$
 >TRIM$(text$)
 Der Text ohne Leerzeichen und Tabulatoren an beiden Enden (ACE, MB5).
@@ -805,6 +1080,9 @@ Zeigen jede Zeile an, bevor sie läuft, oder beenden das.
 >DIM a AS name
 >a.member = value
 Macht aus mehreren Bestandteilen einen Typ. Ganze Verbunde lassen sich zuweisen, tauschen und an eine SUB übergeben. Nur MB5.
+@TYPECASE
+>TYPECASE object : CASE class : ... : CASE ELSE : ... : END TYPECASE
+Führt den ersten Block aus, dessen Klasse zum Objekt passt. Darin hat das Objekt die Felder dieser Klasse (ACE).
 @UBOUND
 >LBOUND(array[, dimension])
 >UBOUND(array[, dimension])
@@ -860,7 +1138,7 @@ Länge einer Zeile, nach der Text in der nächsten weitergeht, und die Breite der 
 >WINDOW OUTPUT id
 >WINDOW(n)
 >WINDOW [SCREEN] (x1,y1)-(x2,y2)
-Öffnet ein Fenster oder macht es zum Ausgabefenster. Der Typ ist eine Summe: 1 Größe, 2 verschieben, 4 Tiefe, 8 Schließsymbol, 16 Inhalt bleibt erhalten. WINDOW(0) ist das aktive Fenster, (1) das für die Ausgabe, (2) und (3) Breite und Höhe, (4) und (5) die Stelle des nächsten Textes, (6) die höchste Farbe, (7) die Adresse des Fensters, (8) die seines RastPorts. Ohne Nummer, nach SCREEN 1 bis 13 (MB5): eigene Zahlen für die Ecken; y wächst nach oben, mit SCREEN nach unten. WINDOW allein beendet das.
+Öffnet ein Fenster oder macht es zum Ausgabefenster. Der Typ ist eine Summe: 1 Größe, 2 verschieben, 4 Tiefe, 8 Schließsymbol, 16 Inhalt bleibt erhalten, 32 ohne Rahmen (ACE). In ACE gehört der Rahmen zum Rechteck. WINDOW(0) ist das aktive Fenster, (1) das für die Ausgabe, (2) und (3) Breite und Höhe, (4) und (5) die Stelle des nächsten Textes, (6) die höchste Farbe, (7) die Adresse des Fensters, (8) die seines RastPorts. Ohne Nummer, nach SCREEN 1 bis 13 (MB5): eigene Zahlen für die Ecken; y wächst nach oben, mit SCREEN nach unten. WINDOW allein beendet das.
 @WRITE
 >WRITE a, b$
 >WRITE #n, a, b$

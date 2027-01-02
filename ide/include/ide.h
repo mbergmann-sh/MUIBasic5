@@ -35,7 +35,7 @@ enum {                              /* menu items, buttons and other events */
     ID_COMPILE, ID_NEW, ID_NEW_OK, ID_NEW_CANCEL, ID_JUMP, ID_STOP,
     ID_DEBUG_GO, ID_DEBUG_STEP, ID_DEBUG_OVER, ID_DEBUG_OUT, ID_DEBUG_PAUSE,
     ID_DEBUG_END, ID_DEBUG_JUMP,
-    ID_FIND_NEXT, ID_FIND_REPLACE, ID_FIND_ALL,
+    ID_FIND_NEXT, ID_FIND_REPLACE, ID_FIND_ALL, ID_GOTO, ID_GOTO_OK, ID_GOTO_CANCEL,
     ID_PREFS_WIN_SAVE, ID_PREFS_WIN_USE, ID_PREFS_WIN_CANCEL, ID_PREFS_WIN_COLOURS,
     ID_COMMANDS_FILTER, ID_COMMANDS_SHOW
 };
@@ -53,6 +53,7 @@ LONG ask(LONG gadgets, const char *format, ...);    /* 1, 2, ... and 0 */
 void handle(ULONG id);              /* does what a menu item does */
 /* Full path of a file beside the IDE. */
 void own_path(char *path, const char *name);
+void tool_path(char *path);                     /* of mb5, which compiles and runs */
 
 /* ---- gui.c */
 BOOL gui_open(void);
@@ -155,6 +156,9 @@ void    debug_calls(char *to, LONG size);
 
 /* ---- find.c */
 Object *find_window(void);
+Object *goto_window(void);
+void    goto_open(void);
+void    goto_close(BOOL jump);
 Object *new_window(void);
 void    new_open(int system);         /* 2, 3, or 0 for the one of the last time */
 void    new_make(void);
@@ -181,6 +185,7 @@ void    prefs_read(const char *file);
 int     prefs_cpu(void), prefs_fpu(void), prefs_level(void), prefs_dialect(void);
 const char *prefs_author(void), *prefs_company(void), *prefs_email(void);
 const char *prefs_path(void);
+BOOL    prefs_capitals(void);       /* write the keywords of a text in capitals? */
 
 /* ---- commands.c */
 Object *commands_window(void);

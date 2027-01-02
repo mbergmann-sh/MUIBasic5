@@ -1,0 +1,27 @@
+; The IDE and mb5 for 68040 and 68060: speed against the others, then the IDE with its
+; real name, which has to find mb5'040. Files: build/cpubench has the mb5 to compare,
+; build/cpu040bin the two programs of "make cpu040".
+;   tools\run-uae.ps1 tests\emu\cpu040.script -Timeout 400
+;       -Files tests\emu\cpu040,build\cpubench,build\cpu040bin,tests\emu\ide,build\Catalogs,ide\help
+FailAt 30
+Stack 65536
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Echo "names with an apostrophe"
+Copy "MB5TEST:cpu040bin/mb5'040" MB5TEST:build/
+Copy MB5TEST:cpu040bin/MUIBasic5'040 MB5TEST:build/
+List MB5TEST:build/#?040 LFORMAT "%n"
+MB5TEST:build/mb5'040 --run MB5TEST:cpu040/count.bas
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+; only mb5'040 is there, so the IDE has to use it
+Rename MB5TEST:build/mb5 MB5TEST:build/mb5_away
+Rx MB5TEST:ide/ide.rexx MB5TEST:build/MUIBasic5'040 >MB5TEST:ide/ide.out
+Echo "times"
+Rx MB5TEST:cpu040/times.rexx a020 c040fpu
+MB5TEST:build/mb5_away --runtime MB5TEST:build --cpu 68040 --fpu --compile MB5TEST:cpu040/long.bas RAM:long
+RAM:long >RAM:long.out
+MB5TEST:build/mb5_away --run MB5TEST:cpu040/long.bas >RAM:long.int
+Rx "if c2x(md('RAM:long.out'))=c2x(md('RAM:long.int')) then say 'long: same'; else say 'FAIL: long'; exit; md: parse arg n; call open('f',n); t=readch('f',60000); call close('f'); return length(t) t"
+Type RAM:double.a020 RAM:double.c040fpu RAM:sine.a020 RAM:sine.c040fpu
+Echo "end"

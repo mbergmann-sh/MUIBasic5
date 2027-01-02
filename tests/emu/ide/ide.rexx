@@ -1,6 +1,7 @@
 /* MUIBasic5 - test of the IDE through its ARexx port */
 options results
-tool = 'MB5TEST:build/MUIBasic5'
+parse arg tool                                   /* cpu040.script gives another one */
+if tool = '' then tool = 'MB5TEST:build/MUIBasic5'
 address command 'Delete >NIL: T:idetest#?'
 address command 'Run >NIL: <NIL:' tool
 if ~there() then do

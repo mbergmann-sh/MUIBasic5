@@ -4,6 +4,7 @@
 #include <dirent.h>
 #include <poll.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <termios.h>
@@ -80,6 +81,14 @@ long sys_memory(long which)
     return 1000000;
 }
 
+void *sys_allocate(long size, int kind)
+{
+    (void)kind;
+    return calloc(1, (size_t)size);
+}
+
+void sys_release(void *memory) { free(memory); }
+
 double sys_clock(int *year, int *month, int *day)
 {
     time_t now = time(NULL);
@@ -103,3 +112,13 @@ int sys_assign(const char *name)
     (void)name;
     return 0;
 }
+
+long sys_handle(FILE *file)
+{
+    return fileno(file) + 1;
+}
+
+unsigned long sys_frames(void) { return 0; }
+int  sys_chipset(void) { return 0; }
+int  sys_pot(int y) { (void)y; return 0; }
+void sys_done(void) {}

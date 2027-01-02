@@ -2,6 +2,7 @@
  * MUIBasic5 - LIBRARY and CALL on a PC: every library is there. A routine gives
  * back a number made of its registers, for tests.
  */
+#include "mb5_hook.h"
 #include "mb5_library.h"
 
 static int base;
@@ -22,7 +23,5 @@ void nat_library(void *b, int offset, const long *reg, long *result)
 
 void nat_code(long address, const long *arg, int count)
 {
-    (void)address;
-    (void)arg;
-    (void)count;
+    hook_call(address, arg, count);
 }

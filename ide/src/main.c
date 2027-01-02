@@ -46,6 +46,21 @@ void own_path(char *path, const char *name)
     AddPart((STRPTR)path, (CONST_STRPTR)name, PATH_SIZE);
 }
 
+void tool_path(char *path)
+{
+#ifdef MB5_040
+    BPTR lock;
+
+    own_path(path, "mb5'040");
+    lock = Lock((CONST_STRPTR)path, ACCESS_READ);
+    if (lock) {
+        UnLock(lock);
+        return;
+    }
+#endif
+    own_path(path, "mb5");
+}
+
 static void manual(void)
 {
     char path[PATH_SIZE], command[PATH_SIZE + 32];
@@ -125,6 +140,9 @@ void handle(ULONG id)
     case ID_FINDNEXT: case ID_FIND_NEXT: find_next(); break;
     case ID_FIND_REPLACE: find_replace(); break;
     case ID_FIND_ALL:   find_replace_all(); break;
+    case ID_GOTO:       goto_open(); break;
+    case ID_GOTO_OK:    goto_close(TRUE); break;
+    case ID_GOTO_CANCEL: goto_close(FALSE); break;
     case ID_RUN:
         if (!build_compile(d, NULL))
             ask(MSG_REQ_OK, "%s", gui_status_text());

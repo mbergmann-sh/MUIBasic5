@@ -1,0 +1,20 @@
+.key NAME/A,END,X
+.bra {
+.ket }
+Echo "{NAME}{END}"
+If "{END}" EQ "c"
+  Run >NIL: {NAME}{X}
+Else
+  Run >NIL: MB5TEST:build/mb5 --errors {NAME}.err --run {NAME}.b
+EndIf
+Wait 4
+Execute MB5TEST:shot {NAME}{END}1
+Execute {NAME}.do {NAME}{END}
+Wait 2
+If "{END}" EQ "c"
+  Copy {NAME}.out {NAME}c.out
+EndIf
+Type {NAME}.out
+If EXISTS {NAME}.err
+  Type {NAME}.err
+EndIf

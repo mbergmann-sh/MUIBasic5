@@ -26,6 +26,7 @@ void sh_begin(struct Screen *s, int classic);
 void sh_end(void);
 void sh_colour(int n, unsigned rgb);    /* 4 bits each */
 unsigned sh_rgb(int n);
+int  sh_nearest(unsigned rgb);          /* the one that is most like it */
 
 /* Memory for a window up to this size; what is in the window is copied. */
 int  sh_open(struct shadow *s, struct Window *w, long width, long height);
@@ -34,7 +35,8 @@ void sh_close(struct shadow *s);
 void sh_fit(struct shadow *s, struct Window *w);
 void sh_touch(struct shadow *s, long x1, long y1, long x2, long y2);
 void sh_all(struct shadow *s);
-void sh_show(struct shadow *s, struct Window *w);
+/* only in clip, if that is not NULL */
+void sh_show(struct shadow *s, struct Window *w, struct Region *clip);
 int  sh_waits(const struct shadow *s);
 
 #endif

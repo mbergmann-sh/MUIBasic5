@@ -60,10 +60,13 @@ static int set_name(struct session *s, const char *name)
 
 static void warn(void *ctx, const struct mb5_error *e)
 {
+    long length;
+    const char *detail = mb5_error_detail(e, &length);
+
     fprintf(stderr, "%s:%ld:%ld: %s ", pre_file(ctx, e->line), MB5_LINE(e->line), e->column,
             mb5_error_text(e->code));
-    if (e->detail)
-        fwrite(e->detail, 1, (size_t)e->length, stderr);
+    if (detail)
+        fwrite(detail, 1, (size_t)length, stderr);
     fputc('\n', stderr);
 }
 

@@ -1,0 +1,7 @@
+x=0
+FOR r%=1 TO 20
+FOR i%=1 TO 2000
+x=x+SIN(i%)*SQR(i%)
+NEXT
+NEXT
+PRINT x

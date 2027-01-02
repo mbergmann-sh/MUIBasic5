@@ -24,9 +24,11 @@ enum mb5_op {
 /* Form of a graphics command: MB5_FORM() of the word that belongs to it (CLOSE,
  * OUTPUT, PSET, XOR ..., MB5_BOX or MB5_BOXFILL), and STEP. MB5_PERIOD: SOUND as in
  * ACE, which wants a period instead of a frequency. MB5_PC: SCREEN as in QBasic,
- * with less than five numbers. MB5_PLANE: WINDOW as there, which has no number. */
+ * with less than five numbers. MB5_PLANE: WINDOW as there, which has no number.
+ * GADGET: MB5_TAG keeps number and value of a tag for the GADGET that follows, which is
+ * MB5_GADTOOLS or SETATTR. */
 enum { MB5_STEP1 = 1, MB5_STEP2 = 2, MB5_BOX = 1000, MB5_BOXFILL,
-       MB5_PERIOD, MB5_PC, MB5_PLANE };
+       MB5_PERIOD, MB5_PC, MB5_PLANE, MB5_GADTOOLS, MB5_TAG };
 /* CALL of something that is no SUB: a function, rules of ACE; the type of the
  * function is in the upper byte. */
 enum { MB5_OUT_FUNCTION = 1, MB5_OUT_ACE = 2 };
@@ -59,6 +61,7 @@ struct mb5_sub {
     int    from, to;      /* its variables that are no parameters, with others
                              between them */
     int    locals;
+    int    entry;         /* only for the system: MB5_K_CALLBACK, MB5_K_TASKPROC */
 };
 
 struct mb5_data {
@@ -72,6 +75,8 @@ struct mb5_number {       /* a line number of the program, for ERL */
     long   number;
     long   pc;
 };
+
+#define MB5_BY_GOTO 0x4000                       /* see ONEVENT in mb5_ops.def */
 
 struct mb5_program {
     int32_t           *code;

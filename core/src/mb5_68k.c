@@ -59,6 +59,10 @@ struct comp {
     int                       detours;
     int                       base;      /* OPTION BASE is used */
     int                       first;     /* round: all jumps are long */
+    long                     *last;      /* place[] and slow[] of the last round */
+    long                      here;      /* operation that emit() is at */
+    long                      shift;     /* so much further back was its place in the
+                                            last round; code ahead will move, too */
     struct jump {
         unsigned char size;              /* JUMP_ in the last round */
         unsigned char least;             /* must not get shorter than this */
@@ -186,7 +190,13 @@ static void branch_to(struct comp *c, int condition, long place)
 
 static void branch(struct comp *c, int condition, long pc)
 {
-    branch_to(c, condition, c->place[pc]);
+    branch_to(c, condition, pc > c->here ? c->last[pc] - c->shift : c->place[pc]);
+}
+
+/* To the general code, which comes behind all of the fast code. */
+static void branch_slow(struct comp *c, int condition, long pc)
+{
+    branch_to(c, condition, c->slow[pc] - c->shift);
 }
 
 /* -------------------------------------------------- the general way --- */
@@ -250,6 +260,7 @@ static int operation(struct comp *c, long pc)
     case MB5_C_END: case MB5_C_STOP: case MB5_C_SYSTEM: case MB5_C_JFALSE:
     case MB5_C_GOSUB: case MB5_C_RETURN: case MB5_C_ONGOTO: case MB5_C_ONGOSUB:
     case MB5_C_RESUME: case MB5_C_CONT: case MB5_C_CALL: case MB5_C_CALLF:
+    case MB5_C_DISPATCH: case MB5_C_INVOKE:
     case MB5_C_ENDSUB:
     case MB5_C_DEFFN: case MB5_C_FN: case MB5_C_ENDFN: case MB5_C_FORTEST:
     case MB5_C_FORNEXT: case MB5_C_ITEM: case MB5_C_ERROR:
@@ -281,7 +292,7 @@ static void leave(struct comp *c, int condition)
 {
     if (c->changed)
         c->bad = 1;
-    branch_to(c, condition, c->slow[c->start]);
+    branch_slow(c, condition, c->start);
 }
 
 static int new_register(struct comp *c)
@@ -896,6 +907,33 @@ static void divide(struct comp *c, int modulo)
     push_register(c, &a);
 }
 
+/* MOD with at least one LONG. The 68000 leaves it to the interpreter. */
+static void wide_modulo(struct comp *c)
+{
+    struct entry b = pop(c), a = pop(c);
+    int rest;
+
+    if (c->target->cpu == MB5_68000) {
+        c->bad = 1;
+        return;
+    }
+    convert(c, &a, '&');
+    convert(c, &b, '&');
+    to_register(c, &a);
+    to_register(c, &b);
+    word(c, 0x4A80 | (unsigned)b.reg);           /* tst.l */
+    leave(c, EQ);
+    with_source(c, 0x2000, &b);                  /* move.l b,d0 */
+    word(c, 0x5280);                             /* addq.l #1,d0: see divide() */
+    leave(c, EQ);
+    rest = new_register(c);
+    word(c, 0x4C40 | (unsigned)b.reg);           /* divsl.l db,dr:da */
+    word(c, (unsigned)a.reg << 12 | 0x0800 | (unsigned)rest);
+    free_entry(c, &b);
+    c->used &= ~(1U << a.reg);
+    push(c, REGISTER, '&', 0, rest);
+}
+
 static void logic(struct comp *c, int op)
 {
     struct entry b = pop(c), a = pop(c);
@@ -1387,6 +1425,21 @@ static long fast(struct comp *c, long pc)
     case MB5_C_INTDIV: case MB5_C_MOD:
         divide(c, op == MB5_C_MOD);
         break;
+    case MB5_C_WIDEMOD:
+        if (c->top >= 2 && c->stack[c->top - 1].type == '%' &&
+            c->stack[c->top - 2].type == '%')
+            divide(c, 1);
+        else
+            wide_modulo(c);
+        break;
+    case MB5_C_WIDENOT:
+        e = pop(c);
+        if (e.type != '%')
+            convert(c, &e, '&');
+        to_register(c, &e);
+        word(c, (e.type == '%' ? 0x4640 : 0x4680) | (unsigned)e.reg);
+        push_register(c, &e);
+        break;
     case MB5_C_AND: case MB5_C_OR: case MB5_C_XOR: case MB5_C_EQV: case MB5_C_IMP:
         logic(c, op);
         break;
@@ -1488,11 +1541,11 @@ static long fast_statement(struct comp *c, long pc)
     if (c->mark[pc] & POLL) {
         word(c, 0x0816);                         /* btst #BREAK,(a6) */
         word(c, MB5_BREAK_BIT);
-        branch_to(c, NE, c->slow[pc]);
+        branch_slow(c, NE, pc);
         if (c->windows) {                        /* see runtime/amiga/screen.c */
             word(c, 0x0816);                     /* btst #WAKE,(a6) */
             word(c, MB5_WAKE_BIT);
-            branch_to(c, NE, c->slow[pc]);
+            branch_slow(c, NE, pc);
         }
         add_detour(c, pc, next, -1, 1);
     }
@@ -1587,6 +1640,14 @@ static void look(struct comp *c)
         case MB5_C_ONEVENT:
             c->windows = c->events = 1;
             mark(c, pc, code[2], 1);
+            /* the routine for an error comes at once, not at the next jump */
+            for (i = 0; (code[1] & ~MB5_BY_GOTO) == MB5_K_ERROR && i < p->size; i = behind(c, i))
+                if (MB5_OPERATION(p->code[i]) == MB5_C_STMT)
+                    c->mark[i] |= POLL;
+            break;
+        case MB5_C_HOOK:                         /* other tasks get their turn */
+            c->windows = c->events = 1;
+            mark(c, pc, code[1], 1);
             break;
         case MB5_C_ONGOTO: case MB5_C_ONGOSUB:
             for (i = 0; i < code[1]; i++)
@@ -1621,7 +1682,7 @@ static void look(struct comp *c)
         case MB5_C_DIMTO:
             c->base = 1;
             /* fall through */
-        case MB5_C_DIM: case MB5_C_ELEMENT: case MB5_C_REFELEMENT:
+        case MB5_C_DIM: case MB5_C_VIEW: case MB5_C_ELEMENT: case MB5_C_REFELEMENT:
             if (!c->dims[code[1]])
                 c->dims[code[1]] = (int)code[2];
             else if (c->dims[code[1]] != code[2])
@@ -1660,6 +1721,9 @@ static void emit(struct comp *c)
     c->jumps = 0;
     for (pc = 0; pc < p->size && !c->out.failed; pc = next) {
         next = pc;
+        c->here = pc;
+        /* not place[pc]: a statement that was tried as fast code has changed it */
+        c->shift = c->first ? 0 : c->last[pc] - c->out.size;
         if (c->target->level)
             next = MB5_OPERATION(p->code[pc]) == MB5_C_STMT
                  ? fast_statement(c, pc) : region(c, pc, -1);
@@ -1669,6 +1733,8 @@ static void emit(struct comp *c)
         operation(c, pc);
         next = behind(c, pc);
     }
+    c->shift = 0;                                /* now all places are new */
+    c->here = p->size;
     if (!c->out.failed)
         detours(c);
 }
@@ -1692,11 +1758,12 @@ int mb5_compile(const struct mb5_program *p, const struct mb5_target *target,
     c.dims = calloc(vars, sizeof *c.dims);
     c.known = calloc(vars, sizeof *c.known);
     c.detour = calloc(room, sizeof *c.detour);
-    last = calloc(room, 2 * sizeof *last);
+    c.last = last = calloc(room, 2 * sizeof *last);
     good = last && c.place && c.slow && c.mark && c.var && c.dims && c.known && c.detour;
     if (good) {
         look(&c);
-        /* Jumps get shorter from round to round until no place changes. The size
+        /* Jumps get shorter from round to round until no place changes. Then every
+         * shift was 0, so all distances are right. The size
          * of all is not enough: one can get shorter and another one longer. */
         for (c.first = 1; !c.out.failed; c.first = 0) {
             emit(&c);
