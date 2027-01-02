@@ -73,6 +73,8 @@ struct mb5_number {       /* a line number of the program, for ERL */
     long   pc;
 };
 
+#define MB5_BY_GOTO 0x4000                       /* see ONEVENT in mb5_ops.def */
+
 struct mb5_program {
     int32_t           *code;
     long               size;

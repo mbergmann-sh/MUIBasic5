@@ -52,6 +52,8 @@ void scr_event(int keyword, double seconds)
         again = 1;
         return;
     }
+    if (keyword != MB5_K_TIMER)
+        return;
     every = seconds;
     next = now() + seconds;
 }

@@ -304,3 +304,10 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - In ACE läuft bei Feldern mit mehreren Dimensionen der letzte Index am schnellsten, in AmigaBASIC und MB5 der erste. Die Indexe werden in ACE deshalb von hinten nach vorn ausgerechnet.
 - `INPUT`, `READ`, `SWAP` und andere gehen jetzt auch mit Teilen von Strukturen (`READ r->name`).
 - Geht nicht: Textfelder mit `ADDRESS` und mehreren Dimensionen, `FIELD` mit solchen Texten, `@a$(i)` zum Beschreiben eines gewöhnlichen Textfelds. Der Debugger zeigt solche Texte noch nicht.
+
+## 2027-01-02: Fehler, Ereignisse und Kanäle wie in ACE
+- In ACE läuft ein Programm nach einem Fehler bei Dateien, seriellem Anschluss, Nachrichten, Bildschirm oder Fenster weiter und fragt `ERR` ab; das Lesen setzt `ERR` auf 0. Bei uns gilt das nur, wenn ein ACE-Programm `ERR` oder `HANDLE()` benutzt oder wenn es (auch in MB5) `ERROR ON` enthält. Sonst endet es wie bisher mit einer Meldung, statt unbemerkt weiterzurechnen. Programme mit `RESUME` behalten die Art von AmigaBASIC. Rechenfehler und falsche Werte beenden das Programm immer. `ERR` liefert für Dateien die Nummern von AmigaDOS (205 statt 53).
+- `ON … GOTO` räumt offene `GOSUB` und SUBs ab. Wie in ACE wirkt es nur zwischen `… ON` und der Marke, sonst würde die Routine sich selbst unterbrechen. `ON … CALL` ruft eine SUB ohne Parameter.
+- Mit `WINDOW ON` meldet das Schließsymbol nur noch das Ereignis, das Programm schließt das Fenster selbst. Ohne `WINDOW ON` bleibt es wie bisher.
+- `MESSAGE` schickt eine gewöhnliche Exec-Nachricht mit Länge, Text und 0 am Ende über einen öffentlichen Port. Der Aufbau ist unser eigener. Ob Programme, die mit ACE übersetzt wurden, ihn verstehen, ist ungeprüft.
+- `OPTION DIALECT` wirkt wie `REM $DIALECT`: in einer der ersten zehn Zeilen, am Zeilenanfang.

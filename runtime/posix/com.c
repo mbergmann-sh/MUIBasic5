@@ -14,6 +14,7 @@ void *com_open(const struct mb5_com *c)
     return held;
 }
 
+long com_lines(void *com) { (void)com; return 0; }
 long com_waiting(void *com) { (void)com; return count; }
 
 long com_read(void *com, char *to, long size)

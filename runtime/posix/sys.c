@@ -117,3 +117,7 @@ long sys_handle(FILE *file)
 {
     return fileno(file) + 1;
 }
+
+int  sys_chipset(void) { return 0; }
+int  sys_pot(int y) { (void)y; return 0; }
+void sys_done(void) {}

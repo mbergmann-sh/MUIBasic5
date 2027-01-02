@@ -1,6 +1,6 @@
 # Status
 
-Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zustimmung in `main`. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 144 richtig, 0 falsch; die zusammengeführte Fassung lief noch nicht im Emulator. Weitere ACE-Befehle sind auf `ace-words`, Aussehen und „Neu“ auf `ide-prefs`; beide noch nicht in `main`.
+Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zustimmung in `main`. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 144 richtig, 0 falsch; die zusammengeführte Fassung lief noch nicht im Emulator. Weitere ACE-Befehle sind auf `ace-words`, sie sind noch nicht in `main`. Aussehen und „Neu“ (`ide-prefs`) sind seit dem 2. Januar 2027 in `main`.
 
 ## Aussehen, Syntax unter der Maus, „Neu“ (Zweig `ide-prefs`)
 - Fertig, Beschreibung in `GUI.md`: Syntaxfarben in den Voreinstellungen, Zeilennummern und Toolbar nach MUI, Syntax unter der Maus in der Statusleiste, neues Programm in AmigaBASIC, MUIBasic5, QuickBASIC oder ACE.
@@ -42,7 +42,12 @@ Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zu
 - Grenzen: Der Compiler lässt Zugriffe auf Strukturen von der Laufzeit erledigen, sie sind also nicht schneller als im Interpreter. `DIM … ADDRESS` und `STRING … ADDRESS` fehlen.
 - Mit ACE im Emulator zu messen (ACE läuft nicht in vamos): Vorzeichen von `BYTE`, `&HFFFF`, `RINSTR(0, …)`, `SHL` mit 32 und mehr Stellen, `SIZEOF` eines Zeigers.
 - `ATOM`, `CLASS`, `EXTENDS`, `METHOD`, `GENERIC`, `TYPECASE`, `BIND`, `INVOKE`, `INVOKABLE` und `@Sub` (`tests/run/objects.b`). Alle Tests von ACE dazu laufen im Interpreter. `expected.py` 282 richtig, vamos: `compiled.py` 164 richtig, 0 falsch. Nicht im Emulator gelaufen.
-- Nächster Schritt: `HANDLE`, `EXTERNAL`, `DIM … ADDRESS`, `STRING … ADDRESS`, `GLOBAL`, `CALLBACK`, `TASKPROC`, danach Fenster und Gadgets.
+- `GLOBAL`, `COMMON`, `HANDLE`, `DIM … ADDRESS`, `STRING … ADDRESS`, `SIZE` (`tests/run/global.b`, `address.b`).
+- Meldungen sagen, was fehlt und was stattdessen dasteht, auch auf Deutsch. Noch nicht im Emulator gesehen.
+- `ERR` und `ERROR ON` wie in ACE, `ON … GOTO` und `ON … CALL`, Ereignis `WINDOW`, `MESSAGE`, `SERIAL`, `CHIPSET`, `STYLE`, `PRINTS`, `BLOCK`, `OPTION DIALECT` (`tests/run/events.b`, `ports.b`, `dialect.b`, `tests/core/devices.py`). Auf dem PC und in vamos geprüft, `SERIAL` nur auf dem PC mit einer Schleife.
+- Übersetzt, nicht ausgeführt: `FONT`, `BEVELBOX`, `POTX`, `POTY`, `SCREEN FORWARD`, `SCREEN BACK`, `SCREEN(n)`, `ON WINDOW`. Der Test dafür ist `tests/emu/acewin.b`.
+- vamos: `tests/run/compiled.py` 184 richtig, 0 falsch. 24 Wörter sind in `compat/matrix.csv` noch offen.
+- Nächster Schritt: Bildschirmarten 5 bis 13 von ACE, `CALLBACK`, `TASKPROC`, danach Gadgets und Requester. `ASSEM` und `EXTERNAL` brauchen eine Entscheidung.
 
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).

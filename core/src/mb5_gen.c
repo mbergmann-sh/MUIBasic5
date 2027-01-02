@@ -109,6 +109,7 @@ struct gen {
     int                    keep;         /* SUB ... STATIC as in QBasic */
     int                    fresh;        /* new variables are new in every call */
     int                    direct;       /* in the direct line */
+    int                    notes;        /* errors as in ACE, see NOTED in mb5_ops.def */
     int                    failed;
 };
 
@@ -1906,7 +1907,8 @@ static void field_statement(struct gen *g, const struct mb5_node *n)
 static int is_event(int keyword)
 {
     return keyword == MB5_K_BREAK || keyword == MB5_K_TIMER || keyword == MB5_K_MENU ||
-           keyword == MB5_K_MOUSE || keyword == MB5_K_COLLISION;
+           keyword == MB5_K_MOUSE || keyword == MB5_K_COLLISION || keyword == MB5_K_WINDOW ||
+           keyword == MB5_K_GADGET || keyword == MB5_K_ERROR;
 }
 
 /* ACE: also without quotes. */
@@ -1922,17 +1924,31 @@ static void on_statement(struct gen *g, const struct mb5_node *n)
 {
     const struct mb5_node *v = n->child, *t;
     int count = 0;
+    long over, sub;
 
     if (v->kind == MB5_N_WORD) {
-        if (v->op != MB5_K_ERROR) {
-            if (!is_event(v->op) || n->op != MB5_K_GOSUB ||
-                (v->op == MB5_K_TIMER && !v->child)) {
+        if (v->op != MB5_K_ERROR || g->notes) {
+            if (!is_event(v->op) || (v->op == MB5_K_TIMER && !v->child)) {
                 unsupported(g, v->op);
+                return;
+            }
+            if (n->op == MB5_K_CALL) {           /* a routine that only calls the SUB */
+                over = hole(g, MB5_C_JUMP);
+                sub = g->p->size;
+                if (find_sub(g, v->next, 0) < 0)
+                    unsupported(g, MB5_K_CALL);
+                else
+                    call_arguments(g, v->next, find_sub(g, v->next, 0), MB5_C_CALL);
+                emit1(g, MB5_C_RETURN, -1);
+                patch(g, over);
+                if (v->child)
+                    expression(g, v->child);
+                emit2(g, MB5_C_ONEVENT, v->op, (int32_t)sub);
                 return;
             }
             if (v->child)
                 expression(g, v->child);
-            emit1(g, MB5_C_ONEVENT, v->op);
+            emit1(g, MB5_C_ONEVENT, v->op | (n->op == MB5_K_GOTO ? MB5_BY_GOTO : 0));
             if (number_of(v->next) == 0)
                 emit(g, -1);
             else
@@ -2632,7 +2648,7 @@ static const struct { short keyword; const char *form; } graphics[] = {
     {MB5_K_OBJECT_OFF, "i"}, {MB5_K_OBJECT_START, "i"}, {MB5_K_OBJECT_STOP, "i"},
     {MB5_K_OBJECT_CLOSE, "i"}, {MB5_K_SOUND, "nnnn"}, {MB5_K_WAVE, "nm"},
     {MB5_K_SAY, "sm"}, {MB5_K_PLAY, "s"}, {MB5_K_DRAW, "s"},
-    {MB5_K_VIEW, "rnn"}
+    {MB5_K_VIEW, "rnn"}, {MB5_K_BEVELBOX, "rn"}, {MB5_K_FONT, "sn"}, {MB5_K_STYLE, "n"}
 };
 
 /* WINDOW as in QBasic: no number */
@@ -2691,7 +2707,7 @@ static int uses_window(const struct mb5_node *n)
 {
     for (; n; n = n->next)
         if ((graphic_form(n) && n->op != MB5_K_SOUND && n->op != MB5_K_WAVE &&
-             n->op != MB5_K_SAY && n->op != MB5_K_PLAY) ||
+             n->op != MB5_K_SAY && n->op != MB5_K_PLAY && n->op != MB5_K_STYLE) ||
             (n->kind == MB5_N_FUNCTION &&
             (n->op == MB5_K_POINT || n->op == MB5_K_PMAP || n->op == MB5_K_WINDOW ||
              n->op == MB5_K_MENU || n->op == MB5_K_MOUSE || n->op == MB5_K_PTAB)) ||
@@ -2799,6 +2815,43 @@ static void graphic(struct gen *g, const struct mb5_node *n, const char *form)
     emit(g, count);
 }
 
+/* MESSAGE and SERIAL: READ gets a text, all others are one operation. */
+static void port_statement(struct gen *g, const struct mb5_node *n)
+{
+    const struct mb5_node *word = n->child, *v, *to;
+    struct mb5_node value, channel, length;
+    int count = 0;
+
+    if (word->op != MB5_K_READ) {
+        for (v = word->next; v; v = v->next, count++)
+            expression(g, v);
+        emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(word->op));
+        emit(g, count);
+        return;
+    }
+    to = word->next->next;
+    value = channel = *word->next;
+    value.kind = MB5_N_FUNCTION;
+    value.op = MB5_K_READ;
+    value.type = value.want = '$';
+    value.flags = 0;
+    value.child = &channel;
+    channel.next = NULL;
+    if (n->op == MB5_K_SERIAL) {
+        length = *to->next;
+        length.next = NULL;
+        channel.next = &length;
+    }
+    if (type_of(g, to) == '$') {
+        assign(g, to, &value);
+        return;
+    }
+    address(g, to);                              /* an array: the text and a 0 behind it */
+    expression(g, &value);
+    emit2(g, MB5_C_PUTAT, '$', 0);
+    emit(g, -1);
+}
+
 /* LIST and others that work with the text of the program. */
 static void program_command(struct gen *g, const struct mb5_node *n)
 {
@@ -2856,7 +2909,10 @@ static void command(struct gen *g, const struct mb5_node *n)
               (g->tree->dialect == MB5_AMIGABASIC ? 0 : MB5_STEP1));
         emit(g, count);
         break;
-    case MB5_K_PRINT: case MB5_K_LPRINT:
+    case MB5_K_MESSAGE: case MB5_K_SERIAL:
+        port_statement(g, n);
+        break;
+    case MB5_K_PRINT: case MB5_K_LPRINT: case MB5_K_PRINTS:
         print_statement(g, n);
         break;
     case MB5_K_WRITE:
@@ -3042,8 +3098,12 @@ static void command(struct gen *g, const struct mb5_node *n)
     case MB5_K_OPTION:
         if (is_word(v, MB5_K_BASE) && v->next->kind == MB5_N_NUMBER)
             emit1(g, MB5_C_BASE, v->next->text[0] == '1');
-        else if (v && v->length == 7 && upper((unsigned char)v->text[0]) == 'D')
-            unsupported(g, n->op);               /* OPTION DIALECT */
+        else if (v && v->length == 7 && upper((unsigned char)v->text[0]) == 'D' &&
+                 /* OPTION DIALECT counts when the text is loaded, see mb5_dialect_of() */
+                 g->tree->dialect != (v->next->length == 10 ? MB5_AMIGABASIC :
+                                      upper((unsigned char)v->next->text[0]) == 'A' ? MB5_ACE
+                                                                                   : MB5_MB5))
+            unsupported(g, n->op);
         /* else switches of the compiler of ACE: there is nothing to switch here */
         break;
     case MB5_K_DEFINT: case MB5_K_DEFLNG: case MB5_K_DEFSNG: case MB5_K_DEFDBL:
@@ -3283,6 +3343,29 @@ static void addresses(struct gen *g, const struct mb5_node *n, const struct mb5_
     }
 }
 
+static int uses(const struct mb5_node *n, int kind, int keyword, int word)
+{
+    for (; n; n = n->next)
+        if ((n->kind == kind && n->op == keyword && (word < 0 || is_word(n->child, word))) ||
+            uses(n->child, kind, keyword, word))
+            return 1;
+    return 0;
+}
+
+/* Errors as in ACE: if the program switches ON ERROR on as there, or looks at ERR
+ * itself. Without that it ends with a message instead of going on with nonsense. */
+static int takes_notes(const struct mb5_tree *tree)
+{
+    const struct mb5_node *root = tree->root;
+
+    if (tree->dialect == MB5_AMIGABASIC)
+        return 0;
+    return uses(root, MB5_N_COMMAND, MB5_K_ERROR, MB5_K_ON) ||
+           (tree->dialect == MB5_ACE && !uses(root, MB5_N_COMMAND, MB5_K_RESUME, -1) &&
+            (uses(root, MB5_N_FUNCTION, MB5_K_ERR, -1) ||
+             uses(root, MB5_N_FUNCTION, MB5_K_HANDLE, -1)));
+}
+
 int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
                  const struct mb5_node *direct,
                  const struct mb5_program *before, mb5_report report, void *ctx)
@@ -3320,6 +3403,9 @@ int mb5_generate(struct mb5_program *program, const struct mb5_tree *tree,
                 emit(&g, 0);
                 break;
             }
+    g.notes = takes_notes(tree);
+    if (g.notes)
+        emit(&g, MB5_C_NOTED);
     own_memory(&g, 0, 0);
     for (n = tree->root->child; n && n != direct; n = n->next)
         block(&g, n->child);

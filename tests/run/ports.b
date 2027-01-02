@@ -1,0 +1,36 @@
+REM MESSAGE and SERIAL, and some functions that ask the hardware (ACE)
+STRING buffer, text SIZE 5
+DIM mem%(20)
+MESSAGE OPEN #1,"mb5.test","w"
+PRINT "no such port"; ERR
+MESSAGE OPEN #1,"mb5.test","R"
+PRINT ERR;
+MESSAGE OPEN 2,"mb5.test","W"
+PRINT ERR
+MESSAGE READ #1,buffer
+PRINT "nothing there"; ERR; "<"; buffer; ">"
+MESSAGE WRITE #2,"Hello"
+MESSAGE WRITE #2,"a longer one"
+MESSAGE WAIT #1
+MESSAGE READ #1,buffer
+PRINT buffer; ERR
+MESSAGE READ #1,text
+PRINT text; ERR
+MESSAGE WRITE #2,"x"
+MESSAGE CLEAR #1
+MESSAGE READ #1,buffer
+PRINT ERR
+MESSAGE WAIT #2
+MESSAGE READ #9,buffer
+PRINT ERR
+MESSAGE CLOSE #2
+MESSAGE CLOSE #1
+MESSAGE WRITE #2,"gone"
+PRINT ERR
+SERIAL OPEN #1,0,2400,"N8"
+PRINT ERR; SERIAL(1,0); ERR
+PRINT "done"; CHIPSET >= 0; POTX(0); POTY(0)
+STYLE 3
+PRINTS "styled";
+STYLE 0
+PRINTS

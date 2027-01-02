@@ -16,6 +16,7 @@
 #include <intuition/intuitionbase.h>
 #include <intuition/screens.h>
 #include <proto/asl.h>
+#include <proto/diskfont.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <proto/graphics.h>
@@ -57,6 +58,7 @@ struct win {
     int              placed;
     WORD             x, y, width, height;       /* inside */
     char            *title;
+    struct TextFont *font;              /* FONT, or NULL */
     UWORD           *pattern;
     ULONG            pattern_size;
     PLANEPTR         raster;            /* for the filling */
@@ -78,6 +80,7 @@ struct IntuitionBase *IntuitionBase;
 struct GfxBase       *GfxBase;
 struct Library       *KeymapBase;
 struct Library       *AslBase;
+struct Library       *DiskfontBase;
 struct Device        *TimerBase;
 
 static struct win      *wins;
@@ -96,6 +99,7 @@ static int              classic, foreign;       /* options, see prepare() */
 static int              ready, ever;    /* was there ever a window */
 static int              stopped;
 static int              noticed;        /* something SLEEP wakes up for */
+static int              close_clicks;   /* a close gadget is for the program */
 static int              again;          /* an event waits: no SLEEP now */
 static int              happened;       /* MB5_ON_..., for the next scr_poll() */
 static UWORD            keys[KEYS];
@@ -196,6 +200,9 @@ static void shut(struct win *w)
     w->pattern = NULL;
     FreeVec(w->title);
     w->title = NULL;
+    if (w->font)
+        CloseFont(w->font);
+    w->font = NULL;
     if (output != w)
         return;
     closed = NULL;
@@ -266,6 +273,9 @@ void scr_close(int wait)
         CloseLibrary((struct Library *)IntuitionBase);
     if (LayersBase)
         CloseLibrary(LayersBase);
+    if (DiskfontBase)
+        CloseLibrary(DiskfontBase);
+    DiskfontBase = NULL;
     LayersBase = NULL;
     KeymapBase = NULL;
     GfxBase = NULL;
@@ -452,6 +462,8 @@ void scr_event(int keyword, double seconds)
     if (!keyword) {
         again = 1;
         SetSignal(WAKE, WAKE);
+    } else if (keyword == MB5_K_WINDOW) {
+        close_clicks = seconds > 0;
     } else if (seconds > 0) {
         start_alarm(&clock, seconds);
     } else {
@@ -1172,6 +1184,10 @@ static void look_after(void)
             raw_key(&copy);
             break;
         case IDCMP_CLOSEWINDOW:
+            if (close_clicks) {
+                happened |= MB5_ON_WINDOW;
+                break;
+            }
             for (w = wins; w; w = w->next)
                 if (w->w == copy.IDCMPWindow)
                     shut(w);
@@ -1289,7 +1305,8 @@ static int cast_shadow(struct win *w)
     to = w->rp = w->shadow.layer->rp;
     if (depth_of_screen(i->WScreen) <= 8)
         ClipBlit(from, 0, 0, to, 0, 0, i->GZZWidth, i->GZZHeight, 0xC0);
-    SetFont(to, font);
+    SetFont(to, from->Font);
+    SetSoftStyle(to, from->AlgoStyle, AskSoftStyle(to));
     SetAPen(to, from->FgPen);
     SetBPen(to, from->BgPen);
     SetDrMd(to, from->DrawMode);
@@ -1398,6 +1415,7 @@ static int open_window(struct win *w, int type, int number, const char *title)
     }
     rp = w->rp;
     SetFont(rp, font);
+    SetSoftStyle(rp, FS_NORMAL, AskSoftStyle(rp));
     SetWrMsk(rp, colours(w));
     SetAPen(rp, 1);
     SetBPen(rp, 0);
@@ -1930,6 +1948,91 @@ static int scroll(struct win *w, const struct mb5_arg *a)
     return 0;
 }
 
+/* FONT: "opal" or "opal.font"; no window: nothing to do. */
+static int set_font(struct win *w, const struct mb5_arg *a)
+{
+    char name[64];
+    struct TextAttr wish = {(STRPTR)name, (UWORD)a[1].n, FS_NORMAL, 0};
+    struct TextFont *f;
+    long n = a[0].n;
+
+    if (a[1].n < 1 || a[1].n > 255 || !n || n > (long)sizeof name - 6)
+        return 5;
+    strcpy(name, a[0].s);
+    if (n < 5 || strcmp(name + n - 5, ".font"))
+        strcat(name, ".font");
+    if (!DiskfontBase)
+        DiskfontBase = OpenLibrary((CONST_STRPTR)"diskfont.library", 36);
+    f = DiskfontBase ? OpenDiskFont(&wish) : OpenFont(&wish);
+    if (!f)
+        return 53;
+    SetFont(w->rp, f);
+    if (w->font)
+        CloseFont(w->font);
+    w->font = f;
+    return 0;
+}
+
+/* STYLE: 1 underlined, 2 bold, 4 italic; 8 extended only if the font has that */
+static int set_style(struct win *w, long n)
+{
+    if (n < 0 || n > 15)
+        return 5;
+    SetSoftStyle(w->rp, (ULONG)n, AskSoftStyle(w->rp));
+    return 0;
+}
+
+static void edges(struct RastPort *rp, long x1, long y1, long x2, long y2, int light, int dark)
+{
+    SetAPen(rp, light);
+    Move(rp, x1, y2);
+    Draw(rp, x1, y1);
+    Draw(rp, x2, y1);
+    SetAPen(rp, dark);
+    Move(rp, x2, y1 + 1);
+    Draw(rp, x2, y2);
+    Draw(rp, x1 + 1, y2);
+}
+
+/* BEVELBOX: 1 raised, 2 recessed, 3 like a string gadget. On the public screen in its
+ * colours, with colours of the program in 2 and 1, those of Workbench 2. */
+static int bevel(struct win *w, const struct mb5_arg *a, long x1, long y1, long x2, long y2)
+{
+    struct DrawInfo *info = w->screen || w->shadow.layer ? NULL : GetScreenDrawInfo(w->w->WScreen);
+    int light = info ? info->dri_Pens[SHINEPEN] : 2, dark = info ? info->dri_Pens[SHADOWPEN] : 1;
+    int style = (int)a[4].n, max = colours(w);
+
+    if (info)
+        FreeScreenDrawInfo(w->w->WScreen, info);
+    if (style < 1 || style > 3)
+        return 5;
+    if (light > max || dark > max) {
+        light = 2 & max;
+        dark = 1;
+    }
+    order(&x1, &x2);
+    order(&y1, &y2);
+    if (style == 2)
+        edges(w->rp, x1, y1, x2, y2, dark, light);
+    else
+        edges(w->rp, x1, y1, x2, y2, light, dark);
+    if (style == 3 && x2 - x1 > 3 && y2 - y1 > 3)
+        edges(w->rp, x1 + 1, y1 + 1, x2 - 1, y2 - 1, dark, light);
+    SetAPen(w->rp, w->front);
+    return 0;
+}
+
+/* SCREEN(n) of ACE */
+static long screen_function(long n)
+{
+    struct Window *w = output ? output->w : NULL;
+    struct Screen *s = w ? w->WScreen : IntuitionBase->ActiveScreen;
+
+    return n == 0 ? (long)w : n == 1 ? (long)s : n == 2 ? (w ? (long)output->rp : (long)&s->RastPort)
+         : n == 3 ? (long)&s->ViewPort : n == 4 ? (long)s->RastPort.BitMap
+         : n == 5 ? s->RastPort.Font->tf_XSize : s->RastPort.Font->tf_YSize;
+}
+
 static int function(int keyword, struct mb5_arg *a)
 {
     struct win *w = output, *k;
@@ -1997,6 +2100,14 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
             output = w;
         return 0;
     }
+    if (keyword == MB5_K_SCREEN && !form && count == 1) {
+        if (a[0].n < 0 || a[0].n > 6)
+            return 5;
+        if (!prepare())
+            return -1;
+        a[0].n = screen_function(a[0].n);
+        return 0;
+    }
     if (keyword == MB5_K_SCREEN)
         return prepare() ? screen(word, a) : -1;
     if (keyword == MB5_K_WINDOW && !form && count == 1 && !need_window())
@@ -2023,11 +2134,15 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         return 0;
     }
     if (keyword == MB5_K_PTAB) {                 /* form: n is a column */
-        x = form ? x * font->tf_XSize : x > 0 ? x : 0;
+        x = form ? x * w->rp->Font->tf_XSize : x > 0 ? x : 0;
         Move(w->rp, x, w->rp->cp_y);
-        a[0].n = x / font->tf_XSize;
+        a[0].n = x / w->rp->Font->tf_XSize;
         return 0;
     }
+    if (keyword == MB5_K_FONT)
+        return set_font(w, a);
+    if (keyword == MB5_K_STYLE)
+        return set_style(w, a[0].n);
     if (is_object(keyword)) {
         error = object(w, keyword, a, count);
         if (w->dirty)
@@ -2093,6 +2208,9 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
     case MB5_K_PAINT:
         error = paint(w, a, x, y);
         break;
+    case MB5_K_BEVELBOX:
+        error = bevel(w, a, x, y, x2, y2);
+        break;
     case MB5_K_AREA:
         if (w->points < POINTS) {
             w->point[w->points][0] = (WORD)x;
@@ -2154,8 +2272,9 @@ int scr_active(void) { return ever; }
 static void new_line(struct win *w)
 {
     struct RastPort *rp = w->rp;
-    int high = font->tf_YSize, y = rp->cp_y + high;
-    int last = w->w->GZZHeight - (high - font->tf_Baseline) - 1;
+    const struct TextFont *f = rp->Font;
+    int high = f->tf_YSize, y = rp->cp_y + high;
+    int last = w->w->GZZHeight - (high - f->tf_Baseline) - 1;
 
     if (y > last) {
         all_drawn(w);
@@ -2169,6 +2288,7 @@ static void new_line(struct win *w)
 void scr_write(const char *s, long length)
 {
     struct win *w = output;
+    const struct TextFont *f;
     struct RastPort *rp;
     long n;
 
@@ -2180,12 +2300,13 @@ void scr_write(const char *s, long length)
     }
     sh_fit(&w->shadow, w->w);
     rp = w->rp;
+    f = rp->Font;
     while (length > 0) {
         for (n = 0; n < length && (UBYTE)s[n] >= 32; n++)
             ;
         if (n) {
-            drawn(w, rp->cp_x, rp->cp_y - font->tf_Baseline, 32767,
-                  rp->cp_y - font->tf_Baseline + font->tf_YSize - 1);
+            drawn(w, rp->cp_x, rp->cp_y - f->tf_Baseline, 32767,
+                  rp->cp_y - f->tf_Baseline + f->tf_YSize - 1);
             Text(rp, (CONST_STRPTR)s, n);
             s += n;
             length -= n;
@@ -2199,11 +2320,11 @@ void scr_write(const char *s, long length)
             scr_console(MB5_K_CLS, NULL, 0);
             break;
         case '\t':
-            Move(rp, (rp->cp_x / (8 * font->tf_XSize) + 1) * 8 * font->tf_XSize, rp->cp_y);
+            Move(rp, (rp->cp_x / (8 * f->tf_XSize) + 1) * 8 * f->tf_XSize, rp->cp_y);
             break;
         case '\b':
-            if (rp->cp_x >= font->tf_XSize)
-                Move(rp, rp->cp_x - font->tf_XSize, rp->cp_y);
+            if (rp->cp_x >= f->tf_XSize)
+                Move(rp, rp->cp_x - f->tf_XSize, rp->cp_y);
             break;
         case '\a':
             DisplayBeep(w->w->WScreen);
@@ -2217,13 +2338,14 @@ void scr_write(const char *s, long length)
 static void cursor(struct win *w)
 {
     struct RastPort *rp = w->rp;
+    const struct TextFont *f = rp->Font;
     WORD x = rp->cp_x, y = rp->cp_y;
 
-    drawn(w, x, y - font->tf_Baseline, x + font->tf_XSize - 1,
-          y - font->tf_Baseline + font->tf_YSize - 1);
+    drawn(w, x, y - f->tf_Baseline, x + f->tf_XSize - 1,
+          y - f->tf_Baseline + f->tf_YSize - 1);
     SetDrMd(rp, COMPLEMENT);
-    box(rp, x, y - font->tf_Baseline, x + font->tf_XSize - 1,
-        y - font->tf_Baseline + font->tf_YSize - 1);
+    box(rp, x, y - f->tf_Baseline, x + f->tf_XSize - 1,
+        y - f->tf_Baseline + f->tf_YSize - 1);
     SetDrMd(rp, JAM2);
 }
 
@@ -2261,12 +2383,14 @@ long scr_read_line(char *buffer, long size)
 int scr_console(int keyword, const long *arg, int count)
 {
     struct win *w = output;
+    const struct TextFont *f;
     struct RastPort *rp;
     int i;
 
     if (!w)
         return keyword == MB5_K_CSRLIN;
     rp = w->rp;
+    f = rp->Font;
     switch (keyword) {
     case MB5_K_CLS:
         if (w->objects.first) {
@@ -2276,21 +2400,21 @@ int scr_console(int keyword, const long *arg, int count)
         sh_fit(&w->shadow, w->w);
         SetRast(rp, w->back);
         all_drawn(w);
-        Move(rp, 0, font->tf_Baseline);
+        Move(rp, 0, f->tf_Baseline);
         break;
     case MB5_K_CSRLIN:
         /* rounded up (measured) */
-        return (rp->cp_y - font->tf_Baseline + font->tf_YSize - 1) / font->tf_YSize + 1;
+        return (rp->cp_y - f->tf_Baseline + f->tf_YSize - 1) / f->tf_YSize + 1;
     case MB5_K_LOCATE:
         if (count > 0 && arg[0] != -1) {
             if (arg[0] < 1)
                 return 5;
-            Move(rp, rp->cp_x, (arg[0] - 1) * font->tf_YSize + font->tf_Baseline);
+            Move(rp, rp->cp_x, (arg[0] - 1) * f->tf_YSize + f->tf_Baseline);
         }
         if (count > 1 && arg[1] != -1) {
             if (arg[1] < 1)
                 return 5;
-            Move(rp, (arg[1] - 1) * font->tf_XSize, rp->cp_y);
+            Move(rp, (arg[1] - 1) * f->tf_XSize, rp->cp_y);
         }
         break;
     case MB5_K_COLOR:

@@ -1630,6 +1630,10 @@ static void look(struct comp *c)
         case MB5_C_ONEVENT:
             c->windows = c->events = 1;
             mark(c, pc, code[2], 1);
+            /* the routine for an error comes at once, not at the next jump */
+            for (i = 0; (code[1] & ~MB5_BY_GOTO) == MB5_K_ERROR && i < p->size; i = behind(c, i))
+                if (MB5_OPERATION(p->code[i]) == MB5_C_STMT)
+                    c->mark[i] |= POLL;
             break;
         case MB5_C_ONGOTO: case MB5_C_ONGOSUB:
             for (i = 0; i < code[1]; i++)

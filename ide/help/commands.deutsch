@@ -50,6 +50,9 @@ Der Winkel zu diesem Tangens, im Bogenmaß. 4*ATN(1) ist Pi.
 >ATOM name [= #:word]
 >IF name = #:word THEN
 Eine Variable für Namen wie #:fertig. Man kann sie nur mit = und <> vergleichen; Groß- und Kleinschreibung ist gleich (ACE).
+@BACK
+>SCREEN BACK n
+Legt den Bildschirm n hinter alle anderen (ACE).
 @BASE
 >OPTION BASE 0
 >OPTION BASE 1
@@ -57,12 +60,18 @@ Teil von OPTION: der kleinste Index von Feldern.
 @BEEP
 >BEEP
 Ein kurzer Ton, und der Bildschirm blitzt.
+@BEVELBOX
+>BEVELBOX (x1,y1)-(x2,y2), style
+Ein Rahmen: 1 erhaben, 2 vertieft, 3 wie ein Eingabefeld (ACE).
 @BIN$
 >BIN$(number)
 Die Zahl im Zweiersystem: BIN$(10) ist 1010 (ACE, MB5).
 @BIND
 >BIND(@sub [, value, ...])
 Liefert eine Adresse für INVOKE, bei der die ersten Werte der SUB schon feststehen (ACE).
+@BLOCK
+>BLOCK ... END BLOCK
+Mehrere Zeilen, wo eine Anweisung erwartet wird, zum Beispiel nach THEN (ACE).
 @BREAK
 >ON BREAK GOSUB label
 >BREAK ON
@@ -96,6 +105,9 @@ Macht mit einem anderen Programm weiter. Variablen aus COMMON, oder ALL, bleiben
 @CHDIR
 >CHDIR path$
 Wechselt das aktuelle Verzeichnis.
+@CHIPSET
+>CHIPSET
+Die Grafikchips: 0 OCS, 1 ECS, 2 AGA (ACE).
 @CHR$
 >CHR$(code)
 Das Zeichen mit diesem Code, 0 bis 255. CHR$(10) ist das Zeilenende.
@@ -232,6 +244,11 @@ Der Typ aller Namen, die mit diesen Buchstaben beginnen und kein Typzeichen habe
 @DELETE
 >DELETE from-to
 Direktmodus: Löscht Zeilen. Auch Teil von CHAIN MERGE.
+@DIALECT
+>OPTION DIALECT ACE
+>OPTION DIALECT MB5
+>OPTION DIALECT AMIGABASIC
+Die Sprache des Programms. Steht in einer der ersten zehn Zeilen, wie REM $DIALECT.
 @DIM
 >DIM [SHARED] a(n[,m ...]), b$(k)
 >DIM a(1 TO n) AS type
@@ -274,7 +291,7 @@ Gibt Felder frei. Die Namen stehen ohne Klammern.
 Die letzte Zeilennummer vor dem Fehler. Sprungmarken zählen nicht.
 @ERR
 >ERR
-Die Nummer des letzten Fehlers.
+Die Nummer des letzten Fehlers. In ACE setzt das Lesen ihn auf 0, und nach Dateifehlern läuft das Programm weiter.
 @ERROR
 >ON ERROR GOTO label
 >ON ERROR GOTO 0
@@ -308,10 +325,16 @@ Setzt Werte in einen Text ein: %d Zahl, %u ohne Vorzeichen, %x hexadezimal, %s T
 @FN
 >DEF FNname(a) = expression
 Jede mit DEF festgelegte Funktion hat einen Namen, der mit FN beginnt.
+@FONT
+>FONT name$, height
+Schrift des Ausgabefensters, zum Beispiel FONT "topaz", 8 (ACE).
 @FOR
 >FOR i = start TO end [STEP width]
 >NEXT [i]
 Wiederholt die Zeilen bis NEXT und zählt dabei i. Liegt der Start schon hinter dem Ende, geschieht nichts.
+@FORWARD
+>SCREEN FORWARD n
+Holt den Bildschirm n nach vorn (ACE).
 @FRE
 >FRE(-1)
 >FRE(-2)
@@ -466,6 +489,15 @@ Baut Menüs. Punkt 0 ist der Titel. Zustand 0 ist aus, 1 an, 2 mit Häkchen. MENU(
 @MERGE
 >MERGE name$
 Direktmodus: Fügt die Zeilen eines anderen Programms hinzu, das als Text gespeichert ist.
+@MESSAGE
+>MESSAGE OPEN #n, name$, "R"
+>MESSAGE OPEN #n, name$, "W"
+>MESSAGE READ #n, text$
+>MESSAGE WRITE #n, text$
+>MESSAGE WAIT #n
+>MESSAGE CLEAR #n
+>MESSAGE CLOSE #n
+Programme schicken sich Texte über einen Port mit Namen. Ein Programm öffnet ihn mit R, andere mit W. WAIT wartet auf einen Text, nach WRITE darauf, dass er gelesen wurde. CLEAR wirft Ungelesenes weg. ERR: 400 bis 405, 402 ohne Nachricht (ACE).
 @METHOD
 >METHOD [type] name(class object, ...) : ... : END METHOD
 >EXIT METHOD
@@ -600,7 +632,8 @@ Schaltet ein Ereignis ab.
 >ON number GOSUB a, b, c
 >ON ERROR GOTO label
 >ON TIMER(seconds) GOSUB label
-Springt zur Marke mit dieser Nummer oder legt die Routine für ein Ereignis fest. Ereignisse sind TIMER, MOUSE, MENU, BREAK und COLLISION.
+>ON BREAK CALL sub
+Springt zur Marke mit dieser Nummer oder legt die Routine für ein Ereignis fest. Ereignisse sind TIMER, MOUSE, MENU, BREAK, COLLISION und WINDOW (Klick auf das Schließsymbol).
 @OPEN
 >OPEN name$ FOR INPUT AS #n
 >OPEN name$ FOR OUTPUT AS #n
@@ -673,6 +706,12 @@ Schreiben 1, 2 oder 4 Bytes in den Speicher. Eine falsche Adresse kann den ganze
 @POS
 >POS(0)
 Die Spalte des nächsten Textes, ab 1.
+@POTX
+>POTX(n)
+Stellung eines Drehreglers an Port 1, 0 bis 255, POTY die des zweiten. Port 0 gehört der Maus und liefert 0 (ACE).
+@POTY
+>POTY(n)
+Siehe POTX.
 @PRESET
 >PRESET [STEP](x,y)[, colour]
 Wie PSET, nimmt ohne Farbe aber den Hintergrund.
@@ -681,6 +720,9 @@ Wie PSET, nimmt ohne Farbe aber den Hintergrund.
 >PRINT USING mask$; a
 >PRINT #n, a
 Zeigt Werte an oder schreibt sie in eine Datei. Nach ; folgt der nächste Wert direkt, nach , in der nächsten Spalte. Am Ende der Zeile verhindern beide den Zeilenwechsel. ? ist kurz für PRINT.
+@PRINTS
+>PRINTS [values]
+Schreibt wie PRINT (ACE).
 @PSET
 >PSET [STEP](x,y)[, colour]
 Zeichnet einen Punkt.
@@ -800,6 +842,13 @@ Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
 >CASE ELSE
 >END SELECT
 Führt die Anweisungen hinter dem ersten CASE aus, das zum Wert passt. Nur MB5.
+@SERIAL
+>SERIAL OPEN #n, unit, baud, settings$[, buffer][, device$]
+>SERIAL READ #n, text$, length
+>SERIAL WRITE #n, text$, length
+>SERIAL CLOSE #n
+>SERIAL(n, what)
+Die serielle Schnittstelle. settings$ ist Parität (N E O M S), Datenbits und Stoppbits wie "N81", dann nach Wunsch 3 oder 7 Leitungen, X für XON/XOFF, S geteilt, F schnell. SERIAL(n, 0) ist die Zahl der wartenden Zeichen, 1 bis 12 sind die Einstellungen. ERR: 300 bis 304 (ACE).
 @SGN
 >SGN(number)
 -1, 0 oder 1: negativ, null, positiv.
@@ -882,6 +931,9 @@ Ein Text, der ein Zeichen wiederholt.
 >DECLARE STRUCT name variable, *pointer
 >variable->member = value
 Mehrere Werte unter einem Namen, wie sie das System benutzt. Jedes Feld hat eine eigene Zeile; Typen sind BYTE, SHORTINT, LONGINT, ADDRESS, SINGLE, STRING oder eine andere STRUCT. Ein Zeiger bekommt seine Adresse von ALLOC(SIZEOF(name)) oder von einer anderen Variablen (ACE, MB5).
+@STYLE
+>STYLE n
+Aussehen der Schrift: 0 normal, 1 unterstrichen, 2 fett, 4 kursiv, auch addiert (ACE).
 @SUB
 >SUB name(a, b$, array(1)) STATIC
 >END SUB

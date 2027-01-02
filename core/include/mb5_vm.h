@@ -23,9 +23,9 @@ struct mb5_arg {
 
 enum {
     MB5_ON_BREAK = 1, MB5_ON_TIMER = 2, MB5_ON_MENU = 4, MB5_ON_MOUSE = 8,
-    MB5_ON_COLLISION = 16
+    MB5_ON_COLLISION = 16, MB5_ON_WINDOW = 32, MB5_ON_GADGET = 64, MB5_ON_ERROR = 128
 };
-#define MB5_EVENTS 5
+#define MB5_EVENTS 8
 
 /* Error numbers are those of AmigaBASIC; 0 means that all went well. */
 struct mb5_host {
@@ -66,6 +66,7 @@ struct mb5_host {
     /* What has happened since the last call: bits MB5_ON_... */
     int   (*poll)(void *ctx);
     /* Keyword TIMER: report MB5_ON_TIMER every so many seconds, 0 never again.
+     * Keyword WINDOW: 1 a click on the close gadget is for the program, 0 not.
      * Keyword 0: poll() has to be called soon, something is waiting. */
     void  (*event)(void *ctx, int keyword, double seconds);
     /* ARG$: word n of the command line, 0 is the program. NULL: there is none. */

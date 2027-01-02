@@ -89,6 +89,8 @@ struct trap {
     int  state;                  /* MB5_K_ON, MB5_K_STOP or MB5_K_OFF */
     int  inside;                 /* its routine is running: like STOP */
     int  waiting;
+    int  jump;                   /* ON ... GOTO: it does not come back */
+    long on;                     /* code of TIMER ON and so on */
 };
 
 struct field {
@@ -161,6 +163,7 @@ struct mb5_vm {
     int                       handling;
     int                       err;
     long                      err_line, err_stmt;
+    int                       notes;      /* ACE, see note() */
     int                       base;       /* OPTION BASE */
     int                       data;
     uint32_t                  random;
@@ -2453,7 +2456,7 @@ static void put_at(struct mb5_vm *vm, int type, long offset, long size)
 
     if (type == '$') {
         s = pop_text(vm);
-        n = length_of(s) < size ? length_of(s) : size - 1;
+        n = length_of(s) < size || size < 0 ? length_of(s) : size - 1;
     } else if (type == '!') {
         f = pop(vm)->u.f;                        /* CONVERT was there */
         memcpy(&bits, &f, sizeof f);
@@ -2723,10 +2726,10 @@ static long near(double d)
 static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
 {
     struct mb5_arg arg[MB5_ARGS];
-    struct mb5_string *text = NULL;
+    struct mb5_string *text[MB5_ARGS] = {NULL};
     struct value *v;
     double d, max = keyword == MB5_K_PATTERN ? 65535
-                  : keyword == MB5_K_WAVE || (keyword == MB5_K_PALETTE && vm->pc) ? 2147483647.0
+                  : keyword == MB5_K_WAVE || keyword == MB5_K_SERIAL || (keyword == MB5_K_PALETTE && vm->pc) ? 2147483647.0
                   : keyword == MB5_K_SOUND && vm->pc ? 65535 : 32767;
     int i, error;
 
@@ -2737,11 +2740,10 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
                   (keyword == MB5_K_PATTERN && i == 2))) {
             pop_memory(vm, &arg[--i]);
         } else if (v->type == '$') {
-            drop_text(text);
-            text = pop_text(vm);
+            text[i] = pop_text(vm);
             arg[i].type = '$';
-            arg[i].s = chars(text);
-            arg[i].n = length_of(text);
+            arg[i].s = chars(text[i]);
+            arg[i].n = length_of(text[i]);
         } else if (pop(vm)->type != T_NONE) {
             d = real(vm, v);
             arg[i].type = 'n';
@@ -2758,6 +2760,8 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
         fail(vm, 5);
     if (!vm->hot.error) {
         error = vm->host.graphic(vm->host.ctx, keyword, form, arg, count);
+        if (error > 0 && vm->notes && (keyword == MB5_K_SCREEN || keyword == MB5_K_WINDOW))
+            error = keyword == MB5_K_SCREEN ? 600 : 700;
         if (!error && keyword == MB5_K_PTAB) {
             vm->device[0].column = arg[0].n;
             vm->between = 1;
@@ -2775,7 +2779,8 @@ static void graphic(struct mb5_vm *vm, int keyword, int form, int count)
             fail(vm, error);
         }
     }
-    drop_text(text);
+    for (i = 0; i < count; i++)
+        drop_text(text[i]);
 }
 
 static void outside(struct mb5_vm *vm, const int32_t *c)
@@ -2849,6 +2854,8 @@ static void outside(struct mb5_vm *vm, const int32_t *c)
     }
 }
 
+static void note(struct mb5_vm *vm, int error);
+
 static void graphic_function(struct mb5_vm *vm, int keyword, int count)
 {
     struct mb5_arg arg[MB5_ARGS];
@@ -2869,10 +2876,13 @@ static void graphic_function(struct mb5_vm *vm, int keyword, int count)
     if (error < 0) {
         vm->hot.status = MB5_VM_UNSUPPORTED;
         vm->keyword = keyword;
+    } else if (error && keyword == MB5_K_SERIAL && vm->notes) {
+        note(vm, error);                         /* 0, and the statement goes on */
+        arg[0].n = 0;
     } else if (error) {
         fail(vm, error);
     }
-    if (keyword == MB5_K_WINDOW || keyword == MB5_K_SCREEN)
+    if (keyword == MB5_K_WINDOW || keyword == MB5_K_SCREEN || keyword == MB5_K_SERIAL)
         push_long(vm, vm->hot.error ? 0 : arg[0].n);
     else if (keyword == MB5_K_PMAP || (keyword == MB5_K_POINT && count == 1))
         push_single(vm, vm->hot.error ? 0 : arg[0].d);
@@ -2895,6 +2905,25 @@ static void translate(struct mb5_vm *vm)
         fail(vm, error);
     push_text(vm, error ? "" : arg[1].s, error ? 0 : arg[1].n);
     drop_text(s);
+}
+
+/* MESSAGE READ: a channel; SERIAL READ: a channel and a length. -> text */
+static void read_port(struct mb5_vm *vm, int count)
+{
+    struct mb5_arg arg[3];
+    int i, error = 0;
+
+    memset(arg, 0, sizeof arg);
+    for (i = count - 1; i >= 0; i--) {
+        arg[i].type = 'n';
+        arg[i].n = pop_long(vm);
+    }
+    if (!vm->hot.error)
+        error = vm->host.graphic(vm->host.ctx, count > 1 ? MB5_K_SERIAL : MB5_K_MESSAGE,
+                                 MB5_FORM(MB5_K_READ), arg, 3);
+    if (error)
+        fail(vm, error < 0 ? 73 : error);
+    push_text(vm, vm->hot.error ? "" : arg[2].s, vm->hot.error ? 0 : arg[2].n);
 }
 
 /* Programs for AmigaBASIC put FRE(0) into integers. The original has 25000 bytes
@@ -3126,6 +3155,10 @@ static void function(struct mb5_vm *vm, int keyword, int count)
     }
     case MB5_K_EOF: case MB5_K_LOC: case MB5_K_LOF:
         f = file_at(vm, pop_integer(vm));
+        if (!f && vm->notes && keyword == MB5_K_EOF) {     /* or a loop would not end */
+            push_integer(vm, -1);
+            break;
+        }
         if (f && (f->kind == 'S' || f->kind == 'L') && keyword != MB5_K_LOF)
             fail(vm, 54);
         else if (f && keyword == MB5_K_EOF && (f->mode == 'O' || f->mode == 'A'))
@@ -3148,7 +3181,11 @@ static void function(struct mb5_vm *vm, int keyword, int count)
         f = n > 0 && n < CHANNELS ? vm->file[n] : NULL;
         push_long(vm, f && !f->kind ? vm->host.handle(vm->host.ctx, f->handle) : 0);
         break;
-    case MB5_K_ERR: push_integer(vm, vm->err); break;
+    case MB5_K_ERR:
+        push_integer(vm, vm->err);
+        if (vm->notes)
+            vm->err = 0;
+        break;
     case MB5_K_ERL: push_long(vm, vm->err_line); break;
     case MB5_K_POS: case MB5_K_LPOS:
         drop(pop(vm));
@@ -3184,9 +3221,13 @@ static void function(struct mb5_vm *vm, int keyword, int count)
     case MB5_K_TRANSLATE_S:
         translate(vm);
         break;
+    case MB5_K_READ:
+        read_port(vm, count);
+        break;
     case MB5_K_SAY: case MB5_K_SCREEN:
     case MB5_K_POINT: case MB5_K_PMAP: case MB5_K_WINDOW: case MB5_K_MENU: case MB5_K_MOUSE:
     case MB5_K_STICK: case MB5_K_STRIG: case MB5_K_COLLISION:
+    case MB5_K_CHIPSET: case MB5_K_POTX: case MB5_K_POTY: case MB5_K_SERIAL:
     case MB5_K_OBJECT_X: case MB5_K_OBJECT_Y: case MB5_K_OBJECT_VX:
     case MB5_K_OBJECT_VY:
         graphic_function(vm, keyword, count);
@@ -3228,7 +3269,9 @@ static void function(struct mb5_vm *vm, int keyword, int count)
 static int trap_number(int keyword)
 {
     return keyword == MB5_K_BREAK ? 0 : keyword == MB5_K_TIMER ? 1
-         : keyword == MB5_K_MENU ? 2 : keyword == MB5_K_MOUSE ? 3 : 4;
+         : keyword == MB5_K_MENU ? 2 : keyword == MB5_K_MOUSE ? 3
+         : keyword == MB5_K_COLLISION ? 4 : keyword == MB5_K_WINDOW ? 5
+         : keyword == MB5_K_GADGET ? 6 : 7;
 }
 
 static void host_event(struct mb5_vm *vm, int keyword, double seconds)
@@ -3249,6 +3292,7 @@ static void no_events(struct mb5_vm *vm)
     int i;
 
     host_event(vm, MB5_K_TIMER, 0);
+    host_event(vm, MB5_K_WINDOW, 0);
     memset(vm->trap, 0, sizeof vm->trap);
     for (i = 0; i < MB5_EVENTS; i++) {
         vm->trap[i].target = -1;
@@ -3259,9 +3303,12 @@ static void no_events(struct mb5_vm *vm)
 
 static void on_event(struct mb5_vm *vm, int keyword, long to)
 {
-    struct trap *t = &vm->trap[trap_number(keyword)];
+    int jump = keyword & MB5_BY_GOTO;
+    struct trap *t;
     double seconds = 0;
 
+    keyword &= ~MB5_BY_GOTO;
+    t = &vm->trap[trap_number(keyword)];
     if (keyword == MB5_K_TIMER) {
         seconds = pop_real(vm);
         if (!vm->hot.error && (seconds < 0 || seconds > 86400))   /* measured */
@@ -3272,6 +3319,7 @@ static void on_event(struct mb5_vm *vm, int keyword, long to)
     if (vm->hot.error)
         return;
     t->target = to;
+    t->jump = jump;
     if (to < 0)                                  /* GOSUB 0 */
         t->waiting = 0;
     /* The clock runs from here on, not from TIMER ON: 5 events of .5 s in 2.3 s
@@ -3285,8 +3333,11 @@ static void switch_event(struct mb5_vm *vm, int keyword, int state)
     struct trap *t = &vm->trap[trap_number(keyword)];
 
     t->state = state;
+    t->on = vm->hot.stmt;
     if (state == MB5_K_OFF)
         t->waiting = 0;
+    if (keyword == MB5_K_WINDOW)
+        host_event(vm, keyword, state != MB5_K_OFF);
     wake(vm);
 }
 
@@ -3454,6 +3505,13 @@ static void pop_frame(struct mb5_vm *vm)
     }
 }
 
+/* ACE looks for events only in the lines from TIMER ON, MENU ON and so on up to the
+ * label of ON ... GOTO. Without that the routine would interrupt itself. */
+static int behind_goto(const struct mb5_vm *vm, const struct trap *t)
+{
+    return t->jump && t->on < t->target && vm->hot.stmt >= t->target;
+}
+
 /* At the start of a statement: what has happened, and is there a routine for
  * it? Only one event of a kind waits. In a SUB and after an error all of them
  * wait (SUB: measured). Between two routines the program gets one statement, or
@@ -3468,7 +3526,7 @@ static void events(struct mb5_vm *vm, int happened)
         if (!(happened & 1 << i))
             continue;
         t = &vm->trap[i];
-        if (t->target >= 0 && t->state != MB5_K_OFF) {
+        if (t->target >= 0 && t->state != MB5_K_OFF && !behind_goto(vm, t)) {
             t->waiting = vm->waiting = 1;
         } else if (1 << i == MB5_ON_BREAK) {
             vm->hot.status = MB5_VM_BREAK;
@@ -3490,7 +3548,15 @@ static void events(struct mb5_vm *vm, int happened)
         t = &vm->trap[i];
         if (!t->waiting)
             continue;
-        if (ready && t->state == MB5_K_ON && !t->inside) {
+        if (behind_goto(vm, t)) {
+            t->waiting = 0;
+        } else if (ready && t->state == MB5_K_ON && t->jump) {
+            while (vm->frames)
+                pop_frame(vm);
+            clear_stack(vm, 0);
+            t->waiting = ready = 0;
+            vm->hot.pc = t->target;
+        } else if (ready && t->state == MB5_K_ON && !t->inside) {
             vm->hot.pc = vm->hot.stmt;           /* that one comes afterwards */
             f = new_frame(vm, F_GOSUB);
             if (!f)
@@ -3880,6 +3946,37 @@ static long line_number(const struct mb5_vm *vm, long pc)
     return number;
 }
 
+/* Numbers ACE has for errors of AmigaDOS, or 0: not an error that is only noted. */
+static int noted(int error)
+{
+    static const struct { short ours, ace; } numbers[] = {
+        {52, 52}, {53, 205}, {54, 54}, {55, 202}, {57, 57}, {58, 203}, {61, 221}, {62, 62},
+        {63, 63}, {64, 210}, {67, 67}, {68, 68}, {70, 223}, {74, 215}
+    };
+    unsigned i;
+
+    if (error >= 300)
+        return error;
+    for (i = 0; i < sizeof numbers / sizeof *numbers; i++)
+        if (numbers[i].ours == error)
+            return numbers[i].ace;
+    return 0;
+}
+
+/* ACE: the error is there for ERR and ON ERROR, the program goes on. */
+static void note(struct mb5_vm *vm, int error)
+{
+    struct trap *t = &vm->trap[trap_number(MB5_K_ERROR)];
+
+    vm->err = error;
+    vm->err_line = line_number(vm, vm->hot.stmt);
+    if (t->target >= 0 && t->state != MB5_K_OFF && !behind_goto(vm, t)) {
+        t->waiting = vm->waiting = 1;
+        vm->breath = 0;                          /* not one statement later */
+        wake(vm);
+    }
+}
+
 /* Returns 0 if the program has to end. */
 static int handle_error(struct mb5_vm *vm)
 {
@@ -3895,6 +3992,12 @@ static int handle_error(struct mb5_vm *vm)
     for (i = vm->frames - 1; i >= 0 && vm->frame[i].kind != F_SUB; i--)
         ;
     clear_stack(vm, i < 0 ? 0 : vm->frame[i].height);
+    if (vm->notes && (i = noted(vm->hot.error)) != 0 && vm->handler < 0) {
+        vm->hot.error = 0;
+        vm->hot.pc = vm->p->code[vm->hot.stmt + 2];
+        note(vm, i);
+        return 1;
+    }
     vm->err = vm->hot.error < 0 ? 0 : vm->hot.error;
     vm->err_line = line_number(vm, vm->hot.stmt);
     if (vm->handler < 0 || vm->handling) {
@@ -4095,7 +4198,7 @@ int mb5_vm_load(struct mb5_vm *vm, const struct mb5_program *p)
     }
     no_events(vm);
     vm->handler = -1;
-    vm->handling = vm->err = vm->hot.error = 0;
+    vm->handling = vm->err = vm->hot.error = vm->notes = 0;
     vm->data = 0;
     if (!chained || !vm->chain.merge)
         vm->base = 0;
@@ -4561,6 +4664,9 @@ void mb5_vm_step(struct mb5_vm *vm)
             vm->handling = 0;
             fail(vm, vm->err);
         }
+        break;
+    case MB5_C_NOTED:
+        vm->notes = 1;
         break;
     case MB5_C_ONEVENT:
         vm->hot.pc += 2;
@@ -5061,7 +5167,13 @@ const char *mb5_runtime_text(int error)
         {63, "Bad record number"}, {64, "Bad file name"},
         {67, "Too many files"}, {68, "Device unavailable"},
         {70, "Permission denied"}, {73, "Advanced feature"},
-        {74, "Rename across disks"}, {77, "Deadlock"}
+        {74, "Rename across disks"}, {77, "Deadlock"},
+        {300, "Cannot open the serial port"}, {301, "Cannot close the serial port"},
+        {302, "Cannot read from the serial port"}, {303, "Cannot write to the serial port"},
+        {304, "No serial port with this number"}, {400, "Cannot open the message channel"},
+        {401, "Cannot close the message channel"}, {402, "No message"},
+        {403, "Cannot write to the message channel"},
+        {404, "Cannot wait for the message channel"}, {405, "No message channel with this number"}
     };
     unsigned i;
 

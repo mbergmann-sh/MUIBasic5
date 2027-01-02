@@ -16,10 +16,10 @@ def check(what, want, got):
 
 
 with tempfile.TemporaryDirectory() as d:
-    def run(text, keys=b''):
+    def run(text, keys=b'', dialect='amigabasic'):
         with open(os.path.join(d, 'x.bas'), 'w') as f:
             f.write(text)
-        r = subprocess.run([tool, '--printer', 'printed', '--dialect', 'amigabasic', '--run', 'x.bas'],
+        r = subprocess.run([tool, '--printer', 'printed', '--dialect', dialect, '--run', 'x.bas'],
                            cwd=d, input=keys, capture_output=True, timeout=20)
         return (r.stdout + r.stderr).decode('latin-1')
 
@@ -38,6 +38,13 @@ with tempfile.TemporaryDirectory() as d:
         'OPEN "COM1:9600,n,8,1" AS 1:PRINT #1,"abc";:a=LOC(1):a$=INPUT$(3,1)\n'
         'PRINT #1,"de,f":b=LOC(1):LINE INPUT #1,b$:c=LOC(1)\n'
         'PRINT a;a$;b;b$;c;EOF(1)\n'))
+    # SERIAL of ACE: the same port, its numbers and a buffer without type
+    check('serial', ' 0  5 Hel0 lo\n 9600  78  8  1  7  0  0  0  512 \n 0  304 \n', run(
+        'SERIAL OPEN #1,0,9600,"N81":SERIAL WRITE #1,"Hello you",5:STRING b SIZE 80\n'
+        'PRINT ERR;SERIAL(1,0);:SERIAL READ #1,b,3:PRINT b;\n'
+        'ADDRESS m:m=ALLOC(20):SERIAL READ #1,b,2:PRINT USING "#";ERR;:PRINT " ";b\n'
+        'FOR i=2 TO 10:PRINT SERIAL(1,i);:NEXT:PRINT\n'
+        'SERIAL CLOSE #1:PRINT ERR;:SERIAL CLOSE #1:PRINT ERR\n', dialect='ace'))
     check('screen', 'one  two\n', run('OPEN "scrn:" FOR OUTPUT AS 1:PRINT "one";:PRINT #1," ";:PRINT " two"\n'))
     check('printer', '', run('OPEN "LPT1:" FOR OUTPUT AS 1:PRINT #1,"paper":CLOSE\n'))
     with open(os.path.join(d, 'printed')) as f:

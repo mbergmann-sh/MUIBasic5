@@ -25,6 +25,13 @@ int  sys_files(const char *path, void (*show)(const char *name, int directory));
 /* Free memory as FRE wants it: which -1 all, -2 stack, otherwise for data. */
 long sys_memory(long which);
 
+/* CHIPSET: 0 OCS, 1 ECS, 2 AGA */
+int  sys_chipset(void);
+/* POTX(1), or POTY(1) with y: 0 to 255 */
+int  sys_pot(int y);
+/* Gives back what these two have opened. */
+void sys_done(void);
+
 /* ALLOC: kind 0 chip, 1 fast, 2 public, 3 to 5 the same with zeros, 6 any, 7 any
  * with zeros. */
 void *sys_allocate(long size, int kind);

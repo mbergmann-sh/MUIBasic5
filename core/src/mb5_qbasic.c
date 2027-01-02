@@ -630,6 +630,16 @@ int mb5_dialect_of(const char *text, long length)
             ;
         if (at + n - i > 10 && same(text + i, 9, "SCREEN 0 "))
             i += 9;                              /* from mb5_qbasic_lines() */
+        if (at + n - i > 15 && same(text + i, 14, "OPTION DIALECT")) {
+            for (i += 14; i < at + n && text[i] == ' '; i++)
+                ;
+            for (k = i; k < at + n && ((text[k] | 32) >= 'a' ? (text[k] | 32) <= 'z'
+                                       : text[k] >= '0' && text[k] <= '9'); k++)
+                ;
+            for (d = 0; d < 3; d++)              /* BASIC has no word for the last one */
+                if (same(text + i, k - i, names[d].name))
+                    return names[d].dialect;
+        }
         if (i < at + n && (text[i] == '\'' || (at + n - i > 4 && same(text + i, 3, "REM")))) {
             i += text[i] == '\'' ? 1 : 3;
             while (i < at + n && text[i] == ' ')

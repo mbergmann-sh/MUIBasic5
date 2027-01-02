@@ -15,6 +15,7 @@
 #include "mb5_library.h"
 #include "mb5_say.h"
 #include "mb5_com.h"
+#include "mb5_port.h"
 #include "mb5_pc.h"
 #include "mb5_sys.h"
 
@@ -59,6 +60,8 @@ void host_done(void)
     if (shell)
         scr_close(0);
     lib_done();
+    port_close();
+    sys_done();
     sys_cooked();
     if (printer)
         fclose(printer);
@@ -181,6 +184,21 @@ static int console(void *ctx, int keyword, const long *arg, int count)
     return 0;
 }
 
+/* STYLE in a shell */
+static int style(long n)
+{
+    char text[20] = "\033[0";
+
+    if (n < 0 || n > 15)
+        return 5;
+    strcat(text, n & 2 ? ";1" : "");
+    strcat(text, n & 4 ? ";3" : "");
+    strcat(text, n & 1 ? ";4" : "");
+    strcat(text, "m");
+    write_text(NULL, 0, text, (long)strlen(text));
+    return 0;
+}
+
 static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int count)
 {
     int i;
@@ -188,7 +206,7 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
     (void)ctx;
     if (keyword == MB5_K_SCREEN && MB5_WORD(form) == MB5_PC)
         return pc_screen(arg);
-    if (keyword == MB5_K_SCREEN && !form && count < 4)
+    if (keyword == MB5_K_SCREEN && !form && count < 4 && pc_active())
         return pc_cell(arg, count);
     if (keyword == MB5_K_SLEEP) {
         fflush(stdout);
@@ -212,6 +230,19 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
         return snd_play(keyword, form, arg, count);
     if (keyword == MB5_K_SAY || keyword == MB5_K_TRANSLATE_S)
         return say_command(keyword, arg, count);
+    if (keyword == MB5_K_MESSAGE || keyword == MB5_K_SERIAL) {
+        fflush(stdout);
+        return port_command(keyword, MB5_WORD(form), arg);
+    }
+    if (keyword == MB5_K_CHIPSET || keyword == MB5_K_POTX || keyword == MB5_K_POTY) {
+        if (keyword != MB5_K_CHIPSET && (arg[0].n < 0 || arg[0].n > 1))
+            return 5;
+        arg[0].n = keyword == MB5_K_CHIPSET ? sys_chipset()
+                 : arg[0].n ? sys_pot(keyword == MB5_K_POTY) : 0;
+        return 0;
+    }
+    if (keyword == MB5_K_STYLE && !scr_active())
+        return style(arg[0].n);
     if (keyword == MB5_K_LIBRARY)
         return lib_statement(form, arg, count);
     fflush(stdout);

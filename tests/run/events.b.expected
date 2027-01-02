@@ -1,0 +1,11 @@
+opened 0  205  0 
+not trapped 205 
+SUB 205 
+after the SUB 1 
+SUB 52 
+once more 2 
+off 52 
+handler 52 
+no handler in the handler 52 
+ticks-1 
+done
