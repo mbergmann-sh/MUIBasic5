@@ -875,7 +875,7 @@ Die Adresse eines Textes für Funktionen des Systems. Andere Texte können ihn ver
 Direktmodus: Speichert das Programm, mit A als lesbaren Text.
 @SAY
 >SAY phoneme$[, settings%]
-Spricht. Die Lautschrift macht TRANSLATE$. settings% ist ein Feld aus Ganzzahlen mit mindestens 9 Elementen, keine einzelne Zahl. Braucht narrator.device, das bei AmigaOS 3.2 fehlt.
+Spricht. Die Lautschrift macht TRANSLATE$. settings% ist ein Feld aus Ganzzahlen mit mindestens 9 Elementen, keine einzelne Zahl. Braucht narrator.device, und TRANSLATE$ braucht translator.library. AmigaOS 3.x enthält sie nicht: vorher devs/narrator.device nach DEVS: und libs/translator.library nach LIBS: von der Workbench-1.3-Diskette kopieren.
 
 Beispiel:
 DIM v%(8)
@@ -895,7 +895,7 @@ Die Elemente:
 8  wenn schon gesprochen wird: 0 wartet, 1 beendet beides, 2 unterbricht
 @SAYSAVE
 >SAYSAVE phoneme$[, name$][, settings%]
-Schreibt, was SAY sprechen würde, in zwei Dateien, name$ mit .8svx (IFF) und mit .wav, und bleibt dabei stumm. Ohne name$ fragt ein Dateirequester danach. settings% wie bei SAY. Braucht narrator.device, das bei AmigaOS 3.2 fehlt. Nur MB5.
+Schreibt, was SAY sprechen würde, in zwei Dateien, name$ mit .8svx (IFF) und mit .wav, und bleibt dabei stumm. Ohne name$ fragt ein Dateirequester danach. settings% wie bei SAY. Braucht narrator.device, und TRANSLATE$ braucht translator.library. AmigaOS 3.x enthält sie nicht: vorher devs/narrator.device nach DEVS: und libs/translator.library nach LIBS: von der Workbench-1.3-Diskette kopieren. Nur MB5.
 
 Beispiel:
 SAYSAVE TRANSLATE$("HELLO"), "RAM:hallo"
@@ -1058,7 +1058,7 @@ Sekunden seit Mitternacht. ON TIMER ruft nach dieser Zeit immer wieder eine Rout
 Teil von FOR.
 @TRANSLATE$
 >TRANSLATE$(text$)
-Macht aus englischem Text Lautschrift für SAY. Braucht translator.library, die bei AmigaOS 3.2 fehlt.
+Macht aus englischem Text Lautschrift für SAY. Braucht translator.library, und SAY braucht narrator.device. AmigaOS 3.x enthält sie nicht: vorher devs/narrator.device nach DEVS: und libs/translator.library nach LIBS: von der Workbench-1.3-Diskette kopieren.
 
 Beispiel:
 SAY TRANSLATE$("HELLO")

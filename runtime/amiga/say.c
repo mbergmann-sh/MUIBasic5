@@ -94,7 +94,7 @@ static int open_narrator(void)
 static int speak(const struct mb5_arg *text, const struct mb5_speech *s)
 {
     if (!open_narrator()) {
-        hint = " (SAY needs narrator.device, which is not in DEVS:)";
+        hint = " (SAY needs narrator.device: copy it from the Workbench 1.3 disk to DEVS:)";
         return 5;
     }
     if (busy && CheckIO((struct IORequest *)&voice))
@@ -197,7 +197,7 @@ int say_record(const struct mb5_arg *text, const struct mb5_speech *s,
     *samples = NULL;
     *count = 0;
     if (!open_narrator()) {
-        hint = " (SAYSAVE needs narrator.device, which is not in DEVS:)";
+        hint = " (SAYSAVE needs narrator.device: copy it from the Workbench 1.3 disk to DEVS:)";
         return 5;
     }
     finish(0);
@@ -280,7 +280,7 @@ static int translate(struct mb5_arg *a)
     TranslatorBase = OpenLibrary((CONST_STRPTR)"translator.library", 0);
     nat_quiet(0);
     if (!TranslatorBase) {
-        hint = " (TRANSLATE$ needs translator.library, which is not in LIBS:)";
+        hint = " (TRANSLATE$ needs translator.library: copy it from the Workbench 1.3 disk to LIBS:)";
         return 5;
     }
     {

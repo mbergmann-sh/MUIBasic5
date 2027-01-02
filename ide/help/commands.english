@@ -875,7 +875,7 @@ The address of a text for functions of the system. Another text can move it, so 
 Direct mode: saves the program, with A as plain text.
 @SAY
 >SAY phoneme$[, settings%]
-Speaks. TRANSLATE$ makes the phonemes. settings% is an array of whole numbers with at least 9 elements, not a single number. Needs narrator.device, which AmigaOS 3.2 does not have.
+Speaks. TRANSLATE$ makes the phonemes. settings% is an array of whole numbers with at least 9 elements, not a single number. Needs narrator.device, and TRANSLATE$ needs translator.library. AmigaOS 3.x does not have them: copy devs/narrator.device to DEVS: and libs/translator.library to LIBS: from the Workbench 1.3 disk first.
 
 Example:
 DIM v%(8)
@@ -895,7 +895,7 @@ The elements:
 8  if it speaks already: 0 waits, 1 stops both, 2 interrupts
 @SAYSAVE
 >SAYSAVE phoneme$[, name$][, settings%]
-Writes what SAY would speak to two files, name$ with .8svx (IFF) and with .wav, and is silent meanwhile. Without name$ a requester asks for it. settings% as for SAY. Needs narrator.device, which AmigaOS 3.2 does not have. MB5 only.
+Writes what SAY would speak to two files, name$ with .8svx (IFF) and with .wav, and is silent meanwhile. Without name$ a requester asks for it. settings% as for SAY. Needs narrator.device, and TRANSLATE$ needs translator.library. AmigaOS 3.x does not have them: copy devs/narrator.device to DEVS: and libs/translator.library to LIBS: from the Workbench 1.3 disk first. MB5 only.
 
 Example:
 SAYSAVE TRANSLATE$("HELLO"), "RAM:hello"
@@ -1058,7 +1058,7 @@ Seconds since midnight. ON TIMER calls a routine again and again after this time
 Part of FOR.
 @TRANSLATE$
 >TRANSLATE$(text$)
-Turns English text into phonemes for SAY. Needs translator.library, which AmigaOS 3.2 does not have.
+Turns English text into phonemes for SAY. Needs translator.library, and SAY needs narrator.device. AmigaOS 3.x does not have them: copy devs/narrator.device to DEVS: and libs/translator.library to LIBS: from the Workbench 1.3 disk first.
 
 Example:
 SAY TRANSLATE$("HELLO")
