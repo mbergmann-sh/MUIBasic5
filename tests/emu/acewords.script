@@ -9,13 +9,15 @@ Execute all.script
 Type ports.out
 Type taskerr.out
 Type taskerrc.out
+MB5TEST:build/mb5 --errors taskerr.txt --run taskerr.b
+Type taskerr.txt
 Echo "windows"
 Run >NIL: MB5TEST:build/mb5 --run acewin.b
-Wait 4
+Wait 2
 Execute MB5TEST:shot acewin1
 Wait 3
 Execute MB5TEST:shot acewin2
-Wait 16
+Wait 18
 Type acewin.out
 MB5TEST:build/mb5 --cpu 68040 --fpu --compile acewin.b acewin_x
 Run >NIL: acewin_x
@@ -23,4 +25,8 @@ Wait 3
 Execute MB5TEST:shot acewin3
 Wait 20
 Type acewin.out
+Echo "screens"
+Run >NIL: MB5TEST:build/mb5 --run acescreen.b
+Wait 26
+Type acescreen.out
 Echo "end"

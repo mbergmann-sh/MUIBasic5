@@ -25,7 +25,7 @@ for path in sorted(glob.glob(root + '/tests/run/*.b')):
     shutil.copy(path, to)
     names.append(name)
 EXPECTED.pop('ports')                                  # there is a serial port here
-for name in 'hooks', 'tasks', 'taskerr', 'acewin':
+for name in 'hooks', 'tasks', 'taskerr', 'acewin', 'acescreen':
     shutil.copy('%s/tests/emu/%s.b' % (root, name), to)
 names += ['hooks', 'tasks', 'taskerr']
 for name, text in EXPECTED.items():

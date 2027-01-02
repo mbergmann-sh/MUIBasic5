@@ -47,7 +47,9 @@ Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zu
 - `ERR` und `ERROR ON` wie in ACE, `ON … GOTO` und `ON … CALL`, Ereignis `WINDOW`, `MESSAGE`, `SERIAL`, `CHIPSET`, `STYLE`, `PRINTS`, `BLOCK`, `OPTION DIALECT` (`tests/run/events.b`, `ports.b`, `dialect.b`, `tests/core/devices.py`). Auf dem PC und in vamos geprüft, `SERIAL` nur auf dem PC mit einer Schleife.
 - Übersetzt, nicht ausgeführt: `FONT`, `BEVELBOX`, `POTX`, `POTY`, `SCREEN FORWARD`, `SCREEN BACK`, `SCREEN(n)`, `ON WINDOW`. Der Test dafür ist `tests/emu/acewin.b`.
 - vamos: `tests/run/compiled.py` 184 richtig, 0 falsch. 24 Wörter sind in `compat/matrix.csv` noch offen.
-- Nächster Schritt: Bildschirmarten 5 bis 13 von ACE, `CALLBACK`, `TASKPROC`, danach Gadgets und Requester. `ASSEM` und `EXTERNAL` brauchen eine Entscheidung.
+- Emulierter 68040, OS 3.2 (`tests/emu/acewords.script`): 27 von 28 Vergleichen richtig, darunter `CALLBACK` mit echten Hooks, `FONT`, `BEVELBOX`. Kompiliert mit `-O1` brach `TASKPROC` ab: Die Laufzeit nahm das Signal weg, mit dem ein Task um seinen Teil bittet. Berichtigt, noch nicht wiederholt.
+- Bildschirmarten 5 bis 10 öffnen sich dort (`tests/emu/acescreen.b`). Art 13 öffnete nur als Kopie der Workbench, nicht mit 640 x 480; Ursache offen. Nicht getestet: Arten 11 und 12, `COLOR r,g,b` auf der Workbench, Fenster mit dem Rahmen im Rechteck auf der Workbench (sie gingen nicht auf, berichtigt, nicht wiederholt).
+- Nächster Schritt: Gadgets und Requester. `ASSEM` und `EXTERNAL` brauchen eine Entscheidung.
 
 ## M6: Oberfläche
 - Fertig, im emulierten Amiga (68040, OS 3.2, MUI 5) gelaufen: Hauptfenster mit Menüs nach `GUI.md`, Toolbar, Registern, Meldungen und Statusleiste; Öffnen (auch tokenisierte Dateien), Speichern, Rückfragen; Übersetzen und Starten mit Fehlerliste und Sprung; Suchen und Ersetzen; Voreinstellungen; Befehlsliste (199 Befehle, `ide/help`); englische Texte und deutscher Katalog (`ide/locale`, `make locale`); ARexx-Port (`AREXX.md`).

@@ -2832,6 +2832,8 @@ static void graphic(struct gen *g, const struct mb5_node *n, const char *form)
         word = MB5_PC;
     if (is_plane(n) && word < 0)
         word = MB5_PLANE;
+    if (g->tree->dialect == MB5_ACE && (n->op == MB5_K_WINDOW || n->op == MB5_K_SCREEN))
+        step |= MB5_STEP1;                       /* the rules of ACE, see screen.c */
     emit2(g, MB5_C_GRAPHIC, n->op, MB5_FORM(word) | step);
     emit(g, count);
 }

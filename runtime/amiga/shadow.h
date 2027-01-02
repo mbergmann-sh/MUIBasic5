@@ -26,6 +26,7 @@ void sh_begin(struct Screen *s, int classic);
 void sh_end(void);
 void sh_colour(int n, unsigned rgb);    /* 4 bits each */
 unsigned sh_rgb(int n);
+int  sh_nearest(unsigned rgb);          /* the one that is most like it */
 
 /* Memory for a window up to this size; what is in the window is copied. */
 int  sh_open(struct shadow *s, struct Window *w, long width, long height);

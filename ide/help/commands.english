@@ -147,7 +147,8 @@ Clears the output window. The next text starts at the top left. In MB5 after SCR
 Tells what object id has hit: another object, or -1 top, -2 left, -3 bottom, -4 right. COLLISION(0) is an object that has hit something. Objects stop then, OBJECT.START moves them again.
 @COLOR
 >COLOR [foreground][,background]
-Colours for text and drawing. PALETTE mixes them.
+>COLOR red, green, blue
+Colours for text and drawing. PALETTE mixes them. With three numbers from 0 to 255 (ACE) text and drawing get the colour of the screen that is most like it.
 @COMMON
 >COMMON a, b$, field()
 Variables that the next program gets with CHAIN. Both programs need it.
@@ -835,7 +836,7 @@ The elements:
 >SCREEN CLOSE id
 >SCREEN mode
 >SCREEN(line, column [, 1])
-Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is low, 2 high resolution, 3 and 4 the same with interlace. WINDOW needs the id to open there. In MB5 SCREEN with one to four numbers gives the screen of a PC as in QBasic: SCREEN 0 for text in 16 colours. Characters and keys are those of a PC then, too.
+Opens a screen, id 1 to 4. Depth 1 to 5 gives 2 to 32 colours. Mode 1 is low, 2 high resolution, 3 and 4 the same with interlace. ACE has nine screens and more modes: 5 HAM, 6 halfbrite with 64 colours, 7 low, 8 high and 9 super high resolution with up to 256 colours, 10 to 12 HAM8 (7 to 12 need AGA), 13 a graphics card with a depth up to 32; SCREEN id,0,0,0,13 is like the Workbench. WINDOW needs the id to open there. In MB5 SCREEN with one to four numbers gives the screen of a PC as in QBasic: SCREEN 0 for text in 16 colours. Characters and keys are those of a PC then, too.
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Moves a part of the picture, right and down if positive.
@@ -1054,7 +1055,7 @@ Length of a line before text goes on in the next one, and the width of the colum
 >WINDOW OUTPUT id
 >WINDOW(n)
 >WINDOW [SCREEN] (x1,y1)-(x2,y2)
-Opens a window or makes it the one for output. The type is a sum: 1 size, 2 drag, 4 depth, 8 close gadget, 16 contents are kept. WINDOW(0) is the active window, (1) that for output, (2) and (3) width and height, (4) and (5) the place of the next text, (6) the highest colour, (7) the address of the window, (8) that of its RastPort. Without a number, after SCREEN 1 to 13 (MB5): own numbers for the corners; y grows upwards, with SCREEN downwards. WINDOW alone ends that.
+Opens a window or makes it the one for output. The type is a sum: 1 size, 2 drag, 4 depth, 8 close gadget, 16 contents are kept, 32 no border (ACE). In ACE the rectangle includes the border. WINDOW(0) is the active window, (1) that for output, (2) and (3) width and height, (4) and (5) the place of the next text, (6) the highest colour, (7) the address of the window, (8) that of its RastPort. Without a number, after SCREEN 1 to 13 (MB5): own numbers for the corners; y grows upwards, with SCREEN downwards. WINDOW alone ends that.
 @WRITE
 >WRITE a, b$
 >WRITE #n, a, b$

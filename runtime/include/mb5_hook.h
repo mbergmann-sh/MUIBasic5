@@ -16,6 +16,7 @@ extern const struct mb5_host host_task;         /* mb5_host.c: what a task may u
 void *hook_entry(struct mb5_vm *vm, long pc, int task);
 void  hook_forget(struct mb5_vm *vm);           /* ends the tasks that are still there */
 void  hook_yield(void);
+int   hook_asked(void);                         /* does another task wait for its turn? */
 int   hook_inside(void);                        /* is this another task? */
 void  hook_release(void);
 void  hook_take(void);

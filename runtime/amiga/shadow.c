@@ -76,6 +76,23 @@ void sh_colour(int n, unsigned to)
 
 unsigned sh_rgb(int n) { return rgb[n]; }
 
+int sh_nearest(unsigned c)
+{
+    int i, k, d, sum, best = 0, least = 1000;
+
+    for (i = 0; i < SHADOW_COLOURS; i++) {
+        for (k = sum = 0; k < 12; k += 4) {
+            d = (int)(rgb[i] >> k & 15) - (int)(c >> k & 15);
+            sum += d * d;
+        }
+        if (sum < least) {
+            least = sum;
+            best = i;
+        }
+    }
+    return best;
+}
+
 void sh_begin(struct Screen *s, int classic)
 {
     static const UWORD old[] = {0x05A, 0xFFF, 0x002, 0xF80};

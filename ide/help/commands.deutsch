@@ -147,7 +147,8 @@ Löscht das Ausgabefenster. Der nächste Text beginnt links oben. In MB5 löscht es
 Sagt, womit Objekt id zusammengestoßen ist: ein anderes Objekt oder -1 oben, -2 links, -3 unten, -4 rechts. COLLISION(0) ist ein Objekt, das etwas getroffen hat. Objekte halten dann an, OBJECT.START bewegt sie weiter.
 @COLOR
 >COLOR [foreground][,background]
-Farben für Text und Zeichnung. PALETTE mischt sie.
+>COLOR red, green, blue
+Farben für Text und Zeichnung. PALETTE mischt sie. Mit drei Zahlen von 0 bis 255 (ACE) bekommen Text und Zeichnung die Farbe des Bildschirms, die am ähnlichsten ist.
 @COMMON
 >COMMON a, b$, field()
 Variablen, die das nächste Programm bei CHAIN bekommt. Beide Programme brauchen die Zeile.
@@ -835,7 +836,7 @@ Die Elemente:
 >SCREEN CLOSE id
 >SCREEN mode
 >SCREEN(line, column [, 1])
-Öffnet einen Bildschirm, id 1 bis 4. Tiefe 1 bis 5 ergibt 2 bis 32 Farben. Modus 1 ist niedrige, 2 hohe Auflösung, 3 und 4 dasselbe mit Interlace. WINDOW braucht die id, um dort zu öffnen. In MB5 liefert SCREEN mit ein bis vier Zahlen den Bildschirm eines PC wie in QBasic: SCREEN 0 für Text in 16 Farben. Auch Zeichen und Tasten sind dann die eines PC.
+Öffnet einen Bildschirm, id 1 bis 4. Tiefe 1 bis 5 ergibt 2 bis 32 Farben. Modus 1 ist niedrige, 2 hohe Auflösung, 3 und 4 dasselbe mit Interlace. ACE hat neun Bildschirme und weitere Modi: 5 HAM, 6 Halfbrite mit 64 Farben, 7 niedrige, 8 hohe und 9 sehr hohe Auflösung mit bis zu 256 Farben, 10 bis 12 HAM8 (7 bis 12 brauchen AGA), 13 eine Grafikkarte mit einer Tiefe bis 32; SCREEN id,0,0,0,13 ist wie die Workbench. WINDOW braucht die id, um dort zu öffnen. In MB5 liefert SCREEN mit ein bis vier Zahlen den Bildschirm eines PC wie in QBasic: SCREEN 0 für Text in 16 Farben. Auch Zeichen und Tasten sind dann die eines PC.
 @SCROLL
 >SCROLL (x1,y1)-(x2,y2), dx, dy
 Verschiebt einen Teil des Bildes, positiv nach rechts und unten.
@@ -1054,7 +1055,7 @@ Länge einer Zeile, nach der Text in der nächsten weitergeht, und die Breite der 
 >WINDOW OUTPUT id
 >WINDOW(n)
 >WINDOW [SCREEN] (x1,y1)-(x2,y2)
-Öffnet ein Fenster oder macht es zum Ausgabefenster. Der Typ ist eine Summe: 1 Größe, 2 verschieben, 4 Tiefe, 8 Schließsymbol, 16 Inhalt bleibt erhalten. WINDOW(0) ist das aktive Fenster, (1) das für die Ausgabe, (2) und (3) Breite und Höhe, (4) und (5) die Stelle des nächsten Textes, (6) die höchste Farbe, (7) die Adresse des Fensters, (8) die seines RastPorts. Ohne Nummer, nach SCREEN 1 bis 13 (MB5): eigene Zahlen für die Ecken; y wächst nach oben, mit SCREEN nach unten. WINDOW allein beendet das.
+Öffnet ein Fenster oder macht es zum Ausgabefenster. Der Typ ist eine Summe: 1 Größe, 2 verschieben, 4 Tiefe, 8 Schließsymbol, 16 Inhalt bleibt erhalten, 32 ohne Rahmen (ACE). In ACE gehört der Rahmen zum Rechteck. WINDOW(0) ist das aktive Fenster, (1) das für die Ausgabe, (2) und (3) Breite und Höhe, (4) und (5) die Stelle des nächsten Textes, (6) die höchste Farbe, (7) die Adresse des Fensters, (8) die seines RastPorts. Ohne Nummer, nach SCREEN 1 bis 13 (MB5): eigene Zahlen für die Ecken; y wächst nach oben, mit SCREEN nach unten. WINDOW allein beendet das.
 @WRITE
 >WRITE a, b$
 >WRITE #n, a, b$

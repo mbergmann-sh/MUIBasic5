@@ -317,3 +317,8 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - Ein Programm ist für einen Task gebaut: Texte, Speicherverwaltung und Zwischenwerte vertragen keine zwei zugleich. Deshalb ist immer nur ein Task im Programm. Wer warten muss, schickt dem anderen Strg-E, wie Fenster und Zeitgeber; spätestens nach einem Bild (1/50 s) wird gewechselt. In Bibliotheken und bei `SLEEP` läuft der andere weiter. Bei Routinen von Exec nicht, damit `Forbid()` und `RemTask()` wirken; Ausnahmen sind `Wait`, `WaitPort`, `DoIO`, `WaitIO`, `ObtainSemaphore`.
 - Jeder Task bekommt 16 KByte eigenen Stack, denn ACE-Programme geben ihm oft nur 4 KByte. In einem Task sind `PRINT`, Dateien und Fenster Fehler 73, in ACE stürzen sie ab. Ein Fehler im Task beendet das Programm mit seiner Zeile.
 - Am Programmende werden übrig gebliebene Tasks entfernt. Ein Task, der gestartet wurde, aber noch nie gelaufen ist, wird dabei nicht erkannt.
+
+## 2027-01-02: Bildschirme und Fenster im Dialekt ACE
+- Nur in ACE: neun Bildschirme, Arten 5 bis 13, Fenstertyp 32. In AmigaBASIC und MB5 bleiben die Grenzen des Originals (vier Bildschirme, Arten 1 bis 4).
+- In ACE gehört der Rahmen zum Rechteck von `WINDOW`, es darf also so groß sein wie der Bildschirm. Der Inhalt ist kleiner als das Rechteck; in AmigaBASIC ist er so groß wie angegeben.
+- Art 13 sucht die Grafikkarte über graphics.library, ohne Picasso96.library zu öffnen. Bei mehr als 256 Farben zeichnen Programme mit 256 Stiften, `COLOR r,g,b` holt den passenden.

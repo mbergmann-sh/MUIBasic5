@@ -36,6 +36,7 @@ int hook_call(long address, const long *arg, int count)
 
 void hook_forget(struct mb5_vm *vm) { (void)vm; entries = 0; }
 void hook_yield(void) {}
+int  hook_asked(void) { return 0; }
 int  hook_inside(void) { return 0; }
 void hook_release(void) {}
 void hook_take(void) {}

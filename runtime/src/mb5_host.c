@@ -79,9 +79,11 @@ int host_break(void)
 
 static int poll_break(void *ctx)
 {
+    int was = host_break();
+
     (void)ctx;
-    hook_yield();
-    return host_break();
+    hook_yield();                                /* may ask again with the signal that */
+    return was;                                  /* host_break() takes away */
 }
 
 static int write_text(void *ctx, int to_printer, const char *s, long length)

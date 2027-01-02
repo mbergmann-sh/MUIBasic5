@@ -170,6 +170,8 @@ void hook_yield(void)
         take(me);
 }
 
+int hook_asked(void) { return many && wanted; }
+
 int hook_inside(void) { return many && FindTask(NULL) != first.task; }
 
 void hook_release(void)

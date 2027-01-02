@@ -28,13 +28,14 @@
 #include "mb5_circle.h"
 #include "mb5_native.h"
 #include "mb5_area.h"
+#include "mb5_hook.h"
 #include "mb5_object.h"
 #include "mb5_pcdraw.h"
 #include "mb5_screen.h"
 #include "shadow.h"
 
 #define POINTS  MB5_POINTS              /* of AREA */
-#define SCREENS 4
+#define SCREENS 9                               /* 4 in AmigaBASIC */
 #define PC      SCREENS                 /* its place behind those of SCREEN */
 #define KEYS    64
 
@@ -54,9 +55,10 @@ struct win {
     struct Window   *w;
     struct RastPort *rp;                /* of the window or its shadow */
     struct shadow    shadow;
-    int              screen;            /* 1 to 4, 0: public screen, 5: of a PC */
+    int              screen;            /* 1 to 9, 0: public screen, 10: of a PC */
     int              placed;
-    WORD             x, y, width, height;       /* inside */
+    WORD             x, y, width, height;       /* inside, or ... */
+    int              outside;           /* ... as in ACE with the borders */
     char            *title;
     struct TextFont *font;              /* FONT, or NULL */
     UWORD           *pattern;
@@ -99,6 +101,8 @@ static int              classic, foreign;       /* options, see prepare() */
 static int              ready, ever;    /* was there ever a window */
 static int              stopped;
 static int              noticed;        /* something SLEEP wakes up for */
+static UBYTE            pen_of[256];    /* of the public screen, for COLOR r,g,b */
+static int              pens;
 static int              close_clicks;   /* a close gadget is for the program */
 static int              again;          /* an event waits: no SLEEP now */
 static int              happened;       /* MB5_ON_..., for the next scr_poll() */
@@ -173,8 +177,8 @@ static void shut(struct win *w)
     ClearMenuStrip(w->w);
     w->x = w->w->LeftEdge;
     w->y = w->w->TopEdge;
-    w->width = w->w->GZZWidth;
-    w->height = w->w->GZZHeight;
+    w->width = w->outside ? w->w->Width : w->w->GZZWidth;
+    w->height = w->outside ? w->w->Height : w->w->GZZHeight;
     Forbid();
     for (m = (struct IntuiMessage *)port.mp_MsgList.lh_Head;
          (next = m->ExecMessage.mn_Node.ln_Succ) != NULL;
@@ -257,6 +261,8 @@ void scr_close(int wait)
     for (i = 0; i <= SCREENS; i++)
         shut_screen(i);
     sh_end();
+    while (shared && pens)
+        ReleasePen(shared->ViewPort.ColorMap, pen_of[--pens]);
     if (shared)
         UnlockPubScreen(NULL, shared);
     shared = NULL;
@@ -1220,7 +1226,7 @@ int scr_poll(void)
  * if there is the signal. */
 static void keep(void)
 {
-    if (happened || stopped)
+    if (happened || stopped || hook_asked())     /* the same signal, see hook.c */
         SetSignal(WAKE, WAKE);
 }
 
@@ -1261,7 +1267,9 @@ static int planes(const struct win *w)
 {
     ULONG depth = depth_of_screen(w->w->WScreen);
 
-    return w->screen ? depths[w->screen - 1] : depth > 2 || w->shadow.layer ? 2 : (int)depth;
+    if (w->screen)
+        return depths[w->screen - 1] > 8 ? 8 : depths[w->screen - 1];
+    return depth > 2 || w->shadow.layer ? 2 : (int)depth;
 }
 
 static int colours(const struct win *w) { return (1 << planes(w)) - 1; }
@@ -1275,6 +1283,7 @@ static struct Screen *new_screen(long width, long height, long depth, ULONG mode
         SA_Width, width, SA_Height, height, SA_Depth, depth, SA_DisplayID, mode,
         SA_Type, CUSTOMSCREEN, SA_Font, (ULONG)&topaz,
         SA_DetailPen, 0, SA_BlockPen, 1,
+        SA_SharePens, depth > 8,                 /* for COLOR r,g,b */
         SA_Title, (ULONG)(scr_title ? scr_title : "BASIC"),
         TAG_DONE);
     int i;
@@ -1339,7 +1348,8 @@ static ULONG card_mode(long width, long height, long depth)
         if (!GetDisplayInfoData(NULL, (UBYTE *)&info, sizeof info, DTAG_DISP, id) ||
             !(info.PropertyFlags & DIPF_IS_FOREIGN) || info.NotAvailable ||
             !GetDisplayInfoData(NULL, (UBYTE *)&size, sizeof size, DTAG_DIMS, id) ||
-            size.MaxDepth < depth || size.MaxDepth > 8 ||
+            (depth > 8 ? size.MaxDepth != depth && !(depth == 24 && size.MaxDepth == 32)
+                       : size.MaxDepth < depth || size.MaxDepth > 8) ||
             size.Nominal.MaxX - size.Nominal.MinX + 1 < width ||
             size.Nominal.MaxY - size.Nominal.MinY + 1 < height)
             continue;
@@ -1360,6 +1370,7 @@ static int open_window(struct win *w, int type, int number, const char *title)
     int sized = type & 1, right = sized ? 18 : 4, width, height;
     struct RastPort *rp;
     ULONG flags = WFLG_GIMMEZEROZERO | WFLG_ACTIVATE | (type & 15) |
+                  (type & 32 ? WFLG_BORDERLESS : 0) |
                   (sized ? WFLG_SIZEBRIGHT : 0);
 
     if (!s)
@@ -1386,16 +1397,18 @@ static int open_window(struct win *w, int type, int number, const char *title)
      * so it is a normal one here with the same limits. */
     w->w = OpenWindowTags(NULL,
         WA_Left, w->x, WA_Top, w->y,
-        WA_InnerWidth, width, WA_InnerHeight, height,
+        w->outside ? WA_Width : WA_InnerWidth, width,
+        w->outside ? WA_Height : WA_InnerHeight, height,
         WA_AutoAdjust, TRUE,
         WA_Title, (ULONG)w->title,
         number ? WA_CustomScreen : WA_PubScreen, (ULONG)s,
         WA_NewLookMenus, !number,
         WA_Flags, flags | WFLG_SMART_REFRESH,
         WA_NoCareRefresh, TRUE,
-        WA_MinWidth, 100, WA_MinHeight, 40,
-        WA_MaxWidth, type & 16 ? 640 : 1000,
-        WA_MaxHeight, type & 16 ? 200 : 400,
+        WA_MinWidth, w->outside && width < 100 ? width : 100,
+        WA_MinHeight, w->outside && height < 40 ? height : 40,
+        WA_MaxWidth, w->outside ? s->Width : type & 16 ? 640 : 1000,
+        WA_MaxHeight, w->outside ? s->Height : type & 16 ? 200 : 400,
         TAG_DONE);
     if (!w->w) {
         FreeVec(w->title);
@@ -1457,7 +1470,35 @@ static int need_window(void)
     return w && !open_window(w, 31, 0, scr_title ? scr_title : "BASIC") ? 0 : -1;
 }
 
-static int window(int word, const struct mb5_arg *a)
+/* SCREEN n,width,height,depth,13 of ACE: a graphics card, also with more than 256
+ * colours; 0,0,0 for one like the Workbench */
+static int card_screen(int id, long width, long height, long depth)
+{
+    ULONG mode = INVALID_ID;
+    struct Screen *s;
+
+    if (!width && !height && !depth) {
+        s = LockPubScreen((CONST_STRPTR)"Workbench");
+        if (!s)
+            return 7;
+        width = s->Width;
+        height = s->Height;
+        depth = (long)depth_of_screen(s);
+        mode = GetVPModeID(&s->ViewPort);
+        UnlockPubScreen(NULL, s);
+    } else if (width > 0 && height > 0 && depth > 0 && depth <= 32) {
+        mode = card_mode(width, height, depth);
+    }
+    if (mode == (ULONG)INVALID_ID)
+        return 7;
+    shut_screen(id);
+    depths[id] = (int)depth;
+    screens[id] = new_screen(width, height, depth, mode);
+    return screens[id] ? 0 : 7;
+}
+
+/* ace: the rectangle has the borders in it, and it only has to fit on the screen */
+static int window(int word, const struct mb5_arg *a, int ace)
 {
     struct win *w = find((int)a[0].n);
     int type = a[6].type ? (int)a[6].n : 31, right = type & 1 ? 18 : 4;
@@ -1489,7 +1530,7 @@ static int window(int word, const struct mb5_arg *a)
         ActivateWindow(w->w);
         return 0;
     }
-    if (type < 0 || type > 31 || number < 0 || number > SCREENS)
+    if (type < 0 || type > (ace ? 63 : 31) || number < 0 || number > (ace ? SCREENS : 4))
         return 5;
     s = screen_of(number);
     if (!s)
@@ -1502,16 +1543,24 @@ static int window(int word, const struct mb5_arg *a)
     place[1] = a[2].type ? a[3].n : w->w ? w->w->TopEdge : w->y;
     place[2] = a[2].type ? a[4].n - a[2].n + 1 : w->w ? w->w->GZZWidth : w->width;
     place[3] = a[2].type ? a[5].n - a[3].n + 1 : w->w ? w->w->GZZHeight : w->height;
+    if (ace && w->w && !a[2].type) {
+        place[2] = w->w->Width;
+        place[3] = w->w->Height;
+    } else if (ace && a[2].type) {
+        place[2]--;
+        place[3]--;
+    }
     placed = a[2].type || (w->placed && number == w->screen);
     /* the same borders as on the old system, whatever the fonts are now */
     fits = !placed || (place[0] >= 0 && place[1] >= 0 && place[2] > 0 && place[3] > 0 &&
-                       place[0] + place[2] + 4 + right <= s->Width &&
-                       place[1] + place[3] + 11 + 2 <= s->Height);
+                       place[0] + place[2] + (ace ? 0 : 4 + right) <= s->Width &&
+                       place[1] + place[3] + (ace ? 0 : 11 + 2) <= s->Height);
     if (!fits && w->w)
         return 5;
     shut(w);
     w->placed = placed;                          /* kept even if it does not fit: */
     w->screen = number;                          /* measured */
+    w->outside = ace && placed;
     w->x = (WORD)place[0];
     w->y = (WORD)place[1];
     w->width = (WORD)place[2];
@@ -1521,13 +1570,17 @@ static int window(int word, const struct mb5_arg *a)
     return open_window(w, type, number, a[1].type ? a[1].s : NULL);
 }
 
-static int screen(int word, const struct mb5_arg *a)
+static int screen(int word, const struct mb5_arg *a, int ace)
 {
-    static const ULONG modes[] = {LORES_KEY, HIRES_KEY, LORESLACE_KEY, HIRESLACE_KEY};
+    static const ULONG modes[] = {
+        LORES_KEY, HIRES_KEY, LORESLACE_KEY, HIRESLACE_KEY,
+        HAM_KEY, EXTRAHALFBRITE_KEY, LORES_KEY, HIRES_KEY, SUPER_KEY,    /* ACE */
+        HAM_KEY, HIRESHAM_KEY, SUPERHAM_KEY
+    };
     int id = (int)a[0].n - 1;
     ULONG card;
 
-    if (id < 0 || id >= SCREENS)
+    if (id < 0 || id >= (ace ? SCREENS : 4))
         return 5;
     if (word == MB5_K_CLOSE) {
         shut_screen(id);
@@ -1541,6 +1594,16 @@ static int screen(int word, const struct mb5_arg *a)
         else
             ScreenToBack(screens[id]);
         return 0;
+    }
+    if (ace && a[4].n == 13)
+        return card_screen(id, a[1].n, a[2].n, a[3].n);
+    if (ace && a[4].n > 4 && a[4].n < 13) {
+        if (a[1].n < 1 || a[2].n < 1 || a[3].n < 1 || a[3].n > (a[4].n < 7 ? 6 : 8))
+            return 5;
+        shut_screen(id);
+        depths[id] = (int)a[3].n;
+        screens[id] = new_screen(a[1].n, a[2].n, a[3].n, modes[a[4].n - 1]);
+        return screens[id] ? 0 : 7;
     }
     if (a[3].n < 1 || a[3].n > 5 || a[4].n < 1 || a[4].n > 4)
         return 5;
@@ -1577,7 +1640,7 @@ static int palette(const struct mb5_arg *a)
     int i, part[3], n = (int)a[0].n;
     struct win *w;
 
-    if (n < 0 || n > 31)
+    if (n < 0 || (n > 31 && (s == shared || n > colours(output))))
         return 5;
     for (i = 0; i < 3; i++) {
         if (a[i + 1].d < 0 || a[i + 1].d > 1)
@@ -1598,7 +1661,12 @@ static int palette(const struct mb5_arg *a)
             }
         return 0;
     }
-    SetRGB4(&s->ViewPort, n, part[0], part[1], part[2]);
+    if (planes(output) > 5 && GfxBase->LibNode.lib_Version >= 39)
+        SetRGB32(&s->ViewPort, (ULONG)n, (ULONG)(a[1].d * 255 + 0.5) * 0x01010101UL,
+                 (ULONG)(a[2].d * 255 + 0.5) * 0x01010101UL,
+                 (ULONG)(a[3].d * 255 + 0.5) * 0x01010101UL);
+    else
+        SetRGB4(&s->ViewPort, n, part[0], part[1], part[2]);
     return 0;
 }
 
@@ -1968,7 +2036,8 @@ static int set_font(struct win *w, const struct mb5_arg *a)
     f = DiskfontBase ? OpenDiskFont(&wish) : OpenFont(&wish);
     if (!f)
         return 53;
-    SetFont(w->rp, f);
+    Move(w->rp, w->rp->cp_x, w->rp->cp_y - w->rp->Font->tf_Baseline + f->tf_Baseline);
+    SetFont(w->rp, f);                           /* the line begins where it was */
     if (w->font)
         CloseFont(w->font);
     w->font = f;
@@ -2111,11 +2180,11 @@ int scr_graphic(int keyword, int form, struct mb5_arg *a, int count)
         return 0;
     }
     if (keyword == MB5_K_SCREEN)
-        return prepare() ? screen(word, a) : -1;
+        return prepare() ? screen(word, a, form & MB5_STEP1) : -1;
     if (keyword == MB5_K_WINDOW && !form && count == 1 && !need_window())
         return function(keyword, a);
     if (keyword == MB5_K_WINDOW)                 /* ACE: it need not be the first */
-        return prepare() ? window(word, a) : -1;
+        return prepare() ? window(word, a, form & MB5_STEP1) : -1;
     if (need_window())
         return -1;
     if (!keyword)
@@ -2382,6 +2451,37 @@ long scr_read_line(char *buffer, long size)
     return -1;
 }
 
+/* A pen for this colour, or the one that is most like it. Those of the public
+ * screen go back at the end. */
+static int best_pen(const struct win *w, const long *rgb)
+{
+    struct ColorMap *map = w->w->WScreen->ViewPort.ColorMap;
+    LONG pen;
+    int i, seen;
+
+    for (i = 0; i < 3; i++)
+        if (rgb[i] < 0 || rgb[i] > 255)
+            return -1;
+    if (GfxBase->LibNode.lib_Version < 39)
+        return -1;
+    if (w->shadow.layer)                         /* it has four colours of its own */
+        return sh_nearest((unsigned)(rgb[0] >> 4 << 8 | rgb[1] >> 4 << 4 | rgb[2] >> 4));
+    if (w->screen && planes(w) < 8)
+        return (int)FindColor(map, (ULONG)rgb[0] * 0x01010101UL, (ULONG)rgb[1] * 0x01010101UL,
+                              (ULONG)rgb[2] * 0x01010101UL, colours(w));
+    pen = ObtainBestPen(map, (ULONG)rgb[0] * 0x01010101UL, (ULONG)rgb[1] * 0x01010101UL,
+                        (ULONG)rgb[2] * 0x01010101UL, OBP_Precision, PRECISION_EXACT, TAG_DONE);
+    if (pen < 0 || w->screen)
+        return (int)pen;
+    for (i = seen = 0; i < pens; i++)
+        seen |= pen_of[i] == pen;
+    if (seen || pens == (int)sizeof pen_of)
+        ReleasePen(map, (ULONG)pen);             /* once is enough */
+    else
+        pen_of[pens++] = (UBYTE)pen;
+    return (int)pen;
+}
+
 int scr_console(int keyword, const long *arg, int count)
 {
     struct win *w = output;
@@ -2420,6 +2520,16 @@ int scr_console(int keyword, const long *arg, int count)
         }
         break;
     case MB5_K_COLOR:
+        if (count > 2) {                         /* ACE: COLOR r,g,b */
+            i = best_pen(w, arg);
+            if (i < 0)
+                return 5;
+            w->front = (UBYTE)i;
+            SetAPen(rp, w->front);
+            if (!w->screen)
+                SetWrMsk(rp, 0xFF);              /* not only the first four */
+            break;
+        }
         for (i = 0; i < count && i < 2; i++)
             if (arg[i] != -1 && (arg[i] < 0 || arg[i] > colours(w)))
                 return 5;

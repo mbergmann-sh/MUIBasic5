@@ -15,10 +15,10 @@ ASSEM,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
 ASSERT,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,documentation and tests of ACE 3.0.1
 ATN,yes,yes,observed,measured,compared,compared,tests/run/maths.bas,original ran it
 ATOM,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
-BACK,no,yes,-,ACE tests,untested,untested,,ACE 3.0.1 verify/tests/cases
+BACK,no,yes,-,ACE tests,tested,tested,tests/emu/acewin.b,ACE 3.0.1 docs/ref.txt
 BASE,yes,yes,observed,measured,compared,compared,tests/run/link1.bas,original ran it
 BEEP,yes,yes,observed,measured,untested,compared,tests/amigabasic/syntax.py,original ran it
-BEVELBOX,no,yes,-,unverified,untested,untested,,ACE 3.0.1 docs/ref.txt
+BEVELBOX,no,yes,-,unverified,tested,tested,tests/emu/acewin.b,ACE 3.0.1 docs/ref.txt
 BIN$,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,documentation and tests of ACE 3.0.1
 BIND,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 BLOCK,no,yes,-,unverified,tested,tested,tests/run/dialect.b,ACE 3.0.1 docs/ref.txt
@@ -91,9 +91,9 @@ FILES,yes,yes,observed,unverified,compared,compared,tests/run/more.bas,token onl
 FIX,yes,yes,observed,measured,compared,compared,tests/amigabasic/first.bas,original ran it
 FMT$,no,yes,-,ACE tests,tested,tested,tests/run/acetext.b,as the documentation and the tests of ACE
 FN,yes,yes,observed,measured,tested,compared,tests/core/direct.py,original ran it
-FONT,no,yes,-,unverified,untested,untested,,ACE 3.0.1 docs/ref.txt
+FONT,no,yes,-,unverified,tested,tested,tests/emu/acewin.b,ACE 3.0.1 docs/ref.txt
 FOR,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
-FORWARD,no,yes,-,ACE tests,untested,untested,,ACE 3.0.1 verify/tests/cases
+FORWARD,no,yes,-,ACE tests,tested,tested,tests/emu/acewin.b,ACE 3.0.1 docs/ref.txt
 FRE,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 FREE,no,yes,-,ACE tests,tested,tested,tests/run/struct.b,documentation and tests of ACE 3.0.1; a foreign address is error 5
 FUNCTION,yes,yes,observed,measured,tested,tested,tests/run/library.py,original ran it
@@ -196,8 +196,8 @@ POKE,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran
 POKEL,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 POKEW,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 POS,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
-POTX,no,yes,-,ACE tests,untested,untested,,ACE 3.0.1 verify/tests/cases
-POTY,no,yes,-,ACE tests,untested,untested,,ACE 3.0.1 verify/tests/cases
+POTX,no,yes,-,ACE tests,tested,tested,tests/emu/acewin.b,ACE 3.0.1 docs/ref.txt
+POTY,no,yes,-,ACE tests,tested,tested,tests/emu/acewin.b,ACE 3.0.1 docs/ref.txt
 PRESET,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 PRINT,yes,yes,observed,measured,compared,compared,tests/run/chain1.bas,original ran it
 PRINTS,no,yes,-,unverified,tested,tested,tests/run/ports.b,ACE 3.0.1 docs/ref.txt
