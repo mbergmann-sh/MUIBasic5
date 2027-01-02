@@ -1,8 +1,10 @@
 /* MUIBasic5 - M8: a program with two windows, a list and a menu comes from the
    builder alone; making it again leaves the code of the user as it is */
+parse arg ide
+if ide = '' then ide = 'MUIBasic5'
 options results
 signal on syntax
-address command 'Run >NIL: <NIL: MB5TEST:build/MUIBasic5'
+address command 'Run >NIL: <NIL: MB5TEST:build/'ide
 do 30 while ~show('P', 'MUIBASIC5.1')
     address command 'Wait 1'
 end

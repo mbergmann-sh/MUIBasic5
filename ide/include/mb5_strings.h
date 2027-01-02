@@ -362,6 +362,9 @@ extern struct Library *LocaleBase;
 #define MSG_GUIW_EVENT 308
 #define MSG_GUIW_NUMBER 309
 #define MSG_GUIW_RESERVED 310
+#define MSG_REQ_INTHEWAY 311
+#define MSG_REQ_INTHEWAY_GADS 312
+#define MSG_ASL_PROGRAM 313
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -682,6 +685,9 @@ extern struct Library *LocaleBase;
 #define MSG_GUIW_EVENT_STR "this event is not known"
 #define MSG_GUIW_NUMBER_STR "this is no number"
 #define MSG_GUIW_RESERVED_STR "names with GUI or MUI in front are taken"
+#define MSG_REQ_INTHEWAY_STR "\033b%s\033n is there already, but it is not a compiled program,\nperhaps the old program of AmigaBASIC.\nIt stays as it is.\nPlease choose another name for the new program."
+#define MSG_REQ_INTHEWAY_GADS_STR "*Choose _name...|_Cancel"
+#define MSG_ASL_PROGRAM_STR "Save program as"
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -1010,6 +1016,9 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_GUIW_EVENT, (STRPTR)MSG_GUIW_EVENT_STR },
     { MSG_GUIW_NUMBER, (STRPTR)MSG_GUIW_NUMBER_STR },
     { MSG_GUIW_RESERVED, (STRPTR)MSG_GUIW_RESERVED_STR },
+    { MSG_REQ_INTHEWAY, (STRPTR)MSG_REQ_INTHEWAY_STR },
+    { MSG_REQ_INTHEWAY_GADS, (STRPTR)MSG_REQ_INTHEWAY_GADS_STR },
+    { MSG_ASL_PROGRAM, (STRPTR)MSG_ASL_PROGRAM_STR },
 };
 
 
@@ -1646,6 +1655,12 @@ static const char MUIBasic5_Block[] =
     MSG_GUIW_NUMBER_STR "\x00"
      "\x00\x00\x01\x36" "\x00\x28"
     MSG_GUIW_RESERVED_STR ""
+     "\x00\x00\x01\x37" "\x00\xa4"
+    MSG_REQ_INTHEWAY_STR ""
+     "\x00\x00\x01\x38" "\x00\x18"
+    MSG_REQ_INTHEWAY_GADS_STR ""
+     "\x00\x00\x01\x39" "\x00\x10"
+    MSG_ASL_PROGRAM_STR "\x00"
 
 };
 

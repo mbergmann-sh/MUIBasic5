@@ -935,3 +935,12 @@ das ist keine Zahl
 MSG_GUIW_RESERVED
 Namen mit GUI oder MUI am Anfang sind belegt
 ;
+MSG_REQ_INTHEWAY
+\033b%s\033n gibt es schon, ist aber kein kompiliertes Programm,\nvielleicht das alte Programm für AmigaBASIC.\nDie Datei bleibt, wie sie ist.\nBitte wähle für das neue Programm einen anderen Namen.
+;
+MSG_REQ_INTHEWAY_GADS
+*Name _wählen...|_Abbrechen
+;
+MSG_ASL_PROGRAM
+Programm speichern als
+;

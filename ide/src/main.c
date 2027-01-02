@@ -84,6 +84,30 @@ static void edit(const char *command)
         DoMethod(d->editor, MUIM_TextEditor_ARexxCmd, (IPTR)command);
 }
 
+/* Another file has the name of the program: takes one from the user. */
+static BOOL other_name(struct doc *d, char *to)
+{
+    BPTR lock;
+
+    while (!build_may_replace(to)) {
+        if (ask(MSG_REQ_INTHEWAY_GADS, txt(MSG_REQ_INTHEWAY),
+                (char *)FilePart((STRPTR)to)) != 1)
+            return FALSE;
+        if (strlen(to) < PATH_SIZE - 5)
+            strcat(to, ".exe");
+        do {
+            if (!gui_file(to, MSG_ASL_PROGRAM, TRUE, "#?", NULL))
+                return FALSE;
+            lock = build_may_replace(to) ? Lock((CONST_STRPTR)to, ACCESS_READ) : 0;
+            if (lock)
+                UnLock(lock);
+        } while (lock && ask(MSG_REQ_OVERWRITE_GADS, txt(MSG_REQ_OVERWRITE),
+                             (char *)FilePart((STRPTR)to)) != 1);
+    }
+    strcpy(d->program, to);                      /* the next time without asking */
+    return TRUE;
+}
+
 /* Writes the program beside its text. */
 static void compile(struct doc *d)
 {
@@ -94,6 +118,8 @@ static void compile(struct doc *d)
             return;
     }
     build_target_name(d, to);
+    if (!build_working() && !build_may_replace(to) && !other_name(d, to))
+        return;
     if (!build_compile(d, to))
         ask(MSG_REQ_OK, "%s", gui_status_text());
 }

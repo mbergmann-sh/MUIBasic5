@@ -937,3 +937,12 @@ this is no number
 MSG_GUIW_RESERVED (310//)
 names with GUI or MUI in front are taken
 ;
+MSG_REQ_INTHEWAY (311//)
+\033b%s\033n is there already, but it is not a compiled program,\nperhaps the old program of AmigaBASIC.\nIt stays as it is.\nPlease choose another name for the new program.
+;
+MSG_REQ_INTHEWAY_GADS (312//)
+*Choose _name...|_Cancel
+;
+MSG_ASL_PROGRAM (313//)
+Save program as
+;

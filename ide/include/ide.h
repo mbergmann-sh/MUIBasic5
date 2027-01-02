@@ -84,6 +84,7 @@ struct doc {
     char    label[116];             /* on the tab */
     char    home[PATH_SIZE];        /* where a new one belongs, or "" */
     BOOL    tokenised;              /* the file is; saving makes it plain */
+    char    program[PATH_SIZE];     /* another name for the compiled one, or "" */
     int     dialect;                /* that REM $DIALECT asks for, or 0 */
 };
 extern struct Hook docs_changed;
@@ -120,6 +121,7 @@ BOOL  build_init(void);
 void  build_exit(void);
 ULONG build_signal(void);
 void  build_done(void);             /* after the signal */
+BOOL  build_may_replace(const char *path);     /* no file there, or a program */
 BOOL  build_compile(struct doc *d, const char *to);    /* to NULL: run it */
 void  build_convert(const char *fd);
 void  build_direct(struct doc *d);
