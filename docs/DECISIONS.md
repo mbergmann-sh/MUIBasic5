@@ -271,3 +271,9 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
   - Farbe, Größe und Drehung von `DRAW` gelten für das nächste `DRAW` weiter, die Farbe bis zum nächsten `COLOR`.
 - **Füllen mit Muster oder in `VIEW`** rechnet die Laufzeit selbst und braucht dafür gut ein Byte je Punkt. Sonst füllt auf dem Amiga weiter `Flood()`.
 - **`LINE` mit Linienmuster** geht im Dialekt MB5 auch in einem Fenster des Amiga (übersetzt, nicht getestet).
+
+## 2027-01-02: Aussehen, „Neu“ und QuickBASIC in der Oberfläche
+- **Syntaxfarben** stehen in unseren Voreinstellungen, weil MUI dafür keine Seite hat. MUI speichert Poppen-Objekte nicht über `MUIA_ObjectID`; die `MUI_PenSpec` stehen deshalb als Buchstaben in unsichtbaren Textfeldern. `MUI_ObtainPen()` liefert auch gute Werte unter 0, nur -1 ist ein Fehler.
+- **Wort unter der Maus:** Ein Zeitgeber von MUI fragt alle 200 ms nach dem Mauszeiger, aber nur im sichtbaren Editor und im aktiven Fenster. Mausereignisse gehen nicht, weil TextEditor.mcc sie nur an sich selbst meldet.
+- **Dialekt eines neuen Programms** steht als `REM $DIALECT` im Text. So gilt er auch in der Shell, und es braucht keine zweite Datei.
+- **`REM $DIALECT QBASIC`** (Michael: „ja, einverstanden“): Ein solcher Text bleibt, wie er ist. `mb5` wandelt ihn beim Laden um (`mb5_qbasic_lines()`): Jede Zeile behält ihre Nummer, die Zeile mit `REM $DIALECT` wird zu `SCREEN 0`. Die Zeile gilt auch dann, wenn `--dialect` etwas anderes sagt. Die Shell meldet die Änderungen nicht, `mb5 --qbasic` zeigt sie.

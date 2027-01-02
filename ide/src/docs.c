@@ -128,11 +128,19 @@ static void name_it(struct doc *d, const char *path)
         snprintf(d->name, sizeof d->name, txt(MSG_UNTITLED), (long)++untitled);
 }
 
+/* Most words of QBasic are words of MUIBasic5. */
+static void colours_of(struct doc *d)
+{
+    int dialect = build_dialect(d);
+
+    set(d->editor, MUIA_MB5Editor_Dialect, dialect == MB5_QBASIC ? MB5_MB5 : dialect);
+}
+
 static void label_it(struct doc *d)
 {
     snprintf(d->label, sizeof d->label, "%s%s", d->name, doc_changed(d) ? " *" : "");
     set(d->tab, MUIA_Text_Contents, d->label);
-    set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
+    colours_of(d);
     gui_position();
 }
 
@@ -152,7 +160,7 @@ void docs_settings(void)
 
     EACH(d)
     {
-        set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
+        colours_of(d);
         prefs_editor(d->editor);
     }
     gui_position();
@@ -243,7 +251,7 @@ struct doc *doc_add(const char *path, const char *text, BOOL tokenised)
         FreeVec(d);
         return NULL;
     }
-    set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
+    colours_of(d);
     prefs_editor(d->editor);
     DoMethod(d->editor, MUIM_MB5Editor_SetText, (IPTR)text);
 
@@ -422,13 +430,18 @@ static void comment(char *to, LONG size, const char *format, const char *text)
 }
 
 /* A new text for programs that run on this system. */
-struct doc *doc_template(int system)
+struct doc *doc_template(int system, int dialect)
 {
+    static const char *const names[] = {"", "AMIGABASIC", "ACE", "", "MB5"};
     char text[1024] = "", date[24];
     LONG size = sizeof text;
     struct ClockData when;
     ULONG seconds, micros;
 
+    /* This line goes with the text wherever it is saved. */
+    if (dialect)
+        snprintf(text, size, "REM $DIALECT %s\n",
+                 dialect == MB5_QBASIC ? "QBASIC" : names[dialect]);
     CurrentTime(&seconds, &micros);
     Amiga2Date(seconds, &when);
     snprintf(date, sizeof date, "%04d-%02d-%02d", when.year % 10000, when.month % 100, when.mday % 100);
@@ -452,7 +465,7 @@ char *doc_text(struct doc *d)
 
     if (dialect != d->dialect) {                 /* typed since the last time */
         d->dialect = dialect;
-        set(d->editor, MUIA_MB5Editor_Dialect, build_dialect(d));
+        colours_of(d);
         gui_position();
     }
     return text;

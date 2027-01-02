@@ -53,5 +53,23 @@ with tempfile.TemporaryDirectory() as scratch:
         else:
             wrong += 1
             print('%r: returned %d, wanted %d' % (data, done.returncode, code))
+
+    # A text with REM $DIALECT QBASIC runs as it is, and its lines keep their numbers.
+    source = (b"' a program\r\nREM $DIALECT QBASIC\r\nDECLARE SUB show (n%)\r\n"
+              b"total% = 1 + _\r\n   2\r\nDEF SEG = 0\r\nIF total% = 3 THEN show total%\r\n"
+              b"PRINT PEEK(1)\r\nhandle = 4: PRINT handle\r\nERROR 5\r\n"
+              b"SUB show (n%)\r\nPRINT n%\r\nEND SUB\r\n")
+    path = os.path.join(scratch, 'stay.bas')
+    with open(path, 'wb') as f:
+        f.write(source)
+    done = subprocess.run([tool, '--run', path], stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+    compare('stay', b' 3\n 0\n 4', done.stdout)
+    compare('stay, error', b'stay.bas:10: error 5: Illegal function call',
+            done.stderr.replace(os.path.join(scratch, '').encode(), b''))
+    for option in ([], ['--dialect', 'amigabasic']):        # the text knows better
+        done = subprocess.run([tool] + option + ['--check', path], stdout=subprocess.PIPE)
+        compare('stay ' + ' '.join(option), b'', done.stdout)
+    compare('source stays', source, read(path))
 print('qbasic: %d good, %d wrong' % (good, wrong))
 sys.exit(wrong != 0)

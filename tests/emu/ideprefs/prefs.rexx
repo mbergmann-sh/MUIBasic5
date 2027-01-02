@@ -54,8 +54,52 @@ call shot 'colours'
 address command 'Wait 2'
 call shot 'prefs2'
 call hand 'k69 w25'
+
+/* New program: the window, and each language */
+'MENU NEW'
+address command 'Wait 1'
+call shot 'new'
+call hand 'k68 w25'                /* Return: the language has the focus */
+call hand 'k69 w25'
+names = 'AMIGABASIC MB5 QBASIC ACE'
+do i = 1 to 4
+    'NEW 3' word(names, i)
+    'TEXT'; say rc left(result, pos('0a'x, result) - 1)
+end
+'NEW 3 PASCAL'; say 'PASCAL' rc
+
+/* A text for QBasic: messages have the lines of the text */
+'OPEN MB5TEST:ideprefs/qb.bas'
+'SAVEAS T:ideqb.bas'
+'COMPILE'; call ready
+'RESULT'; say 'compile' result
+call messages
+call shot 'qbasic'
+'REPLACE "x$ = 5" "CLOSE"'
+'SAVE'
+'COMPILE'; call ready
+'RESULT'; say 'compile' result
+call messages
+address command 'Run >NIL: <NIL: T:ideqb'
+call hand 'w150 k64 w100'          /* it waits for a key, as on a PC */
+address command 'Type T:ideqb.txt'
 call stop
 exit 0
+
+ready:
+    do 60
+        'BUSY'
+        if result = 0 then return
+        address command 'Wait 1'
+    end
+    return
+
+messages:
+    'MESSAGES'; n = result
+    do i = 1 to n
+        'MESSAGE' i; say result
+    end
+    return
 
 start:
     address command 'Run >NIL: <NIL: MB5TEST:build/MUIBasic5 MB5TEST:ideprefs/prefs.bas'

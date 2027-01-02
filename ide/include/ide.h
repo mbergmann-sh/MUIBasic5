@@ -32,7 +32,7 @@ enum {                              /* menu items, buttons and other events */
     ID_FDCONVERT, ID_QBASIC, ID_MUIGUI, ID_REACTION, ID_GADTOOLS,
     ID_PREFS, ID_PREFS_SAVE, ID_PREFS_SAVEAS, ID_PREFS_LOAD, ID_PREFS_MUI,
     ID_MANUAL, ID_COMMANDS, ID_ABOUT, ID_ABOUTMUI,
-    ID_COMPILE, ID_NEW, ID_JUMP, ID_STOP,
+    ID_COMPILE, ID_NEW, ID_NEW_OK, ID_NEW_CANCEL, ID_JUMP, ID_STOP,
     ID_DEBUG_GO, ID_DEBUG_STEP, ID_DEBUG_OVER, ID_DEBUG_OUT, ID_DEBUG_PAUSE,
     ID_DEBUG_END, ID_DEBUG_JUMP,
     ID_FIND_NEXT, ID_FIND_REPLACE, ID_FIND_ALL,
@@ -85,7 +85,7 @@ BOOL        docs_init(void);
 void        docs_exit(void);
 struct doc *doc_current(void);
 struct doc *doc_add(const char *path, const char *text, BOOL tokenised);
-struct doc *doc_template(int system);              /* 2 or 3 */
+struct doc *doc_template(int system, int dialect);              /* 2 or 3 */
 struct doc *doc_open(const char *path);            /* tells about errors */
 BOOL        doc_save(struct doc *d);
 BOOL        doc_save_as(struct doc *d);
@@ -120,6 +120,7 @@ void  build_direct(struct doc *d);
 BOOL  build_working(void);
 LONG  build_result(void);
 int   build_dialect(const struct doc *d);
+const char *build_dialect_word(const struct doc *d);
 BOOL  build_target_name(const struct doc *d, char *path);
 LONG  build_messages(void);
 BOOL  build_message(LONG n, char *buffer, LONG size);
@@ -134,6 +135,7 @@ void  build_scratch(char *path, const char *name);      /* a file in T: */
 
 /* ---- convert.c */
 BOOL    convert_qbasic(const char *path);       /* FALSE: the status tells why */
+void    convert_notes(const char *name, const char *text);
 
 /* ---- debug.c */
 Object *debug_window(void);
@@ -153,6 +155,10 @@ void    debug_calls(char *to, LONG size);
 
 /* ---- find.c */
 Object *find_window(void);
+Object *new_window(void);
+void    new_open(int system);         /* 2, 3, or 0 for the one of the last time */
+void    new_make(void);
+void    new_close(void);
 void    find_open(BOOL replace);
 BOOL    find_next(void);
 void    find_replace(void);

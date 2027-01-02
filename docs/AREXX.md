@@ -7,7 +7,7 @@ Apart from `MENU` none of them opens a requester. Return code 0 is good, 5 means
 | Command | Meaning |
 |---|---|
 | `OPEN FILE/A` | opens a file, also a tokenised one |
-| `NEW SYSTEM/N` | new text; 2 or 3 uses the template for that system |
+| `NEW SYSTEM/N,DIALECT` | new text; 2 or 3 uses the template for that system; `AMIGABASIC`, `MB5`, `QBASIC` or `ACE` sets the language |
 | `SAVE`, `SAVEAS FILE/A` | `SAVE` needs a name and refuses a tokenised original |
 | `CLOSE FORCE/S` | closes the tab; a changed text only with `FORCE` |
 | `NAME`, `CHANGED`, `LINES`, `CURSOR`, `TEXT`, `STATUS` | ask; the answer is in `RESULT` |
@@ -30,7 +30,7 @@ Apart from `MENU` none of them opens a requester. Return code 0 is good, 5 means
 | `CALLS` | one line for each call, the last one first: `NAME line file` |
 | `CONVERT FILE/A` | makes a `.bmap` from an FD file |
 | `QBASIC FILE/A` | makes a new text from a program for QBasic; the changes are in the messages |
-| `MENU ITEM/A` | `FIND`, `PREFERENCES`, `COMMANDS`, `SHOWCOMMAND`, `DIRECT`, `ABOUT`, `OPEN`, `SAVEAS`, `FDCONVERT`, `QBASIC`, `DEBUG`, `SAVEPREFS`, `MUIPREFS`, `ABOUTMUI`: as if chosen from the menu |
+| `MENU ITEM/A` | `NEW`, `FIND`, `PREFERENCES`, `COMMANDS`, `SHOWCOMMAND`, `DIRECT`, `ABOUT`, `OPEN`, `SAVEAS`, `FDCONVERT`, `QBASIC`, `DEBUG`, `SAVEPREFS`, `MUIPREFS`, `ABOUTMUI`: as if chosen from the menu |
 | `QUIT FORCE/S` | ends the IDE; without `FORCE` it asks |
 
 `COMPILE` and `RUN` come back at once. Wait until `BUSY` answers 0, then ask for

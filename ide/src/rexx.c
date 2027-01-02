@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ide.h"
+#include "mb5_lex.h"
 
 static char answer[1024];
 static char *long_answer;
@@ -55,8 +56,18 @@ COMMAND(rx_qbasic)
 
 COMMAND(rx_new)
 {
-    if (arg[0])
-        doc_template(*(LONG *)arg[0] == 2 ? 2 : 3);
+    static const struct { const char *name; int dialect; } names[] = {
+        {"AMIGABASIC", MB5_AMIGABASIC}, {"MB5", MB5_MB5}, {"QBASIC", MB5_QBASIC}, {"ACE", MB5_ACE}
+    };
+    int i, dialect = 0;
+
+    for (i = 0; arg[1] && i < 4; i++)
+        if (!Stricmp((CONST_STRPTR)names[i].name, (CONST_STRPTR)arg[1]))
+            dialect = names[i].dialect;
+    if (arg[1] && !dialect)
+        return RETURN_WARN;
+    if (arg[0] || dialect)
+        doc_template(arg[0] && *(LONG *)arg[0] == 2 ? 2 : 3, dialect);
     else
         doc_add("", "", FALSE);
     return RETURN_OK;
@@ -179,7 +190,7 @@ COMMAND(rx_menu)
     static const struct { const char *name; ULONG id; } items[] = {
         {"FIND", ID_FIND}, {"PREFERENCES", ID_PREFS}, {"COMMANDS", ID_COMMANDS},
         {"SHOWCOMMAND", ID_COMMANDS_SHOW}, {"DIRECT", ID_DIRECT}, {"ABOUT", ID_ABOUT},
-        {"OPEN", ID_OPEN}, {"SAVEAS", ID_SAVEAS}, {"FDCONVERT", ID_FDCONVERT},
+        {"NEW", ID_NEW}, {"OPEN", ID_OPEN}, {"SAVEAS", ID_SAVEAS}, {"FDCONVERT", ID_FDCONVERT},
         {"QBASIC", ID_QBASIC},
         {"DEBUG", ID_DEBUG}, {"SAVEPREFS", ID_PREFS_SAVE}, {"MUIPREFS", ID_PREFS_MUI}, {"ABOUTMUI", ID_ABOUTMUI}
     };
@@ -252,7 +263,7 @@ COMMAND(rx_break)
 
 const struct MUI_Command rexx_commands[] = {
     LINE("OPEN",     "FILE/A",               1, rx_open),
-    LINE("NEW",      "SYSTEM/N",             1, rx_new),
+    LINE("NEW",      "SYSTEM/N,DIALECT",     2, rx_new),
     LINE("SAVE",     NULL,                   0, rx_save),
     LINE("SAVEAS",   "FILE/A",               1, rx_saveas),
     LINE("CLOSE",    "FORCE/S",              1, rx_close),

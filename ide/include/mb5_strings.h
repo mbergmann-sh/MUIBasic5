@@ -238,6 +238,10 @@ extern struct Library *LocaleBase;
 #define MSG_PREFS_COMMENTS 184
 #define MSG_PREFS_HOVER 185
 #define MSG_PREFS_FACTORY 186
+#define MSG_NEW_TITLE 187
+#define MSG_NEW_LANGUAGE 188
+#define MSG_NEW_SYSTEM 189
+#define MSG_NEW_OK 190
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -249,8 +253,8 @@ extern struct Library *LocaleBase;
 
 #define MSG_MENU_PROJECT_STR "Project"
 #define MSG_MENU_NEW_STR "New"
-#define MSG_MENU_NEW3_STR "Project for AmigaOS 3.x"
-#define MSG_MENU_NEW2_STR "Project for AmigaOS 2.x"
+#define MSG_MENU_NEW3_STR "Program for AmigaOS 3.x..."
+#define MSG_MENU_NEW2_STR "Program for AmigaOS 2.x..."
 #define MSG_MENU_OPEN_STR "Open..."
 #define MSG_MENU_SAVE_STR "Save"
 #define MSG_MENU_SAVEAS_STR "Save as..."
@@ -434,6 +438,10 @@ extern struct Library *LocaleBase;
 #define MSG_PREFS_COMMENTS_STR "Co_mments"
 #define MSG_PREFS_HOVER_STR "S_yntax of the word below the mouse in the status line"
 #define MSG_PREFS_FACTORY_STR "_Default colours"
+#define MSG_NEW_TITLE_STR "New program"
+#define MSG_NEW_LANGUAGE_STR "Language"
+#define MSG_NEW_SYSTEM_STR "System"
+#define MSG_NEW_OK_STR "_Create"
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -638,6 +646,10 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_PREFS_COMMENTS, (STRPTR)MSG_PREFS_COMMENTS_STR },
     { MSG_PREFS_HOVER, (STRPTR)MSG_PREFS_HOVER_STR },
     { MSG_PREFS_FACTORY, (STRPTR)MSG_PREFS_FACTORY_STR },
+    { MSG_NEW_TITLE, (STRPTR)MSG_NEW_TITLE_STR },
+    { MSG_NEW_LANGUAGE, (STRPTR)MSG_NEW_LANGUAGE_STR },
+    { MSG_NEW_SYSTEM, (STRPTR)MSG_NEW_SYSTEM_STR },
+    { MSG_NEW_OK, (STRPTR)MSG_NEW_OK_STR },
 };
 
 
@@ -656,10 +668,10 @@ static const char MUIBasic5_Block[] =
     MSG_MENU_PROJECT_STR "\x00"
      "\x00\x00\x00\x01" "\x00\x04"
     MSG_MENU_NEW_STR "\x00"
-     "\x00\x00\x00\x02" "\x00\x18"
-    MSG_MENU_NEW3_STR "\x00"
-     "\x00\x00\x00\x03" "\x00\x18"
-    MSG_MENU_NEW2_STR "\x00"
+     "\x00\x00\x00\x02" "\x00\x1a"
+    MSG_MENU_NEW3_STR ""
+     "\x00\x00\x00\x03" "\x00\x1a"
+    MSG_MENU_NEW2_STR ""
      "\x00\x00\x00\x04" "\x00\x08"
     MSG_MENU_OPEN_STR "\x00"
      "\x00\x00\x00\x05" "\x00\x04"
@@ -1026,6 +1038,14 @@ static const char MUIBasic5_Block[] =
     MSG_PREFS_HOVER_STR ""
      "\x00\x00\x00\xba" "\x00\x10"
     MSG_PREFS_FACTORY_STR ""
+     "\x00\x00\x00\xbb" "\x00\x0c"
+    MSG_NEW_TITLE_STR "\x00"
+     "\x00\x00\x00\xbc" "\x00\x08"
+    MSG_NEW_LANGUAGE_STR ""
+     "\x00\x00\x00\xbd" "\x00\x06"
+    MSG_NEW_SYSTEM_STR ""
+     "\x00\x00\x00\xbe" "\x00\x08"
+    MSG_NEW_OK_STR "\x00"
 
 };
 

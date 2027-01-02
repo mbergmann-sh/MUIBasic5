@@ -242,7 +242,7 @@ BOOL gui_open(void)
 {
     static const char *head[4];
     static char widest[64];
-    Object *(*const others[])(void) = {find_window, prefs_window, commands_window,
+    Object *(*const others[])(void) = {find_window, new_window, prefs_window, commands_window,
                                        commands_text_window, debug_window};
     Object *o;
     int i;
@@ -304,7 +304,7 @@ BOOL gui_open(void)
     DoMethod(gui_pages, MUIM_Notify, MUIA_Group_ActivePage, MUIV_EveryTime,
              (IPTR)app, 3, MUIM_CallHook, (IPTR)&docs_changed, 1);
     DoMethod(app, OM_ADDMEMBER, (IPTR)win);
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < 6; i++)
         if ((o = others[i]()))
             DoMethod(app, OM_ADDMEMBER, (IPTR)o);
         else
@@ -362,7 +362,8 @@ void gui_position(void)
     show(target, target_text, sizeof target_text, text);
     dialect = build_dialect(d);
     set(language, MUIA_Text_Contents, dialect == MB5_ACE ? "ACE"
-        : dialect == MB5_MB5 ? "MUIBasic5" : "AmigaBASIC");
+        : dialect == MB5_MB5 ? "MUIBasic5"
+        : dialect == MB5_QBASIC ? "QuickBASIC" : "AmigaBASIC");
     snprintf(text, sizeof text, "%s - %s%s", MB5_NAME, d->name, doc_changed(d) ? " *" : "");
     if (strcmp(text, title_text)) {
         strcpy(title_text, text);
