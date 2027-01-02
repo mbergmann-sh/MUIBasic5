@@ -1,0 +1,2458 @@
+0	l: add.b d3,d5	DA03
+0	l: add.b (a1),d5	DA11
+0	l: add.b (a4)+,d5	DA1C
+0	l: add.b -(a5),d5	DA25
+0	l: add.b -6(a5),d5	DA2DFFFA
+0	l: add.b 4(a0,d1),d5	DA301004
+0	l: add.b -3(a2,a3.l),d5	DA32B8FD
+0	l: add.b $1234.w,d5	DA381234
+0	l: add.b $12345678,d5	DA3912345678
+0	l: add.b l(pc),d5	DA3AFFFE
+0	l: add.b l(pc,d2.w),d5	DA3B20FE
+0	l: add.b #$12,d5	DA3C0012
+0	l: add.w d3,d5	DA43
+0	l: add.w a2,d5	DA4A
+0	l: add.w (a1),d5	DA51
+0	l: add.w (a4)+,d5	DA5C
+0	l: add.w -(a5),d5	DA65
+0	l: add.w -6(a5),d5	DA6DFFFA
+0	l: add.w 4(a0,d1),d5	DA701004
+0	l: add.w -3(a2,a3.l),d5	DA72B8FD
+0	l: add.w $1234.w,d5	DA781234
+0	l: add.w $12345678,d5	DA7912345678
+0	l: add.w l(pc),d5	DA7AFFFE
+0	l: add.w l(pc,d2.w),d5	DA7B20FE
+0	l: add.w #$12,d5	DA7C0012
+0	l: add.l d3,d5	DA83
+0	l: add.l a2,d5	DA8A
+0	l: add.l (a1),d5	DA91
+0	l: add.l (a4)+,d5	DA9C
+0	l: add.l -(a5),d5	DAA5
+0	l: add.l -6(a5),d5	DAADFFFA
+0	l: add.l 4(a0,d1),d5	DAB01004
+0	l: add.l -3(a2,a3.l),d5	DAB2B8FD
+0	l: add.l $1234.w,d5	DAB81234
+0	l: add.l $12345678,d5	DAB912345678
+0	l: add.l l(pc),d5	DABAFFFE
+0	l: add.l l(pc,d2.w),d5	DABB20FE
+0	l: add.l #$12,d5	DABC00000012
+0	l: sub.b d3,d5	9A03
+0	l: sub.b (a1),d5	9A11
+0	l: sub.b (a4)+,d5	9A1C
+0	l: sub.b -(a5),d5	9A25
+0	l: sub.b -6(a5),d5	9A2DFFFA
+0	l: sub.b 4(a0,d1),d5	9A301004
+0	l: sub.b -3(a2,a3.l),d5	9A32B8FD
+0	l: sub.b $1234.w,d5	9A381234
+0	l: sub.b $12345678,d5	9A3912345678
+0	l: sub.b l(pc),d5	9A3AFFFE
+0	l: sub.b l(pc,d2.w),d5	9A3B20FE
+0	l: sub.b #$12,d5	9A3C0012
+0	l: sub.w d3,d5	9A43
+0	l: sub.w a2,d5	9A4A
+0	l: sub.w (a1),d5	9A51
+0	l: sub.w (a4)+,d5	9A5C
+0	l: sub.w -(a5),d5	9A65
+0	l: sub.w -6(a5),d5	9A6DFFFA
+0	l: sub.w 4(a0,d1),d5	9A701004
+0	l: sub.w -3(a2,a3.l),d5	9A72B8FD
+0	l: sub.w $1234.w,d5	9A781234
+0	l: sub.w $12345678,d5	9A7912345678
+0	l: sub.w l(pc),d5	9A7AFFFE
+0	l: sub.w l(pc,d2.w),d5	9A7B20FE
+0	l: sub.w #$12,d5	9A7C0012
+0	l: sub.l d3,d5	9A83
+0	l: sub.l a2,d5	9A8A
+0	l: sub.l (a1),d5	9A91
+0	l: sub.l (a4)+,d5	9A9C
+0	l: sub.l -(a5),d5	9AA5
+0	l: sub.l -6(a5),d5	9AADFFFA
+0	l: sub.l 4(a0,d1),d5	9AB01004
+0	l: sub.l -3(a2,a3.l),d5	9AB2B8FD
+0	l: sub.l $1234.w,d5	9AB81234
+0	l: sub.l $12345678,d5	9AB912345678
+0	l: sub.l l(pc),d5	9ABAFFFE
+0	l: sub.l l(pc,d2.w),d5	9ABB20FE
+0	l: sub.l #$12,d5	9ABC00000012
+0	l: and.b d3,d5	CA03
+0	l: and.b (a1),d5	CA11
+0	l: and.b (a4)+,d5	CA1C
+0	l: and.b -(a5),d5	CA25
+0	l: and.b -6(a5),d5	CA2DFFFA
+0	l: and.b 4(a0,d1),d5	CA301004
+0	l: and.b -3(a2,a3.l),d5	CA32B8FD
+0	l: and.b $1234.w,d5	CA381234
+0	l: and.b $12345678,d5	CA3912345678
+0	l: and.b l(pc),d5	CA3AFFFE
+0	l: and.b l(pc,d2.w),d5	CA3B20FE
+0	l: and.b #$12,d5	CA3C0012
+0	l: and.w d3,d5	CA43
+0	l: and.w (a1),d5	CA51
+0	l: and.w (a4)+,d5	CA5C
+0	l: and.w -(a5),d5	CA65
+0	l: and.w -6(a5),d5	CA6DFFFA
+0	l: and.w 4(a0,d1),d5	CA701004
+0	l: and.w -3(a2,a3.l),d5	CA72B8FD
+0	l: and.w $1234.w,d5	CA781234
+0	l: and.w $12345678,d5	CA7912345678
+0	l: and.w l(pc),d5	CA7AFFFE
+0	l: and.w l(pc,d2.w),d5	CA7B20FE
+0	l: and.w #$12,d5	CA7C0012
+0	l: and.l d3,d5	CA83
+0	l: and.l (a1),d5	CA91
+0	l: and.l (a4)+,d5	CA9C
+0	l: and.l -(a5),d5	CAA5
+0	l: and.l -6(a5),d5	CAADFFFA
+0	l: and.l 4(a0,d1),d5	CAB01004
+0	l: and.l -3(a2,a3.l),d5	CAB2B8FD
+0	l: and.l $1234.w,d5	CAB81234
+0	l: and.l $12345678,d5	CAB912345678
+0	l: and.l l(pc),d5	CABAFFFE
+0	l: and.l l(pc,d2.w),d5	CABB20FE
+0	l: and.l #$12,d5	CABC00000012
+0	l: or.b d3,d5	8A03
+0	l: or.b (a1),d5	8A11
+0	l: or.b (a4)+,d5	8A1C
+0	l: or.b -(a5),d5	8A25
+0	l: or.b -6(a5),d5	8A2DFFFA
+0	l: or.b 4(a0,d1),d5	8A301004
+0	l: or.b -3(a2,a3.l),d5	8A32B8FD
+0	l: or.b $1234.w,d5	8A381234
+0	l: or.b $12345678,d5	8A3912345678
+0	l: or.b l(pc),d5	8A3AFFFE
+0	l: or.b l(pc,d2.w),d5	8A3B20FE
+0	l: or.b #$12,d5	8A3C0012
+0	l: or.w d3,d5	8A43
+0	l: or.w (a1),d5	8A51
+0	l: or.w (a4)+,d5	8A5C
+0	l: or.w -(a5),d5	8A65
+0	l: or.w -6(a5),d5	8A6DFFFA
+0	l: or.w 4(a0,d1),d5	8A701004
+0	l: or.w -3(a2,a3.l),d5	8A72B8FD
+0	l: or.w $1234.w,d5	8A781234
+0	l: or.w $12345678,d5	8A7912345678
+0	l: or.w l(pc),d5	8A7AFFFE
+0	l: or.w l(pc,d2.w),d5	8A7B20FE
+0	l: or.w #$12,d5	8A7C0012
+0	l: or.l d3,d5	8A83
+0	l: or.l (a1),d5	8A91
+0	l: or.l (a4)+,d5	8A9C
+0	l: or.l -(a5),d5	8AA5
+0	l: or.l -6(a5),d5	8AADFFFA
+0	l: or.l 4(a0,d1),d5	8AB01004
+0	l: or.l -3(a2,a3.l),d5	8AB2B8FD
+0	l: or.l $1234.w,d5	8AB81234
+0	l: or.l $12345678,d5	8AB912345678
+0	l: or.l l(pc),d5	8ABAFFFE
+0	l: or.l l(pc,d2.w),d5	8ABB20FE
+0	l: or.l #$12,d5	8ABC00000012
+0	l: cmp.b d3,d5	BA03
+0	l: cmp.b (a1),d5	BA11
+0	l: cmp.b (a4)+,d5	BA1C
+0	l: cmp.b -(a5),d5	BA25
+0	l: cmp.b -6(a5),d5	BA2DFFFA
+0	l: cmp.b 4(a0,d1),d5	BA301004
+0	l: cmp.b -3(a2,a3.l),d5	BA32B8FD
+0	l: cmp.b $1234.w,d5	BA381234
+0	l: cmp.b $12345678,d5	BA3912345678
+0	l: cmp.b l(pc),d5	BA3AFFFE
+0	l: cmp.b l(pc,d2.w),d5	BA3B20FE
+0	l: cmp.b #$12,d5	BA3C0012
+0	l: cmp.w d3,d5	BA43
+0	l: cmp.w a2,d5	BA4A
+0	l: cmp.w (a1),d5	BA51
+0	l: cmp.w (a4)+,d5	BA5C
+0	l: cmp.w -(a5),d5	BA65
+0	l: cmp.w -6(a5),d5	BA6DFFFA
+0	l: cmp.w 4(a0,d1),d5	BA701004
+0	l: cmp.w -3(a2,a3.l),d5	BA72B8FD
+0	l: cmp.w $1234.w,d5	BA781234
+0	l: cmp.w $12345678,d5	BA7912345678
+0	l: cmp.w l(pc),d5	BA7AFFFE
+0	l: cmp.w l(pc,d2.w),d5	BA7B20FE
+0	l: cmp.w #$12,d5	BA7C0012
+0	l: cmp.l d3,d5	BA83
+0	l: cmp.l a2,d5	BA8A
+0	l: cmp.l (a1),d5	BA91
+0	l: cmp.l (a4)+,d5	BA9C
+0	l: cmp.l -(a5),d5	BAA5
+0	l: cmp.l -6(a5),d5	BAADFFFA
+0	l: cmp.l 4(a0,d1),d5	BAB01004
+0	l: cmp.l -3(a2,a3.l),d5	BAB2B8FD
+0	l: cmp.l $1234.w,d5	BAB81234
+0	l: cmp.l $12345678,d5	BAB912345678
+0	l: cmp.l l(pc),d5	BABAFFFE
+0	l: cmp.l l(pc,d2.w),d5	BABB20FE
+0	l: cmp.l #$12,d5	BABC00000012
+0	l: add.b d5,d3	D605
+0	l: add.b d5,(a1)	DB11
+0	l: add.b d5,(a4)+	DB1C
+0	l: add.b d5,-(a5)	DB25
+0	l: add.b d5,-6(a5)	DB2DFFFA
+0	l: add.b d5,4(a0,d1)	DB301004
+0	l: add.b d5,-3(a2,a3.l)	DB32B8FD
+0	l: add.b d5,$1234.w	DB381234
+0	l: add.b d5,$12345678	DB3912345678
+0	l: add.w d5,d3	D645
+0	l: add.w d5,a2	D4C5
+0	l: add.w d5,(a1)	DB51
+0	l: add.w d5,(a4)+	DB5C
+0	l: add.w d5,-(a5)	DB65
+0	l: add.w d5,-6(a5)	DB6DFFFA
+0	l: add.w d5,4(a0,d1)	DB701004
+0	l: add.w d5,-3(a2,a3.l)	DB72B8FD
+0	l: add.w d5,$1234.w	DB781234
+0	l: add.w d5,$12345678	DB7912345678
+0	l: add.l d5,d3	D685
+0	l: add.l d5,a2	D5C5
+0	l: add.l d5,(a1)	DB91
+0	l: add.l d5,(a4)+	DB9C
+0	l: add.l d5,-(a5)	DBA5
+0	l: add.l d5,-6(a5)	DBADFFFA
+0	l: add.l d5,4(a0,d1)	DBB01004
+0	l: add.l d5,-3(a2,a3.l)	DBB2B8FD
+0	l: add.l d5,$1234.w	DBB81234
+0	l: add.l d5,$12345678	DBB912345678
+0	l: sub.b d5,d3	9605
+0	l: sub.b d5,(a1)	9B11
+0	l: sub.b d5,(a4)+	9B1C
+0	l: sub.b d5,-(a5)	9B25
+0	l: sub.b d5,-6(a5)	9B2DFFFA
+0	l: sub.b d5,4(a0,d1)	9B301004
+0	l: sub.b d5,-3(a2,a3.l)	9B32B8FD
+0	l: sub.b d5,$1234.w	9B381234
+0	l: sub.b d5,$12345678	9B3912345678
+0	l: sub.w d5,d3	9645
+0	l: sub.w d5,a2	94C5
+0	l: sub.w d5,(a1)	9B51
+0	l: sub.w d5,(a4)+	9B5C
+0	l: sub.w d5,-(a5)	9B65
+0	l: sub.w d5,-6(a5)	9B6DFFFA
+0	l: sub.w d5,4(a0,d1)	9B701004
+0	l: sub.w d5,-3(a2,a3.l)	9B72B8FD
+0	l: sub.w d5,$1234.w	9B781234
+0	l: sub.w d5,$12345678	9B7912345678
+0	l: sub.l d5,d3	9685
+0	l: sub.l d5,a2	95C5
+0	l: sub.l d5,(a1)	9B91
+0	l: sub.l d5,(a4)+	9B9C
+0	l: sub.l d5,-(a5)	9BA5
+0	l: sub.l d5,-6(a5)	9BADFFFA
+0	l: sub.l d5,4(a0,d1)	9BB01004
+0	l: sub.l d5,-3(a2,a3.l)	9BB2B8FD
+0	l: sub.l d5,$1234.w	9BB81234
+0	l: sub.l d5,$12345678	9BB912345678
+0	l: and.b d5,d3	C605
+0	l: and.b d5,(a1)	CB11
+0	l: and.b d5,(a4)+	CB1C
+0	l: and.b d5,-(a5)	CB25
+0	l: and.b d5,-6(a5)	CB2DFFFA
+0	l: and.b d5,4(a0,d1)	CB301004
+0	l: and.b d5,-3(a2,a3.l)	CB32B8FD
+0	l: and.b d5,$1234.w	CB381234
+0	l: and.b d5,$12345678	CB3912345678
+0	l: and.w d5,d3	C645
+0	l: and.w d5,(a1)	CB51
+0	l: and.w d5,(a4)+	CB5C
+0	l: and.w d5,-(a5)	CB65
+0	l: and.w d5,-6(a5)	CB6DFFFA
+0	l: and.w d5,4(a0,d1)	CB701004
+0	l: and.w d5,-3(a2,a3.l)	CB72B8FD
+0	l: and.w d5,$1234.w	CB781234
+0	l: and.w d5,$12345678	CB7912345678
+0	l: and.l d5,d3	C685
+0	l: and.l d5,(a1)	CB91
+0	l: and.l d5,(a4)+	CB9C
+0	l: and.l d5,-(a5)	CBA5
+0	l: and.l d5,-6(a5)	CBADFFFA
+0	l: and.l d5,4(a0,d1)	CBB01004
+0	l: and.l d5,-3(a2,a3.l)	CBB2B8FD
+0	l: and.l d5,$1234.w	CBB81234
+0	l: and.l d5,$12345678	CBB912345678
+0	l: or.b d5,d3	8605
+0	l: or.b d5,(a1)	8B11
+0	l: or.b d5,(a4)+	8B1C
+0	l: or.b d5,-(a5)	8B25
+0	l: or.b d5,-6(a5)	8B2DFFFA
+0	l: or.b d5,4(a0,d1)	8B301004
+0	l: or.b d5,-3(a2,a3.l)	8B32B8FD
+0	l: or.b d5,$1234.w	8B381234
+0	l: or.b d5,$12345678	8B3912345678
+0	l: or.w d5,d3	8645
+0	l: or.w d5,(a1)	8B51
+0	l: or.w d5,(a4)+	8B5C
+0	l: or.w d5,-(a5)	8B65
+0	l: or.w d5,-6(a5)	8B6DFFFA
+0	l: or.w d5,4(a0,d1)	8B701004
+0	l: or.w d5,-3(a2,a3.l)	8B72B8FD
+0	l: or.w d5,$1234.w	8B781234
+0	l: or.w d5,$12345678	8B7912345678
+0	l: or.l d5,d3	8685
+0	l: or.l d5,(a1)	8B91
+0	l: or.l d5,(a4)+	8B9C
+0	l: or.l d5,-(a5)	8BA5
+0	l: or.l d5,-6(a5)	8BADFFFA
+0	l: or.l d5,4(a0,d1)	8BB01004
+0	l: or.l d5,-3(a2,a3.l)	8BB2B8FD
+0	l: or.l d5,$1234.w	8BB81234
+0	l: or.l d5,$12345678	8BB912345678
+0	l: eor.b d5,d3	BB03
+0	l: eor.b d5,(a1)	BB11
+0	l: eor.b d5,(a4)+	BB1C
+0	l: eor.b d5,-(a5)	BB25
+0	l: eor.b d5,-6(a5)	BB2DFFFA
+0	l: eor.b d5,4(a0,d1)	BB301004
+0	l: eor.b d5,-3(a2,a3.l)	BB32B8FD
+0	l: eor.b d5,$1234.w	BB381234
+0	l: eor.b d5,$12345678	BB3912345678
+0	l: eor.w d5,d3	BB43
+0	l: eor.w d5,(a1)	BB51
+0	l: eor.w d5,(a4)+	BB5C
+0	l: eor.w d5,-(a5)	BB65
+0	l: eor.w d5,-6(a5)	BB6DFFFA
+0	l: eor.w d5,4(a0,d1)	BB701004
+0	l: eor.w d5,-3(a2,a3.l)	BB72B8FD
+0	l: eor.w d5,$1234.w	BB781234
+0	l: eor.w d5,$12345678	BB7912345678
+0	l: eor.l d5,d3	BB83
+0	l: eor.l d5,(a1)	BB91
+0	l: eor.l d5,(a4)+	BB9C
+0	l: eor.l d5,-(a5)	BBA5
+0	l: eor.l d5,-6(a5)	BBADFFFA
+0	l: eor.l d5,4(a0,d1)	BBB01004
+0	l: eor.l d5,-3(a2,a3.l)	BBB2B8FD
+0	l: eor.l d5,$1234.w	BBB81234
+0	l: eor.l d5,$12345678	BBB912345678
+0	l: adda.w d3,a3	D6C3
+0	l: adda.w a2,a3	D6CA
+0	l: adda.w (a1),a3	D6D1
+0	l: adda.w (a4)+,a3	D6DC
+0	l: adda.w -(a5),a3	D6E5
+0	l: adda.w -6(a5),a3	D6EDFFFA
+0	l: adda.w 4(a0,d1),a3	D6F01004
+0	l: adda.w -3(a2,a3.l),a3	D6F2B8FD
+0	l: adda.w $1234.w,a3	D6F81234
+0	l: adda.w $12345678,a3	D6F912345678
+0	l: adda.w l(pc),a3	D6FAFFFE
+0	l: adda.w l(pc,d2.w),a3	D6FB20FE
+0	l: adda.w #$12,a3	D6FC0012
+0	l: adda.l d3,a3	D7C3
+0	l: adda.l a2,a3	D7CA
+0	l: adda.l (a1),a3	D7D1
+0	l: adda.l (a4)+,a3	D7DC
+0	l: adda.l -(a5),a3	D7E5
+0	l: adda.l -6(a5),a3	D7EDFFFA
+0	l: adda.l 4(a0,d1),a3	D7F01004
+0	l: adda.l -3(a2,a3.l),a3	D7F2B8FD
+0	l: adda.l $1234.w,a3	D7F81234
+0	l: adda.l $12345678,a3	D7F912345678
+0	l: adda.l l(pc),a3	D7FAFFFE
+0	l: adda.l l(pc,d2.w),a3	D7FB20FE
+0	l: adda.l #$12,a3	D7FC00000012
+0	l: suba.w d3,a3	96C3
+0	l: suba.w a2,a3	96CA
+0	l: suba.w (a1),a3	96D1
+0	l: suba.w (a4)+,a3	96DC
+0	l: suba.w -(a5),a3	96E5
+0	l: suba.w -6(a5),a3	96EDFFFA
+0	l: suba.w 4(a0,d1),a3	96F01004
+0	l: suba.w -3(a2,a3.l),a3	96F2B8FD
+0	l: suba.w $1234.w,a3	96F81234
+0	l: suba.w $12345678,a3	96F912345678
+0	l: suba.w l(pc),a3	96FAFFFE
+0	l: suba.w l(pc,d2.w),a3	96FB20FE
+0	l: suba.w #$12,a3	96FC0012
+0	l: suba.l d3,a3	97C3
+0	l: suba.l a2,a3	97CA
+0	l: suba.l (a1),a3	97D1
+0	l: suba.l (a4)+,a3	97DC
+0	l: suba.l -(a5),a3	97E5
+0	l: suba.l -6(a5),a3	97EDFFFA
+0	l: suba.l 4(a0,d1),a3	97F01004
+0	l: suba.l -3(a2,a3.l),a3	97F2B8FD
+0	l: suba.l $1234.w,a3	97F81234
+0	l: suba.l $12345678,a3	97F912345678
+0	l: suba.l l(pc),a3	97FAFFFE
+0	l: suba.l l(pc,d2.w),a3	97FB20FE
+0	l: suba.l #$12,a3	97FC00000012
+0	l: cmpa.w d3,a3	B6C3
+0	l: cmpa.w a2,a3	B6CA
+0	l: cmpa.w (a1),a3	B6D1
+0	l: cmpa.w (a4)+,a3	B6DC
+0	l: cmpa.w -(a5),a3	B6E5
+0	l: cmpa.w -6(a5),a3	B6EDFFFA
+0	l: cmpa.w 4(a0,d1),a3	B6F01004
+0	l: cmpa.w -3(a2,a3.l),a3	B6F2B8FD
+0	l: cmpa.w $1234.w,a3	B6F81234
+0	l: cmpa.w $12345678,a3	B6F912345678
+0	l: cmpa.w l(pc),a3	B6FAFFFE
+0	l: cmpa.w l(pc,d2.w),a3	B6FB20FE
+0	l: cmpa.w #$12,a3	B6FC0012
+0	l: cmpa.l d3,a3	B7C3
+0	l: cmpa.l a2,a3	B7CA
+0	l: cmpa.l (a1),a3	B7D1
+0	l: cmpa.l (a4)+,a3	B7DC
+0	l: cmpa.l -(a5),a3	B7E5
+0	l: cmpa.l -6(a5),a3	B7EDFFFA
+0	l: cmpa.l 4(a0,d1),a3	B7F01004
+0	l: cmpa.l -3(a2,a3.l),a3	B7F2B8FD
+0	l: cmpa.l $1234.w,a3	B7F81234
+0	l: cmpa.l $12345678,a3	B7F912345678
+0	l: cmpa.l l(pc),a3	B7FAFFFE
+0	l: cmpa.l l(pc,d2.w),a3	B7FB20FE
+0	l: cmpa.l #$12,a3	B7FC00000012
+0	l: movea.w d3,a3	3643
+0	l: movea.w a2,a3	364A
+0	l: movea.w (a1),a3	3651
+0	l: movea.w (a4)+,a3	365C
+0	l: movea.w -(a5),a3	3665
+0	l: movea.w -6(a5),a3	366DFFFA
+0	l: movea.w 4(a0,d1),a3	36701004
+0	l: movea.w -3(a2,a3.l),a3	3672B8FD
+0	l: movea.w $1234.w,a3	36781234
+0	l: movea.w $12345678,a3	367912345678
+0	l: movea.w l(pc),a3	367AFFFE
+0	l: movea.w l(pc,d2.w),a3	367B20FE
+0	l: movea.w #$12,a3	367C0012
+0	l: movea.l d3,a3	2643
+0	l: movea.l a2,a3	264A
+0	l: movea.l (a1),a3	2651
+0	l: movea.l (a4)+,a3	265C
+0	l: movea.l -(a5),a3	2665
+0	l: movea.l -6(a5),a3	266DFFFA
+0	l: movea.l 4(a0,d1),a3	26701004
+0	l: movea.l -3(a2,a3.l),a3	2672B8FD
+0	l: movea.l $1234.w,a3	26781234
+0	l: movea.l $12345678,a3	267912345678
+0	l: movea.l l(pc),a3	267AFFFE
+0	l: movea.l l(pc,d2.w),a3	267B20FE
+0	l: movea.l #$12,a3	267C00000012
+0	l: add.w d3,a3	D6C3
+0	l: add.w a2,a3	D6CA
+0	l: add.w (a1),a3	D6D1
+0	l: add.w (a4)+,a3	D6DC
+0	l: add.w -(a5),a3	D6E5
+0	l: add.w -6(a5),a3	D6EDFFFA
+0	l: add.w 4(a0,d1),a3	D6F01004
+0	l: add.w -3(a2,a3.l),a3	D6F2B8FD
+0	l: add.w $1234.w,a3	D6F81234
+0	l: add.w $12345678,a3	D6F912345678
+0	l: add.w l(pc),a3	D6FAFFFE
+0	l: add.w l(pc,d2.w),a3	D6FB20FE
+0	l: add.w #$12,a3	D6FC0012
+0	l: add.l d3,a3	D7C3
+0	l: add.l a2,a3	D7CA
+0	l: add.l (a1),a3	D7D1
+0	l: add.l (a4)+,a3	D7DC
+0	l: add.l -(a5),a3	D7E5
+0	l: add.l -6(a5),a3	D7EDFFFA
+0	l: add.l 4(a0,d1),a3	D7F01004
+0	l: add.l -3(a2,a3.l),a3	D7F2B8FD
+0	l: add.l $1234.w,a3	D7F81234
+0	l: add.l $12345678,a3	D7F912345678
+0	l: add.l l(pc),a3	D7FAFFFE
+0	l: add.l l(pc,d2.w),a3	D7FB20FE
+0	l: add.l #$12,a3	D7FC00000012
+0	l: sub.w d3,a3	96C3
+0	l: sub.w a2,a3	96CA
+0	l: sub.w (a1),a3	96D1
+0	l: sub.w (a4)+,a3	96DC
+0	l: sub.w -(a5),a3	96E5
+0	l: sub.w -6(a5),a3	96EDFFFA
+0	l: sub.w 4(a0,d1),a3	96F01004
+0	l: sub.w -3(a2,a3.l),a3	96F2B8FD
+0	l: sub.w $1234.w,a3	96F81234
+0	l: sub.w $12345678,a3	96F912345678
+0	l: sub.w l(pc),a3	96FAFFFE
+0	l: sub.w l(pc,d2.w),a3	96FB20FE
+0	l: sub.w #$12,a3	96FC0012
+0	l: sub.l d3,a3	97C3
+0	l: sub.l a2,a3	97CA
+0	l: sub.l (a1),a3	97D1
+0	l: sub.l (a4)+,a3	97DC
+0	l: sub.l -(a5),a3	97E5
+0	l: sub.l -6(a5),a3	97EDFFFA
+0	l: sub.l 4(a0,d1),a3	97F01004
+0	l: sub.l -3(a2,a3.l),a3	97F2B8FD
+0	l: sub.l $1234.w,a3	97F81234
+0	l: sub.l $12345678,a3	97F912345678
+0	l: sub.l l(pc),a3	97FAFFFE
+0	l: sub.l l(pc,d2.w),a3	97FB20FE
+0	l: sub.l #$12,a3	97FC00000012
+0	l: cmp.w d3,a3	B6C3
+0	l: cmp.w a2,a3	B6CA
+0	l: cmp.w (a1),a3	B6D1
+0	l: cmp.w (a4)+,a3	B6DC
+0	l: cmp.w -(a5),a3	B6E5
+0	l: cmp.w -6(a5),a3	B6EDFFFA
+0	l: cmp.w 4(a0,d1),a3	B6F01004
+0	l: cmp.w -3(a2,a3.l),a3	B6F2B8FD
+0	l: cmp.w $1234.w,a3	B6F81234
+0	l: cmp.w $12345678,a3	B6F912345678
+0	l: cmp.w l(pc),a3	B6FAFFFE
+0	l: cmp.w l(pc,d2.w),a3	B6FB20FE
+0	l: cmp.w #$12,a3	B6FC0012
+0	l: cmp.l d3,a3	B7C3
+0	l: cmp.l a2,a3	B7CA
+0	l: cmp.l (a1),a3	B7D1
+0	l: cmp.l (a4)+,a3	B7DC
+0	l: cmp.l -(a5),a3	B7E5
+0	l: cmp.l -6(a5),a3	B7EDFFFA
+0	l: cmp.l 4(a0,d1),a3	B7F01004
+0	l: cmp.l -3(a2,a3.l),a3	B7F2B8FD
+0	l: cmp.l $1234.w,a3	B7F81234
+0	l: cmp.l $12345678,a3	B7F912345678
+0	l: cmp.l l(pc),a3	B7FAFFFE
+0	l: cmp.l l(pc,d2.w),a3	B7FB20FE
+0	l: cmp.l #$12,a3	B7FC00000012
+0	l: move.w d3,a3	3643
+0	l: move.w a2,a3	364A
+0	l: move.w (a1),a3	3651
+0	l: move.w (a4)+,a3	365C
+0	l: move.w -(a5),a3	3665
+0	l: move.w -6(a5),a3	366DFFFA
+0	l: move.w 4(a0,d1),a3	36701004
+0	l: move.w -3(a2,a3.l),a3	3672B8FD
+0	l: move.w $1234.w,a3	36781234
+0	l: move.w $12345678,a3	367912345678
+0	l: move.w l(pc),a3	367AFFFE
+0	l: move.w l(pc,d2.w),a3	367B20FE
+0	l: move.w #$12,a3	367C0012
+0	l: move.l d3,a3	2643
+0	l: move.l a2,a3	264A
+0	l: move.l (a1),a3	2651
+0	l: move.l (a4)+,a3	265C
+0	l: move.l -(a5),a3	2665
+0	l: move.l -6(a5),a3	266DFFFA
+0	l: move.l 4(a0,d1),a3	26701004
+0	l: move.l -3(a2,a3.l),a3	2672B8FD
+0	l: move.l $1234.w,a3	26781234
+0	l: move.l $12345678,a3	267912345678
+0	l: move.l l(pc),a3	267AFFFE
+0	l: move.l l(pc,d2.w),a3	267B20FE
+0	l: move.l #$12,a3	267C00000012
+0	l: ori.b #$12,d3	00030012
+0	l: ori.b #$12,(a1)	00110012
+0	l: ori.b #$12,(a4)+	001C0012
+0	l: ori.b #$12,-(a5)	00250012
+0	l: ori.b #$12,-6(a5)	002D0012FFFA
+0	l: ori.b #$12,4(a0,d1)	003000121004
+0	l: ori.b #$12,-3(a2,a3.l)	00320012B8FD
+0	l: ori.b #$12,$1234.w	003800121234
+0	l: ori.b #$12,$12345678	0039001212345678
+0	l: ori.w #$12,d3	00430012
+0	l: ori.w #$12,(a1)	00510012
+0	l: ori.w #$12,(a4)+	005C0012
+0	l: ori.w #$12,-(a5)	00650012
+0	l: ori.w #$12,-6(a5)	006D0012FFFA
+0	l: ori.w #$12,4(a0,d1)	007000121004
+0	l: ori.w #$12,-3(a2,a3.l)	00720012B8FD
+0	l: ori.w #$12,$1234.w	007800121234
+0	l: ori.w #$12,$12345678	0079001212345678
+0	l: ori.l #$12,d3	008300000012
+0	l: ori.l #$12,(a1)	009100000012
+0	l: ori.l #$12,(a4)+	009C00000012
+0	l: ori.l #$12,-(a5)	00A500000012
+0	l: ori.l #$12,-6(a5)	00AD00000012FFFA
+0	l: ori.l #$12,4(a0,d1)	00B0000000121004
+0	l: ori.l #$12,-3(a2,a3.l)	00B200000012B8FD
+0	l: ori.l #$12,$1234.w	00B8000000121234
+0	l: ori.l #$12,$12345678	00B90000001212345678
+0	l: andi.b #$12,d3	02030012
+0	l: andi.b #$12,(a1)	02110012
+0	l: andi.b #$12,(a4)+	021C0012
+0	l: andi.b #$12,-(a5)	02250012
+0	l: andi.b #$12,-6(a5)	022D0012FFFA
+0	l: andi.b #$12,4(a0,d1)	023000121004
+0	l: andi.b #$12,-3(a2,a3.l)	02320012B8FD
+0	l: andi.b #$12,$1234.w	023800121234
+0	l: andi.b #$12,$12345678	0239001212345678
+0	l: andi.w #$12,d3	02430012
+0	l: andi.w #$12,(a1)	02510012
+0	l: andi.w #$12,(a4)+	025C0012
+0	l: andi.w #$12,-(a5)	02650012
+0	l: andi.w #$12,-6(a5)	026D0012FFFA
+0	l: andi.w #$12,4(a0,d1)	027000121004
+0	l: andi.w #$12,-3(a2,a3.l)	02720012B8FD
+0	l: andi.w #$12,$1234.w	027800121234
+0	l: andi.w #$12,$12345678	0279001212345678
+0	l: andi.l #$12,d3	028300000012
+0	l: andi.l #$12,(a1)	029100000012
+0	l: andi.l #$12,(a4)+	029C00000012
+0	l: andi.l #$12,-(a5)	02A500000012
+0	l: andi.l #$12,-6(a5)	02AD00000012FFFA
+0	l: andi.l #$12,4(a0,d1)	02B0000000121004
+0	l: andi.l #$12,-3(a2,a3.l)	02B200000012B8FD
+0	l: andi.l #$12,$1234.w	02B8000000121234
+0	l: andi.l #$12,$12345678	02B90000001212345678
+0	l: subi.b #$12,d3	04030012
+0	l: subi.b #$12,(a1)	04110012
+0	l: subi.b #$12,(a4)+	041C0012
+0	l: subi.b #$12,-(a5)	04250012
+0	l: subi.b #$12,-6(a5)	042D0012FFFA
+0	l: subi.b #$12,4(a0,d1)	043000121004
+0	l: subi.b #$12,-3(a2,a3.l)	04320012B8FD
+0	l: subi.b #$12,$1234.w	043800121234
+0	l: subi.b #$12,$12345678	0439001212345678
+0	l: subi.w #$12,d3	04430012
+0	l: subi.w #$12,(a1)	04510012
+0	l: subi.w #$12,(a4)+	045C0012
+0	l: subi.w #$12,-(a5)	04650012
+0	l: subi.w #$12,-6(a5)	046D0012FFFA
+0	l: subi.w #$12,4(a0,d1)	047000121004
+0	l: subi.w #$12,-3(a2,a3.l)	04720012B8FD
+0	l: subi.w #$12,$1234.w	047800121234
+0	l: subi.w #$12,$12345678	0479001212345678
+0	l: subi.l #$12,d3	048300000012
+0	l: subi.l #$12,(a1)	049100000012
+0	l: subi.l #$12,(a4)+	049C00000012
+0	l: subi.l #$12,-(a5)	04A500000012
+0	l: subi.l #$12,-6(a5)	04AD00000012FFFA
+0	l: subi.l #$12,4(a0,d1)	04B0000000121004
+0	l: subi.l #$12,-3(a2,a3.l)	04B200000012B8FD
+0	l: subi.l #$12,$1234.w	04B8000000121234
+0	l: subi.l #$12,$12345678	04B90000001212345678
+0	l: addi.b #$12,d3	06030012
+0	l: addi.b #$12,(a1)	06110012
+0	l: addi.b #$12,(a4)+	061C0012
+0	l: addi.b #$12,-(a5)	06250012
+0	l: addi.b #$12,-6(a5)	062D0012FFFA
+0	l: addi.b #$12,4(a0,d1)	063000121004
+0	l: addi.b #$12,-3(a2,a3.l)	06320012B8FD
+0	l: addi.b #$12,$1234.w	063800121234
+0	l: addi.b #$12,$12345678	0639001212345678
+0	l: addi.w #$12,d3	06430012
+0	l: addi.w #$12,(a1)	06510012
+0	l: addi.w #$12,(a4)+	065C0012
+0	l: addi.w #$12,-(a5)	06650012
+0	l: addi.w #$12,-6(a5)	066D0012FFFA
+0	l: addi.w #$12,4(a0,d1)	067000121004
+0	l: addi.w #$12,-3(a2,a3.l)	06720012B8FD
+0	l: addi.w #$12,$1234.w	067800121234
+0	l: addi.w #$12,$12345678	0679001212345678
+0	l: addi.l #$12,d3	068300000012
+0	l: addi.l #$12,(a1)	069100000012
+0	l: addi.l #$12,(a4)+	069C00000012
+0	l: addi.l #$12,-(a5)	06A500000012
+0	l: addi.l #$12,-6(a5)	06AD00000012FFFA
+0	l: addi.l #$12,4(a0,d1)	06B0000000121004
+0	l: addi.l #$12,-3(a2,a3.l)	06B200000012B8FD
+0	l: addi.l #$12,$1234.w	06B8000000121234
+0	l: addi.l #$12,$12345678	06B90000001212345678
+0	l: eori.b #$12,d3	0A030012
+0	l: eori.b #$12,(a1)	0A110012
+0	l: eori.b #$12,(a4)+	0A1C0012
+0	l: eori.b #$12,-(a5)	0A250012
+0	l: eori.b #$12,-6(a5)	0A2D0012FFFA
+0	l: eori.b #$12,4(a0,d1)	0A3000121004
+0	l: eori.b #$12,-3(a2,a3.l)	0A320012B8FD
+0	l: eori.b #$12,$1234.w	0A3800121234
+0	l: eori.b #$12,$12345678	0A39001212345678
+0	l: eori.w #$12,d3	0A430012
+0	l: eori.w #$12,(a1)	0A510012
+0	l: eori.w #$12,(a4)+	0A5C0012
+0	l: eori.w #$12,-(a5)	0A650012
+0	l: eori.w #$12,-6(a5)	0A6D0012FFFA
+0	l: eori.w #$12,4(a0,d1)	0A7000121004
+0	l: eori.w #$12,-3(a2,a3.l)	0A720012B8FD
+0	l: eori.w #$12,$1234.w	0A7800121234
+0	l: eori.w #$12,$12345678	0A79001212345678
+0	l: eori.l #$12,d3	0A8300000012
+0	l: eori.l #$12,(a1)	0A9100000012
+0	l: eori.l #$12,(a4)+	0A9C00000012
+0	l: eori.l #$12,-(a5)	0AA500000012
+0	l: eori.l #$12,-6(a5)	0AAD00000012FFFA
+0	l: eori.l #$12,4(a0,d1)	0AB0000000121004
+0	l: eori.l #$12,-3(a2,a3.l)	0AB200000012B8FD
+0	l: eori.l #$12,$1234.w	0AB8000000121234
+0	l: eori.l #$12,$12345678	0AB90000001212345678
+0	l: cmpi.b #$12,d3	0C030012
+0	l: cmpi.b #$12,(a1)	0C110012
+0	l: cmpi.b #$12,(a4)+	0C1C0012
+0	l: cmpi.b #$12,-(a5)	0C250012
+0	l: cmpi.b #$12,-6(a5)	0C2D0012FFFA
+0	l: cmpi.b #$12,4(a0,d1)	0C3000121004
+0	l: cmpi.b #$12,-3(a2,a3.l)	0C320012B8FD
+0	l: cmpi.b #$12,$1234.w	0C3800121234
+0	l: cmpi.b #$12,$12345678	0C39001212345678
+0	l: cmpi.w #$12,d3	0C430012
+0	l: cmpi.w #$12,(a1)	0C510012
+0	l: cmpi.w #$12,(a4)+	0C5C0012
+0	l: cmpi.w #$12,-(a5)	0C650012
+0	l: cmpi.w #$12,-6(a5)	0C6D0012FFFA
+0	l: cmpi.w #$12,4(a0,d1)	0C7000121004
+0	l: cmpi.w #$12,-3(a2,a3.l)	0C720012B8FD
+0	l: cmpi.w #$12,$1234.w	0C7800121234
+0	l: cmpi.w #$12,$12345678	0C79001212345678
+0	l: cmpi.l #$12,d3	0C8300000012
+0	l: cmpi.l #$12,(a1)	0C9100000012
+0	l: cmpi.l #$12,(a4)+	0C9C00000012
+0	l: cmpi.l #$12,-(a5)	0CA500000012
+0	l: cmpi.l #$12,-6(a5)	0CAD00000012FFFA
+0	l: cmpi.l #$12,4(a0,d1)	0CB0000000121004
+0	l: cmpi.l #$12,-3(a2,a3.l)	0CB200000012B8FD
+0	l: cmpi.l #$12,$1234.w	0CB8000000121234
+0	l: cmpi.l #$12,$12345678	0CB90000001212345678
+0	l: or.b #$12,d3	863C0012
+0	l: or.b #$12,(a1)	00110012
+0	l: or.b #$12,(a4)+	001C0012
+0	l: or.b #$12,-(a5)	00250012
+0	l: or.b #$12,-6(a5)	002D0012FFFA
+0	l: or.b #$12,4(a0,d1)	003000121004
+0	l: or.b #$12,-3(a2,a3.l)	00320012B8FD
+0	l: or.b #$12,$1234.w	003800121234
+0	l: or.b #$12,$12345678	0039001212345678
+0	l: or.w #$12,d3	867C0012
+0	l: or.w #$12,(a1)	00510012
+0	l: or.w #$12,(a4)+	005C0012
+0	l: or.w #$12,-(a5)	00650012
+0	l: or.w #$12,-6(a5)	006D0012FFFA
+0	l: or.w #$12,4(a0,d1)	007000121004
+0	l: or.w #$12,-3(a2,a3.l)	00720012B8FD
+0	l: or.w #$12,$1234.w	007800121234
+0	l: or.w #$12,$12345678	0079001212345678
+0	l: or.l #$12,d3	86BC00000012
+0	l: or.l #$12,(a1)	009100000012
+0	l: or.l #$12,(a4)+	009C00000012
+0	l: or.l #$12,-(a5)	00A500000012
+0	l: or.l #$12,-6(a5)	00AD00000012FFFA
+0	l: or.l #$12,4(a0,d1)	00B0000000121004
+0	l: or.l #$12,-3(a2,a3.l)	00B200000012B8FD
+0	l: or.l #$12,$1234.w	00B8000000121234
+0	l: or.l #$12,$12345678	00B90000001212345678
+0	l: and.b #$12,d3	C63C0012
+0	l: and.b #$12,(a1)	02110012
+0	l: and.b #$12,(a4)+	021C0012
+0	l: and.b #$12,-(a5)	02250012
+0	l: and.b #$12,-6(a5)	022D0012FFFA
+0	l: and.b #$12,4(a0,d1)	023000121004
+0	l: and.b #$12,-3(a2,a3.l)	02320012B8FD
+0	l: and.b #$12,$1234.w	023800121234
+0	l: and.b #$12,$12345678	0239001212345678
+0	l: and.w #$12,d3	C67C0012
+0	l: and.w #$12,(a1)	02510012
+0	l: and.w #$12,(a4)+	025C0012
+0	l: and.w #$12,-(a5)	02650012
+0	l: and.w #$12,-6(a5)	026D0012FFFA
+0	l: and.w #$12,4(a0,d1)	027000121004
+0	l: and.w #$12,-3(a2,a3.l)	02720012B8FD
+0	l: and.w #$12,$1234.w	027800121234
+0	l: and.w #$12,$12345678	0279001212345678
+0	l: and.l #$12,d3	C6BC00000012
+0	l: and.l #$12,(a1)	029100000012
+0	l: and.l #$12,(a4)+	029C00000012
+0	l: and.l #$12,-(a5)	02A500000012
+0	l: and.l #$12,-6(a5)	02AD00000012FFFA
+0	l: and.l #$12,4(a0,d1)	02B0000000121004
+0	l: and.l #$12,-3(a2,a3.l)	02B200000012B8FD
+0	l: and.l #$12,$1234.w	02B8000000121234
+0	l: and.l #$12,$12345678	02B90000001212345678
+0	l: sub.b #$12,d3	963C0012
+0	l: sub.b #$12,(a1)	04110012
+0	l: sub.b #$12,(a4)+	041C0012
+0	l: sub.b #$12,-(a5)	04250012
+0	l: sub.b #$12,-6(a5)	042D0012FFFA
+0	l: sub.b #$12,4(a0,d1)	043000121004
+0	l: sub.b #$12,-3(a2,a3.l)	04320012B8FD
+0	l: sub.b #$12,$1234.w	043800121234
+0	l: sub.b #$12,$12345678	0439001212345678
+0	l: sub.w #$12,d3	967C0012
+0	l: sub.w #$12,a2	94FC0012
+0	l: sub.w #$12,(a1)	04510012
+0	l: sub.w #$12,(a4)+	045C0012
+0	l: sub.w #$12,-(a5)	04650012
+0	l: sub.w #$12,-6(a5)	046D0012FFFA
+0	l: sub.w #$12,4(a0,d1)	047000121004
+0	l: sub.w #$12,-3(a2,a3.l)	04720012B8FD
+0	l: sub.w #$12,$1234.w	047800121234
+0	l: sub.w #$12,$12345678	0479001212345678
+0	l: sub.l #$12,d3	96BC00000012
+0	l: sub.l #$12,a2	95FC00000012
+0	l: sub.l #$12,(a1)	049100000012
+0	l: sub.l #$12,(a4)+	049C00000012
+0	l: sub.l #$12,-(a5)	04A500000012
+0	l: sub.l #$12,-6(a5)	04AD00000012FFFA
+0	l: sub.l #$12,4(a0,d1)	04B0000000121004
+0	l: sub.l #$12,-3(a2,a3.l)	04B200000012B8FD
+0	l: sub.l #$12,$1234.w	04B8000000121234
+0	l: sub.l #$12,$12345678	04B90000001212345678
+0	l: add.b #$12,d3	D63C0012
+0	l: add.b #$12,(a1)	06110012
+0	l: add.b #$12,(a4)+	061C0012
+0	l: add.b #$12,-(a5)	06250012
+0	l: add.b #$12,-6(a5)	062D0012FFFA
+0	l: add.b #$12,4(a0,d1)	063000121004
+0	l: add.b #$12,-3(a2,a3.l)	06320012B8FD
+0	l: add.b #$12,$1234.w	063800121234
+0	l: add.b #$12,$12345678	0639001212345678
+0	l: add.w #$12,d3	D67C0012
+0	l: add.w #$12,a2	D4FC0012
+0	l: add.w #$12,(a1)	06510012
+0	l: add.w #$12,(a4)+	065C0012
+0	l: add.w #$12,-(a5)	06650012
+0	l: add.w #$12,-6(a5)	066D0012FFFA
+0	l: add.w #$12,4(a0,d1)	067000121004
+0	l: add.w #$12,-3(a2,a3.l)	06720012B8FD
+0	l: add.w #$12,$1234.w	067800121234
+0	l: add.w #$12,$12345678	0679001212345678
+0	l: add.l #$12,d3	D6BC00000012
+0	l: add.l #$12,a2	D5FC00000012
+0	l: add.l #$12,(a1)	069100000012
+0	l: add.l #$12,(a4)+	069C00000012
+0	l: add.l #$12,-(a5)	06A500000012
+0	l: add.l #$12,-6(a5)	06AD00000012FFFA
+0	l: add.l #$12,4(a0,d1)	06B0000000121004
+0	l: add.l #$12,-3(a2,a3.l)	06B200000012B8FD
+0	l: add.l #$12,$1234.w	06B8000000121234
+0	l: add.l #$12,$12345678	06B90000001212345678
+0	l: eor.b #$12,d3	0A030012
+0	l: eor.b #$12,(a1)	0A110012
+0	l: eor.b #$12,(a4)+	0A1C0012
+0	l: eor.b #$12,-(a5)	0A250012
+0	l: eor.b #$12,-6(a5)	0A2D0012FFFA
+0	l: eor.b #$12,4(a0,d1)	0A3000121004
+0	l: eor.b #$12,-3(a2,a3.l)	0A320012B8FD
+0	l: eor.b #$12,$1234.w	0A3800121234
+0	l: eor.b #$12,$12345678	0A39001212345678
+0	l: eor.w #$12,d3	0A430012
+0	l: eor.w #$12,(a1)	0A510012
+0	l: eor.w #$12,(a4)+	0A5C0012
+0	l: eor.w #$12,-(a5)	0A650012
+0	l: eor.w #$12,-6(a5)	0A6D0012FFFA
+0	l: eor.w #$12,4(a0,d1)	0A7000121004
+0	l: eor.w #$12,-3(a2,a3.l)	0A720012B8FD
+0	l: eor.w #$12,$1234.w	0A7800121234
+0	l: eor.w #$12,$12345678	0A79001212345678
+0	l: eor.l #$12,d3	0A8300000012
+0	l: eor.l #$12,(a1)	0A9100000012
+0	l: eor.l #$12,(a4)+	0A9C00000012
+0	l: eor.l #$12,-(a5)	0AA500000012
+0	l: eor.l #$12,-6(a5)	0AAD00000012FFFA
+0	l: eor.l #$12,4(a0,d1)	0AB0000000121004
+0	l: eor.l #$12,-3(a2,a3.l)	0AB200000012B8FD
+0	l: eor.l #$12,$1234.w	0AB8000000121234
+0	l: eor.l #$12,$12345678	0AB90000001212345678
+0	l: cmp.b #$12,d3	B63C0012
+0	l: cmp.b #$12,(a1)	0C110012
+0	l: cmp.b #$12,(a4)+	0C1C0012
+0	l: cmp.b #$12,-(a5)	0C250012
+0	l: cmp.b #$12,-6(a5)	0C2D0012FFFA
+0	l: cmp.b #$12,4(a0,d1)	0C3000121004
+0	l: cmp.b #$12,-3(a2,a3.l)	0C320012B8FD
+0	l: cmp.b #$12,$1234.w	0C3800121234
+0	l: cmp.b #$12,$12345678	0C39001212345678
+0	l: cmp.w #$12,d3	B67C0012
+0	l: cmp.w #$12,a2	B4FC0012
+0	l: cmp.w #$12,(a1)	0C510012
+0	l: cmp.w #$12,(a4)+	0C5C0012
+0	l: cmp.w #$12,-(a5)	0C650012
+0	l: cmp.w #$12,-6(a5)	0C6D0012FFFA
+0	l: cmp.w #$12,4(a0,d1)	0C7000121004
+0	l: cmp.w #$12,-3(a2,a3.l)	0C720012B8FD
+0	l: cmp.w #$12,$1234.w	0C7800121234
+0	l: cmp.w #$12,$12345678	0C79001212345678
+0	l: cmp.l #$12,d3	B6BC00000012
+0	l: cmp.l #$12,a2	B5FC00000012
+0	l: cmp.l #$12,(a1)	0C9100000012
+0	l: cmp.l #$12,(a4)+	0C9C00000012
+0	l: cmp.l #$12,-(a5)	0CA500000012
+0	l: cmp.l #$12,-6(a5)	0CAD00000012FFFA
+0	l: cmp.l #$12,4(a0,d1)	0CB0000000121004
+0	l: cmp.l #$12,-3(a2,a3.l)	0CB200000012B8FD
+0	l: cmp.l #$12,$1234.w	0CB8000000121234
+0	l: cmp.l #$12,$12345678	0CB90000001212345678
+0	l: addq.b #8,d3	5003
+0	l: addq.b #8,(a1)	5011
+0	l: addq.b #8,(a4)+	501C
+0	l: addq.b #8,-(a5)	5025
+0	l: addq.b #8,-6(a5)	502DFFFA
+0	l: addq.b #8,4(a0,d1)	50301004
+0	l: addq.b #8,-3(a2,a3.l)	5032B8FD
+0	l: addq.b #8,$1234.w	50381234
+0	l: addq.b #8,$12345678	503912345678
+0	l: addq.w #8,d3	5043
+0	l: addq.w #8,a2	504A
+0	l: addq.w #8,(a1)	5051
+0	l: addq.w #8,(a4)+	505C
+0	l: addq.w #8,-(a5)	5065
+0	l: addq.w #8,-6(a5)	506DFFFA
+0	l: addq.w #8,4(a0,d1)	50701004
+0	l: addq.w #8,-3(a2,a3.l)	5072B8FD
+0	l: addq.w #8,$1234.w	50781234
+0	l: addq.w #8,$12345678	507912345678
+0	l: addq.l #8,d3	5083
+0	l: addq.l #8,a2	508A
+0	l: addq.l #8,(a1)	5091
+0	l: addq.l #8,(a4)+	509C
+0	l: addq.l #8,-(a5)	50A5
+0	l: addq.l #8,-6(a5)	50ADFFFA
+0	l: addq.l #8,4(a0,d1)	50B01004
+0	l: addq.l #8,-3(a2,a3.l)	50B2B8FD
+0	l: addq.l #8,$1234.w	50B81234
+0	l: addq.l #8,$12345678	50B912345678
+0	l: addq.w #1,d3	5243
+0	l: addq.w #1,a2	524A
+0	l: addq.w #1,(a1)	5251
+0	l: addq.w #1,(a4)+	525C
+0	l: addq.w #1,-(a5)	5265
+0	l: addq.w #1,-6(a5)	526DFFFA
+0	l: addq.w #1,4(a0,d1)	52701004
+0	l: addq.w #1,-3(a2,a3.l)	5272B8FD
+0	l: addq.w #1,$1234.w	52781234
+0	l: addq.w #1,$12345678	527912345678
+0	l: subq.b #8,d3	5103
+0	l: subq.b #8,(a1)	5111
+0	l: subq.b #8,(a4)+	511C
+0	l: subq.b #8,-(a5)	5125
+0	l: subq.b #8,-6(a5)	512DFFFA
+0	l: subq.b #8,4(a0,d1)	51301004
+0	l: subq.b #8,-3(a2,a3.l)	5132B8FD
+0	l: subq.b #8,$1234.w	51381234
+0	l: subq.b #8,$12345678	513912345678
+0	l: subq.w #8,d3	5143
+0	l: subq.w #8,a2	514A
+0	l: subq.w #8,(a1)	5151
+0	l: subq.w #8,(a4)+	515C
+0	l: subq.w #8,-(a5)	5165
+0	l: subq.w #8,-6(a5)	516DFFFA
+0	l: subq.w #8,4(a0,d1)	51701004
+0	l: subq.w #8,-3(a2,a3.l)	5172B8FD
+0	l: subq.w #8,$1234.w	51781234
+0	l: subq.w #8,$12345678	517912345678
+0	l: subq.l #8,d3	5183
+0	l: subq.l #8,a2	518A
+0	l: subq.l #8,(a1)	5191
+0	l: subq.l #8,(a4)+	519C
+0	l: subq.l #8,-(a5)	51A5
+0	l: subq.l #8,-6(a5)	51ADFFFA
+0	l: subq.l #8,4(a0,d1)	51B01004
+0	l: subq.l #8,-3(a2,a3.l)	51B2B8FD
+0	l: subq.l #8,$1234.w	51B81234
+0	l: subq.l #8,$12345678	51B912345678
+0	l: subq.w #1,d3	5343
+0	l: subq.w #1,a2	534A
+0	l: subq.w #1,(a1)	5351
+0	l: subq.w #1,(a4)+	535C
+0	l: subq.w #1,-(a5)	5365
+0	l: subq.w #1,-6(a5)	536DFFFA
+0	l: subq.w #1,4(a0,d1)	53701004
+0	l: subq.w #1,-3(a2,a3.l)	5372B8FD
+0	l: subq.w #1,$1234.w	53781234
+0	l: subq.w #1,$12345678	537912345678
+0	l: clr.b d3	4203
+0	l: clr.b (a1)	4211
+0	l: clr.b (a4)+	421C
+0	l: clr.b -(a5)	4225
+0	l: clr.b -6(a5)	422DFFFA
+0	l: clr.b 4(a0,d1)	42301004
+0	l: clr.b -3(a2,a3.l)	4232B8FD
+0	l: clr.b $1234.w	42381234
+0	l: clr.b $12345678	423912345678
+0	l: clr.w d3	4243
+0	l: clr.w (a1)	4251
+0	l: clr.w (a4)+	425C
+0	l: clr.w -(a5)	4265
+0	l: clr.w -6(a5)	426DFFFA
+0	l: clr.w 4(a0,d1)	42701004
+0	l: clr.w -3(a2,a3.l)	4272B8FD
+0	l: clr.w $1234.w	42781234
+0	l: clr.w $12345678	427912345678
+0	l: clr.l d3	4283
+0	l: clr.l (a1)	4291
+0	l: clr.l (a4)+	429C
+0	l: clr.l -(a5)	42A5
+0	l: clr.l -6(a5)	42ADFFFA
+0	l: clr.l 4(a0,d1)	42B01004
+0	l: clr.l -3(a2,a3.l)	42B2B8FD
+0	l: clr.l $1234.w	42B81234
+0	l: clr.l $12345678	42B912345678
+0	l: neg.b d3	4403
+0	l: neg.b (a1)	4411
+0	l: neg.b (a4)+	441C
+0	l: neg.b -(a5)	4425
+0	l: neg.b -6(a5)	442DFFFA
+0	l: neg.b 4(a0,d1)	44301004
+0	l: neg.b -3(a2,a3.l)	4432B8FD
+0	l: neg.b $1234.w	44381234
+0	l: neg.b $12345678	443912345678
+0	l: neg.w d3	4443
+0	l: neg.w (a1)	4451
+0	l: neg.w (a4)+	445C
+0	l: neg.w -(a5)	4465
+0	l: neg.w -6(a5)	446DFFFA
+0	l: neg.w 4(a0,d1)	44701004
+0	l: neg.w -3(a2,a3.l)	4472B8FD
+0	l: neg.w $1234.w	44781234
+0	l: neg.w $12345678	447912345678
+0	l: neg.l d3	4483
+0	l: neg.l (a1)	4491
+0	l: neg.l (a4)+	449C
+0	l: neg.l -(a5)	44A5
+0	l: neg.l -6(a5)	44ADFFFA
+0	l: neg.l 4(a0,d1)	44B01004
+0	l: neg.l -3(a2,a3.l)	44B2B8FD
+0	l: neg.l $1234.w	44B81234
+0	l: neg.l $12345678	44B912345678
+0	l: negx.b d3	4003
+0	l: negx.b (a1)	4011
+0	l: negx.b (a4)+	401C
+0	l: negx.b -(a5)	4025
+0	l: negx.b -6(a5)	402DFFFA
+0	l: negx.b 4(a0,d1)	40301004
+0	l: negx.b -3(a2,a3.l)	4032B8FD
+0	l: negx.b $1234.w	40381234
+0	l: negx.b $12345678	403912345678
+0	l: negx.w d3	4043
+0	l: negx.w (a1)	4051
+0	l: negx.w (a4)+	405C
+0	l: negx.w -(a5)	4065
+0	l: negx.w -6(a5)	406DFFFA
+0	l: negx.w 4(a0,d1)	40701004
+0	l: negx.w -3(a2,a3.l)	4072B8FD
+0	l: negx.w $1234.w	40781234
+0	l: negx.w $12345678	407912345678
+0	l: negx.l d3	4083
+0	l: negx.l (a1)	4091
+0	l: negx.l (a4)+	409C
+0	l: negx.l -(a5)	40A5
+0	l: negx.l -6(a5)	40ADFFFA
+0	l: negx.l 4(a0,d1)	40B01004
+0	l: negx.l -3(a2,a3.l)	40B2B8FD
+0	l: negx.l $1234.w	40B81234
+0	l: negx.l $12345678	40B912345678
+0	l: not.b d3	4603
+0	l: not.b (a1)	4611
+0	l: not.b (a4)+	461C
+0	l: not.b -(a5)	4625
+0	l: not.b -6(a5)	462DFFFA
+0	l: not.b 4(a0,d1)	46301004
+0	l: not.b -3(a2,a3.l)	4632B8FD
+0	l: not.b $1234.w	46381234
+0	l: not.b $12345678	463912345678
+0	l: not.w d3	4643
+0	l: not.w (a1)	4651
+0	l: not.w (a4)+	465C
+0	l: not.w -(a5)	4665
+0	l: not.w -6(a5)	466DFFFA
+0	l: not.w 4(a0,d1)	46701004
+0	l: not.w -3(a2,a3.l)	4672B8FD
+0	l: not.w $1234.w	46781234
+0	l: not.w $12345678	467912345678
+0	l: not.l d3	4683
+0	l: not.l (a1)	4691
+0	l: not.l (a4)+	469C
+0	l: not.l -(a5)	46A5
+0	l: not.l -6(a5)	46ADFFFA
+0	l: not.l 4(a0,d1)	46B01004
+0	l: not.l -3(a2,a3.l)	46B2B8FD
+0	l: not.l $1234.w	46B81234
+0	l: not.l $12345678	46B912345678
+0	l: tst.b d3	4A03
+0	l: tst.b (a1)	4A11
+0	l: tst.b (a4)+	4A1C
+0	l: tst.b -(a5)	4A25
+0	l: tst.b -6(a5)	4A2DFFFA
+0	l: tst.b 4(a0,d1)	4A301004
+0	l: tst.b -3(a2,a3.l)	4A32B8FD
+0	l: tst.b $1234.w	4A381234
+0	l: tst.b $12345678	4A3912345678
+0	l: tst.w d3	4A43
+0	l: tst.w (a1)	4A51
+0	l: tst.w (a4)+	4A5C
+0	l: tst.w -(a5)	4A65
+0	l: tst.w -6(a5)	4A6DFFFA
+0	l: tst.w 4(a0,d1)	4A701004
+0	l: tst.w -3(a2,a3.l)	4A72B8FD
+0	l: tst.w $1234.w	4A781234
+0	l: tst.w $12345678	4A7912345678
+0	l: tst.l d3	4A83
+0	l: tst.l (a1)	4A91
+0	l: tst.l (a4)+	4A9C
+0	l: tst.l -(a5)	4AA5
+0	l: tst.l -6(a5)	4AADFFFA
+0	l: tst.l 4(a0,d1)	4AB01004
+0	l: tst.l -3(a2,a3.l)	4AB2B8FD
+0	l: tst.l $1234.w	4AB81234
+0	l: tst.l $12345678	4AB912345678
+0	l: move.b d3,d1	1203
+0	l: move.b (a1),d1	1211
+0	l: move.b (a4)+,d1	121C
+0	l: move.b -(a5),d1	1225
+0	l: move.b -6(a5),d1	122DFFFA
+0	l: move.b 4(a0,d1),d1	12301004
+0	l: move.b -3(a2,a3.l),d1	1232B8FD
+0	l: move.b $1234.w,d1	12381234
+0	l: move.b $12345678,d1	123912345678
+0	l: move.b l(pc),d1	123AFFFE
+0	l: move.b l(pc,d2.w),d1	123B20FE
+0	l: move.b #$12,d1	123C0012
+0	l: move.w d3,d1	3203
+0	l: move.w a2,d1	320A
+0	l: move.w (a1),d1	3211
+0	l: move.w (a4)+,d1	321C
+0	l: move.w -(a5),d1	3225
+0	l: move.w -6(a5),d1	322DFFFA
+0	l: move.w 4(a0,d1),d1	32301004
+0	l: move.w -3(a2,a3.l),d1	3232B8FD
+0	l: move.w $1234.w,d1	32381234
+0	l: move.w $12345678,d1	323912345678
+0	l: move.w l(pc),d1	323AFFFE
+0	l: move.w l(pc,d2.w),d1	323B20FE
+0	l: move.w #$12,d1	323C0012
+0	l: move.l d3,d1	2203
+0	l: move.l a2,d1	220A
+0	l: move.l (a1),d1	2211
+0	l: move.l (a4)+,d1	221C
+0	l: move.l -(a5),d1	2225
+0	l: move.l -6(a5),d1	222DFFFA
+0	l: move.l 4(a0,d1),d1	22301004
+0	l: move.l -3(a2,a3.l),d1	2232B8FD
+0	l: move.l $1234.w,d1	22381234
+0	l: move.l $12345678,d1	223912345678
+0	l: move.l l(pc),d1	223AFFFE
+0	l: move.l l(pc,d2.w),d1	223B20FE
+0	l: move.l #$12,d1	223C00000012
+0	l: move.b d1,d3	1601
+0	l: move.b d1,(a1)	1281
+0	l: move.b d1,(a4)+	18C1
+0	l: move.b d1,-(a5)	1B01
+0	l: move.b d1,-6(a5)	1B41FFFA
+0	l: move.b d1,4(a0,d1)	11811004
+0	l: move.b d1,-3(a2,a3.l)	1581B8FD
+0	l: move.b d1,$1234.w	11C11234
+0	l: move.b d1,$12345678	13C112345678
+0	l: move.w d1,d3	3601
+0	l: move.w d1,a2	3441
+0	l: move.w d1,(a1)	3281
+0	l: move.w d1,(a4)+	38C1
+0	l: move.w d1,-(a5)	3B01
+0	l: move.w d1,-6(a5)	3B41FFFA
+0	l: move.w d1,4(a0,d1)	31811004
+0	l: move.w d1,-3(a2,a3.l)	3581B8FD
+0	l: move.w d1,$1234.w	31C11234
+0	l: move.w d1,$12345678	33C112345678
+0	l: move.l d1,d3	2601
+0	l: move.l d1,a2	2441
+0	l: move.l d1,(a1)	2281
+0	l: move.l d1,(a4)+	28C1
+0	l: move.l d1,-(a5)	2B01
+0	l: move.l d1,-6(a5)	2B41FFFA
+0	l: move.l d1,4(a0,d1)	21811004
+0	l: move.l d1,-3(a2,a3.l)	2581B8FD
+0	l: move.l d1,$1234.w	21C11234
+0	l: move.l d1,$12345678	23C112345678
+0	l: move.b d3,-(a3)	1703
+0	l: move.b (a1),-(a3)	1711
+0	l: move.b (a4)+,-(a3)	171C
+0	l: move.b -(a5),-(a3)	1725
+0	l: move.b -6(a5),-(a3)	172DFFFA
+0	l: move.b 4(a0,d1),-(a3)	17301004
+0	l: move.b -3(a2,a3.l),-(a3)	1732B8FD
+0	l: move.b $1234.w,-(a3)	17381234
+0	l: move.b $12345678,-(a3)	173912345678
+0	l: move.b l(pc),-(a3)	173AFFFE
+0	l: move.b l(pc,d2.w),-(a3)	173B20FE
+0	l: move.b #$12,-(a3)	173C0012
+0	l: move.w d3,-(a3)	3703
+0	l: move.w a2,-(a3)	370A
+0	l: move.w (a1),-(a3)	3711
+0	l: move.w (a4)+,-(a3)	371C
+0	l: move.w -(a5),-(a3)	3725
+0	l: move.w -6(a5),-(a3)	372DFFFA
+0	l: move.w 4(a0,d1),-(a3)	37301004
+0	l: move.w -3(a2,a3.l),-(a3)	3732B8FD
+0	l: move.w $1234.w,-(a3)	37381234
+0	l: move.w $12345678,-(a3)	373912345678
+0	l: move.w l(pc),-(a3)	373AFFFE
+0	l: move.w l(pc,d2.w),-(a3)	373B20FE
+0	l: move.w #$12,-(a3)	373C0012
+0	l: move.l d3,-(a3)	2703
+0	l: move.l a2,-(a3)	270A
+0	l: move.l (a1),-(a3)	2711
+0	l: move.l (a4)+,-(a3)	271C
+0	l: move.l -(a5),-(a3)	2725
+0	l: move.l -6(a5),-(a3)	272DFFFA
+0	l: move.l 4(a0,d1),-(a3)	27301004
+0	l: move.l -3(a2,a3.l),-(a3)	2732B8FD
+0	l: move.l $1234.w,-(a3)	27381234
+0	l: move.l $12345678,-(a3)	273912345678
+0	l: move.l l(pc),-(a3)	273AFFFE
+0	l: move.l l(pc,d2.w),-(a3)	273B20FE
+0	l: move.l #$12,-(a3)	273C00000012
+0	l: move.b 2(a1),d3	16290002
+0	l: move.b 2(a1),(a1)	12A90002
+0	l: move.b 2(a1),(a4)+	18E90002
+0	l: move.b 2(a1),-(a5)	1B290002
+0	l: move.b 2(a1),-6(a5)	1B690002FFFA
+0	l: move.b 2(a1),4(a0,d1)	11A900021004
+0	l: move.b 2(a1),-3(a2,a3.l)	15A90002B8FD
+0	l: move.b 2(a1),$1234.w	11E900021234
+0	l: move.b 2(a1),$12345678	13E9000212345678
+0	l: move.w 2(a1),d3	36290002
+0	l: move.w 2(a1),a2	34690002
+0	l: move.w 2(a1),(a1)	32A90002
+0	l: move.w 2(a1),(a4)+	38E90002
+0	l: move.w 2(a1),-(a5)	3B290002
+0	l: move.w 2(a1),-6(a5)	3B690002FFFA
+0	l: move.w 2(a1),4(a0,d1)	31A900021004
+0	l: move.w 2(a1),-3(a2,a3.l)	35A90002B8FD
+0	l: move.w 2(a1),$1234.w	31E900021234
+0	l: move.w 2(a1),$12345678	33E9000212345678
+0	l: move.l 2(a1),d3	26290002
+0	l: move.l 2(a1),a2	24690002
+0	l: move.l 2(a1),(a1)	22A90002
+0	l: move.l 2(a1),(a4)+	28E90002
+0	l: move.l 2(a1),-(a5)	2B290002
+0	l: move.l 2(a1),-6(a5)	2B690002FFFA
+0	l: move.l 2(a1),4(a0,d1)	21A900021004
+0	l: move.l 2(a1),-3(a2,a3.l)	25A90002B8FD
+0	l: move.l 2(a1),$1234.w	21E900021234
+0	l: move.l 2(a1),$12345678	23E9000212345678
+0	l: move.b #5,d3	163C0005
+0	l: move.b #5,(a1)	12BC0005
+0	l: move.b #5,(a4)+	18FC0005
+0	l: move.b #5,-(a5)	1B3C0005
+0	l: move.b #5,-6(a5)	1B7C0005FFFA
+0	l: move.b #5,4(a0,d1)	11BC00051004
+0	l: move.b #5,-3(a2,a3.l)	15BC0005B8FD
+0	l: move.b #5,$1234.w	11FC00051234
+0	l: move.b #5,$12345678	13FC000512345678
+0	l: move.w #5,d3	363C0005
+0	l: move.w #5,a2	347C0005
+0	l: move.w #5,(a1)	32BC0005
+0	l: move.w #5,(a4)+	38FC0005
+0	l: move.w #5,-(a5)	3B3C0005
+0	l: move.w #5,-6(a5)	3B7C0005FFFA
+0	l: move.w #5,4(a0,d1)	31BC00051004
+0	l: move.w #5,-3(a2,a3.l)	35BC0005B8FD
+0	l: move.w #5,$1234.w	31FC00051234
+0	l: move.w #5,$12345678	33FC000512345678
+0	l: move.l #5,d3	263C00000005
+0	l: move.l #5,a2	247C00000005
+0	l: move.l #5,(a1)	22BC00000005
+0	l: move.l #5,(a4)+	28FC00000005
+0	l: move.l #5,-(a5)	2B3C00000005
+0	l: move.l #5,-6(a5)	2B7C00000005FFFA
+0	l: move.l #5,4(a0,d1)	21BC000000051004
+0	l: move.l #5,-3(a2,a3.l)	25BC00000005B8FD
+0	l: move.l #5,$1234.w	21FC000000051234
+0	l: move.l #5,$12345678	23FC0000000512345678
+0	l: mulu.w d3,d6	CCC3
+0	l: mulu.w (a1),d6	CCD1
+0	l: mulu.w (a4)+,d6	CCDC
+0	l: mulu.w -(a5),d6	CCE5
+0	l: mulu.w -6(a5),d6	CCEDFFFA
+0	l: mulu.w 4(a0,d1),d6	CCF01004
+0	l: mulu.w -3(a2,a3.l),d6	CCF2B8FD
+0	l: mulu.w $1234.w,d6	CCF81234
+0	l: mulu.w $12345678,d6	CCF912345678
+0	l: mulu.w l(pc),d6	CCFAFFFE
+0	l: mulu.w l(pc,d2.w),d6	CCFB20FE
+0	l: mulu.w #$12,d6	CCFC0012
+0	l: muls.w d3,d6	CDC3
+0	l: muls.w (a1),d6	CDD1
+0	l: muls.w (a4)+,d6	CDDC
+0	l: muls.w -(a5),d6	CDE5
+0	l: muls.w -6(a5),d6	CDEDFFFA
+0	l: muls.w 4(a0,d1),d6	CDF01004
+0	l: muls.w -3(a2,a3.l),d6	CDF2B8FD
+0	l: muls.w $1234.w,d6	CDF81234
+0	l: muls.w $12345678,d6	CDF912345678
+0	l: muls.w l(pc),d6	CDFAFFFE
+0	l: muls.w l(pc,d2.w),d6	CDFB20FE
+0	l: muls.w #$12,d6	CDFC0012
+0	l: divu.w d3,d6	8CC3
+0	l: divu.w (a1),d6	8CD1
+0	l: divu.w (a4)+,d6	8CDC
+0	l: divu.w -(a5),d6	8CE5
+0	l: divu.w -6(a5),d6	8CEDFFFA
+0	l: divu.w 4(a0,d1),d6	8CF01004
+0	l: divu.w -3(a2,a3.l),d6	8CF2B8FD
+0	l: divu.w $1234.w,d6	8CF81234
+0	l: divu.w $12345678,d6	8CF912345678
+0	l: divu.w l(pc),d6	8CFAFFFE
+0	l: divu.w l(pc,d2.w),d6	8CFB20FE
+0	l: divu.w #$12,d6	8CFC0012
+0	l: divs.w d3,d6	8DC3
+0	l: divs.w (a1),d6	8DD1
+0	l: divs.w (a4)+,d6	8DDC
+0	l: divs.w -(a5),d6	8DE5
+0	l: divs.w -6(a5),d6	8DEDFFFA
+0	l: divs.w 4(a0,d1),d6	8DF01004
+0	l: divs.w -3(a2,a3.l),d6	8DF2B8FD
+0	l: divs.w $1234.w,d6	8DF81234
+0	l: divs.w $12345678,d6	8DF912345678
+0	l: divs.w l(pc),d6	8DFAFFFE
+0	l: divs.w l(pc,d2.w),d6	8DFB20FE
+0	l: divs.w #$12,d6	8DFC0012
+0	l: chk.w d3,d6	4D83
+0	l: chk.w (a1),d6	4D91
+0	l: chk.w (a4)+,d6	4D9C
+0	l: chk.w -(a5),d6	4DA5
+0	l: chk.w -6(a5),d6	4DADFFFA
+0	l: chk.w 4(a0,d1),d6	4DB01004
+0	l: chk.w -3(a2,a3.l),d6	4DB2B8FD
+0	l: chk.w $1234.w,d6	4DB81234
+0	l: chk.w $12345678,d6	4DB912345678
+0	l: chk.w l(pc),d6	4DBAFFFE
+0	l: chk.w l(pc,d2.w),d6	4DBB20FE
+0	l: chk.w #$12,d6	4DBC0012
+0	l: lea (a1),a1	43D1
+0	l: lea -6(a5),a1	43EDFFFA
+0	l: lea 4(a0,d1),a1	43F01004
+0	l: lea -3(a2,a3.l),a1	43F2B8FD
+0	l: lea $1234.w,a1	43F81234
+0	l: lea $12345678,a1	43F912345678
+0	l: lea l(pc),a1	43FAFFFE
+0	l: lea l(pc,d2.w),a1	43FB20FE
+0	l: jmp (a1)	4ED1
+0	l: jmp -6(a5)	4EEDFFFA
+0	l: jmp 4(a0,d1)	4EF01004
+0	l: jmp -3(a2,a3.l)	4EF2B8FD
+0	l: jmp $1234.w	4EF81234
+0	l: jmp $12345678	4EF912345678
+0	l: jmp l(pc)	4EFAFFFE
+0	l: jmp l(pc,d2.w)	4EFB20FE
+0	l: jsr (a1)	4E91
+0	l: jsr -6(a5)	4EADFFFA
+0	l: jsr 4(a0,d1)	4EB01004
+0	l: jsr -3(a2,a3.l)	4EB2B8FD
+0	l: jsr $1234.w	4EB81234
+0	l: jsr $12345678	4EB912345678
+0	l: jsr l(pc)	4EBAFFFE
+0	l: jsr l(pc,d2.w)	4EBB20FE
+0	l: pea (a1)	4851
+0	l: pea -6(a5)	486DFFFA
+0	l: pea 4(a0,d1)	48701004
+0	l: pea -3(a2,a3.l)	4872B8FD
+0	l: pea $1234.w	48781234
+0	l: pea $12345678	487912345678
+0	l: pea l(pc)	487AFFFE
+0	l: pea l(pc,d2.w)	487B20FE
+0	l: btst d1,d3	0303
+0	l: btst d1,(a1)	0311
+0	l: btst d1,(a4)+	031C
+0	l: btst d1,-(a5)	0325
+0	l: btst d1,-6(a5)	032DFFFA
+0	l: btst d1,4(a0,d1)	03301004
+0	l: btst d1,-3(a2,a3.l)	0332B8FD
+0	l: btst d1,$1234.w	03381234
+0	l: btst d1,$12345678	033912345678
+0	l: btst d1,l(pc)	033AFFFE
+0	l: btst d1,l(pc,d2.w)	033B20FE
+0	l: btst d1,#$12	033C0012
+0	l: btst #5,d3	08030005
+0	l: btst #5,(a1)	08110005
+0	l: btst #5,(a4)+	081C0005
+0	l: btst #5,-(a5)	08250005
+0	l: btst #5,-6(a5)	082D0005FFFA
+0	l: btst #5,4(a0,d1)	083000051004
+0	l: btst #5,-3(a2,a3.l)	08320005B8FD
+0	l: btst #5,$1234.w	083800051234
+0	l: btst #5,$12345678	0839000512345678
+0	l: btst #5,l(pc)	083A0005FFFC
+0	l: btst #5,l(pc,d2.w)	083B000520FC
+0	l: bchg d1,d3	0343
+0	l: bchg d1,(a1)	0351
+0	l: bchg d1,(a4)+	035C
+0	l: bchg d1,-(a5)	0365
+0	l: bchg d1,-6(a5)	036DFFFA
+0	l: bchg d1,4(a0,d1)	03701004
+0	l: bchg d1,-3(a2,a3.l)	0372B8FD
+0	l: bchg d1,$1234.w	03781234
+0	l: bchg d1,$12345678	037912345678
+0	l: bchg #5,d3	08430005
+0	l: bchg #5,(a1)	08510005
+0	l: bchg #5,(a4)+	085C0005
+0	l: bchg #5,-(a5)	08650005
+0	l: bchg #5,-6(a5)	086D0005FFFA
+0	l: bchg #5,4(a0,d1)	087000051004
+0	l: bchg #5,-3(a2,a3.l)	08720005B8FD
+0	l: bchg #5,$1234.w	087800051234
+0	l: bchg #5,$12345678	0879000512345678
+0	l: bclr d1,d3	0383
+0	l: bclr d1,(a1)	0391
+0	l: bclr d1,(a4)+	039C
+0	l: bclr d1,-(a5)	03A5
+0	l: bclr d1,-6(a5)	03ADFFFA
+0	l: bclr d1,4(a0,d1)	03B01004
+0	l: bclr d1,-3(a2,a3.l)	03B2B8FD
+0	l: bclr d1,$1234.w	03B81234
+0	l: bclr d1,$12345678	03B912345678
+0	l: bclr #5,d3	08830005
+0	l: bclr #5,(a1)	08910005
+0	l: bclr #5,(a4)+	089C0005
+0	l: bclr #5,-(a5)	08A50005
+0	l: bclr #5,-6(a5)	08AD0005FFFA
+0	l: bclr #5,4(a0,d1)	08B000051004
+0	l: bclr #5,-3(a2,a3.l)	08B20005B8FD
+0	l: bclr #5,$1234.w	08B800051234
+0	l: bclr #5,$12345678	08B9000512345678
+0	l: bset d1,d3	03C3
+0	l: bset d1,(a1)	03D1
+0	l: bset d1,(a4)+	03DC
+0	l: bset d1,-(a5)	03E5
+0	l: bset d1,-6(a5)	03EDFFFA
+0	l: bset d1,4(a0,d1)	03F01004
+0	l: bset d1,-3(a2,a3.l)	03F2B8FD
+0	l: bset d1,$1234.w	03F81234
+0	l: bset d1,$12345678	03F912345678
+0	l: bset #5,d3	08C30005
+0	l: bset #5,(a1)	08D10005
+0	l: bset #5,(a4)+	08DC0005
+0	l: bset #5,-(a5)	08E50005
+0	l: bset #5,-6(a5)	08ED0005FFFA
+0	l: bset #5,4(a0,d1)	08F000051004
+0	l: bset #5,-3(a2,a3.l)	08F20005B8FD
+0	l: bset #5,$1234.w	08F800051234
+0	l: bset #5,$12345678	08F9000512345678
+0	l: tas d3	4AC3
+0	l: tas (a1)	4AD1
+0	l: tas (a4)+	4ADC
+0	l: tas -(a5)	4AE5
+0	l: tas -6(a5)	4AEDFFFA
+0	l: tas 4(a0,d1)	4AF01004
+0	l: tas -3(a2,a3.l)	4AF2B8FD
+0	l: tas $1234.w	4AF81234
+0	l: tas $12345678	4AF912345678
+0	l: nbcd d3	4803
+0	l: nbcd (a1)	4811
+0	l: nbcd (a4)+	481C
+0	l: nbcd -(a5)	4825
+0	l: nbcd -6(a5)	482DFFFA
+0	l: nbcd 4(a0,d1)	48301004
+0	l: nbcd -3(a2,a3.l)	4832B8FD
+0	l: nbcd $1234.w	48381234
+0	l: nbcd $12345678	483912345678
+0	 st d1	50C1
+0	 st -(a2)	50E2
+0	 sf d1	51C1
+0	 sf -(a2)	51E2
+0	 shi d1	52C1
+0	 shi -(a2)	52E2
+0	 sls d1	53C1
+0	 sls -(a2)	53E2
+0	 scc d1	54C1
+0	 scc -(a2)	54E2
+0	 scs d1	55C1
+0	 scs -(a2)	55E2
+0	 sne d1	56C1
+0	 sne -(a2)	56E2
+0	 seq d1	57C1
+0	 seq -(a2)	57E2
+0	 svc d1	58C1
+0	 svc -(a2)	58E2
+0	 svs d1	59C1
+0	 svs -(a2)	59E2
+0	 spl d1	5AC1
+0	 spl -(a2)	5AE2
+0	 smi d1	5BC1
+0	 smi -(a2)	5BE2
+0	 sge d1	5CC1
+0	 sge -(a2)	5CE2
+0	 slt d1	5DC1
+0	 slt -(a2)	5DE2
+0	 sgt d1	5EC1
+0	 sgt -(a2)	5EE2
+0	 sle d1	5FC1
+0	 sle -(a2)	5FE2
+0	 shs d1	54C1
+0	 shs -(a2)	54E2
+0	 slo d1	55C1
+0	 slo -(a2)	55E2
+0	 asl.b #3,d1	E701
+0	 asl.b d2,d1	E521
+0	 asl.b #8,d7	E107
+0	 asl.w #3,d1	E741
+0	 asl.w d2,d1	E561
+0	 asl.w #8,d7	E147
+0	 asl.l #3,d1	E781
+0	 asl.l d2,d1	E5A1
+0	 asl.l #8,d7	E187
+0	 asl (a1)	E1D1
+0	 asl.w -4(a5)	E1EDFFFC
+0	 asr.b #3,d1	E601
+0	 asr.b d2,d1	E421
+0	 asr.b #8,d7	E007
+0	 asr.w #3,d1	E641
+0	 asr.w d2,d1	E461
+0	 asr.w #8,d7	E047
+0	 asr.l #3,d1	E681
+0	 asr.l d2,d1	E4A1
+0	 asr.l #8,d7	E087
+0	 asr (a1)	E0D1
+0	 asr.w -4(a5)	E0EDFFFC
+0	 lsl.b #3,d1	E709
+0	 lsl.b d2,d1	E529
+0	 lsl.b #8,d7	E10F
+0	 lsl.w #3,d1	E749
+0	 lsl.w d2,d1	E569
+0	 lsl.w #8,d7	E14F
+0	 lsl.l #3,d1	E789
+0	 lsl.l d2,d1	E5A9
+0	 lsl.l #8,d7	E18F
+0	 lsl (a1)	E3D1
+0	 lsl.w -4(a5)	E3EDFFFC
+0	 lsr.b #3,d1	E609
+0	 lsr.b d2,d1	E429
+0	 lsr.b #8,d7	E00F
+0	 lsr.w #3,d1	E649
+0	 lsr.w d2,d1	E469
+0	 lsr.w #8,d7	E04F
+0	 lsr.l #3,d1	E689
+0	 lsr.l d2,d1	E4A9
+0	 lsr.l #8,d7	E08F
+0	 lsr (a1)	E2D1
+0	 lsr.w -4(a5)	E2EDFFFC
+0	 rol.b #3,d1	E719
+0	 rol.b d2,d1	E539
+0	 rol.b #8,d7	E11F
+0	 rol.w #3,d1	E759
+0	 rol.w d2,d1	E579
+0	 rol.w #8,d7	E15F
+0	 rol.l #3,d1	E799
+0	 rol.l d2,d1	E5B9
+0	 rol.l #8,d7	E19F
+0	 rol (a1)	E7D1
+0	 rol.w -4(a5)	E7EDFFFC
+0	 ror.b #3,d1	E619
+0	 ror.b d2,d1	E439
+0	 ror.b #8,d7	E01F
+0	 ror.w #3,d1	E659
+0	 ror.w d2,d1	E479
+0	 ror.w #8,d7	E05F
+0	 ror.l #3,d1	E699
+0	 ror.l d2,d1	E4B9
+0	 ror.l #8,d7	E09F
+0	 ror (a1)	E6D1
+0	 ror.w -4(a5)	E6EDFFFC
+0	 roxl.b #3,d1	E711
+0	 roxl.b d2,d1	E531
+0	 roxl.b #8,d7	E117
+0	 roxl.w #3,d1	E751
+0	 roxl.w d2,d1	E571
+0	 roxl.w #8,d7	E157
+0	 roxl.l #3,d1	E791
+0	 roxl.l d2,d1	E5B1
+0	 roxl.l #8,d7	E197
+0	 roxl (a1)	E5D1
+0	 roxl.w -4(a5)	E5EDFFFC
+0	 roxr.b #3,d1	E611
+0	 roxr.b d2,d1	E431
+0	 roxr.b #8,d7	E017
+0	 roxr.w #3,d1	E651
+0	 roxr.w d2,d1	E471
+0	 roxr.w #8,d7	E057
+0	 roxr.l #3,d1	E691
+0	 roxr.l d2,d1	E4B1
+0	 roxr.l #8,d7	E097
+0	 roxr (a1)	E4D1
+0	 roxr.w -4(a5)	E4EDFFFC
+0	 addx.b d1,d2	D501
+0	 addx.b -(a1),-(a2)	D509
+0	 subx.b d1,d2	9501
+0	 subx.b -(a1),-(a2)	9509
+0	 cmpm.b (a1)+,(a2)+	B509
+0	 cmp.b (a1)+,(a2)+	B509
+0	 addx.w d1,d2	D541
+0	 addx.w -(a1),-(a2)	D549
+0	 subx.w d1,d2	9541
+0	 subx.w -(a1),-(a2)	9549
+0	 cmpm.w (a1)+,(a2)+	B549
+0	 cmp.w (a1)+,(a2)+	B549
+0	 addx.l d1,d2	D581
+0	 addx.l -(a1),-(a2)	D589
+0	 subx.l d1,d2	9581
+0	 subx.l -(a1),-(a2)	9589
+0	 cmpm.l (a1)+,(a2)+	B589
+0	 cmp.l (a1)+,(a2)+	B589
+0	 abcd d1,d2	C501
+0	 abcd -(a1),-(a2)	C509
+0	 sbcd d1,d2	8501
+0	 sbcd -(a1),-(a2)	8509
+0	 nop	4E71
+0	 rts	4E75
+0	 rte	4E73
+0	 rtr	4E77
+0	 reset	4E70
+0	 trapv	4E76
+0	 illegal	4AFC
+0	 exg d1,d2	C342
+0	 exg a1,a2	C34A
+0	 exg d1,a2	C38A
+0	 exg a1,d2	C589
+0	 swap d3	4843
+0	 ext.w d3	4883
+0	 ext.l d3	48C3
+0	 ext d3	4883
+0	 link a5,#-20	4E55FFEC
+0	 link.w a6,#0	4E560000
+0	 unlk a5	4E5D
+0	 trap #15	4E4F
+0	 stop #$2700	4E722700
+0	 moveq #0,d0	7000
+0	 moveq #-1,d7	7EFF
+0	 moveq #127,d2	747F
+0	 move sr,d1	40C1
+0	 move d1,sr	46C1
+0	 move #$1234,sr	46FC1234
+0	 move (a1)+,ccr	44D9
+0	 move usp,a1	4E69
+0	 move a1,usp	4E61
+0	 ori #1,ccr	003C0001
+0	 andi #$f8ff,sr	027CF8FF
+0	 eori.b #3,ccr	0A3C0003
+0	 or #1,ccr	003C0001
+0	 movep.w d1,4(a2)	038A0004
+0	 movep.l d1,4(a2)	03CA0004
+0	 movep.w 4(a2),d1	030A0004
+0	 movep.l 4(a2),d1	034A0004
+0	 movem.l d0-d7/a0-a6,-(sp)	48E7FFFE
+0	 movem.l (sp)+,d0-d7/a0-a6	4CDF7FFF
+0	 movem.w d1/a3,(a1)	48910802
+0	 movem.l d2-d4/a5,10(a3)	48EB201C000A
+0	 movem.l $100.w,d0/d1	4CF800030100
+0	 movem.w (a1),a0-a2/d7	4C910780
+0	 movem.l d3,-(a7)	48E71000
+0	 movem.l (a7)+,d3	4CDF0008
+0	 MOVEM.L D0-D1/A0-A1,-(SP)	48E7C0C0
+0	l: movem.w l(pc),d0-d3	4CBA000FFFFC
+0	l: nop\n bra.s l	4E7160FC
+0	 bra.w l\n nop\nl: nop	600000044E714E71
+0	 bra.b l\n nop\nl: nop	60024E714E71
+0	l: nop\n bsr.s l	4E7161FC
+0	 bsr.w l\n nop\nl: nop	610000044E714E71
+0	 bsr.b l\n nop\nl: nop	61024E714E71
+0	l: nop\n bhi.s l	4E7162FC
+0	 bhi.w l\n nop\nl: nop	620000044E714E71
+0	 bhi.b l\n nop\nl: nop	62024E714E71
+0	l: nop\n bls.s l	4E7163FC
+0	 bls.w l\n nop\nl: nop	630000044E714E71
+0	 bls.b l\n nop\nl: nop	63024E714E71
+0	l: nop\n bcc.s l	4E7164FC
+0	 bcc.w l\n nop\nl: nop	640000044E714E71
+0	 bcc.b l\n nop\nl: nop	64024E714E71
+0	l: nop\n bcs.s l	4E7165FC
+0	 bcs.w l\n nop\nl: nop	650000044E714E71
+0	 bcs.b l\n nop\nl: nop	65024E714E71
+0	l: nop\n bne.s l	4E7166FC
+0	 bne.w l\n nop\nl: nop	660000044E714E71
+0	 bne.b l\n nop\nl: nop	66024E714E71
+0	l: nop\n beq.s l	4E7167FC
+0	 beq.w l\n nop\nl: nop	670000044E714E71
+0	 beq.b l\n nop\nl: nop	67024E714E71
+0	l: nop\n bvc.s l	4E7168FC
+0	 bvc.w l\n nop\nl: nop	680000044E714E71
+0	 bvc.b l\n nop\nl: nop	68024E714E71
+0	l: nop\n bvs.s l	4E7169FC
+0	 bvs.w l\n nop\nl: nop	690000044E714E71
+0	 bvs.b l\n nop\nl: nop	69024E714E71
+0	l: nop\n bpl.s l	4E716AFC
+0	 bpl.w l\n nop\nl: nop	6A0000044E714E71
+0	 bpl.b l\n nop\nl: nop	6A024E714E71
+0	l: nop\n bmi.s l	4E716BFC
+0	 bmi.w l\n nop\nl: nop	6B0000044E714E71
+0	 bmi.b l\n nop\nl: nop	6B024E714E71
+0	l: nop\n bge.s l	4E716CFC
+0	 bge.w l\n nop\nl: nop	6C0000044E714E71
+0	 bge.b l\n nop\nl: nop	6C024E714E71
+0	l: nop\n blt.s l	4E716DFC
+0	 blt.w l\n nop\nl: nop	6D0000044E714E71
+0	 blt.b l\n nop\nl: nop	6D024E714E71
+0	l: nop\n bgt.s l	4E716EFC
+0	 bgt.w l\n nop\nl: nop	6E0000044E714E71
+0	 bgt.b l\n nop\nl: nop	6E024E714E71
+0	l: nop\n ble.s l	4E716FFC
+0	 ble.w l\n nop\nl: nop	6F0000044E714E71
+0	 ble.b l\n nop\nl: nop	6F024E714E71
+0	l: nop\n bhs.s l	4E7164FC
+0	 bhs.w l\n nop\nl: nop	640000044E714E71
+0	 bhs.b l\n nop\nl: nop	64024E714E71
+0	l: nop\n blo.s l	4E7165FC
+0	 blo.w l\n nop\nl: nop	650000044E714E71
+0	 blo.b l\n nop\nl: nop	65024E714E71
+0	l: nop\n dbra d4,l	4E7151CCFFFC
+0	l: nop\n dbt d4,l	4E7150CCFFFC
+0	l: nop\n dbf d4,l	4E7151CCFFFC
+0	l: nop\n dbhi d4,l	4E7152CCFFFC
+0	l: nop\n dbls d4,l	4E7153CCFFFC
+0	l: nop\n dbcc d4,l	4E7154CCFFFC
+0	l: nop\n dbcs d4,l	4E7155CCFFFC
+0	l: nop\n dbne d4,l	4E7156CCFFFC
+0	l: nop\n dbeq d4,l	4E7157CCFFFC
+0	l: nop\n dbvc d4,l	4E7158CCFFFC
+0	l: nop\n dbvs d4,l	4E7159CCFFFC
+0	l: nop\n dbpl d4,l	4E715ACCFFFC
+0	l: nop\n dbmi d4,l	4E715BCCFFFC
+0	l: nop\n dbge d4,l	4E715CCCFFFC
+0	l: nop\n dblt d4,l	4E715DCCFFFC
+0	l: nop\n dbgt d4,l	4E715ECCFFFC
+0	l: nop\n dble d4,l	4E715FCCFFFC
+0	 dc.b 1,2,3	010203
+0	 dc.b "abc",0	61626300
+0	 dc.b "it""s",$ff	69742273FF
+0	 dc.w 1,-1,$ffff	0001FFFFFFFF
+0	 dc.l 1,-1,"abcd"	00000001FFFFFFFF61626364
+0	 dc.b 'a','b',10	61620A
+0	 move.b #'a',d0	103C0061
+0	 move.l #'FORM',d0	203C464F524D
+0	 ds.b 3\n dc.b 1	00000001
+0	 ds.w 2\n dc.w 1	000000000001
+0	 ds.l 1\n dc.w 1	000000000001
+0	 dcb.b 3,7	070707
+0	 dcb.w 2,$1234	12341234
+0	 dc.b 1\n even\n dc.b 2	010002
+0	a equ 5\n moveq #a,d0	7005
+0	a = 5\nb = a*2+1\n move.w #b,d0	303C000B
+0	a set 1\na set a+1\n moveq #a,d0	7002
+0	 moveq #(1+2)*3,d0	7009
+0	 moveq #1<<4|1,d0	7011
+0	 moveq #$ff&15,d0	700F
+0	 moveq #100/7,d0	700E
+0	 moveq #-3+5,d0	7002
+0	 move.l #~0,d0	203CFFFFFFFF
+0	 move.w #%1010,d0	303C000A
+0	 move.w #@17,d0	303C000F
+0	 move.l #$12345678>>8,d0	203C00123456
+0	l: dc.w e-l\n nop\ne: nop	00044E714E71
+0	l: nop\n dc.w *-l	4E710002
+0	 move.w e-l(a0),d0\nl: nop\ne: nop	302800024E714E71
+0	a: nop\n1$: bra.s 1$\nb: nop\n1$: bra.s 1$	4E7160FE4E7160FE
+0	; comment\n* comment\n nop ; comment\n nop comment	4E714E71
+0	 move.l  d0,d1  ; x	2200
+0	l nop\n bra.s l	4E7160FC
+0	a equ 1\n ifeq a\n nop\n else\n rts\n endc	4E75
+0	 ifd a\n nop\n endc\n rts	4E75
+0	a=1\n ifne a\n ifeq a\n nop\n endc\n rts\n endc	4E75
+0	 cnop 0,4\n dc.w 1\n cnop 0,4\n dc.w 2	00014E710002
+0	 jsr -552(a6)	4EAEFDD8
+0	 move.l 4.w,a6	2C780004
+0	 move.l (4).w,a6	2C780004
+0	 move.l ($12345).l,d0	203900012345
+0	 move.w (4,a1),d0	30290004
+0	 move.w (4,a1,d2.w),d0	30312004
+0	 move.w (a1,d2.l),d0	30312800
+0	 move.w 0(a1,d2.w),d0	30312000
+0	l: move.w (l,pc),d0	303AFFFE
+0	l: move.w (l,pc,d1.w),d0	303B10FE
+0	a equ 4\n move.l a(a5),d0\n move.l (a+4)(a5),d0\n move.l -a(a5),d0	202D0004202D0008202DFFFC
+0	 move.w 4+4(a0),d1	32280008
+0	 move.w -(a0),d1	3220
+0	 move.w (1+2)*2(a0),d1	32280006
+0	 bra.w l\n dc.b 1\n even\nl: rts	6000000401004E75
+0	 dc.b 1\n nop	01004E71
+20	 bra.l l\n nop\nl: nop	60FF000000064E714E71
+20	 beq.l l\n nop\nl: nop	67FF000000064E714E71
+20	 extb.l d2	49C2
+20	 link.l a5,#-70000	480DFFFEEE90
+20	 mulu.l d1,d2	4C012002
+20	 muls.l (a1),d2	4C112802
+20	 mulu.l d1,d3:d2	4C012403
+20	 muls.l #1234567,d3:d2	4C3C2C030012D687
+20	 divu.l d1,d2	4C412002
+20	 divs.l d1,d3:d2	4C412C03
+20	 divul.l d1,d3:d2	4C412003
+20	 divsl.l d1,d3:d2	4C412803
+20	 divul.l d1,d2	4C412002
+20	 chk.l d1,d2	4501
+20	 rtd #8	4E740008
+20	 bkpt #3	484B
+20	 trapeq	57FC
+20	 trapne.w #5	56FA0005
+20	 trapcc.l #70000	54FB00011170
+20	 pack d1,d2,#$30	85410030
+20	 unpk -(a1),-(a2),#$30	85890030
+20	 cas.b d1,d2,(a3)	0AD30081
+20	 cas.w d1,d2,4(a3)	0CEB00810004
+20	 cas.l d1,d2,$100.w	0EF800810100
+20	 cmp2.w (a1),d3	02D13000
+20	 chk2.l 4(a1),a2	04E9A8000004
+20	 cmp2.b (a1),d3	00D13000
+20	 movec cacr,d0	4E7A0002
+20	 movec d1,vbr	4E7B1801
+20	 movec a1,usp	4E7B9800
+20	 movec sfc,a2	4E7AA000
+20	 moves.b d1,(a2)	0E121800
+20	 moves.l (a2)+,a3	0E9AB000
+20	 move ccr,d1	42C1
+20	 move.l (a1,d2.w*4),d3	26312400
+20	 move.l 8(a1,d2.l*8),d3	26312E08
+20	 move.l (1000,a1,d2.w),d3	2631212003E8
+20	 move.l (70000,a1,d2.w*2),d3	2631233000011170
+20	 move.l 70000(a1),d3	2631017000011170
+20	 move.l (d2.w*4),d3	26302590
+20	 move.l ([a1]),d3	26310151
+20	 move.l ([4,a1]),d3	263101610004
+20	 move.l ([4,a1],8),d3	2631016200040008
+20	 move.l ([4,a1,d2.w*4],8),d3	2631252200040008
+20	 move.l ([4,a1],d2.w*4,8),d3	2631252600040008
+20	 move.l ([4,a1],d2.l,70000),d3	26312927000400011170
+20	 move.l ([a1],d2.w),d3	26312115
+20	 move.l ([$1234.w]),d3	263001E11234
+20	l: move.l (l,pc,d1.w*2),d3	263B12FE
+20	l: move.l ([l,pc],d1.w*2),d3	263B1325FFFE
+20	 tst.l a1	4A89
+20	 tst.w #5	4A7C0005
+20	 tst.b l(pc)\nl: nop	4A3A00024E71
+20	 cmpi.w #5,l(pc)\nl: nop	0C7A000500024E71
+20	 bftst d1{4:8}	E8C10108
+20	 bfextu d1{4:8},d2	E9C12108
+20	 bfexts d1{4:8},d2	EBC12108
+20	 bfffo d1{4:8},d2	EDC12108
+20	 bfset d1{4:8}	EEC10108
+20	 bfclr d1{4:8}	ECC10108
+20	 bfchg d1{4:8}	EAC10108
+20	 bfins d3,(a1){d1:d2}	EFD13862
+20	 bfextu (a1){0:32},d4	E9D14000
+20	 bfextu 4(a1){d3:5},d4	E9E948C50004
+20	 bfins d3,d4{31:1}	EFC437C1
+40	 move16 (a1)+,(a2)+	F621A000
+40	 move16 (a1)+,$12345678	F60112345678
+40	 move16 $12345678,(a2)	F61A12345678
+40	 move16 (a1),$12345678	F61112345678
+40	 nop	4E71
+20f	 fint.x fp1,fp2	F2000501
+20f	 fint.d (a1)+,fp3	F2195581
+20f	 fint.l d1,fp4	F2014201
+20f	 fint.s 4(a5),fp5	F22D46810004
+20f	 fint.x fp3	F2000D81
+20f	 fsinh.x fp1,fp2	F2000502
+20f	 fsinh.d (a1)+,fp3	F2195582
+20f	 fsinh.l d1,fp4	F2014202
+20f	 fsinh.s 4(a5),fp5	F22D46820004
+20f	 fsinh.x fp3	F2000D82
+20f	 fintrz.x fp1,fp2	F2000503
+20f	 fintrz.d (a1)+,fp3	F2195583
+20f	 fintrz.l d1,fp4	F2014203
+20f	 fintrz.s 4(a5),fp5	F22D46830004
+20f	 fintrz.x fp3	F2000D83
+20f	 fsqrt.x fp1,fp2	F2000504
+20f	 fsqrt.d (a1)+,fp3	F2195584
+20f	 fsqrt.l d1,fp4	F2014204
+20f	 fsqrt.s 4(a5),fp5	F22D46840004
+20f	 fsqrt.x fp3	F2000D84
+20f	 flognp1.x fp1,fp2	F2000506
+20f	 flognp1.d (a1)+,fp3	F2195586
+20f	 flognp1.l d1,fp4	F2014206
+20f	 flognp1.s 4(a5),fp5	F22D46860004
+20f	 flognp1.x fp3	F2000D86
+20f	 fetoxm1.x fp1,fp2	F2000508
+20f	 fetoxm1.d (a1)+,fp3	F2195588
+20f	 fetoxm1.l d1,fp4	F2014208
+20f	 fetoxm1.s 4(a5),fp5	F22D46880004
+20f	 fetoxm1.x fp3	F2000D88
+20f	 ftanh.x fp1,fp2	F2000509
+20f	 ftanh.d (a1)+,fp3	F2195589
+20f	 ftanh.l d1,fp4	F2014209
+20f	 ftanh.s 4(a5),fp5	F22D46890004
+20f	 ftanh.x fp3	F2000D89
+20f	 fatan.x fp1,fp2	F200050A
+20f	 fatan.d (a1)+,fp3	F219558A
+20f	 fatan.l d1,fp4	F201420A
+20f	 fatan.s 4(a5),fp5	F22D468A0004
+20f	 fatan.x fp3	F2000D8A
+20f	 fasin.x fp1,fp2	F200050C
+20f	 fasin.d (a1)+,fp3	F219558C
+20f	 fasin.l d1,fp4	F201420C
+20f	 fasin.s 4(a5),fp5	F22D468C0004
+20f	 fasin.x fp3	F2000D8C
+20f	 fatanh.x fp1,fp2	F200050D
+20f	 fatanh.d (a1)+,fp3	F219558D
+20f	 fatanh.l d1,fp4	F201420D
+20f	 fatanh.s 4(a5),fp5	F22D468D0004
+20f	 fatanh.x fp3	F2000D8D
+20f	 fsin.x fp1,fp2	F200050E
+20f	 fsin.d (a1)+,fp3	F219558E
+20f	 fsin.l d1,fp4	F201420E
+20f	 fsin.s 4(a5),fp5	F22D468E0004
+20f	 fsin.x fp3	F2000D8E
+20f	 ftan.x fp1,fp2	F200050F
+20f	 ftan.d (a1)+,fp3	F219558F
+20f	 ftan.l d1,fp4	F201420F
+20f	 ftan.s 4(a5),fp5	F22D468F0004
+20f	 ftan.x fp3	F2000D8F
+20f	 fetox.x fp1,fp2	F2000510
+20f	 fetox.d (a1)+,fp3	F2195590
+20f	 fetox.l d1,fp4	F2014210
+20f	 fetox.s 4(a5),fp5	F22D46900004
+20f	 fetox.x fp3	F2000D90
+20f	 ftwotox.x fp1,fp2	F2000511
+20f	 ftwotox.d (a1)+,fp3	F2195591
+20f	 ftwotox.l d1,fp4	F2014211
+20f	 ftwotox.s 4(a5),fp5	F22D46910004
+20f	 ftwotox.x fp3	F2000D91
+20f	 ftentox.x fp1,fp2	F2000512
+20f	 ftentox.d (a1)+,fp3	F2195592
+20f	 ftentox.l d1,fp4	F2014212
+20f	 ftentox.s 4(a5),fp5	F22D46920004
+20f	 ftentox.x fp3	F2000D92
+20f	 flogn.x fp1,fp2	F2000514
+20f	 flogn.d (a1)+,fp3	F2195594
+20f	 flogn.l d1,fp4	F2014214
+20f	 flogn.s 4(a5),fp5	F22D46940004
+20f	 flogn.x fp3	F2000D94
+20f	 flog10.x fp1,fp2	F2000515
+20f	 flog10.d (a1)+,fp3	F2195595
+20f	 flog10.l d1,fp4	F2014215
+20f	 flog10.s 4(a5),fp5	F22D46950004
+20f	 flog10.x fp3	F2000D95
+20f	 flog2.x fp1,fp2	F2000516
+20f	 flog2.d (a1)+,fp3	F2195596
+20f	 flog2.l d1,fp4	F2014216
+20f	 flog2.s 4(a5),fp5	F22D46960004
+20f	 flog2.x fp3	F2000D96
+20f	 fabs.x fp1,fp2	F2000518
+20f	 fabs.d (a1)+,fp3	F2195598
+20f	 fabs.l d1,fp4	F2014218
+20f	 fabs.s 4(a5),fp5	F22D46980004
+20f	 fabs.x fp3	F2000D98
+20f	 fcosh.x fp1,fp2	F2000519
+20f	 fcosh.d (a1)+,fp3	F2195599
+20f	 fcosh.l d1,fp4	F2014219
+20f	 fcosh.s 4(a5),fp5	F22D46990004
+20f	 fcosh.x fp3	F2000D99
+20f	 fneg.x fp1,fp2	F200051A
+20f	 fneg.d (a1)+,fp3	F219559A
+20f	 fneg.l d1,fp4	F201421A
+20f	 fneg.s 4(a5),fp5	F22D469A0004
+20f	 fneg.x fp3	F2000D9A
+20f	 facos.x fp1,fp2	F200051C
+20f	 facos.d (a1)+,fp3	F219559C
+20f	 facos.l d1,fp4	F201421C
+20f	 facos.s 4(a5),fp5	F22D469C0004
+20f	 facos.x fp3	F2000D9C
+20f	 fcos.x fp1,fp2	F200051D
+20f	 fcos.d (a1)+,fp3	F219559D
+20f	 fcos.l d1,fp4	F201421D
+20f	 fcos.s 4(a5),fp5	F22D469D0004
+20f	 fcos.x fp3	F2000D9D
+20f	 fgetexp.x fp1,fp2	F200051E
+20f	 fgetexp.d (a1)+,fp3	F219559E
+20f	 fgetexp.l d1,fp4	F201421E
+20f	 fgetexp.s 4(a5),fp5	F22D469E0004
+20f	 fgetexp.x fp3	F2000D9E
+20f	 fgetman.x fp1,fp2	F200051F
+20f	 fgetman.d (a1)+,fp3	F219559F
+20f	 fgetman.l d1,fp4	F201421F
+20f	 fgetman.s 4(a5),fp5	F22D469F0004
+20f	 fgetman.x fp3	F2000D9F
+20f	 fdiv.x fp1,fp2	F2000520
+20f	 fdiv.d (a1)+,fp3	F21955A0
+20f	 fdiv.l d1,fp4	F2014220
+20f	 fdiv.s 4(a5),fp5	F22D46A00004
+20f	 fmod.x fp1,fp2	F2000521
+20f	 fmod.d (a1)+,fp3	F21955A1
+20f	 fmod.l d1,fp4	F2014221
+20f	 fmod.s 4(a5),fp5	F22D46A10004
+20f	 fadd.x fp1,fp2	F2000522
+20f	 fadd.d (a1)+,fp3	F21955A2
+20f	 fadd.l d1,fp4	F2014222
+20f	 fadd.s 4(a5),fp5	F22D46A20004
+20f	 fmul.x fp1,fp2	F2000523
+20f	 fmul.d (a1)+,fp3	F21955A3
+20f	 fmul.l d1,fp4	F2014223
+20f	 fmul.s 4(a5),fp5	F22D46A30004
+20f	 fsgldiv.x fp1,fp2	F2000524
+20f	 fsgldiv.d (a1)+,fp3	F21955A4
+20f	 fsgldiv.l d1,fp4	F2014224
+20f	 fsgldiv.s 4(a5),fp5	F22D46A40004
+20f	 frem.x fp1,fp2	F2000525
+20f	 frem.d (a1)+,fp3	F21955A5
+20f	 frem.l d1,fp4	F2014225
+20f	 frem.s 4(a5),fp5	F22D46A50004
+20f	 fscale.x fp1,fp2	F2000526
+20f	 fscale.d (a1)+,fp3	F21955A6
+20f	 fscale.l d1,fp4	F2014226
+20f	 fscale.s 4(a5),fp5	F22D46A60004
+20f	 fsglmul.x fp1,fp2	F2000527
+20f	 fsglmul.d (a1)+,fp3	F21955A7
+20f	 fsglmul.l d1,fp4	F2014227
+20f	 fsglmul.s 4(a5),fp5	F22D46A70004
+20f	 fsub.x fp1,fp2	F2000528
+20f	 fsub.d (a1)+,fp3	F21955A8
+20f	 fsub.l d1,fp4	F2014228
+20f	 fsub.s 4(a5),fp5	F22D46A80004
+20f	 fcmp.x fp1,fp2	F2000538
+20f	 fcmp.d (a1)+,fp3	F21955B8
+20f	 fcmp.l d1,fp4	F2014238
+20f	 fcmp.s 4(a5),fp5	F22D46B80004
+20f	 fmove.x fp1,fp2	F2000500
+20f	 fmove.d (a1)+,fp3	F2195580
+20f	 fmove.l d1,fp4	F2014200
+20f	 fmove.s 4(a5),fp5	F22D46800004
+40f	 fsmove.x fp1,fp2	F2000540
+40f	 fsmove.d (a1),fp2	F2115540
+40f	 fdmove.x fp1,fp2	F2000544
+40f	 fdmove.d (a1),fp2	F2115544
+40f	 fssqrt.x fp1,fp2	F2000541
+40f	 fssqrt.d (a1),fp2	F2115541
+40f	 fdsqrt.x fp1,fp2	F2000545
+40f	 fdsqrt.d (a1),fp2	F2115545
+40f	 fsabs.x fp1,fp2	F2000558
+40f	 fsabs.d (a1),fp2	F2115558
+40f	 fdabs.x fp1,fp2	F200055C
+40f	 fdabs.d (a1),fp2	F211555C
+40f	 fsneg.x fp1,fp2	F200055A
+40f	 fsneg.d (a1),fp2	F211555A
+40f	 fdneg.x fp1,fp2	F200055E
+40f	 fdneg.d (a1),fp2	F211555E
+40f	 fsdiv.x fp1,fp2	F2000560
+40f	 fsdiv.d (a1),fp2	F2115560
+40f	 fddiv.x fp1,fp2	F2000564
+40f	 fddiv.d (a1),fp2	F2115564
+40f	 fsadd.x fp1,fp2	F2000562
+40f	 fsadd.d (a1),fp2	F2115562
+40f	 fdadd.x fp1,fp2	F2000566
+40f	 fdadd.d (a1),fp2	F2115566
+40f	 fsmul.x fp1,fp2	F2000563
+40f	 fsmul.d (a1),fp2	F2115563
+40f	 fdmul.x fp1,fp2	F2000567
+40f	 fdmul.d (a1),fp2	F2115567
+40f	 fssub.x fp1,fp2	F2000568
+40f	 fssub.d (a1),fp2	F2115568
+40f	 fdsub.x fp1,fp2	F200056C
+40f	 fdsub.d (a1),fp2	F211556C
+20f	l: nop\n fbf.w l	4E71F280FFFC
+20f	l: nop\n fbeq.w l	4E71F281FFFC
+20f	l: nop\n fbogt.w l	4E71F282FFFC
+20f	l: nop\n fboge.w l	4E71F283FFFC
+20f	l: nop\n fbolt.w l	4E71F284FFFC
+20f	l: nop\n fbole.w l	4E71F285FFFC
+20f	l: nop\n fbogl.w l	4E71F286FFFC
+20f	l: nop\n fbor.w l	4E71F287FFFC
+20f	l: nop\n fbun.w l	4E71F288FFFC
+20f	l: nop\n fbueq.w l	4E71F289FFFC
+20f	l: nop\n fbugt.w l	4E71F28AFFFC
+20f	l: nop\n fbuge.w l	4E71F28BFFFC
+20f	l: nop\n fbult.w l	4E71F28CFFFC
+20f	l: nop\n fbule.w l	4E71F28DFFFC
+20f	l: nop\n fbne.w l	4E71F28EFFFC
+20f	l: nop\n fbt.w l	4E71F28FFFFC
+20f	l: nop\n fbsf.w l	4E71F290FFFC
+20f	l: nop\n fbseq.w l	4E71F291FFFC
+20f	l: nop\n fbgt.w l	4E71F292FFFC
+20f	l: nop\n fbge.w l	4E71F293FFFC
+20f	l: nop\n fblt.w l	4E71F294FFFC
+20f	l: nop\n fble.w l	4E71F295FFFC
+20f	l: nop\n fbgl.w l	4E71F296FFFC
+20f	l: nop\n fbgle.w l	4E71F297FFFC
+20f	l: nop\n fbngle.w l	4E71F298FFFC
+20f	l: nop\n fbngl.w l	4E71F299FFFC
+20f	l: nop\n fbnle.w l	4E71F29AFFFC
+20f	l: nop\n fbnlt.w l	4E71F29BFFFC
+20f	l: nop\n fbnge.w l	4E71F29CFFFC
+20f	l: nop\n fbngt.w l	4E71F29DFFFC
+20f	l: nop\n fbsne.w l	4E71F29EFFFC
+20f	l: nop\n fbst.w l	4E71F29FFFFC
+20f	 ftst.x fp1	F200043A
+20f	 ftst.d (a1)	F211543A
+20f	 fmove.x fp1,(a1)	F2116880
+20f	 fmove.d fp1,-(a7)	F2277480
+20f	 fmove.l fp1,d2	F2026080
+20f	 fmove.s fp1,d2	F2026480
+20f	 fmove.w fp1,d2	F2027080
+20f	 fmove.b fp1,d2	F2027880
+20f	 fmove.l fpcr,d1	F201B000
+20f	 fmove.l d1,fpcr	F2019000
+20f	 fmove.l fpsr,-(a7)	F227A800
+20f	 fmove.l (a7)+,fpiar	F21F8400
+20f	 fnop	F2800000
+20f	 fbeq.l l\nl: nop	F2C1000000044E71
+20f	 fmovem.x fp2-fp7,-(a7)	F227E0FC
+20f	 fmovem.x (a7)+,fp2-fp7	F21FD03F
+20f	 fmovem.x fp0/fp3,(a1)	F211F090
+20f	 fmovem.x 4(a1),fp1	F229D0400004
+20f	 fmovem fp1,-(a7)	F227E002
+20f	 fmove.s #1.5,fp0	F23C44003FC00000
+20f	 fmove.d #3.25,fp1	F23C5480400A000000000000
+20f	 fmul.d #0.1,fp1	F23C54A33FB999999999999A
+20f	 fadd.w #5,fp1	F23C50A20005
+20f	 fadd.l #-70000,fp1	F23C40A2FFFEEE90
+20f	 fadd.b #5,fp1	F23C58A20005
+20f	 fcmp.s #2,fp1	F23C44B840000000
+20f	 dc.s 1.5,-2	3FC00000C0000000
+20f	 dc.d 3.14159	400921F9F01B866E
+20f	 fmove.s #$3f800000,fp0	F23C44003F800000
+0	l: add.b a2,d5	!
+0	l: sub.b a2,d5	!
+0	l: and.b a2,d5	!
+0	l: and.w a2,d5	!
+0	l: and.l a2,d5	!
+0	l: or.b a2,d5	!
+0	l: or.w a2,d5	!
+0	l: or.l a2,d5	!
+0	l: cmp.b a2,d5	!
+0	l: add.b d5,a2	!
+0	l: add.b d5,l(pc)	!
+0	l: add.b d5,l(pc,d2.w)	!
+0	l: add.b d5,#$12	!
+0	l: add.w d5,l(pc)	!
+0	l: add.w d5,l(pc,d2.w)	!
+0	l: add.w d5,#$12	!
+0	l: add.l d5,l(pc)	!
+0	l: add.l d5,l(pc,d2.w)	!
+0	l: add.l d5,#$12	!
+0	l: sub.b d5,a2	!
+0	l: sub.b d5,l(pc)	!
+0	l: sub.b d5,l(pc,d2.w)	!
+0	l: sub.b d5,#$12	!
+0	l: sub.w d5,l(pc)	!
+0	l: sub.w d5,l(pc,d2.w)	!
+0	l: sub.w d5,#$12	!
+0	l: sub.l d5,l(pc)	!
+0	l: sub.l d5,l(pc,d2.w)	!
+0	l: sub.l d5,#$12	!
+0	l: and.b d5,a2	!
+0	l: and.b d5,l(pc)	!
+0	l: and.b d5,l(pc,d2.w)	!
+0	l: and.b d5,#$12	!
+0	l: and.w d5,a2	!
+0	l: and.w d5,l(pc)	!
+0	l: and.w d5,l(pc,d2.w)	!
+0	l: and.w d5,#$12	!
+0	l: and.l d5,a2	!
+0	l: and.l d5,l(pc)	!
+0	l: and.l d5,l(pc,d2.w)	!
+0	l: and.l d5,#$12	!
+0	l: or.b d5,a2	!
+0	l: or.b d5,l(pc)	!
+0	l: or.b d5,l(pc,d2.w)	!
+0	l: or.b d5,#$12	!
+0	l: or.w d5,a2	!
+0	l: or.w d5,l(pc)	!
+0	l: or.w d5,l(pc,d2.w)	!
+0	l: or.w d5,#$12	!
+0	l: or.l d5,a2	!
+0	l: or.l d5,l(pc)	!
+0	l: or.l d5,l(pc,d2.w)	!
+0	l: or.l d5,#$12	!
+0	l: eor.b d5,a2	!
+0	l: eor.b d5,l(pc)	!
+0	l: eor.b d5,l(pc,d2.w)	!
+0	l: eor.b d5,#$12	!
+0	l: eor.w d5,a2	!
+0	l: eor.w d5,l(pc)	!
+0	l: eor.w d5,l(pc,d2.w)	!
+0	l: eor.w d5,#$12	!
+0	l: eor.l d5,a2	!
+0	l: eor.l d5,l(pc)	!
+0	l: eor.l d5,l(pc,d2.w)	!
+0	l: eor.l d5,#$12	!
+0	l: ori.b #$12,a2	!
+0	l: ori.b #$12,l(pc)	!
+0	l: ori.b #$12,l(pc,d2.w)	!
+0	l: ori.b #$12,#$12	!
+0	l: ori.w #$12,a2	!
+0	l: ori.w #$12,l(pc)	!
+0	l: ori.w #$12,l(pc,d2.w)	!
+0	l: ori.w #$12,#$12	!
+0	l: ori.l #$12,a2	!
+0	l: ori.l #$12,l(pc)	!
+0	l: ori.l #$12,l(pc,d2.w)	!
+0	l: ori.l #$12,#$12	!
+0	l: andi.b #$12,a2	!
+0	l: andi.b #$12,l(pc)	!
+0	l: andi.b #$12,l(pc,d2.w)	!
+0	l: andi.b #$12,#$12	!
+0	l: andi.w #$12,a2	!
+0	l: andi.w #$12,l(pc)	!
+0	l: andi.w #$12,l(pc,d2.w)	!
+0	l: andi.w #$12,#$12	!
+0	l: andi.l #$12,a2	!
+0	l: andi.l #$12,l(pc)	!
+0	l: andi.l #$12,l(pc,d2.w)	!
+0	l: andi.l #$12,#$12	!
+0	l: subi.b #$12,a2	!
+0	l: subi.b #$12,l(pc)	!
+0	l: subi.b #$12,l(pc,d2.w)	!
+0	l: subi.b #$12,#$12	!
+0	l: subi.w #$12,a2	!
+0	l: subi.w #$12,l(pc)	!
+0	l: subi.w #$12,l(pc,d2.w)	!
+0	l: subi.w #$12,#$12	!
+0	l: subi.l #$12,a2	!
+0	l: subi.l #$12,l(pc)	!
+0	l: subi.l #$12,l(pc,d2.w)	!
+0	l: subi.l #$12,#$12	!
+0	l: addi.b #$12,a2	!
+0	l: addi.b #$12,l(pc)	!
+0	l: addi.b #$12,l(pc,d2.w)	!
+0	l: addi.b #$12,#$12	!
+0	l: addi.w #$12,a2	!
+0	l: addi.w #$12,l(pc)	!
+0	l: addi.w #$12,l(pc,d2.w)	!
+0	l: addi.w #$12,#$12	!
+0	l: addi.l #$12,a2	!
+0	l: addi.l #$12,l(pc)	!
+0	l: addi.l #$12,l(pc,d2.w)	!
+0	l: addi.l #$12,#$12	!
+0	l: eori.b #$12,a2	!
+0	l: eori.b #$12,l(pc)	!
+0	l: eori.b #$12,l(pc,d2.w)	!
+0	l: eori.b #$12,#$12	!
+0	l: eori.w #$12,a2	!
+0	l: eori.w #$12,l(pc)	!
+0	l: eori.w #$12,l(pc,d2.w)	!
+0	l: eori.w #$12,#$12	!
+0	l: eori.l #$12,a2	!
+0	l: eori.l #$12,l(pc)	!
+0	l: eori.l #$12,l(pc,d2.w)	!
+0	l: eori.l #$12,#$12	!
+0	l: cmpi.b #$12,a2	!
+0	l: cmpi.b #$12,l(pc)	!
+0	l: cmpi.b #$12,l(pc,d2.w)	!
+0	l: cmpi.b #$12,#$12	!
+0	l: cmpi.w #$12,a2	!
+0	l: cmpi.w #$12,l(pc)	!
+0	l: cmpi.w #$12,l(pc,d2.w)	!
+0	l: cmpi.w #$12,#$12	!
+0	l: cmpi.l #$12,a2	!
+0	l: cmpi.l #$12,l(pc)	!
+0	l: cmpi.l #$12,l(pc,d2.w)	!
+0	l: cmpi.l #$12,#$12	!
+0	l: or.b #$12,a2	!
+0	l: or.b #$12,l(pc)	!
+0	l: or.b #$12,l(pc,d2.w)	!
+0	l: or.b #$12,#$12	!
+0	l: or.w #$12,a2	!
+0	l: or.w #$12,l(pc)	!
+0	l: or.w #$12,l(pc,d2.w)	!
+0	l: or.w #$12,#$12	!
+0	l: or.l #$12,a2	!
+0	l: or.l #$12,l(pc)	!
+0	l: or.l #$12,l(pc,d2.w)	!
+0	l: or.l #$12,#$12	!
+0	l: and.b #$12,a2	!
+0	l: and.b #$12,l(pc)	!
+0	l: and.b #$12,l(pc,d2.w)	!
+0	l: and.b #$12,#$12	!
+0	l: and.w #$12,a2	!
+0	l: and.w #$12,l(pc)	!
+0	l: and.w #$12,l(pc,d2.w)	!
+0	l: and.w #$12,#$12	!
+0	l: and.l #$12,a2	!
+0	l: and.l #$12,l(pc)	!
+0	l: and.l #$12,l(pc,d2.w)	!
+0	l: and.l #$12,#$12	!
+0	l: sub.b #$12,a2	!
+0	l: sub.b #$12,l(pc)	!
+0	l: sub.b #$12,l(pc,d2.w)	!
+0	l: sub.b #$12,#$12	!
+0	l: sub.w #$12,l(pc)	!
+0	l: sub.w #$12,l(pc,d2.w)	!
+0	l: sub.w #$12,#$12	!
+0	l: sub.l #$12,l(pc)	!
+0	l: sub.l #$12,l(pc,d2.w)	!
+0	l: sub.l #$12,#$12	!
+0	l: add.b #$12,a2	!
+0	l: add.b #$12,l(pc)	!
+0	l: add.b #$12,l(pc,d2.w)	!
+0	l: add.b #$12,#$12	!
+0	l: add.w #$12,l(pc)	!
+0	l: add.w #$12,l(pc,d2.w)	!
+0	l: add.w #$12,#$12	!
+0	l: add.l #$12,l(pc)	!
+0	l: add.l #$12,l(pc,d2.w)	!
+0	l: add.l #$12,#$12	!
+0	l: eor.b #$12,a2	!
+0	l: eor.b #$12,l(pc)	!
+0	l: eor.b #$12,l(pc,d2.w)	!
+0	l: eor.b #$12,#$12	!
+0	l: eor.w #$12,a2	!
+0	l: eor.w #$12,l(pc)	!
+0	l: eor.w #$12,l(pc,d2.w)	!
+0	l: eor.w #$12,#$12	!
+0	l: eor.l #$12,a2	!
+0	l: eor.l #$12,l(pc)	!
+0	l: eor.l #$12,l(pc,d2.w)	!
+0	l: eor.l #$12,#$12	!
+0	l: cmp.b #$12,a2	!
+0	l: cmp.b #$12,l(pc)	!
+0	l: cmp.b #$12,l(pc,d2.w)	!
+0	l: cmp.b #$12,#$12	!
+0	l: cmp.w #$12,l(pc)	!
+0	l: cmp.w #$12,l(pc,d2.w)	!
+0	l: cmp.w #$12,#$12	!
+0	l: cmp.l #$12,l(pc)	!
+0	l: cmp.l #$12,l(pc,d2.w)	!
+0	l: cmp.l #$12,#$12	!
+0	l: addq.b #8,a2	!
+0	l: addq.b #8,l(pc)	!
+0	l: addq.b #8,l(pc,d2.w)	!
+0	l: addq.b #8,#$12	!
+0	l: addq.w #8,l(pc)	!
+0	l: addq.w #8,l(pc,d2.w)	!
+0	l: addq.w #8,#$12	!
+0	l: addq.l #8,l(pc)	!
+0	l: addq.l #8,l(pc,d2.w)	!
+0	l: addq.l #8,#$12	!
+0	l: addq.w #1,l(pc)	!
+0	l: addq.w #1,l(pc,d2.w)	!
+0	l: addq.w #1,#$12	!
+0	l: subq.b #8,a2	!
+0	l: subq.b #8,l(pc)	!
+0	l: subq.b #8,l(pc,d2.w)	!
+0	l: subq.b #8,#$12	!
+0	l: subq.w #8,l(pc)	!
+0	l: subq.w #8,l(pc,d2.w)	!
+0	l: subq.w #8,#$12	!
+0	l: subq.l #8,l(pc)	!
+0	l: subq.l #8,l(pc,d2.w)	!
+0	l: subq.l #8,#$12	!
+0	l: subq.w #1,l(pc)	!
+0	l: subq.w #1,l(pc,d2.w)	!
+0	l: subq.w #1,#$12	!
+0	l: clr.b a2	!
+0	l: clr.b l(pc)	!
+0	l: clr.b l(pc,d2.w)	!
+0	l: clr.b #$12	!
+0	l: clr.w a2	!
+0	l: clr.w l(pc)	!
+0	l: clr.w l(pc,d2.w)	!
+0	l: clr.w #$12	!
+0	l: clr.l a2	!
+0	l: clr.l l(pc)	!
+0	l: clr.l l(pc,d2.w)	!
+0	l: clr.l #$12	!
+0	l: neg.b a2	!
+0	l: neg.b l(pc)	!
+0	l: neg.b l(pc,d2.w)	!
+0	l: neg.b #$12	!
+0	l: neg.w a2	!
+0	l: neg.w l(pc)	!
+0	l: neg.w l(pc,d2.w)	!
+0	l: neg.w #$12	!
+0	l: neg.l a2	!
+0	l: neg.l l(pc)	!
+0	l: neg.l l(pc,d2.w)	!
+0	l: neg.l #$12	!
+0	l: negx.b a2	!
+0	l: negx.b l(pc)	!
+0	l: negx.b l(pc,d2.w)	!
+0	l: negx.b #$12	!
+0	l: negx.w a2	!
+0	l: negx.w l(pc)	!
+0	l: negx.w l(pc,d2.w)	!
+0	l: negx.w #$12	!
+0	l: negx.l a2	!
+0	l: negx.l l(pc)	!
+0	l: negx.l l(pc,d2.w)	!
+0	l: negx.l #$12	!
+0	l: not.b a2	!
+0	l: not.b l(pc)	!
+0	l: not.b l(pc,d2.w)	!
+0	l: not.b #$12	!
+0	l: not.w a2	!
+0	l: not.w l(pc)	!
+0	l: not.w l(pc,d2.w)	!
+0	l: not.w #$12	!
+0	l: not.l a2	!
+0	l: not.l l(pc)	!
+0	l: not.l l(pc,d2.w)	!
+0	l: not.l #$12	!
+0	l: tst.b a2	!
+0	l: tst.b l(pc)	!
+0	l: tst.b l(pc,d2.w)	!
+0	l: tst.b #$12	!
+0	l: tst.w a2	!
+0	l: tst.w l(pc)	!
+0	l: tst.w l(pc,d2.w)	!
+0	l: tst.w #$12	!
+0	l: tst.l a2	!
+0	l: tst.l l(pc)	!
+0	l: tst.l l(pc,d2.w)	!
+0	l: tst.l #$12	!
+0	l: move.b a2,d1	!
+0	l: move.b d1,a2	!
+0	l: move.b d1,l(pc)	!
+0	l: move.b d1,l(pc,d2.w)	!
+0	l: move.b d1,#$12	!
+0	l: move.w d1,l(pc)	!
+0	l: move.w d1,l(pc,d2.w)	!
+0	l: move.w d1,#$12	!
+0	l: move.l d1,l(pc)	!
+0	l: move.l d1,l(pc,d2.w)	!
+0	l: move.l d1,#$12	!
+0	l: move.b a2,-(a3)	!
+0	l: move.b 2(a1),a2	!
+0	l: move.b 2(a1),l(pc)	!
+0	l: move.b 2(a1),l(pc,d2.w)	!
+0	l: move.b 2(a1),#$12	!
+0	l: move.w 2(a1),l(pc)	!
+0	l: move.w 2(a1),l(pc,d2.w)	!
+0	l: move.w 2(a1),#$12	!
+0	l: move.l 2(a1),l(pc)	!
+0	l: move.l 2(a1),l(pc,d2.w)	!
+0	l: move.l 2(a1),#$12	!
+0	l: move.b #5,a2	!
+0	l: move.b #5,l(pc)	!
+0	l: move.b #5,l(pc,d2.w)	!
+0	l: move.b #5,#$12	!
+0	l: move.w #5,l(pc)	!
+0	l: move.w #5,l(pc,d2.w)	!
+0	l: move.w #5,#$12	!
+0	l: move.l #5,l(pc)	!
+0	l: move.l #5,l(pc,d2.w)	!
+0	l: move.l #5,#$12	!
+0	l: mulu.w a2,d6	!
+0	l: muls.w a2,d6	!
+0	l: divu.w a2,d6	!
+0	l: divs.w a2,d6	!
+0	l: chk.w a2,d6	!
+0	l: lea d3,a1	!
+0	l: lea a2,a1	!
+0	l: lea (a4)+,a1	!
+0	l: lea -(a5),a1	!
+0	l: lea #$12,a1	!
+0	l: jmp d3	!
+0	l: jmp a2	!
+0	l: jmp (a4)+	!
+0	l: jmp -(a5)	!
+0	l: jmp #$12	!
+0	l: jsr d3	!
+0	l: jsr a2	!
+0	l: jsr (a4)+	!
+0	l: jsr -(a5)	!
+0	l: jsr #$12	!
+0	l: pea d3	!
+0	l: pea a2	!
+0	l: pea (a4)+	!
+0	l: pea -(a5)	!
+0	l: pea #$12	!
+0	l: btst d1,a2	!
+0	l: btst #5,a2	!
+0	l: btst #5,#$12	!
+0	l: bchg d1,a2	!
+0	l: bchg d1,l(pc)	!
+0	l: bchg d1,l(pc,d2.w)	!
+0	l: bchg d1,#$12	!
+0	l: bchg #5,a2	!
+0	l: bchg #5,l(pc)	!
+0	l: bchg #5,l(pc,d2.w)	!
+0	l: bchg #5,#$12	!
+0	l: bclr d1,a2	!
+0	l: bclr d1,l(pc)	!
+0	l: bclr d1,l(pc,d2.w)	!
+0	l: bclr d1,#$12	!
+0	l: bclr #5,a2	!
+0	l: bclr #5,l(pc)	!
+0	l: bclr #5,l(pc,d2.w)	!
+0	l: bclr #5,#$12	!
+0	l: bset d1,a2	!
+0	l: bset d1,l(pc)	!
+0	l: bset d1,l(pc,d2.w)	!
+0	l: bset d1,#$12	!
+0	l: bset #5,a2	!
+0	l: bset #5,l(pc)	!
+0	l: bset #5,l(pc,d2.w)	!
+0	l: bset #5,#$12	!
+0	l: tas a2	!
+0	l: tas l(pc)	!
+0	l: tas l(pc,d2.w)	!
+0	l: tas #$12	!
+0	l: nbcd a2	!
+0	l: nbcd l(pc)	!
+0	l: nbcd l(pc,d2.w)	!
+0	l: nbcd #$12	!
+0	 movem.l a4/a5,l	!
+0	a: bra.s .x\n.x: nop\nb: nop\n.x: bra.s .x	!
