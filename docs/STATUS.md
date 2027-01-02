@@ -2,7 +2,7 @@
 
 Stand: 2. Januar 2027 · Mit Michaels Zustimmung in `main`: M0 bis M7, der QBasic-Umwandler, die Wünsche zur Oberfläche und der Zweig `ace-words` mit allen ACE-Befehlen außer `ASSEM` und `EXTERNAL`, `SAYSAVE` und den Fassungen für 68040 bis 68060. Auf diesem Stand: `make test-host` ohne Fehler, `tests/run/compiled.py` 188 richtig, 0 falsch.
 
-Zweig `help-key`: Die Help-Taste im Hauptfenster erklärt das markierte Schlüsselwort oder das am Cursor, im Emulator geprüft (`tests/emu/idehelp.script`, 5 Fälle). Reihenfolge nach Michaels Antwort vom 2.1.2027: danach M8 (MUI-GUI-Builder), dann `ASSEM` und `EXTERNAL` mit eigenem kleinen Assembler und eigenem Einbinden von Objektdateien.
+Mit Michaels Zustimmung in `main` (Zweig `help-key`): Die Help-Taste im Hauptfenster erklärt das markierte Schlüsselwort oder das am Cursor, im Emulator geprüft (`tests/emu/idehelp.script`, 5 Fälle) und von Michael ausprobiert. Reihenfolge nach Michaels Antwort vom 2.1.2027: danach M8 (MUI-GUI-Builder), dann `ASSEM` und `EXTERNAL` mit eigenem kleinen Assembler und eigenem Einbinden von Objektdateien.
 
 ## Aussehen, Syntax unter der Maus, „Neu“ (Zweig `ide-prefs`)
 - Fertig, Beschreibung in `GUI.md`: Syntaxfarben in den Voreinstellungen, Zeilennummern und Toolbar nach MUI, Syntax unter der Maus in der Statusleiste, neues Programm in AmigaBASIC, MUIBasic5, QuickBASIC oder ACE.
