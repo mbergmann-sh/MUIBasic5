@@ -256,6 +256,7 @@ extern struct Library *LocaleBase;
 #define MSG_SINGLE_EXPECTED 202
 #define MSG_DOUBLE_EXPECTED 203
 #define MSG_ZERO_OR_ONE 204
+#define MSG_PREFS_CAPITALS 205
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -373,11 +374,11 @@ extern struct Library *LocaleBase;
 #define MSG_PREFS_TITLE_STR "Preferences"
 #define MSG_PREFS_AUTHOR_STR "Author of the programs"
 #define MSG_PREFS_NAME_STR "_Name"
-#define MSG_PREFS_COMPANY_STR "_Company"
+#define MSG_PREFS_COMPANY_STR "Comp_any"
 #define MSG_PREFS_EMAIL_STR "_E-mail"
 #define MSG_PREFS_COMPILER_STR "Compiler"
 #define MSG_PREFS_CPU_STR "_Processor"
-#define MSG_PREFS_FPU_STR "_Use FPU"
+#define MSG_PREFS_FPU_STR "Use _FPU"
 #define MSG_PREFS_OPTIMISE_STR "_Optimisation"
 #define MSG_PREFS_OPT0_STR "none"
 #define MSG_PREFS_OPT1_STR "normal"
@@ -470,6 +471,7 @@ extern struct Library *LocaleBase;
 #define MSG_SINGLE_EXPECTED_STR "SINGLE expected"
 #define MSG_DOUBLE_EXPECTED_STR "DOUBLE expected"
 #define MSG_ZERO_OR_ONE_STR "0 or 1"
+#define MSG_PREFS_CAPITALS_STR "Keywords in capitals _when a program is loaded and after RETURN"
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -692,6 +694,7 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_SINGLE_EXPECTED, (STRPTR)MSG_SINGLE_EXPECTED_STR },
     { MSG_DOUBLE_EXPECTED, (STRPTR)MSG_DOUBLE_EXPECTED_STR },
     { MSG_ZERO_OR_ONE, (STRPTR)MSG_ZERO_OR_ONE_STR },
+    { MSG_PREFS_CAPITALS, (STRPTR)MSG_PREFS_CAPITALS_STR },
 };
 
 
@@ -1116,6 +1119,8 @@ static const char MUIBasic5_Block[] =
     MSG_DOUBLE_EXPECTED_STR "\x00"
      "\x00\x00\x00\xcc" "\x00\x06"
     MSG_ZERO_OR_ONE_STR ""
+     "\x00\x00\x00\xcd" "\x00\x40"
+    MSG_PREFS_CAPITALS_STR "\x00"
 
 };
 

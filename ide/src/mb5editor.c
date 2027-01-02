@@ -68,6 +68,8 @@ struct Data {
     LONG *stop;               /* breakpoints, lines from 1, in order */
     LONG  stops, stop_room;
     LONG  current;            /* line of the debugger */
+    LONG  capitals;           /* enum mb5_dialect, or 0 */
+    LONG  ended_first, ended_last;   /* lines RETURN has ended; none if last < first */
     ULONG marks;
     char  text[MAX_COLUMNS];
     UBYTE have[MAX_COLUMNS], want[MAX_COLUMNS];
@@ -213,7 +215,8 @@ static void tick_stop(Object *obj, struct Data *d)
 
 static void tick_start(Object *obj, struct Data *d)
 {
-    if (d->ticking || !d->setup || d->dirty_last < d->dirty_first)
+    if (d->ticking || !d->setup ||
+        (d->dirty_last < d->dirty_first && d->ended_last < d->ended_first))
         return;
     d->tick.ihn_Object = obj;
     d->tick.ihn_Millis = TICK_MS;
@@ -246,6 +249,83 @@ static void dirty_add(struct Data *d, LONG first, LONG last)
     d->seen_first = -1;
 }
 
+static IPTR get_text(struct IClass *cl, Object *obj);
+
+/* Is the beginning of line y, from 0, inside a comment of several lines? */
+static int comment_at(struct IClass *cl, Object *obj, struct Data *d, LONG y)
+{
+    int in_comment = 0;
+    char *text, *s, *end;
+
+    if (d->capitals == MB5_AMIGABASIC || !(text = (char *)get_text(cl, obj)))
+        return 0;
+    for (s = text; y > 0 && (s = strchr(s, '\n')); y--)
+        s++;
+    if (s) {
+        end = s;
+        *end = '\0';
+        if (strchr(text, '{') || strstr(text, "/*"))
+            mb5_lex_capitals(text, end - text, (enum mb5_dialect)d->capitals, &in_comment);
+    }
+    FreeVec(text);
+    return in_comment;
+}
+
+/* The keywords of one line in capitals; two steps for undo. Not in text_changed():
+ * there TextEditor.mcc is still busy with the key. */
+static void capital_line(struct IClass *cl, Object *obj, struct Data *d, LONG y)
+{
+    static char now[MAX_COLUMNS];
+    BOOL busy = d->busy;
+    LONG n, i, first, last, x, line;
+    int in_comment;
+    char *buffer, *out;
+    UBYTE colour = C_NORMAL;
+    STRPTR s;
+
+    if (!d->capitals || y < 0 || y >= d->lines ||
+        super_get(cl, obj, MUIA_TextEditor_AreaMarked))
+        return;
+    in_comment = comment_at(cl, obj, d, y);
+    d->busy = TRUE;
+    s = (STRPTR)DoSuperMethod(cl, obj, MUIM_TextEditor_ExportBlock,
+        MUIF_TextEditor_ExportBlock_FullLines |
+        MUIF_TextEditor_ExportBlock_TakeBlock, 0, y, 0, y);
+    n = s ? read_line(d, (const char *)s) : 0;
+    FreeVec(s);
+    CopyMem(d->text, now, n);
+    if (mb5_lex_capitals(now, n, (enum mb5_dialect)d->capitals, &in_comment)) {
+        for (first = 0; now[first] == d->text[first]; first++)
+            ;
+        for (last = n - 1; now[last] == d->text[last]; last--)
+            ;
+        buffer = out = AllocVec((last - first + 1) * 6 + 6, MEMF_ANY);
+        if (buffer) {
+            for (i = first; i <= last; i++) {
+                if (d->have[i] != colour) {
+                    colour = d->have[i];
+                    *out++ = '\033'; *out++ = 'p'; *out++ = '[';
+                    *out++ = '0' + colour; *out++ = ']';
+                }
+                *out++ = now[i];
+            }
+            *out = '\0';
+            x = super_get(cl, obj, MUIA_TextEditor_CursorX);
+            line = super_get(cl, obj, MUIA_TextEditor_CursorY);
+            DoSuperMethod(cl, obj, MUIM_TextEditor_MarkText, first, y, last + 1, y);
+            DoSuperMethod(cl, obj, MUIM_TextEditor_Replace, (IPTR)buffer, 0);
+            FreeVec(buffer);
+            super_set(cl, obj, MUIA_TextEditor_ContentsChanged, FALSE);
+            SetAttrs(obj, MUIA_TextEditor_CursorY, line, TAG_DONE);
+            SetAttrs(obj, MUIA_TextEditor_CursorX, x, TAG_DONE);
+            d->edits++;
+            if (d->highlight)
+                dirty_add(d, y, y);
+        }
+    }
+    d->busy = busy;
+}
+
 /* Colours line after line while the user does nothing. */
 static void tick(struct IClass *cl, Object *obj)
 {
@@ -253,6 +333,10 @@ static void tick(struct IClass *cl, Object *obj)
     LONG height, top, bottom;
     BOOL done = TRUE;
 
+    if (d->ended_first <= d->ended_last) {
+        capital_line(cl, obj, d, d->ended_first++);
+        return;
+    }
     if (d->tick_edits != d->edits) {      /* still typing */
         d->tick_edits = d->edits;
         d->tick_pause = 0;
@@ -388,8 +472,18 @@ static void text_changed(struct IClass *cl, Object *obj)
     d->edits++;
     if (!d->modified)
         set(obj, MUIA_MB5Editor_Modified, TRUE);
-    if (!d->highlight)
+    if (d->capitals && added == 1 && y > 0 &&    /* RETURN, and not redo */
+        !super_get(cl, obj, MUIA_TextEditor_RedoAvailable)) {
+        if (d->ended_last < d->ended_first || y - 1 < d->ended_first)
+            d->ended_first = y - 1;
+        d->ended_last = y - 1;
+    } else if (added) {
+        d->ended_last = d->ended_first - 1;
+    }
+    if (!d->highlight) {
+        tick_start(obj, d);
         return;
+    }
     /* Lines that still wait may have moved by as much as was inserted or
        deleted; a few lines too many do no harm. */
     if (d->dirty_first <= d->dirty_last) {
@@ -464,6 +558,7 @@ static ULONG set_text(struct IClass *cl, Object *obj, CONST_STRPTR text)
     d->lines = super_get(cl, obj, MUIA_TextEditor_Prop_Entries);
     d->busy = FALSE;
     d->stops = d->current = 0;
+    d->ended_last = d->ended_first - 1;
     dirty_none(d);
     tick_stop(obj, d);
     set(obj, MUIA_MB5Editor_Modified, FALSE);
@@ -667,6 +762,7 @@ static IPTR editor_new(struct IClass *cl, Object *obj, struct opSet *msg)
     d->dialect = GetTagData(MUIA_MB5Editor_Dialect, MB5_AMIGABASIC, msg->ops_AttrList);
     d->wide = (Object *)GetTagData(MUIA_TextEditor_HorizontalSlider, 0, msg->ops_AttrList);
     d->lines = 1;
+    d->ended_last = -1;
     dirty_none(d);
     super_set(cl, obj, MUIA_TextEditor_ColorMap, (IPTR)d->pens);
     return (IPTR)obj;
@@ -712,6 +808,8 @@ static IPTR editor_dispatcher(struct IClass *cl __asm__("a0"),
                 else
                     look_stop(obj, d);
             }
+            if ((t = FindTagItem(MUIA_MB5Editor_Capitals, list)))
+                d->capitals = t->ti_Data;
             if ((t = FindTagItem(MUIA_MB5Editor_Modified, list)))
                 d->modified = t->ti_Data != 0;
             if ((t = FindTagItem(MUIA_MB5Editor_Current, list)) &&

@@ -329,7 +329,7 @@ MSG_PREFS_NAME (107//)
 _Name
 ;
 MSG_PREFS_COMPANY (108//)
-_Company
+Comp_any
 ;
 MSG_PREFS_EMAIL (109//)
 _E-mail
@@ -341,7 +341,7 @@ MSG_PREFS_CPU (111//)
 _Processor
 ;
 MSG_PREFS_FPU (112//)
-_Use FPU
+Use _FPU
 ;
 MSG_PREFS_OPTIMISE (113//)
 _Optimisation
@@ -618,4 +618,7 @@ DOUBLE expected
 ;
 MSG_ZERO_OR_ONE (204//)
 0 or 1
+;
+MSG_PREFS_CAPITALS (205//)
+Keywords in capitals _when a program is loaded and after RETURN
 ;

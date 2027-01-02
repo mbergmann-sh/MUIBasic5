@@ -1283,7 +1283,7 @@ static struct Screen *new_screen(long width, long height, long depth, ULONG mode
         SA_Width, width, SA_Height, height, SA_Depth, depth, SA_DisplayID, mode,
         SA_Type, CUSTOMSCREEN, SA_Font, (ULONG)&topaz,
         SA_DetailPen, 0, SA_BlockPen, 1,
-        SA_SharePens, depth > 8,                 /* for COLOR r,g,b */
+        SA_SharePens, depth >= 8,                /* for COLOR r,g,b */
         SA_Title, (ULONG)(scr_title ? scr_title : "BASIC"),
         TAG_DONE);
     int i;
@@ -1346,7 +1346,7 @@ static ULONG card_mode(long width, long height, long depth)
 
     while ((id = NextDisplayInfo(id)) != (ULONG)INVALID_ID) {
         if (!GetDisplayInfoData(NULL, (UBYTE *)&info, sizeof info, DTAG_DISP, id) ||
-            !(info.PropertyFlags & DIPF_IS_FOREIGN) || info.NotAvailable ||
+            !(info.PropertyFlags & DIPF_IS_FOREIGN || id >> 28) || info.NotAvailable ||
             !GetDisplayInfoData(NULL, (UBYTE *)&size, sizeof size, DTAG_DIMS, id) ||
             (depth > 8 ? size.MaxDepth != depth && !(depth == 24 && size.MaxDepth == 32)
                        : size.MaxDepth < depth || size.MaxDepth > 8) ||

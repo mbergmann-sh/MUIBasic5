@@ -264,7 +264,7 @@ SWAP,yes,yes,observed,measured,compared,compared,tests/run/text.bas,original ran
 SYSTEM,yes,yes,observed,measured,compared,compared,tests/run/chain5.bas,original ran it
 TAB,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it
 TAN,yes,yes,observed,measured,compared,compared,tests/run/limits.bas,original ran it
-TASKPROC,no,yes,-,ACE tests,untested,untested,,ACE 3.0.1 docs/ace.txt
+TASKPROC,no,yes,-,ACE tests,tested,tested,tests/emu/tasks.b,ACE 3.0.1 docs/ace.txt
 TEXT_KIND,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
 THEN,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 TIME$,yes,yes,observed,measured,compared,compared,tests/run/misc.bas,original ran it

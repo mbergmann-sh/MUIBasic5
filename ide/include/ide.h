@@ -181,6 +181,7 @@ void    prefs_read(const char *file);
 int     prefs_cpu(void), prefs_fpu(void), prefs_level(void), prefs_dialect(void);
 const char *prefs_author(void), *prefs_company(void), *prefs_email(void);
 const char *prefs_path(void);
+BOOL    prefs_capitals(void);       /* write the keywords of a text in capitals? */
 
 /* ---- commands.c */
 Object *commands_window(void);

@@ -42,6 +42,8 @@
 #define MUIA_MB5Editor_Colours       MB5_TAG(0x0c) /* .S. struct MUI_PenSpec[MB5_COLOURS] */
 #define MUIA_MB5Editor_Hover         MB5_TAG(0x0d) /* .S. BOOL, look for the word below the mouse */
 #define MUIA_MB5Editor_Word          MB5_TAG(0x0e) /* ..G char *, keyword below the mouse or "" */
+#define MUIA_MB5Editor_Capitals      MB5_TAG(0x0f) /* .S. enum mb5_dialect: keywords in capitals
+                                                      after RETURN; 0 leaves them */
 #define MUIM_MB5Editor_Look          MB5_TAG(0x16) /* private: timer */
 #define MUIM_MB5Editor_SetText       MB5_TAG(0x10) /* load a whole program */
 #define MUIM_MB5Editor_ColourLines   MB5_TAG(0x11) /* at once; returns wrong columns found */

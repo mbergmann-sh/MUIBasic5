@@ -321,4 +321,4 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 ## 2027-01-02: Bildschirme und Fenster im Dialekt ACE
 - Nur in ACE: neun Bildschirme, Arten 5 bis 13, Fenstertyp 32. In AmigaBASIC und MB5 bleiben die Grenzen des Originals (vier Bildschirme, Arten 1 bis 4).
 - In ACE gehört der Rahmen zum Rechteck von `WINDOW`, es darf also so groß sein wie der Bildschirm. Der Inhalt ist kleiner als das Rechteck; in AmigaBASIC ist er so groß wie angegeben.
-- Art 13 sucht die Grafikkarte über graphics.library, ohne Picasso96.library zu öffnen. Bei mehr als 256 Farben zeichnen Programme mit 256 Stiften, `COLOR r,g,b` holt den passenden.
+- Art 13 sucht die Grafikkarte über graphics.library, ohne Picasso96.library zu öffnen. Modi einer Grafikkarte erkennt sie am Kennzeichen `DIPF_IS_FOREIGN` oder an einer Modusnummer ab $10000000 (Picasso96, gemessen). Bei mehr als 256 Farben zeichnen Programme mit 256 Stiften, `COLOR r,g,b` holt den passenden.

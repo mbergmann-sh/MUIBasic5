@@ -9,7 +9,7 @@
 #include "mb5_lex.h"
 
 static Object *window, *author, *company, *email, *cpu, *fpu, *level, *dialect, *path;
-static Object *hover, *colour[MB5_COLOURS], *kept[MB5_COLOURS];
+static Object *hover, *capitals, *colour[MB5_COLOURS], *kept[MB5_COLOURS];
 
 static Object *text_field(ULONG id, LONG size)
 {
@@ -135,6 +135,15 @@ static Object *push(LONG label, ULONG id)
     return o;
 }
 
+/* The underlined letter of the label is the key for the gadget. */
+static void key(Object *o, LONG label)
+{
+    const char *s = strchr(txt(label), '_');
+
+    if (o && s && s[1])
+        set(o, MUIA_ControlChar, ToLower((UBYTE)s[1]));
+}
+
 Object *prefs_window(void)
 {
     static const char *const cpus[] = {"MC68000", "MC68020", "MC68030", "MC68040", "MC68060",
@@ -203,6 +212,11 @@ Object *prefs_window(void)
                     Child, HSpace(0),
                     Child, push(MSG_PREFS_FACTORY, ID_PREFS_WIN_COLOURS),
                 End,
+                Child, HGroup,
+                    Child, capitals = CheckMark(FALSE),
+                    Child, LLabel1(txt(MSG_PREFS_CAPITALS)),
+                    Child, HSpace(0),
+                End,
                 Child, hidden,
             End,
             Child, VSpace(0),
@@ -220,8 +234,20 @@ Object *prefs_window(void)
         if (kept[i])
             DoMethod(hidden, OM_ADDMEMBER, (IPTR)kept[i]);
     factory_colours();
+    key(author, MSG_PREFS_NAME);
+    key(company, MSG_PREFS_COMPANY);
+    key(email, MSG_PREFS_EMAIL);
+    key(cpu, MSG_PREFS_CPU);
+    key(fpu, MSG_PREFS_FPU);
+    key(level, MSG_PREFS_OPTIMISE);
+    key(dialect, MSG_PREFS_DIALECT);
+    key(path, MSG_PREFS_PATH);
+    key(hover, MSG_PREFS_HOVER);
+    key(capitals, MSG_PREFS_CAPITALS);
     set(hover, MUIA_ObjectID, MAKE_ID('H', 'O', 'V', 'R'));
     set(hover, MUIA_CycleChain, TRUE);
+    set(capitals, MUIA_ObjectID, MAKE_ID('C', 'A', 'P', 'S'));
+    set(capitals, MUIA_CycleChain, TRUE);
     set(fpu, MUIA_ObjectID, MAKE_ID('F', 'P', 'U', ' '));
     set(fpu, MUIA_CycleChain, TRUE);
     set(cpu, MUIA_Cycle_Active, MB5_DEFAULT_CPU);
@@ -233,6 +259,7 @@ Object *prefs_window(void)
 
 int prefs_cpu(void) { return (int)value(cpu, MUIA_Cycle_Active); }
 int prefs_fpu(void) { return prefs_cpu() && value(fpu, MUIA_Selected); }
+BOOL prefs_capitals(void) { return value(capitals, MUIA_Selected) != 0; }
 int prefs_level(void) { return (int)value(level, MUIA_Cycle_Active); }
 
 int prefs_dialect(void)

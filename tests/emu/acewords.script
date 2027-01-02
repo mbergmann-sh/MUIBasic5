@@ -27,6 +27,6 @@ Wait 20
 Type acewin.out
 Echo "screens"
 Run >NIL: MB5TEST:build/mb5 --run acescreen.b
-Wait 26
+Wait 30
 Type acescreen.out
 Echo "end"

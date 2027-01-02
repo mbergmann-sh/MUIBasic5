@@ -59,6 +59,11 @@ void mb5_lex_init(struct mb5_lexer *lx, const char *text, long length);
 /* Reads the next token. Blanks between tokens belong to no token. */
 enum mb5_class mb5_lex_next(struct mb5_lexer *lx, struct mb5_token *tok);
 
+/* Writes the keywords of these lines in capitals; names, texts, comments and DATA
+ * stay as they are. in_comment: as in struct mb5_lexer, 0 at the beginning.
+ * Returns how many words are different now. */
+long mb5_lex_capitals(char *text, long length, enum mb5_dialect dialect, int *in_comment);
+
 /* Name of a keyword in capitals, NULL if the index is out of range. */
 const char *mb5_keyword(int index);
 

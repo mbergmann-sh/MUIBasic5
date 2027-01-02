@@ -35,6 +35,22 @@ static void check(const char *line, const char *expected)
     }
 }
 
+static void capitals(const char *text, const char *expected, long words)
+{
+    char got[512];
+    int in_comment = 0;
+    long n;
+
+    strcpy(got, text);
+    n = mb5_lex_capitals(got, (long)strlen(got), dialect, &in_comment);
+    if (!strcmp(got, expected) && n == words)
+        passed++;
+    else {
+        failed++;
+        printf("FAIL: capitals, %ld words\n  expected %s\n  got      %s\n", n, expected, got);
+    }
+}
+
 int main(void)
 {
     int i;
@@ -111,6 +127,19 @@ int main(void)
             printf("FAIL: keyword %s is not recognised\n", k);
         }
     }
+    dialect = MB5_AMIGABASIC;
+    capitals("for i=1 to 10 : Print \"for\"; printer, Left$(a$,1) ' next\nnext\n",
+             "FOR i=1 TO 10 : PRINT \"for\"; printer, LEFT$(a$,1) ' next\nNEXT\n", 5);
+    capitals("rem for you\ndata for,next:goto weiter\nweiter: END",
+             "REM for you\nDATA for,next:GOTO weiter\nweiter: END", 3);
+    capitals("struct x", "struct x", 0);
+    capitals("", "", 0);
+    dialect = MB5_ACE;
+    capitals("{ if then\n else } print p->size : /* for\n next */ next\nstruct x",
+             "{ if then\n else } PRINT p->size : /* for\n next */ NEXT\nSTRUCT x", 3);
+    dialect = MB5_QBASIC;
+    capitals("do : handle = 1 : loop until x\nselect case y", 
+             "DO : handle = 1 : LOOP UNTIL x\nSELECT CASE y", 5);
     printf("lexer: %d passed, %d failed\n", passed, failed);
     return failed ? 20 : 0;
 }

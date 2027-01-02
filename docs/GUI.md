@@ -66,5 +66,10 @@ MUI hat keine Einstellung für Syntaxfarben, darum stehen sie in unseren Voreins
 ## Syntax unter der Maus (Vorschlag von Michael, 2.1.2027)
 Steht der Mauszeiger auf einem Schlüsselwort, zeigt die Statusleiste dessen Schreibweisen, sonst wieder ihren alten Text. Die Angaben kommen aus derselben Datei wie „Commands...“. Abschaltbar in den Voreinstellungen, Gruppe „Editor“; ab Werk ist es an. Nur im aktiven Fenster, nicht bei Proportionalschrift. Zu lange Zeilen werden gekürzt, ein breiteres Fenster zeigt mehr.
 
+## Schlüsselwörter in Großbuchstaben (Wunsch von Michael, 2.1.2027)
+Häkchen in den Voreinstellungen, Gruppe „Editor“, ab Werk aus. Umgewandelt werden die Schlüsselwörter der Sprache des Programms, beim Laden im ganzen Text und nach der Eingabetaste in der Zeile, die damit zu Ende ist. Texte, Kommentare, `DATA` und eigene Namen bleiben, auch Felder hinter `->`. Ein Name, der wie ein Schlüsselwort heißt (in ACE etwa ein Feld `size`), wird mit umgewandelt; für BASIC ist es derselbe Name. Wurde beim Laden etwas geändert, gilt der Text als geändert. Rückgängig braucht für die Umwandlung einer Zeile zwei Schritte, weil TextEditor.mcc Ersetzen als Löschen und Einfügen speichert.
+
+In den Voreinstellungen wirken die unterstrichenen Buchstaben jetzt auch als Tasten.
+
 ## Offen
 - Tastenkürzel, Inhalt von Statusleiste und Toolbar: noch festzulegen.

@@ -354,7 +354,7 @@ MSG_PREFS_OPT2
 stark
 ;
 MSG_PREFS_DIALECT
-_Sprache
+Spra_che
 ;
 MSG_PREFS_DIALECT_AUTO
 nach dem Dateinamen (.b: ACE)
@@ -561,7 +561,7 @@ MSG_PREFS_HOVER
 S_yntax des Worts unter der Maus in der Statusleiste
 ;
 MSG_PREFS_FACTORY
-Standard_farben
+Stan_dardfarben
 ;
 MSG_NEW_TITLE
 Neues Programm
@@ -616,4 +616,7 @@ DOUBLE erwartet
 ;
 MSG_ZERO_OR_ONE
 0 oder 1
+;
+MSG_PREFS_CAPITALS
+Schlüsselwörter beim Laden und nach der Eingabetaste _groß schreiben
 ;
