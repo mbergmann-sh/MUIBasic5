@@ -328,6 +328,9 @@ Nennt die METHODs eines Namens. Ein Aufruf führt die aus, die zu den Objekten pa
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
 Liest einen Satz einer Direktzugriffsdatei oder legt einen Bildausschnitt in einem Feld ab. Umgekehrt arbeitet PUT.
+@GLOBAL
+>GLOBAL [type] name [, name ...]
+Variablen, die das ganze Programm kennt, auch jede SUB ohne SHARED. Typ ist LONGINT, SHORTINT, SINGLE, STRING oder ADDRESS (ACE).
 @GOSUB
 >GOSUB label
 >RETURN
@@ -335,6 +338,9 @@ Ruft eine Routine im selben Programm auf. RETURN kehrt zurück.
 @GOTO
 >GOTO label
 Macht bei einer Sprungmarke oder Zeilennummer weiter.
+@HANDLE
+>HANDLE(n)
+Womit dos.library die offene Datei n kennt, für Read und andere Funktionen des Systems. 0, wenn es die Datei nicht gibt (ACE).
 @HEX$
 >HEX$(number)
 Die Zahl hexadezimal. Im Programm beginnen solche Zahlen mit &H.

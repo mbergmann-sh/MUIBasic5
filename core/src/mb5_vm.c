@@ -3089,6 +3089,11 @@ static void function(struct mb5_vm *vm, int keyword, int count)
                         : f->mode != 'I' ? (f->pos - f->start) / 128
                         : f->pos / 128 + 1 + (f->pos >= f->size && f->size % 128));
         break;
+    case MB5_K_HANDLE:
+        n = pop_integer(vm);
+        f = n > 0 && n < CHANNELS ? vm->file[n] : NULL;
+        push_long(vm, f && !f->kind ? vm->host.handle(vm->host.ctx, f->handle) : 0);
+        break;
     case MB5_K_ERR: push_integer(vm, vm->err); break;
     case MB5_K_ERL: push_long(vm, vm->err_line); break;
     case MB5_K_POS: case MB5_K_LPOS:

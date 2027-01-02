@@ -1637,6 +1637,9 @@ static struct mb5_node *variables(struct parser *p)
     if ((n->op == MB5_K_DIM || n->op == MB5_K_REDIM || (n->op == MB5_K_COMMON && p->dialect == MB5_MB5)) &&
         accept_key(p, MB5_K_SHARED))
         n->flags |= MB5_F_SHARED;
+    /* These every SUB knows without SHARED. */
+    if (n->op == MB5_K_GLOBAL || (n->op == MB5_K_COMMON && p->dialect == MB5_ACE))
+        n->flags |= MB5_F_SHARED;
     if (n->op == MB5_K_EXTERNAL)
         accept_key(p, MB5_K_FUNCTION);
     if (!type)

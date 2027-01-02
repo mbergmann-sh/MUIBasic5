@@ -449,8 +449,23 @@ static void release(void *ctx, void *memory)
     sys_release(memory);
 }
 
+/* The system goes on where the program is, not behind what was read ahead. */
+static long handle_of(void *ctx, void *file)
+{
+    long at;
+
+    (void)ctx;
+    if (is_com(file))
+        return 0;
+    fflush(file);
+    at = ftell(file);
+    if (at >= 0)
+        fseek(file, at, SEEK_SET);
+    return sys_handle(file);
+}
+
 const struct mb5_host host_stdio = {
     NULL, write_text, read_line, key, console, graphic, outside, open_file, read_file, put_file,
     seek_file, size_file, close_file, command, NULL, clock_now, memory, poll_break,
-    event, argument, allocate, release
+    event, argument, allocate, release, handle_of
 };

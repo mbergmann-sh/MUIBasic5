@@ -1895,7 +1895,7 @@ static void dim_statement(struct gen *g, const struct mb5_node *n)
     }
     if (n->op == MB5_K_CONST)                    /* collect() has them */
         return;
-    if (n->op != MB5_K_DIM && n->op != MB5_K_REDIM && n->op != MB5_K_COMMON && n->op != MB5_K_STATIC &&
+    if (n->op != MB5_K_DIM && n->op != MB5_K_REDIM && n->op != MB5_K_COMMON && n->op != MB5_K_GLOBAL && n->op != MB5_K_STATIC &&
         n->op != MB5_K_SHORTINT && n->op != MB5_K_LONGINT && n->op != MB5_K_ADDRESS &&
         n->op != MB5_K_SINGLE && n->op != MB5_K_STRING && n->op != MB5_K_ATOM) {
         unsupported(g, n->op);

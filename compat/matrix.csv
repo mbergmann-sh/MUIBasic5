@@ -101,10 +101,10 @@ GADGET,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/
 GENERIC,no,yes,-,ACE tests,tested,tested,tests/run/objects.b,documentation and tests of ACE 3.0.1
 GET,yes,yes,observed,measured,compared,compared,tests/run/files.bas,original ran it
 GETATTR,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
-GLOBAL,no,yes,-,unverified,open,open,,ACE 3.0.1 docs/ref.txt
+GLOBAL,no,yes,-,unverified,tested,tested,tests/run/global.b,ACE 3.0.1 docs/ref.txt and ace.txt
 GOSUB,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 GOTO,yes,yes,observed,measured,compared,compared,tests/run/chain4.bas,original ran it
-HANDLE,no,yes,-,ACE tests,open,open,tests/core/corpus.sh,ACE 3.0.1 verify/tests/cases
+HANDLE,no,yes,-,ACE tests,tested,tested,tests/run/global.b,ACE 3.0.1 docs/ref.txt; verify/tests/cases
 HEX$,yes,yes,observed,measured,compared,compared,tests/amigabasic/format.bas,original ran it
 IF,yes,yes,observed,measured,compared,compared,tests/run/control.bas,original ran it
 IMP,yes,yes,observed,measured,compared,compared,tests/run/more.bas,original ran it

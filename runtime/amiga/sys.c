@@ -124,3 +124,10 @@ int sys_assign(const char *name)
     UnLockDosList(LDF_ASSIGNS | LDF_VOLUMES | LDF_READ);
     return found;
 }
+
+long sys_handle(FILE *file)
+{
+    StdFileDes *d = _lx_fhfromfd(fileno(file));
+
+    return d && (d->lx_flags & LX_FILE) ? d->lx_fh : 0;
+}

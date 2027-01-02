@@ -328,6 +328,9 @@ Lists the METHODs of one name. A call runs the one that fits the objects, or the
 >GET #n[, record]
 >GET (x1,y1)-(x2,y2), array
 Reads a record of a random file, or stores a part of the picture in an array. PUT is the other way round.
+@GLOBAL
+>GLOBAL [type] name [, name ...]
+Variables that the whole program knows, also every SUB without SHARED. Type is LONGINT, SHORTINT, SINGLE, STRING or ADDRESS (ACE).
 @GOSUB
 >GOSUB label
 >RETURN
@@ -335,6 +338,9 @@ Calls a routine in the same program. RETURN comes back.
 @GOTO
 >GOTO label
 Goes on at a label or line number.
+@HANDLE
+>HANDLE(n)
+What dos.library knows the open file n by, for Read and other functions of the system. 0 if there is no such file (ACE).
 @HEX$
 >HEX$(number)
 The number in hexadecimal. In programs hexadecimal numbers begin with &H.

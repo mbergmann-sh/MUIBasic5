@@ -73,6 +73,8 @@ struct mb5_host {
     /* ALLOC; kind 0 to 7 as in the manual of ACE. NULL: no memory. */
     void *(*allocate)(void *ctx, long size, int kind);
     void  (*release)(void *ctx, void *memory);
+    /* HANDLE: what the system knows this file by, or 0 */
+    long  (*handle)(void *ctx, void *file);
 };
 
 enum mb5_vm_status {

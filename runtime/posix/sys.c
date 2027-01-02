@@ -112,3 +112,8 @@ int sys_assign(const char *name)
     (void)name;
     return 0;
 }
+
+long sys_handle(FILE *file)
+{
+    return fileno(file) + 1;
+}
