@@ -254,6 +254,7 @@ test-host: | $(BUILD)
 	python3 tests/run/library.py $(BUILD)/mb5.host $(BUILD)
 	python3 tests/core/fd.py $(BUILD)/mb5.host
 	python3 tests/core/say.py $(BUILD)/mb5.host
+	python3 tests/core/saysave.py $(BUILD)/mb5.host
 	python3 tests/core/devices.py $(BUILD)/mb5.host
 	$(HOSTCC) $(HOSTFLAGS) -Iide/include -o $(BUILD)/test_messages.host ide/src/messages.c tests/ide/test_messages.c
 	$(BUILD)/test_messages.host

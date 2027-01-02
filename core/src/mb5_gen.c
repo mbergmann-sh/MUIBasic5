@@ -2688,7 +2688,7 @@ static const struct { short keyword; const char *form; } graphics[] = {
     {MB5_K_OBJECT_PRIORITY, "nn"}, {MB5_K_OBJECT_CLIP, "r"}, {MB5_K_OBJECT_ON, "i"},
     {MB5_K_OBJECT_OFF, "i"}, {MB5_K_OBJECT_START, "i"}, {MB5_K_OBJECT_STOP, "i"},
     {MB5_K_OBJECT_CLOSE, "i"}, {MB5_K_SOUND, "nnnn"}, {MB5_K_WAVE, "nm"},
-    {MB5_K_SAY, "sm"}, {MB5_K_PLAY, "s"}, {MB5_K_DRAW, "s"},
+    {MB5_K_SAY, "sm"}, {MB5_K_SAYSAVE, "ssm"}, {MB5_K_PLAY, "s"}, {MB5_K_DRAW, "s"},
     {MB5_K_VIEW, "rnn"}, {MB5_K_BEVELBOX, "rn"}, {MB5_K_FONT, "sn"}, {MB5_K_STYLE, "n"},
     {MB5_K_MSGBOX, "ss"}
 };
@@ -2749,7 +2749,7 @@ static int uses_window(const struct mb5_node *n)
 {
     for (; n; n = n->next)
         if ((graphic_form(n) && n->op != MB5_K_SOUND && n->op != MB5_K_WAVE &&
-             n->op != MB5_K_SAY && n->op != MB5_K_PLAY && n->op != MB5_K_STYLE &&
+             n->op != MB5_K_SAY && n->op != MB5_K_SAYSAVE && n->op != MB5_K_PLAY && n->op != MB5_K_STYLE &&
              n->op != MB5_K_MSGBOX) ||
             (n->kind == MB5_N_COMMAND && n->op == MB5_K_GADGET) ||
             (n->kind == MB5_N_FUNCTION &&

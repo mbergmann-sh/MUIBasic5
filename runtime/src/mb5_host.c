@@ -204,6 +204,54 @@ static int style(long n)
     return 0;
 }
 
+static int error_number(int missing)
+{
+    switch (errno) {
+    case ENOENT: return missing;
+    case EACCES: case EPERM: return 70;
+    case EEXIST: return 58;
+    case ENOSPC: return 61;
+    case EMFILE: return 67;
+    }
+    return 57;
+}
+
+/* SAYSAVE: text, name or a requester, array as for SAY */
+static int save_speech(struct mb5_arg *arg)
+{
+    struct mb5_arg ask[1];
+    struct mb5_speech s;
+    signed char *samples = NULL;
+    const char *name = arg[1].s;
+    long count, rate, i;
+    int error = mb5_speech(&s, &arg[2]);
+
+    if (!error)
+        error = say_record(&arg[0], &s, &samples, &count, &rate);
+    if (error || !samples)
+        return error;
+    for (i = 0; s.volume < 64 && i < count; i++)
+        samples[i] = (signed char)(samples[i] * s.volume / 64);
+    if (arg[1].type != '$') {
+        memset(ask, 0, sizeof ask);
+        ask[0].type = '$';
+        ask[0].s = "SAYSAVE";
+        ask[0].n = 7;
+        fflush(stdout);
+        hook_release();
+        error = req_command(MB5_K_FILEBOX_S, ask, 1);
+        hook_take();
+        name = ask[0].n ? ask[0].s : NULL;
+    } else if (!arg[1].n) {
+        error = 64;
+    }
+    errno = 0;
+    if (!error && name && mb5_speech_files(name, samples, count, rate))
+        error = error_number(53);
+    free(samples);
+    return error;
+}
+
 static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int count)
 {
     int i;
@@ -238,6 +286,8 @@ static int graphic(void *ctx, int keyword, int form, struct mb5_arg *arg, int co
         return snd_play(keyword, form, arg, count);
     if (keyword == MB5_K_SAY || keyword == MB5_K_TRANSLATE_S)
         return say_command(keyword, arg, count);
+    if (keyword == MB5_K_SAYSAVE)
+        return save_speech(arg);
     if (keyword == MB5_K_MESSAGE || keyword == MB5_K_SERIAL) {
         fflush(stdout);
         return port_command(keyword, MB5_WORD(form), arg);
@@ -283,18 +333,6 @@ static void event(void *ctx, int keyword, double seconds)
 {
     (void)ctx;
     scr_event(keyword, seconds);
-}
-
-static int error_number(int missing)
-{
-    switch (errno) {
-    case ENOENT: return missing;
-    case EACCES: case EPERM: return 70;
-    case EEXIST: return 58;
-    case ENOSPC: return 61;
-    case EMFILE: return 67;
-    }
-    return 57;
 }
 
 #define COMS 4                          /* so many times COM1: may be open */

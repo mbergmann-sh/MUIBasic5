@@ -1,0 +1,17 @@
+REM $DIALECT MB5
+DIM m%(8)
+FOR i=0 TO 8:READ m%(i):NEXT
+DATA 200,0,200,1,11000,64,10,0,0
+ON ERROR GOTO fail
+t=TIMER
+SAYSAVE TRANSLATE$("Frank Zappa is my pappa!"), "RAM:zappa"
+PRINT "quick:"; TIMER-t<2
+SAYSAVE "/HEH4LOW, DHIHS IHZ MIY.", "RAM:hello.wav"
+SAYSAVE "/HEH4LOW, DHIHS IHZ MIY.", "RAM:woman", m%
+PRINT "bad phonemes:";:SAYSAVE "9@@", "RAM:bad":PRINT
+PRINT "bad path:";:SAYSAVE "AA1", "RAM:no/no":PRINT
+SAY "/HEH4LOW."
+PRINT "spoken"
+SAY "/HEH4LOW, DHIHS IHZ MIY.",m%
+SYSTEM
+fail:PRINT ERR;:RESUME NEXT

@@ -226,6 +226,7 @@ RUN,yes,yes,observed,unverified,compared,compared,tests/run/link4.bas,token only
 SADD,yes,yes,observed,measured,tested,compared,tests/emu/memory.bas,original ran it
 SAVE,yes,yes,observed,measured,compared,no text,tests/amigabasic/blocks.bas,original ran it
 SAY,yes,yes,observed,measured,tested,compared,tests/amigabasic/say1.bas,original ran it
+SAYSAVE,no,no,-,own,tested,tested,tests/core/saysave.py,own word; wish of the user
 SCREEN,yes,yes,observed,measured,tested,compared,tests/emu/picture.bas,original ran it
 SCROLL,yes,yes,observed,measured,compared,compared,tests/amigabasic/draw.bas,original ran it
 SCROLLER_KIND,no,yes,-,ACE tests,tested,tested,tests/emu/acegadget/newgad.b,ACE 3.0.1 docs; seen in the emulator

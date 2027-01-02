@@ -330,3 +330,8 @@ Vorläufig, Michaels Antwort steht noch aus. Jedes Sprachelement hat einen eigen
 - Bei Schiebern mit Zahl bekommt die Beschriftung Leerzeichen angehängt, sonst schreibt GadTools die Zahl darüber. Endet sie schon mit einem Leerzeichen, bleibt sie, wie sie ist.
 - Leere Texte am Ende eines Felds zählen bei `..._Labels` nicht mit, `DIM a$(3)` hat ja vier.
 - `INPUTBOX` ohne gültige Zahl liefert 0; ein vorgegebener Text steht im Feld und gilt, wenn man ihn so lässt.
+
+## 2027-01-02: `SAYSAVE` im Dialekt MB5
+- Wunsch von Michael, Schreibweise von ihm bestätigt: `SAYSAVE Lautschrift$[, Name$][, Feld%]` schreibt `Name.8svx` und `Name.wav`, ohne Namen fragt ein Dateirequester. Das Feld ist dasselbe wie bei `SAY`. Endet der Name schon auf `.8svx` oder `.wav`, fällt diese Endung weg. Abbrechen im Requester schreibt nichts und ist kein Fehler.
+- `narrator.device` schreibt Stücke von 512 Bytes an `audio.device`, für links und rechts dieselben (gemessen mit 1.3, `tests/emu/saytap.c`). Während `SAYSAVE` ersetzt `SetFunction()` dort `BeginIO()`: Die Stücke der Task „narrator.device“ werden kopiert und sofort beantwortet, alles andere geht weiter an das Original. Darum ist nichts zu hören und es dauert nur so lange wie das Rechnen; die Abtastwerte sind dieselben wie beim Sprechen (gemessen).
+- Die Dateien sind mono mit 8 Bits. Die Rate kommt aus der Periode, aus 22200 werden so 22030. Die Lautstärke aus dem Feld steckt in den Abtastwerten.

@@ -893,6 +893,12 @@ The elements:
 6  channels, 0 to 11
 7  0 waits for the end, 1 does not
 8  if it speaks already: 0 waits, 1 stops both, 2 interrupts
+@SAYSAVE
+>SAYSAVE phoneme$[, name$][, settings%]
+Writes what SAY would speak to two files, name$ with .8svx (IFF) and with .wav, and is silent meanwhile. Without name$ a requester asks for it. settings% as for SAY. Needs narrator.device, which AmigaOS 3.2 does not have. MB5 only.
+
+Example:
+SAYSAVE TRANSLATE$("HELLO"), "RAM:hello"
 @SCREEN
 >SCREEN id, width, height, depth, mode
 >SCREEN CLOSE id

@@ -53,6 +53,8 @@ Stand: 2. Januar 2027 · M0 bis M7 und der QBasic-Umwandler sind mit Michaels Zu
 - Schlüsselwörter in Großbuchstaben beim Laden und nach der Eingabetaste (`GUI.md`), `tests/emu/idecaps.script` im Emulator gelaufen, PC: `tests/core/test_lex.c`. Nicht getestet: Programm in QuickBASIC dabei, Umwandlung in sehr langen Programmen auf langsamen Prozessoren.
 - `GADGET` mit allen Arten, `MSGBOX`, `INPUTBOX`, `INPUTBOX$`, `FILEBOX$`: im Emulator (68040, OS 3.2, `tests/emu/acegadget.script`) mit der Maus bedient, interpretiert und kompiliert. Im letzten Lauf wichen die beiden Eingabefenster der kompilierten Fassung ab, weil fremde Tastendrücke („unter“) hineingingen; im Lauf davor stimmten sie. PC: `make test-host` ohne Fehler, `compiled.py` 188 richtig.
 - Nicht getestet: Schalter auf eigenen Bildschirmen, mit anderer Schrift (`GADGET FONT`), unter OS 2.0 und 3.1, senkrechte Schieber von GadTools, Datei in `FILEBOX$` auswählen (nur Abbruch).
+- „Gehe zu Zeile“ (Amiga+L): `tests/emu/idegoto.script` bestanden.
+- `SAYSAVE` (nur MB5): `tests/core/saysave.py` 17 richtig; emulierter 68040 mit `narrator.device` von 1.3 (`tests/emu/saysave.script`) interpretiert und kompiliert bestanden, die Dateien sind in beiden Fällen gleich und enthalten dieselben Abtastwerte wie beim Sprechen. Nicht getestet: der Dateirequester von `SAYSAVE` auf dem Amiga, Abbruch mit Ctrl-C währenddessen, ein neueres `narrator.device` (37).
 - Nächster Schritt: `ASSEM` und `EXTERNAL` brauchen eine Entscheidung.
 
 ## M6: Oberfläche

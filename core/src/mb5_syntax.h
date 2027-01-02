@@ -130,6 +130,7 @@ static const struct syntax commands[] = {
     {MB5_K_RUN,        AC, 0, "[x[,<R>]]"},
     {MB5_K_SAVE,       AC, 0, "[s[,<A|P|B>]]"},
     {MB5_K_SAY,        AC, 0, "s[,a]"},
+    {MB5_K_SAYSAVE,    M,  0, "s[,S[,a]]"},
     {MB5_K_SCREEN,     M,  0, "<CLOSE|FORWARD|BACK>n/N[,N[,N[,N[,N]]]]"},
     {MB5_K_SCREEN,     C,  0, "<CLOSE|FORWARD|BACK>n/n,n,n,n,n"},
     {MB5_K_SCREEN,     A,  0, "<CLOSE>n/n,n,n,n,n"},

@@ -1,0 +1,9 @@
+; What narrator.device of 1.3 sends to audio.device. The two files are not in the
+; repository: copy them from an AmigaOS 1.3 disk to build/speech/devs and /libs.
+;   tools\run-uae.ps1 tests\emu\saytap.script -Files build\speech -Timeout 120
+FailAt 30
+Assign DEVS: MB5TEST:speech/devs ADD
+Assign LIBS: MB5TEST:speech/libs ADD
+MB5TEST:build/saytap MB5TEST:speech/tap.raw "/HEH4LOW, DHIHS IHZ MIY."
+MB5TEST:build/saytap MB5TEST:speech/quick.raw "/HEH4LOW, DHIHS IHZ MIY." QUICK
+Echo "end"

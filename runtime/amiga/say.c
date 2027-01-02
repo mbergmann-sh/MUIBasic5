@@ -1,10 +1,14 @@
 /*
  * MUIBasic5 - SAY with narrator.device, TRANSLATE$ with translator.library. They
  * belong to AmigaOS 1.3; without them there is error 5 as in the original.
+ * SAYSAVE answers what narrator.device writes to audio.device and keeps it.
  */
+#include <devices/audio.h>
 #include <devices/narrator.h>
 #include <dos/dosextens.h>
 #include <exec/memory.h>
+#include <exec/errors.h>
+#include <exec/execbase.h>
 #include <proto/exec.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,6 +131,115 @@ static int speak(const struct mb5_arg *text, const struct mb5_speech *s)
         return voice.message.io_Error == ND_PhonErr ? 5 : 0;
     }
     return 0;
+}
+
+/* A piece of sound as narrator.device made it */
+struct piece {
+    struct piece *next;
+    ULONG size, length;
+};
+static struct piece *pieces, **last_piece;
+static struct Unit  *voice_unit;                 /* it writes the same for left and right */
+static UWORD         period;
+static int           no_room;
+static APTR          begin_io;
+
+/* BeginIO() of audio.device meanwhile; runs in the task of the caller. */
+static void listen(struct IOAudio *io __asm__("a1"), struct Device *d __asm__("a6"))
+{
+    register struct IOAudio *a1 __asm__("a1");
+    register struct Device *a6 __asm__("a6");
+    register APTR a0 __asm__("a0");
+    const char *name = FindTask(NULL)->tc_Node.ln_Name;
+    struct piece *p;
+    ULONG size;
+
+    if (io->ioa_Request.io_Command == CMD_WRITE && name && !strcmp(name, "narrator.device")) {
+        if (!voice_unit) {
+            voice_unit = io->ioa_Request.io_Unit;
+            period = io->ioa_Period;
+        }
+        if (voice_unit == io->ioa_Request.io_Unit) {
+            size = sizeof *p + io->ioa_Length;
+            p = AllocMem(size, MEMF_PUBLIC);
+            if (p) {
+                p->next = NULL;
+                p->size = size;
+                p->length = io->ioa_Length;
+                CopyMem(io->ioa_Data, p + 1, p->length);
+                *last_piece = p;
+                last_piece = &p->next;
+            } else {
+                no_room = 1;
+            }
+        }
+        io->ioa_Request.io_Flags &= ~IOF_QUICK;
+        io->ioa_Request.io_Error = 0;
+        ReplyMsg(&io->ioa_Request.io_Message);
+        return;
+    }
+    a1 = io;
+    a6 = d;
+    a0 = begin_io;
+    __asm__ volatile ("jsr (%0)" : "+a"(a0), "+a"(a1) : "a"(a6) : "d0", "d1", "cc", "memory");
+}
+
+int say_record(const struct mb5_arg *text, const struct mb5_speech *s,
+               signed char **samples, long *count, long *rate)
+{
+    static struct IOAudio audio;
+    struct mb5_speech wait = *s;
+    struct piece *p;
+    signed char *to;
+    BYTE result;
+    int error;
+
+    *samples = NULL;
+    *count = 0;
+    if (!open_narrator()) {
+        hint = " (SAYSAVE needs narrator.device, which is not in DEVS:)";
+        return 5;
+    }
+    finish(0);
+    memset(&audio, 0, sizeof audio);             /* no voices */
+    if (OpenDevice((CONST_STRPTR)AUDIONAME, 0, (struct IORequest *)&audio, 0))
+        return 5;
+    last_piece = &pieces;
+    voice_unit = NULL;
+    period = 0;
+    no_room = 0;
+    wait.alongside = wait.control = 0;
+    Forbid();
+    begin_io = SetFunction((struct Library *)audio.ioa_Request.io_Device, -30, (APTR)listen);
+    Permit();
+    error = speak(text, &wait);
+    Forbid();
+    SetFunction((struct Library *)audio.ioa_Request.io_Device, -30, begin_io);
+    Permit();
+    CloseDevice((struct IORequest *)&audio);
+    result = voice.message.io_Error;
+    for (p = pieces; p; p = p->next)
+        *count += p->length;
+    *rate = period ? SysBase->ex_EClockFrequency * 5 / period : 0;
+    if (!error && result && result != IOERR_ABORTED)
+        error = result == ND_NoMem ? 7 : 57;
+    if (!error && no_room)
+        error = 7;
+    if (!error && !result) {
+        *samples = malloc(*count + 1);
+        if (!*samples)
+            error = 7;
+    }
+    to = *samples;
+    while ((p = pieces) != NULL) {
+        pieces = p->next;
+        if (to) {
+            memcpy(to, p + 1, p->length);
+            to += p->length;
+        }
+        FreeMem(p, p->size);
+    }
+    return error;
 }
 
 /* SAY(n) of ACE: 0 does it speak, 1 and 2 width and height of the mouth then. */
