@@ -188,7 +188,7 @@ COMMAND(rx_edit)
 COMMAND(rx_menu)
 {
     static const struct { const char *name; ULONG id; } items[] = {
-        {"FIND", ID_FIND}, {"PREFERENCES", ID_PREFS}, {"COMMANDS", ID_COMMANDS},
+        {"FIND", ID_FIND}, {"GOTOLINE", ID_GOTO}, {"PREFERENCES", ID_PREFS}, {"COMMANDS", ID_COMMANDS},
         {"SHOWCOMMAND", ID_COMMANDS_SHOW}, {"DIRECT", ID_DIRECT}, {"ABOUT", ID_ABOUT},
         {"NEW", ID_NEW}, {"OPEN", ID_OPEN}, {"SAVEAS", ID_SAVEAS}, {"FDCONVERT", ID_FDCONVERT},
         {"QBASIC", ID_QBASIC},

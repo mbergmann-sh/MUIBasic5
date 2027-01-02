@@ -49,6 +49,8 @@ static const struct entry {
     {ITEM,  0, ID_FIND,         MSG_MENU_FIND,         "F"},
     {ITEM,  0, ID_FINDNEXT,     MSG_MENU_FINDNEXT,     "G"},
     {ITEM,  0, ID_REPLACE,      MSG_MENU_REPLACE,      "H"},
+    {BAR,   0, 0,               0,                     NULL},
+    {ITEM,  0, ID_GOTO,         MSG_MENU_GOTO,         "L"},
 
     {MENU,  0, 0,               MSG_MENU_BUILD,        NULL},
     {ITEM,  0, ID_RUN,          MSG_MENU_RUN,          "R"},
@@ -77,7 +79,7 @@ static const struct entry {
     {BAR,   0, 0,               0,                     NULL},
     {ITEM,  0, ID_PREFS_SAVE,   MSG_MENU_PREFS_SAVE,   "K"},
     {ITEM,  0, ID_PREFS_SAVEAS, MSG_MENU_PREFS_SAVEAS, "+"},
-    {ITEM,  0, ID_PREFS_LOAD,   MSG_MENU_PREFS_LOAD,   "L"},
+    {ITEM,  0, ID_PREFS_LOAD,   MSG_MENU_PREFS_LOAD,   "-"},
     {BAR,   0, 0,               0,                     NULL},
     {ITEM,  0, ID_PREFS_MUI,    MSG_MENU_PREFS_MUI,    "M"},
 
@@ -242,7 +244,7 @@ BOOL gui_open(void)
 {
     static const char *head[4];
     static char widest[64];
-    Object *(*const others[])(void) = {find_window, new_window, prefs_window, commands_window,
+    Object *(*const others[])(void) = {find_window, goto_window, new_window, prefs_window, commands_window,
                                        commands_text_window, debug_window};
     Object *o;
     int i;

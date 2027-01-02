@@ -125,6 +125,9 @@ void handle(ULONG id)
     case ID_FINDNEXT: case ID_FIND_NEXT: find_next(); break;
     case ID_FIND_REPLACE: find_replace(); break;
     case ID_FIND_ALL:   find_replace_all(); break;
+    case ID_GOTO:       goto_open(); break;
+    case ID_GOTO_OK:    goto_close(TRUE); break;
+    case ID_GOTO_CANCEL: goto_close(FALSE); break;
     case ID_RUN:
         if (!build_compile(d, NULL))
             ask(MSG_REQ_OK, "%s", gui_status_text());

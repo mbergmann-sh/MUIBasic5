@@ -622,3 +622,15 @@ MSG_ZERO_OR_ONE (204//)
 MSG_PREFS_CAPITALS (205//)
 Keywords in capitals _when a program is loaded and after RETURN
 ;
+MSG_MENU_GOTO (206//)
+Go to line...
+;
+MSG_GOTO_TITLE (207//)
+Go to line
+;
+MSG_GOTO_LINE (208//)
+Line (1 to %ld):
+;
+MSG_GOTO_OK (209//)
+_Go
+;

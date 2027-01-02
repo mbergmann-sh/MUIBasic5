@@ -257,6 +257,10 @@ extern struct Library *LocaleBase;
 #define MSG_DOUBLE_EXPECTED 203
 #define MSG_ZERO_OR_ONE 204
 #define MSG_PREFS_CAPITALS 205
+#define MSG_MENU_GOTO 206
+#define MSG_GOTO_TITLE 207
+#define MSG_GOTO_LINE 208
+#define MSG_GOTO_OK 209
 
 #endif /* MUIBasic5_NUMBERS */
 
@@ -472,6 +476,10 @@ extern struct Library *LocaleBase;
 #define MSG_DOUBLE_EXPECTED_STR "DOUBLE expected"
 #define MSG_ZERO_OR_ONE_STR "0 or 1"
 #define MSG_PREFS_CAPITALS_STR "Keywords in capitals _when a program is loaded and after RETURN"
+#define MSG_MENU_GOTO_STR "Go to line..."
+#define MSG_GOTO_TITLE_STR "Go to line"
+#define MSG_GOTO_LINE_STR "Line (1 to %ld):"
+#define MSG_GOTO_OK_STR "_Go"
 
 #endif /* MUIBasic5_STRINGS */
 
@@ -695,6 +703,10 @@ static const struct MUIBasic5_ArrayType MUIBasic5_Array[] =
     { MSG_DOUBLE_EXPECTED, (STRPTR)MSG_DOUBLE_EXPECTED_STR },
     { MSG_ZERO_OR_ONE, (STRPTR)MSG_ZERO_OR_ONE_STR },
     { MSG_PREFS_CAPITALS, (STRPTR)MSG_PREFS_CAPITALS_STR },
+    { MSG_MENU_GOTO, (STRPTR)MSG_MENU_GOTO_STR },
+    { MSG_GOTO_TITLE, (STRPTR)MSG_GOTO_TITLE_STR },
+    { MSG_GOTO_LINE, (STRPTR)MSG_GOTO_LINE_STR },
+    { MSG_GOTO_OK, (STRPTR)MSG_GOTO_OK_STR },
 };
 
 
@@ -1121,6 +1133,14 @@ static const char MUIBasic5_Block[] =
     MSG_ZERO_OR_ONE_STR ""
      "\x00\x00\x00\xcd" "\x00\x40"
     MSG_PREFS_CAPITALS_STR "\x00"
+     "\x00\x00\x00\xce" "\x00\x0e"
+    MSG_MENU_GOTO_STR "\x00"
+     "\x00\x00\x00\xcf" "\x00\x0a"
+    MSG_GOTO_TITLE_STR ""
+     "\x00\x00\x00\xd0" "\x00\x10"
+    MSG_GOTO_LINE_STR ""
+     "\x00\x00\x00\xd1" "\x00\x04"
+    MSG_GOTO_OK_STR "\x00"
 
 };
 

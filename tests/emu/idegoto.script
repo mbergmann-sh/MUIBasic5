@@ -1,0 +1,12 @@
+; IDE: Edit/Go to line
+;   tools\run-uae.ps1 tests\emu\idegoto.script -Timeout 240
+;       -Files tests\emu\idegoto,build\Catalogs,ide\help
+Copy MB5TEST:Catalogs MB5TEST:build/Catalogs ALL QUIET
+Copy MB5TEST:Help MB5TEST:build/Help ALL QUIET
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?
+Run >NIL: <NIL: SYS:System/RexxMast >NIL:
+Wait 1
+Stack 65536
+Rx MB5TEST:idegoto/goto.rexx >MB5TEST:idegoto/goto.out
+Type MB5TEST:idegoto/goto.out
+Delete >NIL: ENVARC:MUI/MUIBASIC5#? ENV:MUI/MUIBASIC5#?

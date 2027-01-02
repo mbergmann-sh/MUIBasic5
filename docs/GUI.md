@@ -16,7 +16,7 @@ Vorgabe von Michael vom 1.1.2027 (Skizze und Nachricht). Gebaut wird die IDE in 
 | | Save... | Code im aktiven Editor speichern |
 | | Save as... | Code im aktiven Editor unter neuem Namen speichern |
 | | Quit | beenden, mit Rückfrage und Hinweis auf ungespeicherte Dateien |
-| **Edit** | Undo, Cut, Copy, Paste, Find, Replace | Rückgängig, Ausschneiden, Kopieren, Einfügen, Suchen, Ersetzen |
+| **Edit** | Undo, Cut, Copy, Paste, Find, Replace, Go to line | Rückgängig, Ausschneiden, Kopieren, Einfügen, Suchen, Ersetzen, Gehe zu Zeile |
 | **Build** | Run Program | kompilieren und starten |
 | | Compile (MC68000), (MC68020), (MC68030), (MC68040), (MC68060) | genau einer ist mit Häkchen gewählt (Mutual Exclude); übersetzt optimiert für diesen Prozessor |
 | | Use FPU | Häkchen „FPU verwenden“, unter den Prozessoren |
@@ -70,6 +70,8 @@ Steht der Mauszeiger auf einem Schlüsselwort, zeigt die Statusleiste dessen Sch
 Häkchen in den Voreinstellungen, Gruppe „Editor“, ab Werk aus. Umgewandelt werden die Schlüsselwörter der Sprache des Programms, beim Laden im ganzen Text und nach der Eingabetaste in der Zeile, die damit zu Ende ist. Texte, Kommentare, `DATA` und eigene Namen bleiben, auch Felder hinter `->`. Ein Name, der wie ein Schlüsselwort heißt (in ACE etwa ein Feld `size`), wird mit umgewandelt; für BASIC ist es derselbe Name. Wurde beim Laden etwas geändert, gilt der Text als geändert. Rückgängig braucht für die Umwandlung einer Zeile zwei Schritte, weil TextEditor.mcc Ersetzen als Löschen und Einfügen speichert.
 
 In den Voreinstellungen wirken die unterstrichenen Buchstaben jetzt auch als Tasten.
+
+„Gehe zu Zeile“ (Amiga+L) zählt die Zeilen des Textes wie die Statusleiste und die Meldungen, nicht die Zeilennummern eines alten Programms. Eine zu große Zahl führt zur letzten Zeile. „Voreinstellungen laden“ liegt dafür auf Amiga+Minus.
 
 ## Offen
 - Tastenkürzel, Inhalt von Statusleiste und Toolbar: noch festzulegen.

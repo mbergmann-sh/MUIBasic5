@@ -620,3 +620,15 @@ MSG_ZERO_OR_ONE
 MSG_PREFS_CAPITALS
 Schlüsselwörter beim Laden und nach der Eingabetaste _groß schreiben
 ;
+MSG_MENU_GOTO
+Gehe zu Zeile...
+;
+MSG_GOTO_TITLE
+Gehe zu Zeile
+;
+MSG_GOTO_LINE
+Zeile (1 bis %ld):
+;
+MSG_GOTO_OK
+_Springen
+;
